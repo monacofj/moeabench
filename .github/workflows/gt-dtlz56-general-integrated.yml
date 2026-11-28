@@ -1,0 +1,33 @@
+name: DTLZ56 integrated general PF research validation
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          from fractions import Fraction as F
+          from scripts.audit.dtlz56_general_interval_cover import classify_general, replay_general
+          for problem, zero in [('DTLZ5',F(1,2)),('DTLZ6',F(0))]:
+              for m in (3,4,5,6,10):
+                  cases = [
+                      ((0,)+(F(1,2),)*(m-2)+(zero,), 'globally_pf'),
+                      ((0,)+(F(1,2),)*(m-2)+(1,), 'dominated'),
+                      ((1,)+(1,)*(m-2)+(1,), 'dominated'),
+                  ]
+                  if m>=4:
+                      cases.append(((0,)+(1,)*(m-2)+(1,), 'globally_pf'))
+                  for x, expected in cases:
+                      kw=dict(problem=problem,m=m,k=1,depth=2,pi_terms=4)
+                      record=classify_general(x,**kw)
+                      assert record['conclusion']==expected,(problem,m,x,record['conclusion'])
+                      assert replay_general(x,record,**kw)
+                      assert not replay_general(x,dict(record,conclusion='unverified'),**kw)
+          PY
