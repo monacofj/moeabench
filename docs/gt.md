@@ -6230,3 +6230,55 @@ Production, accepted ADRs, original regression
 tests and frozen baselines were unchanged,
 and the original strict dominated-member
 negative gates remain mandatory.
+
+
+#### Second two-surface selection experiment: raw objective L1 nearest-grid criterion
+
+The previous **proved-only geometry-balanced**
+source selector used the maximum of
+**source-normalized squared Euclidean**
+25+25-node nearest distances. Its independently
+replayed CI proved a better DTLZ5 three-subset
+upper but failed to reduce the conservative
+DTLZ6 continuous-subset union upper:
+in DTLZ6 it moved the bottleneck from the
+second to the first positive-g radial support
+surface.
+
+An independent second research-only selector
+[`dtlz56_raw_l1_minimax_proof_gated.py`](../scripts/audit/dtlz56_raw_l1_minimax_proof_gated.py)
+therefore tests a metric closer to the actual
+mathematical proof: **unnormalized raw
+objective-space L1 nearest-grid distance**,
+matching the norm used in the rigorous
+original-equation grid-node interval
+upper certificates. On the same two
+independently globally PF-certified 5×5
+continuous-surface grids, it greedily
+selects among **only independently
+Pareto-proved original source candidates**
+using lexicographic (i) smallest worst
+nearest-node raw L1 distance over *both*
+surfaces, (ii) smallest total nearest-node
+raw L1 distance to prevent arbitrary
+equal-maximum stagnation, and (iii)
+stable source candidate index.
+The same original 16-point budget and
+four exact g0 anchors are mandatory.
+
+The chosen reference is again subject to
+independent **outward rational** continuous
+g0/first/second surface coverage certificates,
+side by side with original and previously
+proved-only maximin references. The new
+separate CI and additive research test
+report the actual result without assuming
+any improvement; neither numerical
+greedy distances nor surviving proof-gated
+candidate status establish full original
+Pareto front completeness, finite IGD/IGD+/HV
+fitness, or ADR0059 scientific approval.
+Original dominated-member rejection
+gates remain active. No production,
+accepted ADR, previous regression
+test or frozen baseline changed.
