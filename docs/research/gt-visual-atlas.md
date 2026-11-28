@@ -71,3 +71,24 @@ First series: globally Pareto-optimal; second: dominated. No unverified rows.
 ## Outstanding recovery
 
 Verify historical sampling metric definitions and source artifacts; recover geometry plots, dominance margins, complete 72-scenario results, MOEA indicator comparisons, and earlier coverage convergence plots. This is a partial atlas, not a claim that all original conversation figures have been recovered.
+
+
+## Three-component continuous subset coverage
+
+Source: [GT specification](../gt.md), section "Validated raw-L1 geometry-aware proved-only alternative for BOTH original problems". These are upper bounds for the union of three proved continuous PF subsets, not the entire PF.
+
+| Problem | Original | Proof-gated raw-L1 alternative |
+|---|---:|---:|
+| DTLZ5 | 0.6076874658835237 | 0.5236136309410238 |
+| DTLZ6 | 0.9621471362242676 | 0.8774718649125421 |
+
+```mermaid
+xychart-beta
+    title "Three-component coverage upper bounds"
+    x-axis ["DTLZ5", "DTLZ6"]
+    y-axis "Raw L2 upper bound" 0 --> 1
+    bar [0.6076874658835237, 0.9621471362242676]
+    bar [0.5236136309410238, 0.8774718649125421]
+```
+
+First series: original; second: proof-gated raw-L1 selection. The original sets contain dominated points. The selection criterion is raw L1, whereas the reported covering bounds use raw L2.
