@@ -178,3 +178,41 @@ xychart-beta
 ```
 
 The mathematical bound applies to the continuous published PF under the ordered-threshold assumptions; the displayed values are rounded as in the source table. Numerical uniqueness is not mathematical uniqueness.
+
+
+## Historical DPF4 and DTLZ8 diagnostics
+
+Recovered from investigation summaries dated 2026-11-21 (issue #140). Rounded historical observations; original artifacts and scripts have not yet been independently cross-checked. These do not describe the corrected implementation.
+
+```mermaid
+xychart-beta
+    title "DPF4 observed maximum coordinate discrepancy"
+    x-axis ["M3 D2", "M5 D2", "M6 D3", "M7 D4"]
+    y-axis "Absolute difference" 0 --> 0.6
+    bar [0, 0.50967, 0.50967, 0.50967]
+```
+
+Historical comparison against published equations. Unordered thresholds were identified; a separate cancellation diagnostic at x1=1e-10 yielded zero instead of approximately 1.52e-40.
+
+```mermaid
+xychart-beta
+    title "DTLZ8 M4 historical alternative cardinality"
+    x-axis ["N64", "N128", "N512"]
+    y-axis "Count" 0 --> 512
+    bar [64, 128, 512]
+    bar [64, 122, 491]
+    bar [56, 112, 469]
+```
+
+Series: requested decisions, returned decisions, distinct objectives.
+
+```mermaid
+xychart-beta
+    title "DTLZ8 historical static reference limit"
+    x-axis ["N2000", "N10000"]
+    y-axis "Count" 0 --> 10000
+    bar [2000, 10000]
+    bar [1000, 1000]
+```
+
+First series: requested; second: returned. Historical correction tracked in PR #146. Further source verification is required.
