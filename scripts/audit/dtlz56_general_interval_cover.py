@@ -91,3 +91,41 @@ def endpoint_bounds(radius, caps_squared_bounds, *, pi_terms=16):
         hi = r*r-caps[-1][0]-sum(a*w0**(p-e) for a,e in terms0)-b0*w0**p
         out.append((lo,hi))
     return tuple(out)
+
+
+def original_squared_caps(decision, *, problem, m, k, root_bits=56, pi_terms=16):
+    """Enclose exact original decision-image squared objectives for M>=3."""
+    from .dtlz56_rational_interval import _as_exact_fraction, _pi_rational_bounds
+    from .dtlz56_dtlz6_radial_enclosure import rational_tenth_root_enclosure
+    from .dtlz5_row10_exact_dominance import _trig_bounds
+    if problem not in ("DTLZ5","DTLZ6") or type(m) is not int or m<3 or type(k) is not int or k<1:
+        raise ValueError("Invalid original problem dimensions")
+    if type(pi_terms) is not int or not 4<=pi_terms<=32 or type(root_bits) is not int or not 4<=root_bits<=80:
+        raise ValueError("Invalid enclosure precision")
+    x=tuple(_as_exact_fraction(v,name="decision") for v in decision)
+    if len(x)!=m+k-1 or any(not 0<=v<=1 for v in x):
+        raise ValueError("Invalid original decision")
+    tail=x[m-1:]
+    if problem=="DTLZ5":
+        gl=gh=sum(((v-Fraction(1,2))**2 for v in tail),Fraction(0))
+    else:
+        roots=[rational_tenth_root_enclosure(v,bits=root_bits) for v in tail]
+        gl=sum((a for a,b in roots),Fraction(0))
+        gh=sum((b for a,b in roots),Fraction(0))
+    pi=_pi_rational_bounds(pi_terms)
+    angles=[(x[0]/2,x[0]/2)]
+    for v in x[1:m-1]:
+        a=(1+2*gl*v)/(4*(1+gl))
+        b=(1+2*gh*v)/(4*(1+gh))
+        angles.append((min(a,b),max(a,b)))
+    residual=((1+gl)**2,(1+gh)**2)
+    out=[]
+    for a,b in angles:
+        sl=max(0,_trig_bounds(a,pi,sine=True)[0])
+        sh=min(1,_trig_bounds(b,pi,sine=True)[1])
+        cl=max(0,_trig_bounds(b,pi,sine=False)[0])
+        ch=min(1,_trig_bounds(a,pi,sine=False)[1])
+        out.append((residual[0]*sl**2,residual[1]*sh**2))
+        residual=(residual[0]*cl**2,residual[1]*ch**2)
+    out.append(residual)
+    return (1+gl,1+gh),tuple(reversed(out))
