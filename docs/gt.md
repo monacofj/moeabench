@@ -6282,3 +6282,78 @@ Original dominated-member rejection
 gates remain active. No production,
 accepted ADR, previous regression
 test or frozen baseline changed.
+
+
+#### Validated raw-L1 geometry-aware proved-only alternative for BOTH original problems
+
+The dedicated
+[CI #46183418274](https://github.com/monacofj/moeabench/actions/runs/46183418274)
+**PASSED** the new additive source-bound mathematical
+comparison, independently regenerated the unchanged
+original 448-candidate sources and all source-eligible
+original globally PF-proved decisions, reconstructed
+the same four g0 anchor prefix and 16-point budget,
+and recomputed exact outward rational one-sided
+raw Euclidean upper bounds on **each of the three
+independently proven continuous PF subsets**:
+
+| Problem and reference | g0 continuous curve upper | First full-radial support surface upper | Second full-radial support surface upper | Three-subset union upper |
+| --- | ---: | ---: | ---: | ---: |
+| Original DTLZ5, **dominated selected row 10** | 0.2617993877991494 | 0.6076874658835237 | 0.6076874658835237 | **0.6076874658835237** |
+| DTLZ5 previous proof-gated global maximin | 0.2617993877991494 | 0.6076874658835237 | 0.6076874658835237 | **0.6076874658835237** |
+| **DTLZ5 proof-gated raw-L1 two-surface choice** | 0.26179938779914946 | **0.5236136309410238** | **0.5210057191037912** | **0.5236136309410238** |
+| Original DTLZ6, **dominated selected rows 7,11** | 0.2617993877991494 | 0.9621471362242676 | 0.895105839761027 | **0.9621471362242676** |
+| DTLZ6 previous proof-gated global maximin | 0.2617993877991494 | **0.7690892931746114** | 0.9645018150046093 | **0.9645018150046093** |
+| **DTLZ6 proof-gated raw-L1 two-surface choice** | 0.26179938779914946 | **0.7690892931746114** | **0.8774718649125421** | **0.8774718649125421** |
+
+Unlike the earlier source-normalized
+squared Euclidean minimax experiment,
+this **raw-L1** nearest-grid criterion,
+whose numerical objective is closer to the
+rigorous original-equation interval
+grid-to-reference L1 upper, produced
+**smaller rigorous union uppers for both
+DTLZ5 and DTLZ6** while retaining
+individual original global PF membership
+for all proposed selected decisions.
+
+The twelve individually proved original
+source-candidate indices (after the four
+unchanged g0 anchors) were:
+
+* DTLZ5: `[337,334,282,378,93,397,362,379,82,288,377,349]`.
+* DTLZ6: `[415,274,388,396,379,382,339,61,410,109,443,292]`.
+
+The full independent original-versus-maximin-versus-
+raw-L1 source-bound proof records, selected
+original binary decisions and proof SHA256
+records, the numerical 25+25 grid greedy
+history, and rational continuous surface
+certificates are archived in
+[artifact #15278552756](https://github.com/monacofj/moeabench/actions/runs/46183418274/artifacts/15278552756),
+ZIP SHA256
+`767130b443b9e8a7e74243908e1a239f2928c001e6f07a834e4bec4a2569f879`.
+
+**Critical limitations remain**: the
+numbers are independently verified
+**conservative one-sided upper bounds
+only**; they do not establish the exact
+actual continuous distances, nor do the
+g0 curve and two angular support surfaces
+exhaust the unknown whole original
+Pareto front. Individual membership
+of all 16 points, even with these improved
+subset bounds, is **not** a complete
+GT or proof of IGD/IGD+/HV sensitivity,
+density, unbiasedness or numerical
+performance. ADR0059 environment,
+numerical result and indicator-specific
+acceptance obligations remain
+`unverified`. The raw-L1 candidate
+is a concrete *scientifically motivated
+replacement direction*, not an authorized
+production fix. Both original mandatory
+strict dominated-member rejection gates
+remain red, and no production sampler,
+approved ADR, preexisting regression test
+or frozen baseline was changed.
