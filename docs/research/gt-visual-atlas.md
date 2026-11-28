@@ -216,3 +216,51 @@ xychart-beta
 ```
 
 First series: requested; second: returned. Historical correction tracked in PR #146. Further source verification is required.
+
+
+## Historical indicator sensitivity to GT changes
+
+Recovered from investigation reports, not independently replayed in this atlas. See [PR 152](https://github.com/monacofj/moeabench/pull/152) and [PR 154](https://github.com/monacofj/moeabench/pull/154).
+
+```mermaid
+xychart-beta
+    title "Raw IGD+ sensitivity, M5"
+    x-axis ["DTLZ2", "DTLZ4", "DTLZ7", "DPF2"]
+    y-axis "Raw IGD+" 0 --> 0.6
+    bar [0.210979, 0.519218, 0.128167, 0.045382]
+    bar [0.219204, 0.482486, 0.127164, 0.042228]
+```
+
+First series: GT budget 128; second: expanded reference, as reported in PR 152 investigation summary. Exact expanded budget must be checked against the source. PR 154 separately reported 16 real NSGA-II/SPEA2 fronts and 24 comparisons at two GT resolutions, with numerical IGD/IGD+ changes but no strict ranking reversal in those comparisons.
+
+```mermaid
+xychart-beta
+    title "Median absolute-HV variation, GT 512 versus 1024"
+    x-axis ["Original", "FPS", "FPS+Voronoi"]
+    y-axis "Reported variation" 0 --> 0.016
+    bar [0.01092, 0.00417, 0.00772]
+    bar [0.01497, 0.00872, 0.01221]
+```
+
+First series: DTLZ1; second: DTLZ2. Historical November 19 experiment with fixed NSGA-II populations. Historical HV semantics and experimental artifacts require verification; do not interpret as current API certification.
+
+| DPF5 configuration | Reported delta IGD | Delta IGD+ | Delta relative HV |
+|---|---:|---:|---:|
+| M3 D2 | approximately 0 | approximately 0 | approximately 0 |
+| M5 D2 | +0.02731 | +0.00270 | +0.02663 |
+| M6 D3 | +0.00967 | -0.00020 | +0.00562 |
+| M6 D4 | +0.01539 | +0.00017 | +0.00281 |
+
+Exploratory paired comparison, fixed 16-point objective population, GT 64, seed 101, November 19. Normalization and delta direction require source verification. GT was not certified.
+
+```mermaid
+xychart-beta
+    title "DPF5 historical indicator deltas"
+    x-axis ["M3 D2", "M5 D2", "M6 D3", "M6 D4"]
+    y-axis "Reported delta" -0.005 --> 0.03
+    bar [0, 0.02731, 0.00967, 0.01539]
+    bar [0, 0.00270, -0.00020, 0.00017]
+    bar [0, 0.02663, 0.00562, 0.00281]
+```
+
+Series: IGD, IGD+, relative HV. Approximate zeros shown as zero.
