@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Research-only conservative squared coverage bounds for M4 objective boxes."""
+from fractions import Fraction as F
+from math import isqrt
+from .dtlz56_rational_interval import _pi_rational_bounds
+from .dtlz5_row10_exact_dominance import _trig_bounds
+
+
+def sqrt_bounds(x, bits=48):
+    """Enclose sqrt of a nonnegative rational by dyadic rationals."""
+    x = F(x)
+    if x < 0 or type(bits) is not int or bits < 1:
+        raise ValueError("Invalid square-root enclosure")
+    scale = 1 << bits
+    n = isqrt((x.numerator * scale**2) // x.denominator)
+    lo = F(n, scale)
+    return lo, lo if lo*lo == x else F(n+1, scale)
+
+
+def _mul(a, b):
+    if min(*a, *b) < 0:
+        raise ValueError("Expected nonnegative intervals")
+    return a[0]*b[0], a[1]*b[1]
+
+
+def _trig(lo, hi, sine, pi):
+    # Inputs are exact multiples of pi in [0, 1/2].
+    a = _trig_bounds(lo, pi, sine=sine)
+    b = _trig_bounds(hi, pi, sine=sine)
+    return (max(F(0), a[0] if sine else b[0]),
+            min(F(1), b[1] if sine else a[1]))
+
+
+def branch_box(r, c, side, *, bits=48, pi_terms=16):
+    """Enclose a positive-g branch on a rectangle, including its closure."""
+    rl, rh = map(F, r)
+    cl, ch = map(F, c)
+    if not (1 <= rl <= rh and 0 <= cl <= ch <= 1 and side in (0, 1)):
+        raise ValueError("Invalid branch cell")
+    pi = _pi_rational_bounds(pi_terms)
+    tl, th = 1/(4*rh), 1/(4*rl)
+    st = _trig(tl, th, True, pi)
+    ct = _trig(tl, th, False, pi)
+    q = (sqrt_bounds(max(F(0), rl**2-ch**2), bits)[0],
+         sqrt_bounds(rh**2-cl**2, bits)[1])
+    inner = _mul(q, st)
+    a, b = _mul(inner, ct), _mul(inner, st)
+    return (a, b, _mul(q, ct), (cl, ch)) if side == 0 else (b, a, _mul(q, ct), (cl, ch))
+
+
+def curve_box(a, *, bits=48, pi_terms=16):
+    """Enclose the g=0 curve for angle a*pi, 0<=a<=1/2."""
+    lo, hi = map(F, a)
+    if not 0 <= lo <= hi <= F(1, 2):
+        raise ValueError("Invalid curve cell")
+    pi = _pi_rational_bounds(pi_terms)
+    co = _trig(lo, hi, False, pi)
+    si = _trig(lo, hi, True, pi)
+    half = _mul(co, (F(1, 2), F(1, 2)))
+    return half, half, _mul(co, sqrt_bounds(F(1, 2), bits)), si
+
+
+def distance_squared_bounds(a, b):
+    if len(a) != len(b) or not a:
+        raise ValueError("Incompatible boxes")
+    lower = upper = F(0)
+    for (al, ah), (bl, bh) in zip(a, b):
+        al, ah, bl, bh = map(F, (al, ah, bl, bh))
+        if al > ah or bl > bh:
+            raise ValueError("Reversed interval")
+        lower += max(F(0), al-bh, bl-ah)**2
+        upper += max(abs(al-bh), abs(ah-bl))**2
+    return lower, upper
+
+
+def coverage_upper_squared(cells, selected):
+    """Upper bound for a domain covered by cells, with enclosed GT vectors."""
+    cells, selected = tuple(cells), tuple(selected)
+    if not cells or not selected:
+        raise ValueError("Empty domain or reference set")
+    return max(min(distance_squared_bounds(b, a)[1] for a in selected) for b in cells)
