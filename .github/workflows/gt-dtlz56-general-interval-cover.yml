@@ -1,0 +1,42 @@
+name: DTLZ56 general interval cover research validation
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          from fractions import Fraction as F
+          from random import Random
+          from scripts.audit.dtlz56_general_interval_cover import expanded_constraints, certify_cover
+          rng = Random(175)
+          for m in range(3, 11):
+              for _ in range(100):
+                  caps = [F(rng.randrange(21),10) for _ in range(m)]
+                  q = F(rng.randrange(1,31),10)
+                  beta = F(rng.randrange(1,6),10)
+                  Q = q
+                  feasible = True
+                  for b in reversed(caps[1:-1]):
+                      feasible &= Q*beta <= b
+                      Q = max(Q-b,Q*beta)
+                  feasible &= Q <= caps[0]
+                  expanded = all(q*beta**p-sum(a*beta**e for a,e in terms)<=b
+                                 for p,terms,b in expanded_constraints(caps))
+                  assert feasible == expanded, (m,caps,q,beta)
+          assert certify_cover(3, [(1,3,1,0)])
+          assert not certify_cover(3, [(1,3,0,1)])
+          assert not certify_cover(3, [(1,2,1,0),(2,3,0,1)])
+          assert certify_cover(3, [(1,2,1,0),(2,3,1,0)])
+          assert certify_cover(3, [(1,2,1,0),(F(3,2),3,0,1)])
+          assert not certify_cover(3, [(1,2,1,1),(F(5,2),3,1,1)])
+          assert not certify_cover(3, [(1,3,0,0)])
+          assert not certify_cover(3, [])
+          PY
