@@ -129,3 +129,57 @@ def original_squared_caps(decision, *, problem, m, k, root_bits=56, pi_terms=16)
         residual=(residual[0]*cl**2,residual[1]*ch**2)
     out.append(residual)
     return (1+gl,1+gh),tuple(reversed(out))
+
+
+def audit_radial_prefix(decision, *, problem, m, k, depth=8,
+                        root_bits=56, pi_terms=16):
+    """Bounded adaptive search; never promote prefix coverage to full PF.
+
+    A feasible radius strictly below the source lower radius proves
+    dominance. Positive concave endpoint bounds exclude closed
+    intervals. The unresolved source endpoint remains explicit.
+    """
+    if type(depth) is not int or not 0 <= depth <= 12:
+        raise ValueError("Expected subdivision depth in [0,12]")
+    radii,caps=original_squared_caps(decision,problem=problem,m=m,k=k,
+                                     root_bits=root_bits,pi_terms=pi_terms)
+    rl,rh=radii
+    if rh==1:
+        return {"conclusion":"globally_pf","basis":"exact_unit_radius"}
+    if rl==1:
+        return {"conclusion":"unverified","basis":"source_radius_unresolved"}
+    if caps[-1][0]>=1:
+        return {"conclusion":"dominated","basis":"unit_last_axis"}
+    if caps[-1][1]>=1:
+        return {"conclusion":"unverified","basis":"last_axis_cap_unresolved"}
+    # Search a strict prefix only. Its right endpoint is feasible as
+    # a competitor because it lies strictly below the source radius.
+    end=(1+rl)/2
+    cache={}
+    excluded=[]
+    unresolved=[]
+    def evaluate(r):
+        if r not in cache:
+            cache[r]=endpoint_bounds(r,caps,pi_terms=pi_terms)
+        return cache[r]
+    stack=[(Fraction(1),end,0)]
+    while stack:
+        a,b,d=stack.pop()
+        ea,eb=evaluate(a),evaluate(b)
+        for r,values in ((a,ea),(b,eb)):
+            if all(hi<=0 for lo,hi in values):
+                return {"conclusion":"dominated","basis":"certified_feasible_radius",
+                        "witness_radius":r,"evaluated_radii":len(cache)}
+        index=next((i for i,(va,vb) in enumerate(zip(ea,eb))
+                    if va[0]>0 and vb[0]>0),None)
+        if index is not None:
+            excluded.append((a,b,index,ea[index][0],eb[index][0]))
+        elif d==depth:
+            unresolved.append((a,b))
+        else:
+            mid=(a+b)/2
+            stack.extend(((mid,b,d+1),(a,mid,d+1)))
+    return {"conclusion":"unverified","basis":"strict_prefix_only",
+            "prefix_end":end,"source_radius_bounds":radii,
+            "excluded":excluded,"unresolved":unresolved,
+            "evaluated_radii":len(cache)}
