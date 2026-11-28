@@ -2,6 +2,8 @@ name: DTLZ56 M4 exact PF research validation
 on:
   push:
     branches: [research/175-dtlz5-row10-exact-dominance]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 jobs:
   validate:
