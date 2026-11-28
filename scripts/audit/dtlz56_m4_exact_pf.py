@@ -63,3 +63,35 @@ def replay_m4(positions, record, **kwargs):
         return record == expected and expected["conclusion"] != "unverified"
     except (ValueError, TypeError, ArithmeticError):
         return False
+
+
+def classify_m4_decision(decision, *, problem, k, root_bits=56, pi_terms=16):
+    """Bind the radial enclosure to the original exact decision declaration."""
+    from .dtlz56_dtlz6_radial_enclosure import rational_tenth_root_enclosure
+    if problem not in ("DTLZ5", "DTLZ6") or type(k) is not int or k < 1:
+        raise ValueError("Expected original DTLZ5/6 and positive integer K")
+    if type(root_bits) is not int or not 4 <= root_bits <= 80:
+        raise ValueError("Invalid root_bits")
+    x = tuple(_as_exact_fraction(v, name="decision") for v in decision)
+    if len(x) != 3+k or any(not 0 <= v <= 1 for v in x):
+        raise ValueError("Expected original feasible M4 decision")
+    if problem == "DTLZ5":
+        lo = hi = sum(((v-Fraction(1,2))**2 for v in x[3:]), Fraction(0))
+    else:
+        bounds = [rational_tenth_root_enclosure(v, bits=root_bits) for v in x[3:]]
+        lo = sum((v[0] for v in bounds), Fraction(0))
+        hi = sum((v[1] for v in bounds), Fraction(0))
+    record = classify_m4(x[:3], g_lower=lo, g_upper=hi,
+                         problem=problem, k=k, pi_terms=pi_terms)
+    record["decision"] = [_encode(v) for v in x]
+    record["root_bits"] = root_bits
+    record["radial_provenance"] = "exact_original_decision"
+    return record
+
+
+def replay_m4_decision(decision, record, **kwargs):
+    try:
+        expected = classify_m4_decision(decision, **kwargs)
+        return record == expected and expected["conclusion"] != "unverified"
+    except (ValueError, TypeError, ArithmeticError):
+        return False
