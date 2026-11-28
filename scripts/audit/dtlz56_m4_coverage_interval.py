@@ -109,3 +109,41 @@ def uniform_cells(problem, k, grid, *, bits=48, pi_terms=16):
             if not exclude_branch_cell(r, c, pi_terms=pi_terms):
                 for side in (0, 1):
                     yield branch_box(r, c, side, bits=bits, pi_terms=pi_terms)
+
+
+def decision_box(decision, *, problem, k, pi_terms=16, root_bits=56):
+    """Enclose the original objective image of a certified PF decision."""
+    from .dtlz56_m4_exact_pf import classify_m4_decision
+    from .dtlz56_dtlz6_radial_enclosure import rational_tenth_root_enclosure
+    from .dtlz56_rational_interval import _as_exact_fraction
+    x = tuple(_as_exact_fraction(v, name="decision") for v in decision)
+    cert = classify_m4_decision(x, problem=problem, k=k,
+                                pi_terms=pi_terms, root_bits=root_bits)
+    if cert["conclusion"] != "globally_pf":
+        raise ValueError("Decision not certified globally Pareto-optimal")
+    if problem == "DTLZ5":
+        gl = gh = sum(((v-F(1,2))**2 for v in x[3:]), F(0))
+    else:
+        roots = [rational_tenth_root_enclosure(v, bits=root_bits) for v in x[3:]]
+        gl, gh = (sum((v[i] for v in roots), F(0)) for i in (0,1))
+    pi = _pi_rational_bounds(pi_terms)
+    a = (x[0]/2, x[0]/2)
+    def angular(v):
+        endpoints = [(1+2*g*v)/(4*(1+g)) for g in (gl,gh)]
+        return min(endpoints), max(endpoints)
+    b, c = angular(x[1]), angular(x[2])
+    radial = (1+gl, 1+gh)
+    ca = _mul(radial, _trig(*a, False, pi))
+    cab = _mul(ca, _trig(*b, False, pi))
+    return (_mul(cab, _trig(*c, False, pi)),
+            _mul(cab, _trig(*c, True, pi)),
+            _mul(ca, _trig(*b, True, pi)),
+            _mul(radial, _trig(*a, True, pi)))
+
+
+def certify_uniform_upper(decisions, *, problem, k, grid, bits=48, pi_terms=16):
+    """Conservative squared coverage upper bound; no adequacy threshold."""
+    selected = [decision_box(x, problem=problem, k=k, pi_terms=pi_terms)
+                for x in decisions]
+    return coverage_upper_squared(
+        uniform_cells(problem, k, grid, bits=bits, pi_terms=pi_terms), selected)
