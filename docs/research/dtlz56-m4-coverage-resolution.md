@@ -24,3 +24,35 @@ Prioritizing maximum sampled distance, grids 16 and 12 respectively improve all 
 ## Remaining obligations
 
 Establish coverage bounds over the continuous PF closure, independently review the exact membership proof, validate additional K and N, and derive or certify a construction for higher M. Do not promote this experimental sampler or replace regression baselines on the strength of sampled diagnostics alone.
+
+
+## Reproducible comparative plots
+
+In each plot the horizontal categories are original, 4, 8, 12, 16; the two lines are DTLZ5 and DTLZ6 respectively. Reference grid: 48.
+
+```mermaid
+xychart-beta
+    title "Maximum sampled distance"
+    x-axis ["Original", "4", "8", "12", "16"]
+    y-axis "Distance" 0 --> 0.5
+    line [0.19244488, 0.24813588, 0.21555429, 0.19603428, 0.17563253]
+    line [0.43701696, 0.37267640, 0.36754953, 0.35455638, 0.38985286]
+```
+
+```mermaid
+xychart-beta
+    title "IGD"
+    x-axis ["Original", "4", "8", "12", "16"]
+    y-axis "IGD" 0 --> 0.2
+    line [0.10412625, 0.10131194, 0.09852438, 0.09137981, 0.09130016]
+    line [0.18612201, 0.17650246, 0.17291644, 0.15643541, 0.17369910]
+```
+
+```mermaid
+xychart-beta
+    title "IGD+"
+    x-axis ["Original", "4", "8", "12", "16"]
+    y-axis "IGD+" 0 --> 0.06
+    line [0.03567268, 0.03220718, 0.02876628, 0.02956405, 0.03110538]
+    line [0.05093978, 0.04469633, 0.04795053, 0.05046533, 0.04542491]
+```
