@@ -147,3 +147,45 @@ def certify_uniform_upper(decisions, *, problem, k, grid, bits=48, pi_terms=16):
                 for x in decisions]
     return coverage_upper_squared(
         uniform_cells(problem, k, grid, bits=bits, pi_terms=pi_terms), selected)
+
+
+def certify_adaptive_upper(decisions, *, problem, k, splits, bits=48, pi_terms=16):
+    """Refine the worst certified cell; return squared upper bound and work count."""
+    from heapq import heappush, heappop
+    from itertools import count
+    if problem not in ("DTLZ5", "DTLZ6") or type(k) is not int or k < 1:
+        raise ValueError("Invalid problem")
+    if type(splits) is not int or splits < 0:
+        raise ValueError("Invalid split budget")
+    selected = [decision_box(x, problem=problem, k=k, pi_terms=pi_terms)
+                for x in decisions]
+    if not selected:
+        raise ValueError("Empty reference set")
+    cap = F(k, 4) if problem == "DTLZ5" else F(k)
+    heap, serial = [], count()
+    def add(side, r, c=None, parent=None):
+        if side is None:
+            box = curve_box(r, bits=bits, pi_terms=pi_terms)
+        else:
+            if exclude_branch_cell(r, c, pi_terms=pi_terms):
+                return
+            box = branch_box(r, c, side, bits=bits, pi_terms=pi_terms)
+        upper = min(distance_squared_bounds(box, a)[1] for a in selected)
+        if parent is not None:
+            upper = min(upper, parent)
+        heappush(heap, (-upper, next(serial), side, r, c))
+    add(None, (F(0), F(1,2)))
+    for side in (0, 1):
+        add(side, (F(1), 1+cap), (F(0), F(1)))
+    for _ in range(splits):
+        neg, _, side, r, c = heappop(heap)
+        if side is None or (r[1]-r[0])/cap >= c[1]-c[0]:
+            mid = (r[0]+r[1])/2
+            add(side, (r[0], mid), c, -neg)
+            add(side, (mid, r[1]), c, -neg)
+        else:
+            mid = (c[0]+c[1])/2
+            add(side, r, (c[0], mid), -neg)
+            add(side, r, (mid, c[1]), -neg)
+    return {"upper_squared": -heap[0][0], "retained_cells": len(heap),
+            "splits": splits}
