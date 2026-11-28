@@ -31,6 +31,28 @@ jobs:
           import numpy as np
           from scripts.audit.dtlz56_m4_constructive_sampler import sample_m4
           reports=[]
+          for k,npoints in ((1,32),(5,16),(5,32)):
+              for problem in ("DTLZ5","DTLZ6"):
+                  cap=k/4 if problem=="DTLZ5" else k
+                  ref=[]
+                  for a in np.linspace(0,np.pi/2,49):
+                      ref.append([np.cos(a)/2,np.cos(a)/2,np.cos(a)/np.sqrt(2),np.sin(a)])
+                  for r in np.linspace(1+cap/48,1+cap,48):
+                      t=np.pi/(4*r); beta=np.sin(t)**2
+                      cmax=np.sqrt((1-4*r*r*beta**2)/(1-4*beta**2))
+                      for c in np.linspace(0,cmax,48,endpoint=False):
+                          q=np.sqrt(r*r-c*c)
+                          for v in (t,np.pi/2-t):
+                              ref.append([q*np.sin(t)*np.cos(v),q*np.sin(t)*np.sin(v),q*np.cos(t),c])
+                  ref=np.asarray(ref)
+                  for grid in (8,12,16):
+                      candidate=sample_m4(problem,k,npoints,grid=grid)
+                      d=ref[:,None,:]-np.asarray(candidate["objectives_approximate"])[None,:,:]
+                      nearest=np.linalg.norm(d,axis=2).min(axis=1)
+                      plus=np.linalg.norm(np.maximum(-d,0),axis=2).min(axis=1)
+                      result={"problem":problem,"k":k,"n":npoints,"candidate_grid":grid,"pool_size":candidate["certified_pool_size"],"sampled_max_distance":float(nearest.max()),"sampled_igd":float(nearest.mean()),"sampled_igd_plus":float(plus.mean()),"scientific_certification":"unverified"}
+                      reports.append(result)
+                      print(json.dumps(result),flush=True)
           for problem in ("DTLZ5","DTLZ6"):
               path=Path(f"{problem}-paired.npz")
               with np.load(path,allow_pickle=False) as data:
