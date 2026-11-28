@@ -183,3 +183,55 @@ def audit_radial_prefix(decision, *, problem, m, k, depth=8,
             "prefix_end":end,"source_radius_bounds":radii,
             "excluded":excluded,"unresolved":unresolved,
             "evaluated_radii":len(cache)}
+
+
+def active_constraint_indices(positions):
+    """Symbolically identify constraints equal at the original radius.
+
+    Positive g and x1<1 assumed. Track which expanded residual
+    expressions equal the actual residual. At x_j=1 the beta
+    branch is exact; the subtraction branch is always exact
+    when the previous expression is exact, since the cap is
+    the actual source objective. Minimum-angle constraints
+    are exact at x_j=0. At the final residual every active
+    expression yields equality.
+    """
+    from .dtlz56_rational_interval import _as_exact_fraction
+    x=tuple(_as_exact_fraction(v,name="position") for v in positions)
+    if len(x)<2 or any(not 0<=v<=1 for v in x) or x[0]==1:
+        raise ValueError("Expected M>=3 and nonzero inner residual")
+    active=[True]
+    result=[]
+    offset=0
+    for v in x[1:]:
+        if v==0:
+            result.extend(offset+i for i,a in enumerate(active) if a)
+        offset+=len(active)
+        active=active+[a and v==1 for a in active]
+    result.extend(offset+i for i,a in enumerate(active) if a)
+    return tuple(result)
+
+
+def certify_source_suffix(decision, radius, *, problem, m, k,
+                          root_bits=56, pi_terms=16):
+    """Prove exclusion from rational radius to the open source endpoint.
+
+    A symbolically active constraint has exact zero at the true
+    source radius, even when that radius is irrational. Concavity
+    and a positive lower bound at the earlier radius prove strict
+    violation everywhere between them, excluding the source itself.
+    """
+    from .dtlz56_rational_interval import _as_exact_fraction
+    x=tuple(_as_exact_fraction(v,name="decision") for v in decision)
+    radii,caps=original_squared_caps(x,problem=problem,m=m,k=k,
+                                     root_bits=root_bits,pi_terms=pi_terms)
+    r=Fraction(radius)
+    if not 1<=r<radii[0] or caps[-1][1]>=1 or x[0]==1:
+        return {"conclusion":"unverified"}
+    values=endpoint_bounds(r,caps,pi_terms=pi_terms)
+    for i in active_constraint_indices(x[:m-1]):
+        if values[i][0]>0:
+            return {"conclusion":"suffix_excluded","radius":r,
+                    "source_radius_bounds":radii,"constraint":i,
+                    "left_lower":values[i][0],"source_exact_zero":True}
+    return {"conclusion":"unverified"}
