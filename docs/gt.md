@@ -6150,3 +6150,83 @@ The existing original DTLZ5 and DTLZ6 strict
 dominated-member rejection gates are retained.
 No production sampler, accepted ADR, old
 regression or frozen baseline was modified.
+
+
+#### Observed outcome of geometry-balanced proof-gated two-surface selection
+
+The independent
+[CI #46182997203](https://github.com/monacofj/moeabench/actions/runs/46182997203)
+**PASSED** its additive test, independently
+rebuilt both original 448-source candidate pools
+and rechecked each proposed selected candidate's
+already independently established original
+global-Pareto membership. It replayed the
+exact outward rational continuous-to-selected
+source bounds for the original reference,
+the previous proved-only global maximin
+counterfactual, and the new **geometry-balanced
+25+25-node objective-grid greedy** counterfactual.
+
+| Problem / n16 reference | g0 curve | First full-radial surface | Second full-radial surface | Three-subset union upper |
+| --- | ---: | ---: | ---: | ---: |
+| Original DTLZ5 (dominated row 10) | 0.261799388 | 0.607687466 | 0.607687466 | **0.607687466** |
+| Proof-gated DTLZ5 maximin/low-g alternative | 0.261799388 | 0.607687466 | 0.607687466 | **0.607687466** |
+| **Proof-gated DTLZ5 geometry-balanced** | 0.261799388 | **0.530175881** | **0.556603834** | **0.556603834** |
+| Original DTLZ6 (dominated rows 7,11) | 0.261799388 | 0.962147136 | 0.895105840 | **0.962147136** |
+| Proof-gated DTLZ6 global maximin alternative | 0.261799388 | **0.769089293** | 0.964501815 | **0.964501815** |
+| **Proof-gated DTLZ6 geometry-balanced** | **0.192512332** | 0.964573773 | **0.877471865** | **0.964573773** |
+
+These numbers are mathematically **rigorous
+conservative upper bounds for the three declared
+continuous globally-PF-certified subsets**, not
+measurements of exact covering radii, and the
+union of those subsets is NOT proved equal to the
+entire original PF.
+
+The balanced selected original 448-source indices
+(after four original g0 anchors) were:
+
+* DTLZ5: `[308,377,337,282,274,342,2,334,9,339,13,382]`.
+* DTLZ6: `[253,274,339,382,181,334,396,388,410,0,1,2]`.
+
+**Scientific assessment:** the geometry-aware
+candidate selector generates a strict improvement
+in the **certified upper bound** for both known
+positive-g surfaces of DTLZ5 relative to the
+previous source counterfactual. For DTLZ6,
+balancing the sampled 25+25 objective grid
+redistributes the tradeoff: the second-surface
+upper improves versus maximin (0.964502 to
+0.877472), but the first-surface upper worsens
+(0.769089 to 0.964574); the conservative union
+upper remains slightly larger than maximin
+and larger than the scientifically invalid
+original. This means a **sampled-grid minimax
+heuristic cannot be used as a substitute for
+the rigorous continuous-bound objective**.
+No claim is made about actual continuous
+distance worsening when upper bounds increase.
+
+The complete write-once original/maximin/
+balanced exact source decision hashes, 12
+selected proof-gated source indices per
+problem, 25+25-node numerical selection
+history, 3×3 exact rational source-bound
+certificates and 3-subset union proof records
+are preserved in
+[artifact #15277869233](https://github.com/monacofj/moeabench/actions/runs/46182997203/artifacts/15277869233),
+ZIP SHA256
+`69806baf6d943611bceb1fdd1c682477ff50b6b3ce3273d883a437e42008dc46`.
+
+**Next mathematical selection work:** test
+stronger explicit allocations across both
+positive-g surfaces, or optimize the conservative
+continuous-bound grid-to-source component
+directly under an independent exact proof gate.
+Do not silently accept a 16-point replacement
+without full original PF decomposition and
+indicator/environment acceptance under ADR0059.
+Production, accepted ADRs, original regression
+tests and frozen baselines were unchanged,
+and the original strict dominated-member
+negative gates remain mandatory.
