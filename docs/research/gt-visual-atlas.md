@@ -92,3 +92,53 @@ xychart-beta
 ```
 
 First series: original; second: proof-gated raw-L1 selection. The original sets contain dominated points. The selection criterion is raw L1, whereas the reported covering bounds use raw L2.
+
+
+## DPF5 historical evaluator and sampler diagnostics
+
+Source: [GT specification](../gt.md), sections 7.2, 7.3 and 8.1.
+
+```mermaid
+xychart-beta
+    title "DPF5 M3 D2 effective cardinality"
+    x-axis ["N128", "N512"]
+    y-axis "Count" 0 --> 512
+    bar [128, 512]
+    bar [121, 484]
+    bar [51, 190]
+    bar [51, 169]
+```
+
+Series in order: requested decisions, returned decisions, unique objectives under audited evaluator, unique objectives under published equations.
+
+```mermaid
+xychart-beta
+    title "DPF5 M5 D2 sample-relative dominance"
+    x-axis ["Audited evaluator", "Published equations"]
+    y-axis "Dominated rows" 0 --> 512
+    bar [462, 0]
+```
+
+Same 512 decisions in both evaluations. This isolates the evaluator defect from sampling geometry.
+
+```mermaid
+xychart-beta
+    title "DPF5 observed same-branch maximum nearest distance"
+    x-axis ["M3 D2", "M5 D2", "M6 D3", "M6 D4"]
+    y-axis "Euclidean distance" 0 --> 0.5
+    bar [0.07854, 0.32301, 0.49741, 0.49741]
+    bar [0.03738, 0.01118, 0.09446, 0.18339]
+```
+
+First series: P; second: D. Requested budget 512. Independent finite probes, not certified continuous upper bounds.
+
+```mermaid
+xychart-beta
+    title "DPF5 observed same-branch median nearest distance"
+    x-axis ["M3 D2", "M5 D2", "M6 D3", "M6 D4"]
+    y-axis "Euclidean distance" 0 --> 0.17
+    bar [0.02977, 0.12904, 0.16216, 0.16216]
+    bar [0.01596, 0.00128, 0.02042, 0.04946]
+```
+
+Same series and experimental conditions as the preceding chart.
