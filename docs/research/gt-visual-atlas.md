@@ -142,3 +142,39 @@ xychart-beta
 ```
 
 Same series and experimental conditions as the preceding chart.
+
+
+## DPF3 ordered thresholds and angular-grid coverage
+
+Source: [GT specification](../gt.md), sections 4 and 5.
+
+```mermaid
+xychart-beta
+    title "DPF3 maximum observed coordinate discrepancy"
+    x-axis ["M3 D2", "M5 D2", "M6 D3", "M7 D4"]
+    y-axis "Absolute difference" 0 --> 0.4
+    bar [0, 0.3844009575, 0.3844009575, 0.3844009575]
+```
+
+Identical zero-gap decisions evaluated with the historical implementation and independent published equations. Finite-sample maxima, not universal error bounds.
+
+```mermaid
+xychart-beta
+    title "DPF3 angular-grid cardinality"
+    x-axis ["D3 q5", "D3 q9", "D4 q4", "D4 q7"]
+    y-axis "Count" 0 --> 350
+    bar [25, 81, 64, 343]
+    bar [23, 75, 45, 266]
+```
+
+First series: decision rows; second: distinct float64 objective vectors. Here q denotes values per angle. M=5 for D=3 and M=6 for D=4.
+
+```mermaid
+xychart-beta
+    title "DPF3 continuous angular-grid covering bounds"
+    x-axis ["D3 q5", "D3 q9", "D4 q4", "D4 q7"]
+    y-axis "Upper bound (rounded)" 0 --> 0.5
+    bar [0.277680, 0.138840, 0.453450, 0.226725]
+```
+
+The mathematical bound applies to the continuous published PF under the ordered-threshold assumptions; the displayed values are rounded as in the source table. Numerical uniqueness is not mathematical uniqueness.
