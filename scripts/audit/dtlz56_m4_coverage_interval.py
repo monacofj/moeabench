@@ -79,3 +79,33 @@ def coverage_upper_squared(cells, selected):
     if not cells or not selected:
         raise ValueError("Empty domain or reference set")
     return max(min(distance_squared_bounds(b, a)[1] for a in selected) for b in cells)
+
+
+def exclude_branch_cell(r, c, *, pi_terms=16):
+    """Strict interval exclusion; retain ambiguous cells, including r=1."""
+    rl, rh = map(F, r)
+    cl, ch = map(F, c)
+    if not (1 <= rl <= rh and 0 <= cl <= ch <= 1):
+        raise ValueError("Invalid branch cell")
+    pi = _pi_rational_bounds(pi_terms)
+    sl, sh = _trig(1/(4*rh), 1/(4*rl), True, pi)
+    # Domain requires c^2 + 4 sin(t)^4 (r^2-c^2) <= 1.
+    # Both terms are nonnegative, so independent lower bounds are safe.
+    return cl**2 + 4*sl**4*max(F(0), rl**2-ch**2) > 1
+
+
+def uniform_cells(problem, k, grid, *, bits=48, pi_terms=16):
+    """Cover the entire PF closure, conservatively retaining ambiguous cells."""
+    if problem not in ("DTLZ5", "DTLZ6") or type(k) is not int or k < 1:
+        raise ValueError("Invalid problem")
+    if type(grid) is not int or grid < 1:
+        raise ValueError("Invalid grid")
+    cap = F(k, 4) if problem == "DTLZ5" else F(k)
+    for i in range(grid):
+        yield curve_box((F(i, 2*grid), F(i+1, 2*grid)), bits=bits, pi_terms=pi_terms)
+        r = (1+cap*i/grid, 1+cap*(i+1)/grid)
+        for j in range(grid):
+            c = (F(j, grid), F(j+1, grid))
+            if not exclude_branch_cell(r, c, pi_terms=pi_terms):
+                for side in (0, 1):
+                    yield branch_box(r, c, side, bits=bits, pi_terms=pi_terms)
