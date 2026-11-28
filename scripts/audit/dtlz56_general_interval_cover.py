@@ -235,3 +235,41 @@ def certify_source_suffix(decision, radius, *, problem, m, k,
                     "source_radius_bounds":radii,"constraint":i,
                     "left_lower":values[i][0],"source_exact_zero":True}
     return {"conclusion":"unverified"}
+
+
+def classify_general(decision, *, problem, m, k, depth=8,
+                     root_bits=56, pi_terms=16):
+    """Integrate strict prefix and symbolic suffix; abstain on any gap."""
+    from .dtlz56_rational_interval import _as_exact_fraction
+    x=tuple(_as_exact_fraction(v,name="decision") for v in decision)
+    kwargs=dict(problem=problem,m=m,k=k,root_bits=root_bits,pi_terms=pi_terms)
+    radii,caps=original_squared_caps(x,**kwargs)
+    if radii[1]==1:
+        return {"conclusion":"globally_pf","basis":"exact_unit_radius"}
+    if radii[0]>1 and (x[0]==1 or caps[-1][0]>=1):
+        return {"conclusion":"dominated","basis":"unit_last_axis"}
+    if radii[0]>1 and all(0<v<1 for v in x[1:m-1]):
+        return {"conclusion":"dominated","basis":"open_inner_angles"}
+    if m==4:
+        from .dtlz56_m4_exact_pf import classify_m4_decision
+        return classify_m4_decision(x,problem=problem,k=k,
+                                    root_bits=root_bits,pi_terms=pi_terms)
+    prefix=audit_radial_prefix(x,depth=depth,**kwargs)
+    if prefix["conclusion"]!="unverified" or prefix["basis"]!="strict_prefix_only":
+        return prefix
+    suffix=certify_source_suffix(x,prefix["prefix_end"],**kwargs)
+    segments=[(a*a,b*b,lo,hi) for a,b,i,lo,hi in prefix["excluded"]]
+    if (suffix["conclusion"]=="suffix_excluded"
+            and certify_cover(prefix["prefix_end"]**2,segments)):
+        return {"conclusion":"globally_pf","basis":"complete_radial_cover",
+                "prefix":prefix,"suffix":suffix}
+    return {"conclusion":"unverified","basis":"incomplete_radial_cover",
+            "prefix":prefix,"suffix":suffix}
+
+
+def replay_general(decision, record, **kwargs):
+    try:
+        expected=classify_general(decision,**kwargs)
+        return record==expected and expected["conclusion"]!="unverified"
+    except (ValueError,TypeError,ArithmeticError):
+        return False
