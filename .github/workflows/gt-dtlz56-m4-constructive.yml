@@ -1,0 +1,45 @@
+name: DTLZ56 constructive M4 sampler validation
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/gt-dtlz56-m4-constructive.yml"
+      - "scripts/audit/dtlz56_m4_constructive_sampler.py"
+      - "scripts/audit/dtlz56_m4_exact_pf.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from scripts.audit.dtlz56_m4_constructive_sampler import sample_m4
+          from scripts.audit.dtlz56_m4_exact_pf import replay_m4_decision
+          reports=[]
+          for problem in ("DTLZ5","DTLZ6"):
+              for k in (1,5):
+                  start=time.monotonic()
+                  a=sample_m4(problem,k,16,grid=4)
+                  b=sample_m4(problem,k,16,grid=4)
+                  assert a==b
+                  xs=a["decisions"]
+                  assert len(xs)==len(set(xs))==16
+                  assert all(replay_m4_decision(x,c,problem=problem,k=k) for x,c in zip(xs,a["certificates"]))
+                  zero=.5 if problem=="DTLZ5" else 0.
+                  assert {x[2] for x in xs if any(v!=zero for v in x[3:])}=={0.,1.}
+                  reports.append({"problem":problem,"K":k,"seconds_two_runs":time.monotonic()-start,"result":a})
+                  print(problem,k,a["certified_pool_size"],flush=True)
+          Path("constructive-validation.json").write_text(json.dumps(reports,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: constructive-validation
+          path: constructive-validation.json
