@@ -6097,3 +6097,56 @@ replacement. Both original DTLZ5/DTLZ6
 scientific negative membership gates must remain
 red. No existing regression, accepted ADR,
 production sampler or baseline changed.
+
+
+### Research experiment: proof-gated geometry-balanced selection across both continuous radial PF surfaces (2026-11-28)
+
+The preceding independently replayed comparison
+established that global 448-source normalized maximin
+can improve **finite-source** coverage yet worsen
+one of the conservative **continuous-subset** rigorous
+upper bounds. A new **research-only** selector
+[`dtlz56_geometry_balanced_proof_gated_selection.py`](../scripts/audit/dtlz56_geometry_balanced_proof_gated_selection.py)
+tests an alternative objective explicitly aware of
+the two *different* rigorously certified full-radial
+positive-`g` support surfaces. It retains the
+four original exact `g=0` anchors, the same
+16-point reference budget, the same 448 unchanged
+source pool and the same previously replayed
+per-decision exact Pareto-membership gate.
+
+It uses 25 already globally-PF-certified rational
+grid nodes on each support surface. Normalizing
+objective-space distances by spans in the same
+original source pool, a deterministic greedy
+candidate selection chooses twelve eligible source
+decisions by minimizing the maximum nearest-grid
+squared distance across **both** surfaces at each
+step. All potential selected candidate indices must
+have independently proved global original-PF
+membership *before* this observational numerical
+objective-space heuristic is permitted to select
+them. Once selected, the script independently
+recomputes and preserves source-bound **exact
+outward rational continuous one-sided raw L2
+upper bounds** for the complete g0 curve and both
+radial surfaces, comparing original GT, prior
+proved-only maximin and new geometry-balanced
+proved-only choice **side by side**. A bounded
+standalone CI and additive research test preserve
+the selection indices, distances and proofs.
+The exact CI comparison results must not be
+asserted until the workflow succeeds.
+
+This is a **hypothesis test, not an assumed
+improvement**: lower sampled-grid distance
+need not lower the rigorous continuous upper,
+the two surfaces are not proven to exhaust the
+original global PF, and exact per-point membership
+does not establish indicator suitability,
+cross-platform numerical reproducibility or
+release scientific acceptance under ADR0059.
+The existing original DTLZ5 and DTLZ6 strict
+dominated-member rejection gates are retained.
+No production sampler, accepted ADR, old
+regression or frozen baseline was modified.
