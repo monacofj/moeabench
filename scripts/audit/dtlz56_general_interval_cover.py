@@ -60,3 +60,34 @@ def certify_cover(source_u, segments):
         if frontier == end:
             return True
     return False
+
+
+def endpoint_bounds(radius, caps_squared_bounds, *, pi_terms=16):
+    """Outward bounds of all concave violations at u=radius**2.
+
+    Squared objective cap intervals must enclose the original exact
+    objective image. Their provenance is not established here.
+    Constraint ordering matches expanded_constraints.
+    """
+    from .dtlz56_rational_interval import _pi_rational_bounds
+    from .dtlz5_row10_exact_dominance import _trig_bounds
+    r = Fraction(radius)
+    caps = tuple(tuple(map(Fraction, v)) for v in caps_squared_bounds)
+    if r < 1 or len(caps) < 3 or any(not 0 <= a <= b for a,b in caps):
+        raise ValueError("Invalid radius or squared cap intervals")
+    if type(pi_terms) is not int or not 4 <= pi_terms <= 32:
+        raise ValueError("Invalid pi_terms")
+    s0,s1 = _trig_bounds(1/(4*r), _pi_rational_bounds(pi_terms), sine=True)
+    if not 0 < s0 <= s1 <= 1:
+        raise ArithmeticError("Invalid sine enclosure")
+    w0,w1 = 1/s1**2, 1/s0**2
+    lower = expanded_constraints([a for a,b in caps])
+    upper = expanded_constraints([b for a,b in caps])
+    out = []
+    for (p,terms0,b0),(p1,terms1,b1) in zip(lower,upper):
+        if p != p1 or tuple(e for a,e in terms0) != tuple(e for a,e in terms1):
+            raise ArithmeticError("Constraint structure mismatch")
+        lo = r*r-caps[-1][1]-sum(a*w1**(p-e) for a,e in terms1)-b1*w1**p
+        hi = r*r-caps[-1][0]-sum(a*w0**(p-e) for a,e in terms0)-b0*w0**p
+        out.append((lo,hi))
+    return tuple(out)
