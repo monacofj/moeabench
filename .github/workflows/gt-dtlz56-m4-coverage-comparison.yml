@@ -1,0 +1,75 @@
+name: DTLZ56 constructive versus original M4 coverage diagnostic
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/gt-dtlz56-m4-coverage-comparison.yml"
+      - "scripts/audit/dtlz56_m4_constructive_sampler.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - run: |
+          for p in DTLZ5 DTLZ6; do
+            python -m scripts.audit.dtlz56_final_selected_small_gt --problem "$p" --m 4 --k 1 --points 16 --bundle "$p-paired.npz" --report "$p-original.json"
+          done
+      - run: |
+          python - <<'PY'
+          import json, math, os, hashlib
+          from pathlib import Path
+          import numpy as np
+          from scripts.audit.dtlz56_m4_constructive_sampler import sample_m4
+          reports=[]
+          for problem in ("DTLZ5","DTLZ6"):
+              path=Path(f"{problem}-paired.npz")
+              with np.load(path,allow_pickle=False) as data:
+                  x=data["decisions"].copy()
+              g=(x[:,3:]-.5)**2 if problem=="DTLZ5" else x[:,3:]**.1
+              g=g.sum(axis=1)
+              r=1+g
+              a=np.pi*x[:,0]/2
+              b,c=(np.pi*(1+2*g*x[:,j])/(4*r) for j in (1,2))
+              original=np.column_stack((r*np.cos(a)*np.cos(b)*np.cos(c),r*np.cos(a)*np.cos(b)*np.sin(c),r*np.cos(a)*np.sin(b),r*np.sin(a)))
+              candidate=sample_m4(problem,1,16,grid=4)
+              cap=.25 if problem=="DTLZ5" else 1.
+              def reference(n):
+                  points=[]
+                  for a in np.linspace(0,np.pi/2,n+1):
+                      points.append([np.cos(a)/2,np.cos(a)/2,np.cos(a)/np.sqrt(2),np.sin(a)])
+                  for r in np.linspace(1+cap/n,1+cap,n):
+                      t=np.pi/(4*r)
+                      beta=np.sin(t)**2
+                      cmax=np.sqrt((1-4*r*r*beta**2)/(1-4*beta**2))
+                      for c in np.linspace(0,cmax,n,endpoint=False):
+                          q=np.sqrt(r*r-c*c)
+                          for v in (t,np.pi/2-t):
+                              points.append([q*np.sin(t)*np.cos(v),q*np.sin(t)*np.sin(v),q*np.cos(t),c])
+                  return np.asarray(points)
+              def metrics(ref, f):
+                  d=ref[:,None,:]-f[None,:,:]
+                  nearest=np.linalg.norm(d,axis=2).min(axis=1)
+                  plus=np.linalg.norm(np.maximum(-d,0),axis=2).min(axis=1)
+                  return {"sampled_max_distance":float(nearest.max()),"sampled_igd":float(nearest.mean()),"sampled_igd_plus":float(plus.mean())}
+              result={"problem":problem,"source_sha":os.environ["GITHUB_SHA"],"bundle_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"diagnostics":[],"scientific_certification":"unverified"}
+              for n in (24,48):
+                  ref=reference(n)
+                  result["diagnostics"].append({"grid":n,"original":metrics(ref,original),"constructive":metrics(ref,np.asarray(candidate["objectives_approximate"]))})
+              reports.append(result)
+              print(json.dumps(result),flush=True)
+          Path("coverage-diagnostic.json").write_text(json.dumps(reports,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m4-coverage-diagnostic
+          path: coverage-diagnostic.json
