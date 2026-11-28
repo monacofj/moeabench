@@ -41,7 +41,7 @@ jobs:
               a=np.pi*x[:,0]/2
               b,c=(np.pi*(1+2*g*x[:,j])/(4*r) for j in (1,2))
               original=np.column_stack((r*np.cos(a)*np.cos(b)*np.cos(c),r*np.cos(a)*np.cos(b)*np.sin(c),r*np.cos(a)*np.sin(b),r*np.sin(a)))
-              candidate=sample_m4(problem,1,16,grid=4)
+              candidates={g:sample_m4(problem,1,16,grid=g) for g in (4,8,12,16)}
               cap=.25 if problem=="DTLZ5" else 1.
               def reference(n):
                   points=[]
@@ -64,7 +64,7 @@ jobs:
               result={"problem":problem,"source_sha":os.environ["GITHUB_SHA"],"bundle_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"diagnostics":[],"scientific_certification":"unverified"}
               for n in (24,48):
                   ref=reference(n)
-                  result["diagnostics"].append({"grid":n,"original":metrics(ref,original),"constructive":metrics(ref,np.asarray(candidate["objectives_approximate"]))})
+                  result["diagnostics"].append({"grid":n,"original":metrics(ref,original),"constructive":{str(g):{"pool_size":candidate["certified_pool_size"],**metrics(ref,np.asarray(candidate["objectives_approximate"]))} for g,candidate in candidates.items()}})
               reports.append(result)
               print(json.dumps(result),flush=True)
           Path("coverage-diagnostic.json").write_text(json.dumps(reports,indent=2))
