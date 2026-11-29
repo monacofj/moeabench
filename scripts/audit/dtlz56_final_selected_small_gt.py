@@ -165,6 +165,19 @@ def analyze_final_selected(decisions, objectives, *, problem, m, k,
     proven_dominated_rows = sorted(set(proven_dominated_rows) | {
         entry["row"] for entry in strict_off_ray
     })
+    # Independent exact-real decision-image scalar search. Never infer
+    # membership from exhaustion, and never weaken the existing gate.
+    adaptive_scalar = None
+    if problem in ("DTLZ5", "DTLZ6") and m == 4 and k == 1:
+        from .dtlz56_scalar_adaptive import search_original
+        adaptive_scalar = [
+            {"row": i, **search_original(row, problem=problem)}
+            for i, row in enumerate(x)
+        ]
+        proven_dominated_rows = sorted(set(proven_dominated_rows) | {
+            entry["row"] for entry in adaptive_scalar
+            if entry["status"] == "strict_dominator_radius"
+        })
     experimental_reference_gate = (
         "blocked_proven_dominated_decision"
         if proven_dominated_rows else "unverified_no_known_dominator"
@@ -214,6 +227,7 @@ def analyze_final_selected(decisions, objectives, *, problem, m, k,
         ),
         "proven_dominated_decision_row_indices":proven_dominated_rows,
         "exact_off_ray_dominance_witnesses":strict_off_ray,
+        "adaptive_scalar_decision_image_ledger":adaptive_scalar,
         "experimental_reference_gate":experimental_reference_gate,
         "dtlz6_irrational_g_support_ledger":irrational,
         "dtlz6_certified_pf_proximity":proximity,
