@@ -22,12 +22,14 @@ jobs:
           from pathlib import Path
           from fractions import Fraction
           from scripts.audit.dtlz56_m4_constructive_sampler import sample_m4
-          from scripts.audit.dtlz56_m4_coverage_interval import certify_packing_lower,certify_adaptive_upper,sqrt_bounds,decision_box,distance_squared_bounds
+          from scripts.audit.dtlz56_m4_coverage_interval import certify_multistart_packing,certify_packing_lower,certify_adaptive_upper,sqrt_bounds,decision_box,distance_squared_bounds
           reports=[]
           for problem,res in (("DTLZ5",16),("DTLZ6",12)):
               xs=sample_m4(problem,1,16,grid=res)["decisions"]
               ws=list(sample_m4(problem,1,64,grid=8)["decisions"])+list(sample_m4(problem,1,128,grid=12)["decisions"])
-              p=certify_packing_lower(ws,problem=problem,k=1,n=16)
+              baseline=certify_packing_lower(ws,problem=problem,k=1,n=16)
+              p=certify_multistart_packing(ws,problem=problem,k=1,n=16)
+              assert p["optimal_lower_squared"]>=baseline["optimal_lower_squared"]
               ids=p["witness_indices"]
               assert len(set(ids))==17
               boxes=[decision_box(ws[i],problem=problem,k=1) for i in ids]
@@ -37,7 +39,7 @@ jobs:
               u=certify_adaptive_upper(xs,problem=problem,k=1,splits=512)["upper_squared"]
               assert 0<b<=u
               ratio=sqrt_bounds(u/b)[1]
-              report=dict(problem=problem,optimal_lower=float(sqrt_bounds(b)[0]),candidate_upper=float(sqrt_bounds(u)[1]),ratio_upper=float(ratio),ratio_upper_dyadic=str(ratio),packing_squared_numerator_hex=hex(b.numerator),packing_squared_denominator_hex=hex(b.denominator),coverage_squared_numerator_hex=hex(u.numerator),coverage_squared_denominator_hex=hex(u.denominator),witness_indices=ids,witness_decisions=[[str(x) for x in ws[i]] for i in ids])
+              report=dict(problem=problem,start=p["start"],starts_evaluated=p["starts_evaluated"],baseline_lower=float(sqrt_bounds(baseline["optimal_lower_squared"])[0]),optimal_lower=float(sqrt_bounds(b)[0]),candidate_upper=float(sqrt_bounds(u)[1]),ratio_upper=float(ratio),ratio_upper_dyadic=str(ratio),packing_squared_numerator_hex=hex(b.numerator),packing_squared_denominator_hex=hex(b.denominator),coverage_squared_numerator_hex=hex(u.numerator),coverage_squared_denominator_hex=hex(u.denominator),witness_indices=ids,witness_decisions=[[str(x) for x in ws[i]] for i in ids])
               reports.append(report)
               print({k:v for k,v in report.items() if not k.endswith("_hex") and k!="witness_decisions"},flush=True)
           Path("covering-optimality.json").write_text(json.dumps(reports,indent=2))
