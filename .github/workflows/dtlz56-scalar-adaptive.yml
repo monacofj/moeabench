@@ -1,0 +1,17 @@
+name: DTLZ56 adaptive scalar search
+on:
+  pull_request:
+    paths:
+      - 'scripts/audit/dtlz56_scalar_adaptive.py'
+      - 'scripts/audit/test_dtlz56_scalar_adaptive.py'
+      - '.github/workflows/dtlz56-scalar-adaptive.yml'
+  workflow_dispatch:
+jobs:
+  adaptive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest scripts.audit.test_dtlz56_scalar_adaptive -v
