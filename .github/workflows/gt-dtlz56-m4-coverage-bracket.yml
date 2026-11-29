@@ -10,7 +10,7 @@ permissions:
 jobs:
   bracket:
     runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,9 +25,9 @@ jobs:
           reports=[]
           for problem,res in (("DTLZ5",16),("DTLZ6",12)):
               xs=sample_m4(problem,1,16,grid=res)["decisions"]
-              ws=sample_m4(problem,1,64,grid=8)["decisions"]
+              ws=sample_m4(problem,1,64,grid=8)["decisions"] + sample_m4(problem,1,128,grid=12)["decisions"]
               lower=certify_witness_lower(xs,ws,problem=problem,k=1)
-              upper=certify_adaptive_upper(xs,problem=problem,k=1,splits=128)
+              upper=certify_adaptive_upper(xs,problem=problem,k=1,splits=512)
               l,u=lower["lower_squared"],upper["upper_squared"]
               assert 0<l<=u
               lo,hi=sqrt_bounds(l)[0],sqrt_bounds(u)[1]
