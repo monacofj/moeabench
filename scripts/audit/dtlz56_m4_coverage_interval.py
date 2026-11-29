@@ -189,3 +189,26 @@ def certify_adaptive_upper(decisions, *, problem, k, splits, bits=48, pi_terms=1
             add(side, r, (mid, c[1]), -neg)
     return {"upper_squared": -heap[0][0], "retained_cells": len(heap),
             "splits": splits}
+
+
+def certify_witness_lower(decisions, witnesses, *, problem, k, pi_terms=16):
+    """Lower bound on squared continuous covering radius from certified PF witnesses.
+
+    Every witness is independently classified by decision_box. For each witness,
+    the minimum of pairwise interval distance lower bounds is a lower bound
+    on its distance to the finite reference; the maximum remains conservative.
+    """
+    selected = [decision_box(x, problem=problem, k=k, pi_terms=pi_terms)
+                for x in decisions]
+    if not selected:
+        raise ValueError("Empty reference set")
+    best = None
+    for index, x in enumerate(witnesses):
+        box = decision_box(x, problem=problem, k=k, pi_terms=pi_terms)
+        lower = min(distance_squared_bounds(box, a)[0] for a in selected)
+        if best is None or lower > best["lower_squared"]:
+            best = {"lower_squared": lower, "witness_index": index,
+                    "witness_decision": tuple(x)}
+    if best is None:
+        raise ValueError("Empty witness set")
+    return best
