@@ -240,3 +240,39 @@ def certify_packing_lower(witnesses, *, problem, k, n, pi_terms=16):
         remaining.remove(j)
     return {"optimal_lower_squared": separation / 4,
             "separation_squared": separation, "witness_indices": chosen}
+
+
+def certify_multistart_packing(witnesses, *, problem, k, n, pi_terms=16):
+    """Maximize the certified greedy packing bound over every initial witness."""
+    boxes = [decision_box(x, problem=problem, k=k, pi_terms=pi_terms)
+             for x in witnesses]
+    m = len(boxes)
+    if n < 1 or m < n + 1:
+        raise ValueError("Need positive n and at least n+1 witnesses")
+    distances = [[0] * m for _ in range(m)]
+    for i in range(m):
+        for j in range(i):
+            distances[i][j] = distances[j][i] = distance_squared_bounds(boxes[i], boxes[j])[0]
+    best = None
+    for start in range(m):
+        chosen = [start]
+        remaining = set(range(m)) - {start}
+        nearest = distances[start].copy()
+        separation = None
+        while len(chosen) < n + 1:
+            j = max(remaining, key=lambda i: (nearest[i], -i))
+            d = nearest[j]
+            if d <= 0:
+                break
+            separation = d if separation is None else min(separation, d)
+            chosen.append(j)
+            remaining.remove(j)
+            for i in remaining:
+                nearest[i] = min(nearest[i], distances[j][i])
+        if len(chosen) == n + 1 and (best is None or separation > best["separation_squared"]):
+            best = {"optimal_lower_squared": separation / 4,
+                    "separation_squared": separation, "witness_indices": chosen,
+                    "start": start, "starts_evaluated": m}
+    if best is None:
+        raise ValueError("Insufficient provably distinct witnesses")
+    return best
