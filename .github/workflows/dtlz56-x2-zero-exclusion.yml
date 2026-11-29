@@ -1,0 +1,19 @@
+name: DTLZ56 x2 zero global exclusion theorem (research)
+on:
+  pull_request:
+    paths:
+      - 'scripts/audit/dtlz56_x2_zero_gzero_exclusion.py'
+      - 'scripts/audit/test_dtlz56_x2_zero_gzero_exclusion.py'
+      - 'docs/research/dtlz56_x2_zero_global_exclusion.md'
+      - '.github/workflows/dtlz56-x2-zero-exclusion.yml'
+  workflow_dispatch:
+jobs:
+  exact-research-proof-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Replay independent exact-premise positive and negative tests
+        run: python -m unittest scripts.audit.test_dtlz56_x2_zero_gzero_exclusion -v
