@@ -22,13 +22,15 @@ jobs:
           from pathlib import Path
           from fractions import Fraction
           from scripts.audit.dtlz56_m4_constructive_sampler import sample_m4
-          from scripts.audit.dtlz56_m4_coverage_interval import certify_multistart_packing,certify_packing_lower,certify_adaptive_upper,sqrt_bounds,decision_box,distance_squared_bounds
+          from scripts.audit.dtlz56_m4_coverage_interval import certify_shortlist_packing,certify_packing_lower,certify_adaptive_upper,sqrt_bounds,decision_box,distance_squared_bounds
           reports=[]
           for problem,res in (("DTLZ5",16),("DTLZ6",12)):
               xs=sample_m4(problem,1,16,grid=res)["decisions"]
               ws=list(sample_m4(problem,1,64,grid=8)["decisions"])+list(sample_m4(problem,1,128,grid=12)["decisions"])
               baseline=certify_packing_lower(ws,problem=problem,k=1,n=16)
-              p=certify_multistart_packing(ws,problem=problem,k=1,n=16)
+              print(problem, "starting shortlist", flush=True)
+              p=certify_shortlist_packing(ws,problem=problem,k=1,n=16)
+              print(problem, "shortlist certified", p["shortlist_replayed"], flush=True)
               assert p["optimal_lower_squared"]>=baseline["optimal_lower_squared"]
               ids=p["witness_indices"]
               assert len(set(ids))==17
@@ -36,6 +38,7 @@ jobs:
               sep=min(distance_squared_bounds(a,b)[0] for i,a in enumerate(boxes) for b in boxes[i+1:])
               assert sep==p["separation_squared"] and sep>0
               b=p["optimal_lower_squared"]
+              print(problem, "starting coverage", flush=True)
               u=certify_adaptive_upper(xs,problem=problem,k=1,splits=512)["upper_squared"]
               assert 0<b<=u
               ratio=sqrt_bounds(u/b)[1]
