@@ -276,3 +276,46 @@ def certify_multistart_packing(witnesses, *, problem, k, n, pi_terms=16):
     if best is None:
         raise ValueError("Insufficient provably distinct witnesses")
     return best
+
+
+def certify_shortlist_packing(witnesses, *, problem, k, n, shortlist=8, pi_terms=16):
+    """Heuristic multistart search; only exact replay contributes to certificate."""
+    if n < 1 or len(witnesses) < n+1 or shortlist < 1:
+        raise ValueError("Invalid packing budget")
+    boxes = [decision_box(x, problem=problem, k=k, pi_terms=pi_terms)
+             for x in witnesses]
+    m = len(boxes)
+    points = [tuple(float((lo+hi)/2) for lo,hi in b) for b in boxes]
+    distances = [[sum((a-b)**2 for a,b in zip(p,q)) for q in points]
+                 for p in points]
+    candidates = []
+    for start in range(m):
+        chosen = [start]
+        remaining = set(range(m)) - {start}
+        nearest = distances[start].copy()
+        score = float("inf")
+        while len(chosen) < n+1:
+            j = max(remaining, key=lambda i: (nearest[i], -i))
+            score = min(score, nearest[j])
+            chosen.append(j)
+            remaining.remove(j)
+            for i in remaining:
+                nearest[i] = min(nearest[i], distances[j][i])
+        candidates.append((score, start, tuple(chosen)))
+    baseline = certify_packing_lower(witnesses, problem=problem,k=k,n=n,pi_terms=pi_terms)
+    best = dict(baseline, start=0, starts_evaluated=m, shortlist=shortlist)
+    seen = set()
+    for _, start, ids in sorted(candidates, key=lambda c: (-c[0], c[1])):
+        key = tuple(sorted(ids))
+        if key in seen:
+            continue
+        seen.add(key)
+        sep = min(distance_squared_bounds(boxes[i],boxes[j])[0]
+                  for pos,i in enumerate(ids) for j in ids[pos+1:])
+        if sep > best["separation_squared"]:
+            best.update(optimal_lower_squared=sep/4,separation_squared=sep,
+                        witness_indices=list(ids),start=start)
+        if len(seen) >= shortlist:
+            break
+    best["shortlist_replayed"] = len(seen)
+    return best
