@@ -1,0 +1,17 @@
+name: DTLZ56 global scalar dominance interval
+on:
+  pull_request:
+    paths:
+      - 'scripts/audit/dtlz56_global_scalar_interval.py'
+      - 'scripts/audit/test_dtlz56_global_scalar_interval.py'
+      - '.github/workflows/dtlz56-global-scalar-interval.yml'
+  workflow_dispatch:
+jobs:
+  scalar-oracle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest scripts.audit.test_dtlz56_global_scalar_interval -v
