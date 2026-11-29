@@ -25,3 +25,28 @@ xychart-beta
 ```
 
 First series lower, second upper. Exact squared rational bounds and witness provenance are in coverage-bracket.json from the CI artifact. The bounds are conditional on the mathematical enclosure and PF theorems, pending independent review. No adequacy threshold or general-M coverage certification is claimed.
+
+
+## Refinement to 512 splits
+
+[CI run 46206286469](https://github.com/monacofj/moeabench/actions/runs/46206286469), job 141169618160, commit 61e1b46f119e2291fccb34ece428f22dec9e59df, succeeded. The reference sets are unchanged; 192 witness candidates include the previous 64. The maximizing witnesses and lower dyadics are unchanged.
+
+| Problem | Lower | Refined upper | Exact upper dyadic | Width reduction |
+|---|---:|---:|---|---:|
+| DTLZ5 | .17187838911594966 | .195888723920163 | 13784443500827/70368744177664 | 78.2% |
+| DTLZ6 | .3256866465725281 | .37368059193092407 | 105181735910981/281474976710656 | 44.1% |
+
+```mermaid
+xychart-beta
+    title "Certified bracket width versus subdivision budget"
+    x-axis ["128", "512"]
+    y-axis "Raw L2 width" 0 --> 0.12
+    line [0.1100091936, 0.0240103348]
+    line [0.0857918844, 0.0479939454]
+```
+
+First line DTLZ5, second DTLZ6.
+
+## Proposed adequacy decision rule (research, not API contract)
+
+For a specified covering tolerance epsilon > 0 in a declared metric and scaling, accept a reference only if all members are certified PF and U <= epsilon. If L > epsilon, inadequacy is proved. Otherwise adequacy has not been demonstrated and the reference is not accepted under this rule. Refinement can reduce uncertainty but cannot repair an inadequate reference. A fixed raw tolerance across problems with different objective ranges is not justified by these experiments. A relative tolerance requires an independently defined scale, and a cardinality-dependent tolerance requires a justified target or lower bound on achievable covering radius. No numerical acceptance threshold is adopted here.
