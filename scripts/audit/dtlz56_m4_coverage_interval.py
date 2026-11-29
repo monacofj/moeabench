@@ -212,3 +212,31 @@ def certify_witness_lower(decisions, witnesses, *, problem, k, pi_terms=16):
     if best is None:
         raise ValueError("Empty witness set")
     return best
+
+
+def certify_packing_lower(witnesses, *, problem, k, n, pi_terms=16):
+    """Return a squared lower bound on optimal n-center covering radius."""
+    if n < 1:
+        raise ValueError("n must be positive")
+    boxes = [decision_box(x, problem=problem, k=k, pi_terms=pi_terms)
+             for x in witnesses]
+    if len(boxes) < n + 1:
+        raise ValueError("Need at least n+1 witnesses")
+    chosen = [0]
+    remaining = set(range(1, len(boxes)))
+    nearest = {}
+    separation = None
+    while len(chosen) < n + 1:
+        last = chosen[-1]
+        for j in remaining:
+            d = distance_squared_bounds(boxes[last], boxes[j])[0]
+            nearest[j] = min(nearest.get(j, d), d)
+        j = max(remaining, key=lambda i: (nearest[i], -i))
+        d = nearest[j]
+        if d <= 0:
+            raise ValueError("Insufficient provably distinct witnesses")
+        separation = d if separation is None else min(separation, d)
+        chosen.append(j)
+        remaining.remove(j)
+    return {"optimal_lower_squared": separation / 4,
+            "separation_squared": separation, "witness_indices": chosen}
