@@ -1,0 +1,51 @@
+name: DTLZ56 M4 adaptive coverage comparison
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/gt-dtlz56-m4-adaptive-coverage.yml"
+      - "scripts/audit/dtlz56_m4_coverage_interval.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from scripts.audit.dtlz56_m4_constructive_sampler import sample_m4
+          from scripts.audit.dtlz56_m4_coverage_interval import certify_adaptive_upper,certify_uniform_upper,sqrt_bounds
+          reports=[]
+          for problem,res in (("DTLZ5",16),("DTLZ6",12)):
+              xs=sample_m4(problem,1,16,grid=res)["decisions"]
+              previous=None
+              for method,budget in [("uniform",4),("uniform",8),("adaptive",16),("adaptive",32),("adaptive",64),("adaptive",128)]:
+                  start=time.monotonic()
+                  if method=="adaptive":
+                      result=certify_adaptive_upper(xs,problem=problem,k=1,splits=budget)
+                      upper=result["upper_squared"]
+                      cells=result["retained_cells"]
+                      assert 0<=upper
+                      if previous is not None:
+                          assert upper<=previous
+                      previous=upper
+                  else:
+                      upper=certify_uniform_upper(xs,problem=problem,k=1,grid=budget)
+                      cells=None
+                  hi=sqrt_bounds(upper)[1]
+                  report=dict(problem=problem,method=method,budget=budget,retained_cells=cells,upper_radius=float(hi),upper_radius_dyadic=str(hi),upper_squared_numerator_hex=hex(upper.numerator),upper_squared_denominator_hex=hex(upper.denominator),seconds=time.monotonic()-start)
+                  reports.append(report)
+                  print({k:v for k,v in report.items() if not k.endswith("_hex")},flush=True)
+          Path("adaptive-coverage.json").write_text(json.dumps(reports,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-coverage
+          path: adaptive-coverage.json
