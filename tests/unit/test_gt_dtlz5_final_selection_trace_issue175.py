@@ -33,7 +33,7 @@ def test_research_tracer_readonly_wrapper_and_independent_objectives(monkeypatch
         calls.append("reconstruct")
         return point.copy()
 
-    def fake_ps(self, *, n_points):
+    def fake_ps(self, n_points):
         candidate = front.scalarized_candidate(
             np.ones(4), 0.25, abs_tol=1e-7,
         )
@@ -44,7 +44,7 @@ def test_research_tracer_readonly_wrapper_and_independent_objectives(monkeypatch
 
     monkeypatch.setattr(front, "scalarized_candidate", fake_scalarizer)
     monkeypatch.setattr(front, "decision_vector", fake_reconstruct)
-    monkeypatch.setattr(DTLZ5, "ps", fake_ps)
+    monkeypatch.setattr(front, "_sample_scalarized_dtlz56_ps", fake_ps)
     report = trace_original_dtlz5_selection()
     assert calls == ["scalar", "reconstruct"]
     assert report["num_scalarized_candidates"] == 1
@@ -63,7 +63,7 @@ def test_research_tracer_readonly_wrapper_and_independent_objectives(monkeypatch
 def test_invalid_point_counts_rejected_without_sampler(n, monkeypatch):
     def forbidden(*args, **kwargs):
         raise AssertionError("No production sampling allowed")
-    monkeypatch.setattr(DTLZ5, "ps", forbidden)
+    monkeypatch.setattr(front, "_sample_scalarized_dtlz56_ps", forbidden)
     with pytest.raises(ValueError):
         trace_original_dtlz5_selection(n_points=n)
 
@@ -73,7 +73,7 @@ def test_tracer_restores_observers_after_failed_source(monkeypatch):
         raise RuntimeError("provisional source failure")
     original = front.scalarized_candidate
     reconstructor = front.decision_vector
-    monkeypatch.setattr(DTLZ5, "ps", fail)
+    monkeypatch.setattr(front, "_sample_scalarized_dtlz56_ps", fail)
     with pytest.raises(RuntimeError):
         trace_original_dtlz5_selection()
     assert front.scalarized_candidate is original

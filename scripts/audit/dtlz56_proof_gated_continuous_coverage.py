@@ -56,7 +56,7 @@ def _capture_original_dtlz6_pool():
         return value
     try:
         front.decision_vector=capture
-        original=np.asarray(DTLZ6(M=4,K=1).ps(n_points=16),dtype=float)
+        original=np.asarray(front._sample_scalarized_dtlz56_ps(DTLZ6(M=4,K=1), 16),dtype=float)
     finally:
         front.decision_vector=saved
     pool=np.asarray(decisions,dtype=float)

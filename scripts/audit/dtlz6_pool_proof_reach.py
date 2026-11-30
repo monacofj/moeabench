@@ -72,7 +72,7 @@ def audit_source(*, n_points=16):
     try:
         front.scalarized_candidate=observe_solver
         front.decision_vector=observe_reconstruct
-        selected=np.asarray(mop.ps(n_points=n_points),dtype=float)
+        selected=np.asarray(front._sample_scalarized_dtlz56_ps(mop, n_points),dtype=float)
     finally:
         front.scalarized_candidate=original_solver
         front.decision_vector=original_reconstruct
