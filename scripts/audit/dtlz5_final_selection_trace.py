@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Opt-in source-bound trace of original DTLZ5 final maximin selections.
 
-Instrument *calls*, not production logic: for one unchanged public PS call
+Instrument the retained historical scalarization sampler, not current public PS:
 capture each scalarized_candidate and its reconstructed decision, then
 compare solver objective vectors with independently reevaluated original
 equations. All observations are numerical; exact Pareto membership is
@@ -51,7 +51,7 @@ def trace_original_dtlz5_selection(*, n_points=16, include_candidate_pool=False)
     try:
         front.scalarized_candidate = observed_scalarizer
         front.decision_vector = observed_reconstructor
-        selected = np.asarray(mop.ps(n_points=n_points), dtype=float)
+        selected = np.asarray(front._sample_scalarized_dtlz56_ps(mop, n_points), dtype=float)
     finally:
         front.scalarized_candidate = saved_solver
         front.decision_vector = saved_reconstructor
@@ -122,6 +122,7 @@ def trace_original_dtlz5_selection(*, n_points=16, include_candidate_pool=False)
         "schema": "dtlz5_final_selection_source_diagnostics_v1",
         "problem": "DTLZ5", "M": 4, "K": 1,
         "points": n_points,
+        "sampler_policy": "historical_scalarization_replay",
         "python": sys.version.split()[0],
         "platform": platform.platform(),
         "num_scalarized_candidates": len(candidates),

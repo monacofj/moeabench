@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Research-only provenance trace of actual original DTLZ6 n16 selected rows.
 
-Observe the ORIGINAL scalarizer and decision reconstruction with temporary
+Replay the historical M4 scalarization sampler and observe its scalarizer and decision reconstruction with temporary
 Python wrappers (restored in finally). Check that each nonanchor selected
 decision matches an actual reconstructed 448-candidate source row bitwise.
 Record the exact angular active-set flags and bounded scalarization gap for
@@ -42,7 +42,7 @@ def trace_original_selected_dtlz6():
     try:
         front.scalarized_candidate=capture_solver
         front.decision_vector=capture_decision
-        selected=np.asarray(mop.ps(n_points=16),dtype=float)
+        selected=np.asarray(front._sample_scalarized_dtlz56_ps(mop, 16),dtype=float)
     finally:
         front.scalarized_candidate=original_solver
         front.decision_vector=original_decision
@@ -87,7 +87,8 @@ def trace_original_selected_dtlz6():
         rows.append(record)
     return {
         "schema":SCHEMA,"problem":"DTLZ6","M":4,"K":1,
-        "unchanged_production_original_ps":True,
+        "unchanged_production_original_ps":False,
+        "sampler_policy":"historical_scalarization_replay",
         "source_candidate_count":len(candidates),
         "selected_count":len(rows),
         "source_selected_decisions_sha256":hashlib.sha256(
