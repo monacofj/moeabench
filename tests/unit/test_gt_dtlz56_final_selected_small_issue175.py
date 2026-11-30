@@ -31,7 +31,7 @@ def test_readonly_final_selected_analysis_reports_geometry_and_limits(problem):
         x,y,problem=problem,m=4,k=1,
     )
     assert result["n_points"]==16
-    assert result["source"]=="unchanged_production_mop.ps_final_maximin_selection"
+    assert result["source"]=="supplied_original_decision_objective_pair"
     assert result["radial"]["exact_numeric_zero_count"]==14
     assert result["radial"]["positive_count"]==2
     assert result["radial"]["positive_row_indices"]==[14,15]
@@ -81,8 +81,9 @@ def test_paired_capture_calls_public_ps_once_and_replays_original_rows(
     assert calls==[16]
     assert bundle.exists() and output.exists()
     stored=json.loads(output.read_text())
-    assert stored["source_expected_total_scalarizations"]==448
-    assert stored["source_ray_pool_size"]==256
+    assert stored["source_expected_total_scalarizations"]==0
+    assert stored["source"]=="production_mop.ps_constructive_m4"
+    assert stored["production_sampler_policy"]=="constructive_m4_raw_euclidean_maximin"
     assert stored["paired_artifact_sha256"]==report["paired_artifact_sha256"]
     assert stored["scientific_certification"]=="unverified"
     assert stored["radial"]["positive_count"]==2

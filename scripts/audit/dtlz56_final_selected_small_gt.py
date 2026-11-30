@@ -1,20 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Monaco F. J.
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Source-bound analysis of the actual *final selected* DTLZ5/6 M=4 PS.
+"""Source-bound analysis of actual final selected original M4 PS/F.
 
-Unlike the fixed-ray studies, this invokes the unchanged production
-mop.ps(n_points=16) ONCE per problem: all candidate families, the full
-bounded Chebyshev solver, g=0 anchors, and final greedy maximin objective
-selection. Consequently this diagnostic is explicitly opt-in and never
-runs during ordinary unit tests.
-
-Writes a separate, immutable paired PS/F research artifact and a JSON
-geometry/conditional-proof report, both in exclusive-create mode. The
-16 selected rows are exactly the output of the existing public sampler;
-none are silently snapped or replaced. The report is observational,
-NOT a proof of total PF coverage, finite IGD/HV adequacy or ADR0059 GT
-certification. A deterministic full pool costs at least 448 scalarized
-solves per original problem, independent of the requested 16 output rows.
+Capture the current production sampler once, independently audit the
+published equations and preserve immutable paired evidence. Historical
+scalarization artifacts remain tied to their original source revision.
+Finite coverage, indicator adequacy and ADR 0059 acceptance are separate.
 """
 from __future__ import annotations
 
@@ -41,7 +32,7 @@ from .dtlz56_dtlz6_support_proximity import (
 )
 
 
-SCHEMA = "moeabench_dtlz56_final_selected_small_gt_audit_v1"
+SCHEMA = "moeabench_dtlz56_final_selected_small_gt_audit_v2"
 EXPECTED_N = 16
 
 
@@ -188,7 +179,7 @@ def analyze_final_selected(decisions, objectives, *, problem, m, k,
     return {
         "schema":SCHEMA,
         "problem":problem,"M":m,"K":k,"n_points":n,
-        "source": "unchanged_production_mop.ps_final_maximin_selection",
+        "source": "supplied_original_decision_objective_pair",
         "radial": {
             "exact_numeric_zero_count":int(np.count_nonzero(exact_zero)),
             "positive_count":int(np.count_nonzero(positive)),
@@ -253,8 +244,7 @@ def capture_and_audit(*, problem, m, k, n_points, bundle, report,
         raise FileExistsError("Refusing to overwrite paired evidence or report")
     from moeabench.mops import DTLZ5,DTLZ6
     mop=(DTLZ5 if problem=="DTLZ5" else DTLZ6)(M=m,K=k)
-    # The production method includes its full source ray pool,
-    # bounded scalarization and final greedy maximin selection.
+    # Capture the current public constructive sampler exactly once.
     ps=np.asarray(mop.ps(n_points=n_points),dtype=float)
     if ps.shape!=(n_points,m+k-1):
         raise AssertionError("Production PS returned unexpected shape")
@@ -281,14 +271,9 @@ def capture_and_audit(*, problem, m, k, n_points, bundle, report,
         "numpy":_version("numpy"),
         "scipy":_version("scipy"),
         "production_sampler_n_points":n_points,
-        "production_default_scalar_tol":1e-7,
-        "deterministic_source_seed":42+m,
-        "source_ray_pool_size":max(4*n_points,256),
-        "source_gaussian_ray_count":max(4*n_points,256)//2,
-        "source_gamma_ray_count":max(4*n_points,256)//4,
-        "source_expected_total_scalarizations":(
-            max(4*n_points,256)*7//4
-        ),
+        "source":"production_mop.ps_constructive_m4",
+        "production_sampler_policy":"constructive_m4_raw_euclidean_maximin",
+        "source_expected_total_scalarizations":0,
         "decision_matrix_sha256":hashlib.sha256(ps.tobytes()).hexdigest(),
         "objective_matrix_sha256":hashlib.sha256(f.tobytes()).hexdigest(),
         "paired_artifact_sha256":saved["artifact_sha256"],

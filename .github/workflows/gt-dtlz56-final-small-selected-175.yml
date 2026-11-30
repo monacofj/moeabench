@@ -79,7 +79,7 @@ jobs:
       - name: Test analysis and sidecar discipline without expensive PS
         run: |
           python -m pytest tests/unit/test_gt_dtlz56_final_selected_small_issue175.py tests/unit/test_gt_dtlz5_row10_exact_dominance_issue175.py tests/unit/test_gt_dtlz5_row10_final_selected_gate_issue175.py tests/unit/test_gt_dtlz5_patch_actual_source_cover_issue175.py tests/unit/test_gt_dtlz6_patch_actual_source_cover_issue175.py tests/unit/test_gt_dtlz56_patch_actual_multiresolution_issue175.py tests/unit/test_gt_dtlz56_full_radial_face_actual_source_issue175.py tests/unit/test_gt_dtlz56_second_support_actual_source_issue175.py tests/unit/test_gt_dtlz56_three_subset_union_cover_issue175.py tests/unit/test_gt_dtlz56_second_support_full_radial_surface_issue175.py tests/unit/test_gt_dtlz56_second_support_surface_actual_source_issue175.py tests/unit/test_gt_dtlz56_two_surface_union_cover_issue175.py tests/unit/test_gt_dtlz56_original_ps_open_inner_exclusion_issue175.py tests/unit/test_gt_dtlz56_last_objective_cap_exclusion_issue175.py tests/unit/test_gt_dtlz56_original_ps_last_objective_cap_issue175.py tests/unit/test_gt_dtlz56_gzero_offray_dominance_issue175.py tests/unit/test_gt_dtlz56_original_ps_gzero_offray_issue175.py tests/unit/test_gt_dtlz6_tight_irrational_pf_issue175.py tests/unit/test_gt_dtlz6_exact_offray_witness_issue175.py -q
-      - name: Run actual unchanged original production PS and final maximin selection
+      - name: Run current original production PS and final maximin selection
         run: |
           python -m scripts.audit.dtlz56_final_selected_small_gt \
             --problem DTLZ5 --m 4 --k 1 --points 16 \
@@ -89,6 +89,25 @@ jobs:
             --problem DTLZ6 --m 4 --k 1 --points 16 \
             --bundle gt175-final-DTLZ6-M4-K1-paired.npz \
             --report gt175-final-DTLZ6-M4-K1-report.json
+      - name: Independently prove global membership of every actual selected decision
+        run: |
+          python - <<'PY'
+          import json
+          import numpy as np
+          from pathlib import Path
+          from scripts.audit.dtlz56_m4_exact_pf import classify_m4_decision, replay_m4_decision
+          for problem in ("DTLZ5", "DTLZ6"):
+              path = Path(f"gt175-final-{problem}-M4-K1-paired.npz")
+              with np.load(path, allow_pickle=False) as data:
+                  decisions = data["decisions"].copy()
+              records = [classify_m4_decision(row, problem=problem, k=1) for row in decisions]
+              assert len(records) == 16
+              for row, record in zip(decisions, records):
+                  assert record["conclusion"] == "globally_pf", (problem, row, record["conclusion"])
+                  assert replay_m4_decision(row, record, problem=problem, k=1)
+              Path(f"gt175-final-{problem}-M4-K1-exact-membership.json").write_text(
+                  json.dumps(records, indent=2, allow_nan=False))
+          PY
       - name: Prove continuous g0 coverage from the actual paired decisions
         run: |
           python - <<'PY'
@@ -432,8 +451,8 @@ jobs:
           for path in sorted(Path('.').glob('gt175-final-*-report.json')):
               d=json.loads(path.read_text())
               assert d["n_points"]==16
-              assert d["source_expected_total_scalarizations"]==448
-              assert d["source"]=="unchanged_production_mop.ps_final_maximin_selection"
+              assert d["source_expected_total_scalarizations"]==0
+              assert d["source"]=="production_mop.ps_constructive_m4"
               # This fixed M4/K1 original source sample is a regression
               # sentinel: an exact same-ray dominance witness is a
               # scientific failure even for tiny numerical improvements.
@@ -503,6 +522,7 @@ jobs:
           path: |
             gt175-final-*-paired.npz
             gt175-final-*-report.json
+            gt175-final-*-exact-membership.json
             gt175-final-*-actual-patch-cover.json
             gt175-final-*-multiresolution-cover.json
             gt175-final-*-full-radial-face.json
