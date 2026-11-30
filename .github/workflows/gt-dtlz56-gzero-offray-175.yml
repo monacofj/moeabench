@@ -2,14 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ56 exact gzero global PF OFFRAY dominance (issue 175)
 
+# Standalone research replay; unit regression tests remain automatic.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz56_gzero_offray_dominance.py"
-      - "scripts/audit/dtlz56_original_ps_gzero_offray.py"
-      - "tests/unit/test_gt_dtlz56_gzero_offray_dominance_issue175.py"
-      - "tests/unit/test_gt_dtlz56_original_ps_gzero_offray_issue175.py"
-      - ".github/workflows/gt-dtlz56-gzero-offray-175.yml"
   workflow_dispatch:
 
 permissions:

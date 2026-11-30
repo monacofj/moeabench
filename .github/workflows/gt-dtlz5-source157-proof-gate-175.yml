@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 candidate 157 independent proof gated research selection (issue 175)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz5_source157_proof_gated_refinement.py"
-      - "tests/unit/test_gt_dtlz5_source157_proof_gated_refinement_issue175.py"
-      - ".github/workflows/gt-dtlz5-source157-proof-gate-175.yml"
   workflow_dispatch:
 
 permissions:

@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ56 balanced two-surface proved-only n16 study (issue 213)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz56_geometry_balanced_proof_gated_selection.py"
-      - "tests/unit/test_gt_dtlz56_geometry_balanced_proof_gated_issue213.py"
-      - ".github/workflows/gt-dtlz56-geometry-balanced-213.yml"
   workflow_dispatch:
 
 permissions:

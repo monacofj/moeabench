@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ6 original dominated selected scalarization provenance (issue 213)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz6_original_selected_scalarization_trace.py"
-      - "tests/unit/test_gt_dtlz6_original_scalarization_trace_issue213.py"
-      - ".github/workflows/gt-dtlz6-original-scalarization-trace-213.yml"
   workflow_dispatch:
 
 permissions:

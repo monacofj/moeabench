@@ -51,6 +51,10 @@ on:
       - "tests/unit/test_gt_dtlz5_row10_final_selected_gate_issue175.py"
       - "moeabench/mops/_dtlz56_front.py"
       - "tests/unit/test_gt_dtlz56_final_selected_small_issue175.py"
+      - "scripts/audit/dtlz*.py"
+      - "moeabench/mops/DTLZ5.py"
+      - "moeabench/mops/DTLZ6.py"
+      - "moeabench/mops/_dtlz56*.py"
   workflow_dispatch:
 
 permissions:

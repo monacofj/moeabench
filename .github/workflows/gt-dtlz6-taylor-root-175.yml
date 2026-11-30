@@ -2,13 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ6 tighter exact irrational-root Taylor membership (issue 175)
 
+# Standalone research replay; unit regression tests remain automatic.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz6_tight_irrational_pf.py"
-      - "scripts/audit/dtlz6_tight_selected_source.py"
-      - "tests/unit/test_gt_dtlz6_tight_irrational_pf_issue175.py"
-      - ".github/workflows/gt-dtlz6-taylor-root-175.yml"
   workflow_dispatch:
 
 permissions:

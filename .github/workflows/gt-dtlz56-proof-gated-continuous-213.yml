@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ56 original vs proof-gated continuous subset bounds (issue 213)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz56_proof_gated_continuous_coverage.py"
-      - "tests/unit/test_gt_dtlz56_proof_gated_continuous_coverage_issue213.py"
-      - ".github/workflows/gt-dtlz56-proof-gated-continuous-213.yml"
   workflow_dispatch:
 
 permissions:

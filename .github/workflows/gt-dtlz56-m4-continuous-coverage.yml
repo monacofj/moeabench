@@ -1,9 +1,6 @@
 name: DTLZ56 M4 continuous coverage enclosure
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-dtlz56-m4-continuous-coverage.yml"
-      - "scripts/audit/dtlz56_m4_coverage_interval.py"
   workflow_dispatch:
 permissions:
   contents: read

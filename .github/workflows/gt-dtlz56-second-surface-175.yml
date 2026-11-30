@@ -2,16 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ56 second full radial support SURFACE exact proof (issue 175)
 
+# Standalone research replay; unit regression tests remain automatic.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz56_second_support_full_radial_surface.py"
-      - "scripts/audit/dtlz56_second_support_surface_actual_source.py"
-      - "scripts/audit/dtlz56_two_surface_union_cover.py"
-      - "tests/unit/test_gt_dtlz56_second_support_full_radial_surface_issue175.py"
-      - "tests/unit/test_gt_dtlz56_second_support_surface_actual_source_issue175.py"
-      - "tests/unit/test_gt_dtlz56_two_surface_union_cover_issue175.py"
-      - ".github/workflows/gt-dtlz56-second-surface-175.yml"
   workflow_dispatch:
 
 permissions:

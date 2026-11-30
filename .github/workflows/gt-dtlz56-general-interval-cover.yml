@@ -1,7 +1,6 @@
 name: DTLZ56 general interval cover research validation
+# Standalone replay; the same checks run in dtlz56-scalar-adaptive.yml.
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 jobs:
   validate:

@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ56 raw L1 two-surface proved-only n16 experiment (issue 213)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz56_raw_l1_minimax_proof_gated.py"
-      - "tests/unit/test_gt_dtlz56_raw_l1_minimax_proof_gated_issue213.py"
-      - ".github/workflows/gt-dtlz56-raw-l1-two-surface-213.yml"
   workflow_dispatch:
 
 permissions:

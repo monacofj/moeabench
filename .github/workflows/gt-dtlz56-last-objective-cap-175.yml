@@ -2,14 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Original DTLZ56 last-axis strict dominance (issue 175)
 
+# Standalone research replay; unit regression tests remain automatic.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz56_last_objective_cap_exclusion.py"
-      - "scripts/audit/dtlz56_original_ps_last_objective_cap.py"
-      - "tests/unit/test_gt_dtlz56_last_objective_cap_exclusion_issue175.py"
-      - "tests/unit/test_gt_dtlz56_original_ps_last_objective_cap_issue175.py"
-      - ".github/workflows/gt-dtlz56-last-objective-cap-175.yml"
   workflow_dispatch:
 
 permissions:

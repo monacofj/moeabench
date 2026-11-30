@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 DTLZ6 exact continuous g0 curve coverage proof (issue 175)
 
+# Standalone research replay; unit regression tests remain automatic.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz56_gzero_continuous_cover.py"
-      - "tests/unit/test_gt_dtlz56_gzero_continuous_cover_issue175.py"
-      - ".github/workflows/gt-dtlz56-gzero-continuous-cover-175.yml"
   workflow_dispatch:
 
 permissions:

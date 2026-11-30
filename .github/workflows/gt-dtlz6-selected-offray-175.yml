@@ -2,13 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ6 original five selected exact offray witness audit (issue 175)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz6_exact_offray_witness.py"
-      - "scripts/audit/dtlz6_selected_offray_search.py"
-      - "tests/unit/test_gt_dtlz6_exact_offray_witness_issue175.py"
-      - ".github/workflows/gt-dtlz6-selected-offray-175.yml"
   workflow_dispatch:
 
 permissions:

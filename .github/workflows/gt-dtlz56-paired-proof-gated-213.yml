@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ56 paired original proof-gated n16 alternatives (issues 175 213)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz56_paired_proof_gated_replacement.py"
-      - "tests/unit/test_gt_dtlz56_paired_proof_gated_replacement_issue213.py"
-      - ".github/workflows/gt-dtlz56-paired-proof-gated-213.yml"
   workflow_dispatch:
 
 permissions:

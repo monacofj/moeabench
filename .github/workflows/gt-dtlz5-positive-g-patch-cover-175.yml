@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 exact positive-g continuous PF patch cover (issue 175)
 
+# Standalone research replay; unit regression tests remain automatic.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz5_positive_g_patch_cover.py"
-      - "tests/unit/test_gt_dtlz5_positive_g_patch_cover_issue175.py"
-      - ".github/workflows/gt-dtlz5-positive-g-patch-cover-175.yml"
   workflow_dispatch:
 
 permissions:

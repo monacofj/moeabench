@@ -2,14 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ6 original five selected support-obstruction diagnosis (issue 175)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz6_tight_irrational_pf.py"
-      - "scripts/audit/dtlz6_tight_selected_source.py"
-      - "scripts/audit/dtlz6_selected_support_obstruction.py"
-      - "tests/unit/test_gt_dtlz6_selected_support_obstruction_issue175.py"
-      - ".github/workflows/gt-dtlz6-selected-obstruction-175.yml"
   workflow_dispatch:
 
 permissions:

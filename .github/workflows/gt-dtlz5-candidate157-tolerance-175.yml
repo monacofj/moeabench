@@ -2,13 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 original Sobol candidate 157 scalar tolerance sensitivity (issue 175)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz5_candidate157_tolerance_sweep.py"
-      - "tests/unit/test_gt_dtlz5_candidate157_tolerance_issue175.py"
-      - "tests/unit/test_gt_dtlz5_candidate157_exact_tolerance_proofs_issue175.py"
-      - ".github/workflows/gt-dtlz5-candidate157-tolerance-175.yml"
   workflow_dispatch:
 
 permissions:

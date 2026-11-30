@@ -1,9 +1,6 @@
 name: DTLZ56 constructive versus original M4 coverage diagnostic
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-dtlz56-m4-coverage-comparison.yml"
-      - "scripts/audit/dtlz56_m4_constructive_sampler.py"
   workflow_dispatch:
 permissions:
   contents: read

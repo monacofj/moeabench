@@ -2,15 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 448-source exact proof reach research (issue 175)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz5_pool_proof_reach.py"
-      - "scripts/audit/dtlz5_final_selection_trace.py"
-      - "tests/unit/test_gt_dtlz5_pool_proof_reach_issue175.py"
-      - "tests/unit/test_gt_dtlz5_proof_only_maximin_comparison_issue175.py"
-      - "tests/unit/test_gt_dtlz5_stratified_proof_only_maximin_issue175.py"
-      - ".github/workflows/gt-dtlz5-pool-proof-reach-175.yml"
   workflow_dispatch:
 
 permissions:

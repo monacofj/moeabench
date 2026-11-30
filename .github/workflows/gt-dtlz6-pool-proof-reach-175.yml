@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ6 448 original source mathematical proof reach (issue 175)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz6_pool_proof_reach.py"
-      - "tests/unit/test_gt_dtlz6_pool_proof_reach_issue175.py"
-      - ".github/workflows/gt-dtlz6-pool-proof-reach-175.yml"
   workflow_dispatch:
 
 permissions:

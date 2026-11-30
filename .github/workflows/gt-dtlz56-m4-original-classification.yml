@@ -1,10 +1,6 @@
 name: DTLZ56 original M4 selected GT exact classification
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-dtlz56-m4-original-classification.yml"
-      - "scripts/audit/dtlz56_m4_exact_pf.py"
-      - "moeabench/mops/_dtlz56_front.py"
   workflow_dispatch:
 permissions:
   contents: read

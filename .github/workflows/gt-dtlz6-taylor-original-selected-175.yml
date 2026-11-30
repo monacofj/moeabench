@@ -2,13 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Original DTLZ6 selected n16 tight irrational-root membership audit (issue 175)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz6_tight_irrational_pf.py"
-      - "scripts/audit/dtlz6_tight_selected_source.py"
-      - "tests/unit/test_gt_dtlz6_tight_irrational_pf_issue175.py"
-      - ".github/workflows/gt-dtlz6-taylor-original-selected-175.yml"
   workflow_dispatch:
 
 permissions:

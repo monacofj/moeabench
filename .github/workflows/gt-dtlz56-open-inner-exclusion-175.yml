@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ56 positive-g open-angular exclusion theorem (issue 175)
 
+# Standalone research replay; unit regression tests remain automatic.
 on:
-  pull_request:
-    paths:
-      - "scripts/audit/dtlz56_open_inner_angle_exclusion.py"
-      - "tests/unit/test_gt_dtlz56_open_inner_angle_exclusion_issue175.py"
-      - ".github/workflows/gt-dtlz56-open-inner-exclusion-175.yml"
   workflow_dispatch:
 
 permissions:
