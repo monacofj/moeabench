@@ -123,7 +123,8 @@ def test_proven_dominated_source_decision_blocks_experimental_reference():
     # Both positive-g rows have f4 > 1, so the feasible original
     # decision (1, 1/2, 1/2, 1/2), with F=(0,0,0,1), dominates them.
     # For row 14: f4=(5/4)sin(7*pi/15) > 5*sqrt(3)/8 > 1.
-    # For row 15: f4=5/4. This is independent of the adaptive oracle.
+    # For modified row 15: f4=1+(0.7-0.5)^2=26/25 > 1.
+    # These proofs are independent of the adaptive oracle.
     assert 5*np.sqrt(3)/8 > 1
     assert np.all(y[14:,3] > 1)
     assert result["proven_dominated_decision_row_indices"]==[14,15]
