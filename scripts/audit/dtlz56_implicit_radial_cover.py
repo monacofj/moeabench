@@ -19,6 +19,8 @@ def w_bounds(radius, pi_terms=16):
     r = Fraction(radius)
     if r < 1 or type(pi_terms) is not int or not 4 <= pi_terms <= 32:
         raise ValueError("Invalid radius or precision")
+    if r == 1:
+        return Fraction(2), Fraction(2)
     lo, hi = _trig_bounds(1 / (4*r), _pi_rational_bounds(pi_terms), sine=True)
     if not 0 < lo <= hi <= 1:
         raise ArithmeticError("Invalid sine bounds")
@@ -34,7 +36,7 @@ def capacity_path(caps, w, *, positions=None):
     """
     caps = tuple(map(Fraction, caps))
     w = Fraction(w)
-    if len(caps) < 2 or min(caps) < 0 or w < 2:
+    if len(caps) < 2 or min(caps) < 0 or w < 1:
         raise ValueError("Invalid inner squared caps or W")
     if positions is not None:
         positions = tuple(map(Fraction, positions))
