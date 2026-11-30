@@ -120,13 +120,24 @@ def test_proven_dominated_source_decision_blocks_experimental_reference():
     result=audit.analyze_final_selected(
         x,y,problem="DTLZ5",m=4,k=1,
     )
-    assert result["proven_dominated_decision_row_indices"]==[15]
+    # Both positive-g rows have f4 > 1, so the feasible original
+    # decision (1, 1/2, 1/2, 1/2), with F=(0,0,0,1), dominates them.
+    # For row 14: f4=(5/4)sin(7*pi/15) > 5*sqrt(3)/8 > 1.
+    # For row 15: f4=5/4. This is independent of the adaptive oracle.
+    assert 5*np.sqrt(3)/8 > 1
+    assert np.all(y[14:,3] > 1)
+    assert result["proven_dominated_decision_row_indices"]==[14,15]
     assert result["experimental_reference_gate"]=="blocked_proven_dominated_decision"
     assert result["scientific_certification"]=="unverified"
 
 
 def test_no_known_dominator_never_implies_certification():
+    # Every row has g=0 and ||F||=1. No feasible original competitor
+    # has radius below 1, hence none of these distinct rows is dominated.
+    # Nevertheless finite sampling does not establish continuous coverage,
+    # indicator adequacy, or scientific certification under ADR 0059.
     x=_synthetic_original_decisions("DTLZ5")
+    x[:,3]=.5
     y,_=_original_objectives(x,problem="DTLZ5",m=4,k=1)
     result=audit.analyze_final_selected(
         x,y,problem="DTLZ5",m=4,k=1,
