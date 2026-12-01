@@ -136,3 +136,7 @@ production generator.
 
 No percentage estimate is an acceptance criterion. No research result
 in this index changes the current ADRs or the release status.
+
+## Active experimental follow-up
+
+[Fast construction](dtlz56-scalable-sufficient-condition.md) and [hybrid refinement protocol](dtlz56-hybrid-refinement.md) document the current proposals. The [matched comparison CSV](data/2026-12-01-dtlz56-fast-coverage.csv) records 128/128 certified fast rows in four small references. Higher-dimensional MaOP quality experiments pending; public higher-M scalarization remains provisional and must be replaced only after review of coverage and membership evidence.

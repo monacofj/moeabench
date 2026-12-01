@@ -613,6 +613,9 @@ jobs:
       - name: Evaluate targeted scalarized hybrid refinement
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_hybrid_experiment
+      - name: Evaluate MaOP reference quality at M20 and M40
+        timeout-minutes: 15
+        run: python -m scripts.audit.dtlz56_maop_quality
       - name: Bound continuous constructive covering radius
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_continuous_experiment
@@ -632,6 +635,8 @@ jobs:
             gt175-fast-*.npz
             gt175-hybrid-*.json
             gt175-hybrid-*.npz
+            gt175-maop-*.json
+            gt175-maop-*.npz
             gt175-continuous-*.json
             gt175-final-*-paired.npz
             gt175-final-*-report.json

@@ -152,3 +152,7 @@ CI 46761881934 job 143052340099 passed all eight configurations, with 128/128 au
 ## 2026-12-01 — Matched fast comparison and targeted hybrid pilot
 
 Archived all 12 comparison rows from CI 46763332837 (job 143057365441). All 128 fast rows certified. Added bounded scalarized refinement using independent steering and held-out seeds, fixed cardinality, unit anchors protected, exact membership gate and lexicographic worst/mean steering distance. No test-target tuning, no requirement that held-out improvements occur, no continuous-coverage claim. Production dispatch unchanged.
+
+## 2026-12-01 — Hybrid research protocol and MaOP quality extension
+
+Documented the targeted hybrid design, exact membership gate, steering/held-out distinction, fixed cardinality and scientific limitations in [the research protocol](dtlz56-hybrid-refinement.md). Added bounded M20/M40 K1 experiments at n128/2000 for both problems, with distinct-row counts, matrix storage, generation time, stratum-specific spacing and finite challenge coverage, and exact subset auditing. No continuous coverage or intrinsic density claim. CI results pending. No production API, ADR or existing regression tests changed.
