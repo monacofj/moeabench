@@ -128,3 +128,7 @@ Consolidated automatic full unit/integration and pinned numerical-reference veri
 ## 2026-12-01 — Cross-framework scientific motivation
 
 Added literature and framework reference strategies to gt.md, plus a cross-framework comparison protocol and objective-array comparison utility. No claim of priority or completed external experiment. CI 46746365292 confirmed diversified pool improvement for DTLZ6 M6 (held-out maximum 0.751610 to 0.332397 at n=32); DTLZ6 M5 maximum slightly worsened. All six workflows succeeded.
+
+## 2026-12-01 — Native pymoo comparison
+
+Added actual installed pymoo PF comparison against the frozen enriched constructive selection at requested n=32, M5/M6 K1 for both problems. New challenge seed 17519 and budget 48, not used in prior tuning, with exact membership certificates and separate unit/positive-radius metrics. Raw objective and decision arrays, source hashes and versions archived by CI. Results pending; external objective-only membership not inferred.

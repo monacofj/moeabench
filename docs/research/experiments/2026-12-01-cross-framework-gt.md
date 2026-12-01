@@ -20,3 +20,7 @@ version, M, K, cardinality and source-file hash. It is a quantitative
 comparison utility, not a mathematical certificate. No cross-framework
 numerical experiment has yet been run. Pin external revisions before
 publication and add independent held-out PF targets for all comparisons.
+
+### First automated comparison
+
+Run `python -m scripts.audit.dtlz56_external_experiment` after the existing resolution experiment. It uses the installed pymoo native API, records effective cardinality rather than silently correcting it, compares the frozen enriched selection at 32 points, and generates a fresh challenge (seed 17519, budget 48). Per-stratum nearest distances, GD1, IGD1 and IGD+ relative to this finite challenge, raw paired arrays and provenance are retained. The new challenge is independent of prior pool tuning, but uses the same membership oracle. Results pending.

@@ -54,6 +54,7 @@ on:
       - "moeabench/mops/_dtlz56_front.py"
       - "tests/unit/test_gt_dtlz56_final_selected_small_issue175.py"
       - "scripts/audit/dtlz*.py"
+      - "scripts/audit/compare_external_gt.py"
       - "moeabench/mops/DTLZ5.py"
       - "moeabench/mops/DTLZ6.py"
       - "moeabench/mops/_dtlz56*.py"
@@ -600,6 +601,9 @@ jobs:
       - name: Compare diversified candidate pools at fixed cardinality
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_resolution_experiment
+      - name: Compare native pymoo and certified constructive GT
+        timeout-minutes: 5
+        run: python -m scripts.audit.dtlz56_external_experiment
       - name: Bound continuous constructive covering radius
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_continuous_experiment
@@ -613,6 +617,8 @@ jobs:
             gt175-coverage-*.json
             gt175-cardinality-*.json
             gt175-resolution-*.json
+            gt175-external-*.json
+            gt175-external-*.npz
             gt175-continuous-*.json
             gt175-final-*-paired.npz
             gt175-final-*-report.json
