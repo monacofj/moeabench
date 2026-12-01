@@ -131,7 +131,19 @@ def classify_implicit(decision, *, problem, m, k, depth=12,
             end,suffix = r,(r,path,lo)
             break
     if end is None:
-        return {"conclusion":"unverified", "basis":"source_suffix_unresolved"}
+        # The derivative theorem resolves some zero-gap cases without
+        # requiring a numerically separated witness radius. Import
+        # lazily because the derivative module shares w_bounds here.
+        from .dtlz56_source_local_derivative import source_local_certificate
+        local = source_local_certificate(
+            x, problem=problem, m=m, k=k,
+            root_bits=root_bits, pi_terms=pi_terms)
+        if local["conclusion"] == "dominated":
+            return {"conclusion":"dominated",
+                    "basis":"source_local_dominance", "local":local}
+        # Local exclusion alone cannot establish global membership.
+        return {"conclusion":"unverified", "basis":"source_suffix_unresolved",
+                "local":local}
     stack = [] if end == 1 else [(Fraction(1),end,0)]
     excluded = []
     unresolved = []
