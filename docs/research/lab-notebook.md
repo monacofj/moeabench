@@ -116,3 +116,7 @@ CI 46740308639 job 142975330353 succeeded. Archived the four configurations in [
 ## 2026-12-01 — Controlled nested cardinality experiment
 
 Implemented [8/16/32 comparison](experiments/2026-12-01-dtlz56-cardinality.md) on frozen candidate and challenge inputs, with nested selections, monotonicity checks and input/reference digests. CI results pending. No change to production or acceptance criteria.
+
+## 2026-12-01 — Continuous bound and cardinality results
+
+CI 46741303205 job 142978902554: 128-split upper bounds 0.5842089003, 0.7575425622, 1.1917160505, 1.6343744732 for DTLZ5 M5/M6 and DTLZ6 M5/M6 respectively; 34 and 22 DTLZ6 cells pruned. CI 46742879194: DTLZ6 M6 held-out maximum remains 0.7516101114 at 8, 16 and 32 points despite declining within-pool distances. Implemented [fixed-cardinality diversified pool experiment](experiments/2026-12-01-dtlz56-pool-resolution.md) to investigate this limitation. Results pending; production unchanged.

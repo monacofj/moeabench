@@ -580,6 +580,9 @@ jobs:
       - name: Compare nested constructive reference cardinalities
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_constructive_cardinality
+      - name: Compare diversified candidate pools at fixed cardinality
+        timeout-minutes: 8
+        run: python -m scripts.audit.dtlz56_resolution_experiment
       - name: Bound continuous constructive covering radius
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_continuous_experiment
@@ -592,6 +595,7 @@ jobs:
             gt175-constructive-*.json
             gt175-coverage-*.json
             gt175-cardinality-*.json
+            gt175-resolution-*.json
             gt175-continuous-*.json
             gt175-final-*-paired.npz
             gt175-final-*-report.json

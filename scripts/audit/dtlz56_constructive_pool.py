@@ -17,13 +17,15 @@ from .dtlz56_implicit_radial_cover import classify_implicit, replay_implicit
 
 
 def constructive_pool(*,problem,m,k,shape_budget=12,depth=4,
-                      root_bits=32,pi_terms=8):
+                      root_bits=32,pi_terms=8,enriched=False):
     if problem not in ("DTLZ5","DTLZ6") or m<4 or k<1 or shape_budget<1:
         raise ValueError("Invalid constructive pool configuration")
     kw=dict(problem=problem,m=m,k=k,root_bits=root_bits,pi_terms=pi_terms)
     start=perf_counter()
     zero=F(1,2) if problem=="DTLZ5" else F(0)
     tails=(F(3,4),F(1)) if problem=="DTLZ5" else (F(1,1024),F(1))
+    if enriched:
+        tails=(F(9,16),F(11,16),F(13,16),F(15,16),F(1)) if problem=="DTLZ5" else (F(1,1048576),F(1,4096),F(1,64),F(1,4),F(1))
     candidates=[]
     counts=Counter()
     seen=set()
@@ -53,10 +55,31 @@ def constructive_pool(*,problem,m,k,shape_budget=12,depth=4,
             inner=(*prefix,terminal)
             if max_active_degree(inner)>=2:
                 shapes.append(inner)
-                if len(shapes)>=shape_budget:
+                if len(shapes)>=(max(1,shape_budget//3) if enriched else shape_budget):
                     break
         if len(shapes)>=shape_budget:
             break
+    if enriched:
+        # Cover different ordered endpoint-pair strata before spending
+        # further budget on variations within a single stratum.
+        diverse=[]
+        for j in range(1,m-2):
+            for i in range(j):
+                for side in (F(0),F(1)):
+                    inner=[F(1,2)]*(m-2)
+                    inner[i]=F(1)
+                    inner[j]=side
+                    diverse.append(tuple(inner))
+        # Include interior variations and the original high-degree shapes.
+        extra=[]
+        for inner in diverse:
+            for i,v in enumerate(inner):
+                if v==F(1,2):
+                    for w in (F(1,4),F(3,4)):
+                        extra.append(inner[:i]+(w,)+inner[i+1:])
+        shapes=list(dict.fromkeys(shapes+diverse+extra))[:shape_budget]
+        for i in (1,3,5,7):
+            accept((F(i,8),)+(F(1,2),)*(m-2)+(zero,)*k)
     shape_counts=Counter()
     for inner in shapes:
         for tail in tails:
@@ -76,7 +99,7 @@ def constructive_pool(*,problem,m,k,shape_budget=12,depth=4,
                 # Restore reflected terminal endpoints/interior shapes.
                 reflected=(*inner[:-1],1-inner[-1],*((tail,)*k))
                 accept((outer,*reflected))
-    return dict(configuration=dict(kw,depth=depth,shape_budget=shape_budget),
+    return dict(configuration=dict(kw,depth=depth,shape_budget=shape_budget,enriched=enriched),
                 candidates=candidates,proposal_counts=dict(counts),
                 shape_counts=dict(shape_counts),elapsed_seconds=perf_counter()-start,
                 continuous_front_coverage="unverified")
