@@ -604,6 +604,9 @@ jobs:
       - name: Compare native pymoo and certified constructive GT
         timeout-minutes: 5
         run: python -m scripts.audit.dtlz56_external_experiment
+      - name: Evaluate scalable sufficient-condition proposals
+        timeout-minutes: 8
+        run: python -m scripts.audit.dtlz56_fast_experiment
       - name: Bound continuous constructive covering radius
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_continuous_experiment
@@ -619,6 +622,8 @@ jobs:
             gt175-resolution-*.json
             gt175-external-*.json
             gt175-external-*.npz
+            gt175-fast-*.json
+            gt175-fast-*.npz
             gt175-continuous-*.json
             gt175-final-*-paired.npz
             gt175-final-*-report.json

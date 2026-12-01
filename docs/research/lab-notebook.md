@@ -136,3 +136,7 @@ Added actual installed pymoo PF comparison against the frozen enriched construct
 ## 2026-12-01 — Native pymoo results
 
 CI 46749379741 job 143007937565 succeeded; all six workflows passed. Archived log-derived comparison CSV and reproducible SVG. DTLZ6 IGD1 improved about 69%; DTLZ5 M6 overall mean slightly worsened. Full artifact retention remains pending. Public higher-M sampler unchanged; production scale and cardinality need validation.
+
+## 2026-12-01 — Scalable sufficient-condition construction
+
+Implemented vectorized source-active unit-radius exclusion proposal sampler, with explicit exact-real proof scope and floating-point caveat. CI tests 32/128/2000 points and M5/6/10, K1/10 with rational audit subsets; all actual rows archived. No production change or all-row membership claim.
