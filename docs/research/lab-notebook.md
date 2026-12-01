@@ -80,3 +80,7 @@ The survey viability chart is preserved as [SVG](figures/2026-12-01-dtlz56-outer
 ## 2026-12-01 — Exact upper-prefix factorization
 
 Derived a globally valid capacity factorization for consecutive outer upper angular endpoints, and a necessary-and-sufficient two-branch radial test for the continuous family with arbitrary innermost angle. See [proof](dtlz56-general-upper-prefix.md). Implemented a rational enclosure classifier and independent recurrence cross-checks. CI validation pending; no claim of completeness for other shapes.
+
+## 2026-12-01 — Reusable constructive threshold
+
+The upper-prefix factorization and prior archived counterexample tests passed in CI 46730538291 (unit job 142940357970; 2055 passed in the main suite). Derived the strict outer-coordinate threshold for the full upper-prefix family, independent of outer coordinate. See [proof](dtlz56-general-upper-threshold.md). Added interval implementation and 120 direct-classification comparisons. Validation of these new tests remains pending. Other angular families are not yet characterized.
