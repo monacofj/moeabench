@@ -104,3 +104,7 @@ Added a separate deterministic challenge set and raw Euclidean distance diagnost
 ## 2026-12-01 — Constructive pool results and continuous coverage bound
 
 CI 46739064665, job 142970856803, produced 228 certified candidates across four configurations, no dominated or unresolved proposals, and passed independent objective alignment of eight selected rows per configuration. [CSV summary](data/2026-12-01-dtlz56-constructive-pool.csv) transcribes the log, not the raw artifacts. Developed a rigorous [continuous superset covering bound](dtlz56-general-continuous-superset.md) with rational objective boxes and bounded subdivision. New tests and quantitative covering experiments remain pending. The superset includes dominated regions; tightness is not established.
+
+## 2026-12-01 — Continuous covering with uniform dominance pruning
+
+Added [uniform cell exclusion](dtlz56-continuous-pruning.md) using exact unit-radius capacity on lower objective caps. Cells touching radius one are retained. Added bounded experiments at 0,32,128 splits on frozen constructive references and dedicated tests. CI results pending; neither tightness nor acceptance is established.

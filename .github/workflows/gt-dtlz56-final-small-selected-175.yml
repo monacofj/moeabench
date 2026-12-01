@@ -577,6 +577,9 @@ jobs:
       - name: Measure held-out constructive finite coverage
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_constructive_coverage_experiment
+      - name: Bound continuous constructive covering radius
+        timeout-minutes: 8
+        run: python -m scripts.audit.dtlz56_continuous_experiment
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -585,6 +588,7 @@ jobs:
             gt175-implicit-*.json
             gt175-constructive-*.json
             gt175-coverage-*.json
+            gt175-continuous-*.json
             gt175-final-*-paired.npz
             gt175-final-*-report.json
             gt175-final-*-exact-membership.json

@@ -63,7 +63,24 @@ def root_cells(problem,m,k):
                 yield ((F(1),rmax),free,*inner)
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32):
+def dominated_cell(cell,box,pi_terms=8):
+    """Prove a uniform strict dominator for the entire closed cell.
+
+    The unit-radius capacity criterion uses the lower coordinate caps.
+    If even these caps admit a unit-radius image, every cell image
+    is strictly dominated provided its minimum radius exceeds one.
+    """
+    if cell[0][0]<=1:
+        return False
+    from .dtlz56_implicit_radial_cover import capacity_path
+    caps=tuple(a*a for a,b in box)
+    if caps[-1]>=1:
+        return True
+    capacity,_=capacity_path(caps[:-1],F(2))
+    return 1-caps[-1]<=capacity
+
+
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     refs=[]
@@ -73,16 +90,21 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32):
         refs.append(tuple((sqrt_bounds(a)[0],sqrt_bounds(b)[1]) for a,b in caps))
     if not refs:
         raise ValueError("Empty reference")
-    def bound(cell):
-        box=image_box(cell,pi_terms)
+    def bound(box):
         # For each exact reference image, every point of the target
         # box is within this squared distance upper bound.
         return min(sum(max(abs(a-d),abs(b-c))**2
                        for (a,b),(c,d) in zip(box,ref)) for ref in refs)
     heap=[]
     serial=count()
+    pruned=0
     def push(cell):
-        heappush(heap,(-bound(cell),next(serial),cell))
+        nonlocal pruned
+        box=image_box(cell,pi_terms)
+        if prune and dominated_cell(cell,box,pi_terms):
+            pruned+=1
+            return
+        heappush(heap,(-bound(box),next(serial),cell))
     for cell in root_cells(problem,m,k):
         push(cell)
     initial=-heap[0][0]
@@ -106,5 +128,5 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32):
     final=min(initial,final)
     return dict(initial_squared_upper=initial,squared_upper=final,
                 upper=sqrt_bounds(final)[1],splits=performed,
-                remaining_cells=len(heap),metric="raw_euclidean",
+                remaining_cells=len(heap),pruned_cells=pruned,metric="raw_euclidean",
                 scope="continuous_pf_superset",tightness="unverified")
