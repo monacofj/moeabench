@@ -132,3 +132,7 @@ Added literature and framework reference strategies to gt.md, plus a cross-frame
 ## 2026-12-01 — Native pymoo comparison
 
 Added actual installed pymoo PF comparison against the frozen enriched constructive selection at requested n=32, M5/M6 K1 for both problems. New challenge seed 17519 and budget 48, not used in prior tuning, with exact membership certificates and separate unit/positive-radius metrics. Raw objective and decision arrays, source hashes and versions archived by CI. Results pending; external objective-only membership not inferred.
+
+## 2026-12-01 — Native pymoo results
+
+CI 46749379741 job 143007937565 succeeded; all six workflows passed. Archived log-derived comparison CSV and reproducible SVG. DTLZ6 IGD1 improved about 69%; DTLZ5 M6 overall mean slightly worsened. Full artifact retention remains pending. Public higher-M sampler unchanged; production scale and cardinality need validation.

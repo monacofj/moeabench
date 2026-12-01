@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="420" viewBox="0 0 920 420">
+<rect width="920" height="420" fill="white"/>
+<g font-family="sans-serif" fill="#222" font-size="13">
+<text x="20" y="24" font-size="17">DTLZ5/6: finite certified-target coverage (n=32, K=1)</text>
+<text x="20" y="46">Green: constructive MoeaBench; blue: native pymoo; lower is better</text>
+<text x="20" y="78" font-weight="bold">Maximum nearest distance</text>
+<text x="20" y="118">DTLZ5 M=5</text>
+<rect x="130" y="104" width="36.918" height="17" fill="#287b56"/>
+<text x="171.918" y="117">0.1318</text>
+<rect x="130" y="127" width="54.499" height="17" fill="#6488ce"/>
+<text x="189.499" y="140">0.1946</text>
+<text x="20" y="188">DTLZ5 M=6</text>
+<rect x="130" y="174" width="48.148" height="17" fill="#287b56"/>
+<text x="183.148" y="187">0.1720</text>
+<rect x="130" y="197" width="56.067" height="17" fill="#6488ce"/>
+<text x="191.067" y="210">0.2002</text>
+<text x="20" y="258">DTLZ6 M=5</text>
+<rect x="130" y="244" width="102.219" height="17" fill="#287b56"/>
+<text x="237.219" y="257">0.3651</text>
+<rect x="130" y="267" width="261.745" height="17" fill="#6488ce"/>
+<text x="396.745" y="280">0.9348</text>
+<text x="20" y="328">DTLZ6 M=6</text>
+<rect x="130" y="314" width="103.334" height="17" fill="#287b56"/>
+<text x="238.334" y="327">0.3690</text>
+<rect x="130" y="337" width="263.519" height="17" fill="#6488ce"/>
+<text x="398.519" y="350">0.9411</text>
+<text x="470" y="78" font-weight="bold">IGD1 (mean nearest distance)</text>
+<text x="470" y="118">DTLZ5 M=5</text>
+<rect x="580" y="104" width="15.465" height="17" fill="#287b56"/>
+<text x="600.465" y="117">0.0552</text>
+<rect x="580" y="127" width="25.470" height="17" fill="#6488ce"/>
+<text x="610.470" y="140">0.0910</text>
+<text x="470" y="188">DTLZ5 M=6</text>
+<rect x="580" y="174" width="28.182" height="17" fill="#287b56"/>
+<text x="613.182" y="187">0.1006</text>
+<rect x="580" y="197" width="28.013" height="17" fill="#6488ce"/>
+<text x="613.013" y="210">0.1000</text>
+<text x="470" y="258">DTLZ6 M=5</text>
+<rect x="580" y="244" width="60.327" height="17" fill="#287b56"/>
+<text x="645.327" y="257">0.2155</text>
+<rect x="580" y="267" width="197.387" height="17" fill="#6488ce"/>
+<text x="782.387" y="280">0.7050</text>
+<text x="470" y="328">DTLZ6 M=6</text>
+<rect x="580" y="314" width="62.313" height="17" fill="#287b56"/>
+<text x="647.313" y="327">0.2225</text>
+<rect x="580" y="337" width="202.536" height="17" fill="#6488ce"/>
+<text x="787.536" y="350">0.7233</text>
+</g></svg>

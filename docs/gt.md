@@ -87,6 +87,41 @@ instead be quantified against explicit acceptance criteria (ADR 0059).
 
 See the [cross-framework comparison protocol](research/experiments/2026-12-01-cross-framework-gt.md).
 
+
+#### First quantitative comparison: native pymoo versus constructive MoeaBench
+
+[CI run 46749379741](https://github.com/monacofj/moeabench/actions/runs/46749379741),
+job 143007937565, source 4edfc9938ede1d65bf9ea1e9be4a3fb283769dec,
+completed successfully on 2026-12-01. Both references returned 32
+points, K=1, M=5 or 6. The constructive reference is experimental,
+not the public higher-dimensional sampler. Targets were generated
+using a new seed (17519), budget 48, and certified by the existing
+membership oracle; this is independent input selection, not a separate
+membership oracle. No framework-specific normalization was applied.
+
+| Problem | M | Maximum constructive | Maximum pymoo | IGD1 constructive | IGD1 pymoo | Positive-radius IGD1 constructive | Positive-radius IGD1 pymoo |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| DTLZ5 | 5 | 0.131849 | 0.194640 | 0.055233 | 0.090964 | 0.058210 | 0.101764 |
+| DTLZ5 | 6 | 0.171955 | 0.200239 | 0.100650 | 0.100047 | 0.103147 | 0.110969 |
+| DTLZ6 | 5 | 0.365069 | 0.934805 | 0.215455 | 0.704953 | 0.218229 | 0.803851 |
+| DTLZ6 | 6 | 0.369049 | 0.941139 | 0.222546 | 0.723343 | 0.225760 | 0.809485 |
+
+The constructive reference improves the observed maximum in every
+configuration. DTLZ6 mean distance decreases by approximately 69%
+in both dimensions; DTLZ5 M6 mean distance is slightly worse despite
+improved maximum and positive-radius mean. These observations are not
+continuous covering certificates, nor a ranking study of actual MOEAs.
+The native pymoo arrays were not individually certified by this
+experiment. The comparison measures the references against the same
+finite certified target set, not against one another as presumed truth.
+
+[Log-derived CSV](research/data/2026-12-01-dtlz56-pymoo-comparison.csv),
+[figure](research/figures/2026-12-01-dtlz56-pymoo-comparison.svg),
+[reproduction code](../scripts/audit/dtlz56_external_experiment.py).
+Full arrays, GD1/IGD+/spacing and metadata are in the CI artifact;
+the CSV summarizes only the values printed to the log. Preserve full
+artifacts before expiration. No claim of exhaustive framework superiority.
+
 ## 2. Mathematical Definitions and Terminology
 
 ### 2.1. Multiobjective functions and dominance
