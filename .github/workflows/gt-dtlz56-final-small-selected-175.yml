@@ -607,6 +607,9 @@ jobs:
       - name: Evaluate scalable sufficient-condition proposals
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_fast_experiment
+      - name: Compare fast construction on frozen external targets
+        timeout-minutes: 8
+        run: python -m scripts.audit.dtlz56_fast_coverage_experiment
       - name: Bound continuous constructive covering radius
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_continuous_experiment

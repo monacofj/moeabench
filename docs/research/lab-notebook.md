@@ -144,3 +144,7 @@ Implemented vectorized source-active unit-radius exclusion proposal sampler, wit
 ## 2026-12-01 — Fast proposal falsification and correction
 
 CI 46756058608 job 143031779418 failed at DTLZ5 M5 K1 n32: 9 PF, 7 dominated of 16 audited, generation 0.016846039 s. Inspection identified a concrete implementation error: initialization filled the entire DTLZ5 decision matrix with 0.5, including the outer angle, although the threshold derivation requires x1=0 and unscaled inner caps. Explicitly reset x1=0 before evaluating caps and check last objective zero and inner squared norm U. Added a new regression test reproducing the audit selection for both problems. The mathematical sufficient condition is unchanged; CI must confirm whether this correction resolves all discrepancies. No production changes.
+
+## 2026-12-01 — Scalable sufficient-condition results and coverage follow-up
+
+CI 46761881934 job 143052340099 passed all eight configurations, with 128/128 audited rows globally PF and no unresolved or dominated rows. Generation of 2000 points took 0.523–0.565 s (excluding audit). [CSV](data/2026-12-01-dtlz56-fast-scaling.csv) transcribes logs. Added a matched 32-point comparison with the frozen external challenge, previous rational constructive reference and native pymoo; all 32 fast points per configuration are audited rather than sampled. This does not establish all-row membership for large references or continuous completeness. Production dispatch remains unchanged.
