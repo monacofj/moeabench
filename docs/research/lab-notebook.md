@@ -92,3 +92,7 @@ The reusable upper-prefix threshold tests passed in CI 46732168362 (2057 passed 
 ## 2026-12-01 — Ternary survey results and reusable general outer scale
 
 The survey evaluated 156 inputs (78 per problem; correcting the previous planned count), 53 globally PF and 103 dominated, no unverified. See [CSV](data/2026-12-01-dtlz56-ternary-survey.csv), CI 46734884161 job 142955926323. Added [general outer-scale verifier](dtlz56-general-outer-scale.md) with cached radius capacities and exact rational scale probes. New tests pending; no production repair or continuous coverage claim.
+
+## 2026-12-01 — Certified constructive subset prototype
+
+Implemented a bounded higher-dimensional candidate pool with reusable outer-scale proposals, exact binary64 membership certification and replay, explicit rejection counts, and deterministic distinct-image selection. See [experimental protocol](experiments/2026-12-01-dtlz56-constructive-pool.md). CI results pending. Production and ADRs unchanged; coverage remains unverified.

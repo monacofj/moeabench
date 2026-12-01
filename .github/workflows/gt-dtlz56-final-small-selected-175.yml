@@ -571,12 +571,16 @@ jobs:
                                 None if bounds is None else tuple(map(float, bounds)),
                                 flush=True)
           PY
+      - name: Constructive higher-dimensional certified-subset experiment
+        timeout-minutes: 8
+        run: python -m scripts.audit.dtlz56_constructive_experiment
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: issue175-original-final-selected-16-point-paired-gt
           path: |
             gt175-implicit-*.json
+            gt175-constructive-*.json
             gt175-final-*-paired.npz
             gt175-final-*-report.json
             gt175-final-*-exact-membership.json
