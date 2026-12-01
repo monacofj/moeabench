@@ -88,3 +88,7 @@ The upper-prefix factorization and prior archived counterexample tests passed in
 ## 2026-12-01 — General finite critical-radius theorem and shape survey
 
 The reusable upper-prefix threshold tests passed in CI 46732168362 (2057 passed in the main suite). Extended the exact-real outer threshold to arbitrary inner shapes using finite lower-envelope intersection radii and concavity. See [theorem](dtlz56-general-critical-radii.md). Numerical root isolation of the general envelope is not yet implemented. A reflection-reduced survey of 78 ternary representatives across both problems and M=4,5,6 is now implemented in the existing adaptive workflow. It tests x1=0, K=1, tail=1, replays conclusive certificates and records unresolved outcomes. Results pending; these fixed representatives are not continuous strata.
+
+## 2026-12-01 — Ternary survey results and reusable general outer scale
+
+The survey evaluated 156 inputs (78 per problem; correcting the previous planned count), 53 globally PF and 103 dominated, no unverified. See [CSV](data/2026-12-01-dtlz56-ternary-survey.csv), CI 46734884161 job 142955926323. Added [general outer-scale verifier](dtlz56-general-outer-scale.md) with cached radius capacities and exact rational scale probes. New tests pending; no production repair or continuous coverage claim.
