@@ -18,6 +18,9 @@ def sufficient_pool(mop,n_points,*,seed=17531,batch_factor=8):
     count=max(256,batch_factor*n_points)
     u=qmc.Sobol(d=m,seed=seed,scramble=True).random_base2(int(np.ceil(np.log2(count))))[:count]
     x=np.full((count,mop.N),.5 if name=="DTLZ5" else 0.)
+    # Threshold derivation requires unscaled inner caps at outer x1=0.
+    # DTLZ5 tail initialization is 0.5, not the outer angle.
+    x[:,0]=0.
     x[:,1:m-1]=u[:,2:m]
     # Every proposed positive-radius shape has an outer upper endpoint
     # and a strictly inner endpoint. Additional endpoints explore
@@ -38,6 +41,8 @@ def sufficient_pool(mop,n_points,*,seed=17531,batch_factor=8):
     g=np.sum((x[:,m-1:]-.5)**2,axis=1) if name=="DTLZ5" else np.sum(x[:,m-1:]**.1,axis=1)
     U=(1+g)**2
     f=np.asarray(mop.evaluation(x)["F"],dtype=float)
+    if not np.allclose(f[:,-1],0.,rtol=0.,atol=1e-14) or not np.allclose(np.sum(f[:,:-1]**2,axis=1),U,rtol=1e-12,atol=1e-14):
+        raise ArithmeticError("Outer-zero source capacity premise violated")
     caps=f[:,:-1]**2
     C=caps[:,0].copy()
     for j in range(1,m-1):

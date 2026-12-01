@@ -140,3 +140,7 @@ CI 46749379741 job 143007937565 succeeded; all six workflows passed. Archived lo
 ## 2026-12-01 — Scalable sufficient-condition construction
 
 Implemented vectorized source-active unit-radius exclusion proposal sampler, with explicit exact-real proof scope and floating-point caveat. CI tests 32/128/2000 points and M5/6/10, K1/10 with rational audit subsets; all actual rows archived. No production change or all-row membership claim.
+
+## 2026-12-01 — Fast proposal falsification and correction
+
+CI 46756058608 job 143031779418 failed at DTLZ5 M5 K1 n32: 9 PF, 7 dominated of 16 audited, generation 0.016846039 s. Inspection identified a concrete implementation error: initialization filled the entire DTLZ5 decision matrix with 0.5, including the outer angle, although the threshold derivation requires x1=0 and unscaled inner caps. Explicitly reset x1=0 before evaluating caps and check last objective zero and inner squared norm U. Added a new regression test reproducing the audit selection for both problems. The mathematical sufficient condition is unchanged; CI must confirm whether this correction resolves all discrepancies. No production changes.
