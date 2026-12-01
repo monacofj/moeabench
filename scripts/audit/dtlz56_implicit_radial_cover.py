@@ -99,6 +99,13 @@ def classify_implicit(decision, *, problem, m, k, depth=12,
     # The open-inner-angle theorem also applies to the implicit cover.
     if all(0 < v < 1 for v in x[1:m-1]):
         return {"conclusion": "dominated", "basis": "open_inner_angles"}
+    # A symbolic necessary condition excludes all active polynomial
+    # families of degree at most one, irrespective of radial precision.
+    from .dtlz56_active_degree import max_active_degree
+    degree = max_active_degree(x[1:m-1])
+    if degree <= 1:
+        return {"conclusion":"dominated", "basis":"active_degree_obstruction",
+                "degree":degree}
     lower = tuple(a for a,b in caps[:-1])
     upper = tuple(b for a,b in caps[:-1])
     c0,c1 = caps[-1]

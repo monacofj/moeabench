@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="375" viewBox="0 0 880 375">
+<rect width="880" height="375" fill="white"/>
+<g font-family="sans-serif" font-size="12" fill="#202124">
+<text x="18" y="28" font-size="19">Certified outer-angle survey: fixed-shape viability</text>
+<text x="18" y="50">Each cell: two positive radial tails, tested separately; K=1.</text>
+<text x="290" y="84" text-anchor="middle">DTLZ5</text>
+<text x="290" y="101" text-anchor="middle">M=4</text>
+<rect x="250" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="291" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="250" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="291" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="250" y="198" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="291" y="198" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="250" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="291" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="250" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="291" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<text x="390" y="84" text-anchor="middle">DTLZ5</text>
+<text x="390" y="101" text-anchor="middle">M=5</text>
+<rect x="350" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="391" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="350" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="391" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="350" y="198" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="391" y="198" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="350" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="391" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="350" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="391" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<text x="490" y="84" text-anchor="middle">DTLZ5</text>
+<text x="490" y="101" text-anchor="middle">M=6</text>
+<rect x="450" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="491" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="450" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="491" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="450" y="198" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="491" y="198" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="450" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="491" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="450" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="491" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<text x="590" y="84" text-anchor="middle">DTLZ6</text>
+<text x="590" y="101" text-anchor="middle">M=4</text>
+<rect x="550" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="591" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="550" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="591" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="550" y="198" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="591" y="198" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="550" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="591" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="550" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="591" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<text x="690" y="84" text-anchor="middle">DTLZ6</text>
+<text x="690" y="101" text-anchor="middle">M=5</text>
+<rect x="650" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="691" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="650" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="691" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="650" y="198" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="691" y="198" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="650" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="691" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="650" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="691" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<text x="790" y="84" text-anchor="middle">DTLZ6</text>
+<text x="790" y="101" text-anchor="middle">M=6</text>
+<rect x="750" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="791" y="118" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="750" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="791" y="158" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="750" y="198" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="791" y="198" width="38" height="30" rx="2" fill="#287b56"/>
+<rect x="750" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="791" y="238" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="750" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<rect x="791" y="278" width="38" height="30" rx="2" fill="#d5d8dd"/>
+<text x="18" y="137">all upper</text>
+<text x="18" y="177">terminal lower</text>
+<text x="18" y="217">leading lower</text>
+<text x="18" y="257">upper with interior</text>
+<text x="18" y="297">all interior control</text>
+<rect x="18" y="331" width="15" height="15" fill="#287b56"/><text x="40" y="343">Nonempty certified</text>
+<rect x="205" y="331" width="15" height="15" fill="#d5d8dd"/><text x="227" y="343">Proved empty</text>
+<text x="18" y="363">Source: CI 46725957738. Fixed configurations only; no continuous coverage claim.</text>
+</g></svg>

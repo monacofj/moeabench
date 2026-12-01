@@ -70,3 +70,9 @@ CI 46725263585, job 142921341105, identified the dominated DTLZ5 M6 row 2 and so
 ## 2026-12-01 — Symbolic active-polynomial degree obstruction
 
 A necessary shape condition excludes every positive-radius inner pattern whose maximum active polynomial degree is at most one. The bound is independent of radial precision and follows from the source-local derivative theorem. See [proof](dtlz56-general-active-degree.md). Added an independent expanded-polynomial test; CI validation pending. No claim of sufficiency for higher degree.
+
+## 2026-12-01 — Symbolic degree prefilter and archived counterexample replay
+
+Integrated the necessary degree obstruction into the independent implicit classifier after radius and axis checks. Added a new source-bound test using the six archived binary64 coordinates of the dominated DTLZ5 M6 row, and cross-checked the low-degree exclusions against the rational derivative certificate. No existing regression or production reference changed. CI validation pending.
+
+The survey viability chart is preserved as [SVG](figures/2026-12-01-dtlz56-outer-survey.svg), derived directly from the archived 60-row CSV. It describes only the tested configurations. A general reduction to one globally minimizing active polynomial has not been proved; the complete interval cover remains required.
