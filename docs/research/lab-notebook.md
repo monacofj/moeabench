@@ -96,3 +96,7 @@ The survey evaluated 156 inputs (78 per problem; correcting the previous planned
 ## 2026-12-01 — Certified constructive subset prototype
 
 Implemented a bounded higher-dimensional candidate pool with reusable outer-scale proposals, exact binary64 membership certification and replay, explicit rejection counts, and deterministic distinct-image selection. See [experimental protocol](experiments/2026-12-01-dtlz56-constructive-pool.md). CI results pending. Production and ADRs unchanged; coverage remains unverified.
+
+## 2026-12-01 — Held-out finite coverage experiment
+
+Added a separate deterministic challenge set and raw Euclidean distance diagnostics for frozen constructive references. See [protocol](experiments/2026-12-01-dtlz56-held-out-coverage.md). Numerical distances are observations, not rigorous continuous coverage bounds; no acceptance threshold is selected. CI results pending.
