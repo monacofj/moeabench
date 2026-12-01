@@ -96,3 +96,5 @@ jobs:
           assert classify_m4_decision(SOURCE_ROW_10, problem='DTLZ5', k=1)['conclusion'] == 'dominated'
           PY
       - run: python -m unittest scripts.audit.test_dtlz56_scalar_adaptive -v
+      - name: Audit implicit radial certificates through M=40
+        run: python -m scripts.audit.dtlz56_implicit_batch_audit
