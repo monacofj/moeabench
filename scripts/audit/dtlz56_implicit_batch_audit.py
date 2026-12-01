@@ -92,6 +92,33 @@ def audit_production_sample(*, problem, m, k, n_points, depth=4,
         raise ArithmeticError("Independent original equation alignment failed")
     result = audit_decisions(x, problem=problem, m=m, k=k, depth=depth,
                              root_bits=root_bits, pi_terms=pi_terms)
+    # Escalate only unresolved rows, on the exact same captured decisions.
+    # Never replace a conclusive result or promote an exhausted search.
+    refinement_attempts = []
+    for row in result["rows"]:
+        if row["certificate"]["conclusion"] != "unverified":
+            continue
+        for d, bits, terms in ((8, 48, 12), (12, 64, 16)):
+            refined = audit_decisions(
+                [row["decision"]], problem=problem, m=m, k=k,
+                depth=d, root_bits=bits, pi_terms=terms)
+            entry = refined["rows"][0]
+            refinement_attempts.append(dict(
+                index=row["index"], configuration=refined["configuration"],
+                certificate=entry["certificate"], replayed=entry["replayed"],
+                elapsed_seconds=refined["elapsed_seconds"]))
+            if entry["certificate"]["conclusion"] != "unverified":
+                break
+    final_counts = dict(result["counts"])
+    for i in {a["index"] for a in refinement_attempts}:
+        last = [a for a in refinement_attempts if a["index"] == i][-1]
+        conclusion = last["certificate"]["conclusion"]
+        if conclusion != "unverified":
+            final_counts["unverified"] -= 1
+            final_counts[conclusion] += 1
+    result["refinement_attempts"] = refinement_attempts
+    result["refined_counts"] = final_counts
+    result["all_rows_pf_after_refinement"] = final_counts["globally_pf"] == n_points
     result.update(
         source_sha=subprocess.check_output(["git", "rev-parse", "HEAD"],
                                           text=True, timeout=5).strip(),
