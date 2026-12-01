@@ -515,11 +515,41 @@ jobs:
           print("Original DTLZ6 strictly dominated selected rows:",rejected)
           assert rejected==[], ("DTLZ6",rejected)
           PY
+      - name: Implicit audit of higher-dimensional actual production samples
+        timeout-minutes: 8
+        run: |
+          python - <<'PY'
+          import json
+          from fractions import Fraction
+          from pathlib import Path
+          from scripts.audit.dtlz56_implicit_batch_audit import audit_production_sample
+
+          def encode(value):
+              if isinstance(value, Fraction):
+                  return {"numerator_hex": hex(value.numerator),
+                          "denominator_hex": hex(value.denominator)}
+              raise TypeError(type(value).__name__)
+
+          for problem in ("DTLZ5", "DTLZ6"):
+              for m in (5, 6):
+                  report = audit_production_sample(
+                      problem=problem, m=m, k=1, n_points=8,
+                      depth=4, root_bits=32, pi_terms=8)
+                  assert sum(report["counts"].values()) == 8
+                  assert report["scientific_certification"] == "unverified"
+                  path = Path(f"gt175-implicit-{problem}-M{m}-K1.json")
+                  with path.open("x", encoding="utf-8") as stream:
+                      json.dump(report, stream, default=encode, indent=2,
+                                sort_keys=True, allow_nan=False)
+                  print(problem, "M=", m, report["counts"],
+                        "audit seconds=", report["elapsed_seconds"], flush=True)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: issue175-original-final-selected-16-point-paired-gt
           path: |
+            gt175-implicit-*.json
             gt175-final-*-paired.npz
             gt175-final-*-report.json
             gt175-final-*-exact-membership.json
