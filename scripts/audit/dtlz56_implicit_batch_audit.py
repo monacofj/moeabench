@@ -56,6 +56,56 @@ def synthetic_dimension_audit(dimensions=(3, 4, 5, 6, 10, 20, 40)):
     return results
 
 
+def audit_production_sample(*, problem, m, k, n_points, depth=4,
+                            root_bits=32, pi_terms=8, tolerance=1e-9):
+    """Capture one public PS sample and audit its original decision images.
+
+    Numerical PS/F alignment is independent of exact membership. Neither
+    a successful alignment nor all_rows_pf certifies continuous coverage.
+    """
+    import hashlib
+    import subprocess
+    import sys
+    import platform
+    import numpy as np
+    import scipy
+    from moeabench.mops import DTLZ5, DTLZ6
+    from .dtlz56_paired_gt_evidence import audit_paired_candidate
+
+    if problem not in ("DTLZ5", "DTLZ6"):
+        raise ValueError("Invalid original problem")
+    if any(type(v) is not int or v < lo for v, lo in
+           ((m, 3), (k, 1), (n_points, 2))):
+        raise ValueError("Invalid sample dimensions")
+    if not np.isfinite(tolerance) or tolerance <= 0:
+        raise ValueError("Invalid alignment tolerance")
+    mop = (DTLZ5 if problem == "DTLZ5" else DTLZ6)(M=m, K=k)
+    x = np.asarray(mop.ps(n_points=n_points), dtype=np.float64)
+    if x.shape != (n_points, m+k-1):
+        raise ArithmeticError("Unexpected production PS shape")
+    f = np.asarray(mop.evaluation(x)["F"], dtype=np.float64)
+    if f.shape != (n_points, m):
+        raise ArithmeticError("Unexpected production objective shape")
+    alignment = audit_paired_candidate(x, f, problem=problem, m=m, k=k,
+                                       tolerance=tolerance)
+    if alignment["independent_objective_alignment"] != "pass":
+        raise ArithmeticError("Independent original equation alignment failed")
+    result = audit_decisions(x, problem=problem, m=m, k=k, depth=depth,
+                             root_bits=root_bits, pi_terms=pi_terms)
+    result.update(
+        source_sha=subprocess.check_output(["git", "rev-parse", "HEAD"],
+                                          text=True, timeout=5).strip(),
+        python=sys.version.split()[0], platform=platform.platform(),
+        numpy=np.__version__, scipy=scipy.__version__,
+        decision_matrix_sha256=hashlib.sha256(x.tobytes()).hexdigest(),
+        objective_matrix_sha256=hashlib.sha256(f.tobytes()).hexdigest(),
+        objectives=f.tolist(), alignment=alignment,
+        continuous_front_coverage="unverified",
+        scientific_certification="unverified",
+    )
+    return result
+
+
 if __name__ == "__main__":
     for result in synthetic_dimension_audit():
         config = result["configuration"]
