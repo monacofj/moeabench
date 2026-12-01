@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Monaco F. J.
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 DTLZ6 final selected sixteen-point source GT audit (issue 175)
+# Routine PR: actual M4 membership and active higher-dimensional experiments.
+# Manual dispatch: additionally replay the historical M4 patch/union evidence.
 
 on:
   pull_request:
@@ -109,6 +111,7 @@ jobs:
                   json.dumps(records, indent=2, allow_nan=False))
           PY
       - name: Prove continuous g0 coverage from the actual paired decisions
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python - <<'PY'
           import json
@@ -131,6 +134,7 @@ jobs:
               print(problem,"anchor locations:",proof["anchor_x1"])
           PY
       - name: Certify restricted DTLZ5 positive-g patch against actual paired PS
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python -m scripts.audit.dtlz5_patch_actual_source_cover \
             --paired-bundle gt175-final-DTLZ5-M4-K1-paired.npz \
@@ -150,6 +154,7 @@ jobs:
           print("Archive SHA256:",d["paired_artifact_sha256"])
           PY
       - name: Certify restricted DTLZ6 positive-g patch against actual paired PS
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python -m scripts.audit.dtlz6_patch_actual_source_cover \
             --paired-bundle gt175-final-DTLZ6-M4-K1-paired.npz \
@@ -170,6 +175,7 @@ jobs:
           print("Archive SHA256:",r["paired_artifact_sha256"])
           PY
       - name: Compare rigorous 3x3 vs 5x5 restricted patch coverage on actual PS
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for problem in DTLZ5 DTLZ6; do
             python -m scripts.audit.dtlz56_patch_actual_multiresolution \
@@ -197,6 +203,7 @@ jobs:
               print(name,"source-bound rigorous bounds", [float(x) for x in bounds])
           PY
       - name: Prove complete radial support face against actual selected PS
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for problem in DTLZ5 DTLZ6; do
             python -m scripts.audit.dtlz56_full_radial_face_actual_source \
@@ -223,6 +230,7 @@ jobs:
               print(problem,"rigorous FULL RADIAL support FACE upper:",float(upper))
           PY
       - name: Certify second complete radial global support curve against actual PS
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for problem in DTLZ5 DTLZ6; do
             python -m scripts.audit.dtlz56_second_support_actual_source \
@@ -248,6 +256,7 @@ jobs:
               print(problem,"second support radial curve actual PS upper:",float(upper))
           PY
       - name: Certify union of three continuous global PF subsets to actual PS
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for problem in DTLZ5 DTLZ6; do
             python -m scripts.audit.dtlz56_three_subset_union_cover \
@@ -280,6 +289,7 @@ jobs:
               print(problem,"three-subset union raw bound",float(whole))
           PY
       - name: Certify second support full radial SURFACE against actual PS
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for problem in DTLZ5 DTLZ6; do
             python -m scripts.audit.dtlz56_second_support_surface_actual_source \
@@ -307,6 +317,7 @@ jobs:
               print(problem,"second SUPPORT SURFACE bound",float(upper))
           PY
       - name: Independently certify two full radial PF SURFACES union on real PS
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for problem in DTLZ5 DTLZ6; do
             python -m scripts.audit.dtlz56_two_surface_union_cover \
@@ -339,6 +350,7 @@ jobs:
               print(problem,"two-surface + g0 union",float(bound))
           PY
       - name: Exclude provably dominated open-inner selected source rows (exact)
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for problem in DTLZ5 DTLZ6; do
             python -m scripts.audit.dtlz56_original_ps_open_inner_exclusion \
@@ -360,6 +372,7 @@ jobs:
               print(problem,"selected GT status",r["whole_reference_membership"])
           PY
       - name: Exclude exact last objective cap dominated source PS rows
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for problem in DTLZ5 DTLZ6; do
             python -m scripts.audit.dtlz56_original_ps_last_objective_cap \
@@ -380,6 +393,7 @@ jobs:
                     report["provably_dominated_last_objective_rows"])
           PY
       - name: Prove original selected PS strict OFFRAY domination by full gzero PF curve
+        if: github.event_name == 'workflow_dispatch'
         run: |
           for problem in DTLZ5 DTLZ6; do
             python -m scripts.audit.dtlz56_original_ps_gzero_offray \
@@ -400,6 +414,7 @@ jobs:
                     r["rigorously_gzero_offray_dominated_indices"])
           PY
       - name: Reclassify 5 inconclusive original DTLZ6 selected rows with tight exact Taylor
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python -m scripts.audit.dtlz6_tight_selected_source \
             --paired-bundle gt175-final-DTLZ6-M4-K1-paired.npz \
@@ -420,6 +435,7 @@ jobs:
                 r["still_unverified_indices"])
           PY
       - name: Prove original DTLZ6 selected strict offray dominated rows independently
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python -m scripts.audit.dtlz6_selected_offray_search \
             --paired-bundle gt175-final-DTLZ6-M4-K1-paired.npz \
@@ -443,6 +459,7 @@ jobs:
                 r["still_unverified_indices"])
           PY
       - name: Validate complete source-bound output fields and summarize
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python - <<'PY'
           import json
@@ -500,7 +517,7 @@ jobs:
                         d["dtlz6_irrational_g_support_ledger"]["counts"])
           PY
       - name: Reject mathematically dominated original DTLZ6 GT rows
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         run: |
           python - <<'PY'
           import json

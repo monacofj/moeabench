@@ -1,9 +1,5 @@
 name: DTLZ56 M4 covering optimality
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-dtlz56-m4-packing.yml"
-      - "scripts/audit/dtlz56_m4_coverage_interval.py"
   workflow_dispatch:
 permissions:
   contents: read

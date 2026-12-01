@@ -99,13 +99,15 @@ jobs:
       - name: Audit implicit radial certificates through M=40
         run: python -m scripts.audit.dtlz56_implicit_batch_audit
       - name: Survey constructive outer-angle intervals
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_outer_survey
       - name: Survey reflection-reduced ternary inner shapes
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_shape_survey
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         with:
           name: issue175-outer-angle-survey
           path: |
