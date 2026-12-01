@@ -96,6 +96,9 @@ def classify_implicit(decision, *, problem, m, k, depth=12,
         return {"conclusion": "dominated", "basis": "unit_last_axis"}
     if caps[-1][1] >= 1:
         return {"conclusion": "unverified", "basis": "last_axis_cap_unresolved"}
+    # The open-inner-angle theorem also applies to the implicit cover.
+    if all(0 < v < 1 for v in x[1:m-1]):
+        return {"conclusion": "dominated", "basis": "open_inner_angles"}
     lower = tuple(a for a,b in caps[:-1])
     upper = tuple(b for a,b in caps[:-1])
     c0,c1 = caps[-1]
@@ -154,3 +157,12 @@ def classify_implicit(decision, *, problem, m, k, depth=12,
             "basis":"implicit_radial_cover", "suffix":suffix,
             "excluded":excluded, "unresolved":unresolved,
             "evaluated_radii":len(cache)}
+
+
+def replay_implicit(decision, record, **kwargs):
+    """Recompute the source-bound certificate; reject unresolved or altered records."""
+    try:
+        expected = classify_implicit(decision, **kwargs)
+        return expected["conclusion"] != "unverified" and record == expected
+    except (ValueError, TypeError, ArithmeticError):
+        return False
