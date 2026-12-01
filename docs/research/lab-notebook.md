@@ -60,3 +60,9 @@ to construct exact-input Pareto subsets without approximate scalar
 optimization. A bounded survey now compares 60 fixed-shape/radial
 configurations. See [protocol](experiments/2026-12-01-dtlz56-outer-survey.md).
 The experiment is planned and implemented; numerical results are pending.
+
+## 2026-12-01 — Outer-angle survey results and exact counterexample
+
+CI 46725957738, job 142923876044, completed 60 configurations: 30 bracketed, 30 proved empty. All conclusive trials were replayed. Leading-lower shapes become viable for DTLZ5 M6 and DTLZ6 M5/M6 at the tested tails, unlike M4. These are fixed-input results, not a full shape classification. See [archived CSV](data/2026-12-01-dtlz56-outer-survey.csv).
+
+CI 46725263585, job 142921341105, identified the dominated DTLZ5 M6 row 2 and source-local derivative interval approximately [0.7646299250991906,0.7646299251031079]. The exact binary64 inputs and matrix digest are preserved in [counterexample log](data/2026-12-01-dtlz5-m6-counterexample.txt). Original rational certificate artifacts still require archival.
