@@ -101,10 +101,15 @@ jobs:
       - name: Survey constructive outer-angle intervals
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_outer_survey
+      - name: Survey reflection-reduced ternary inner shapes
+        timeout-minutes: 8
+        run: python -m scripts.audit.dtlz56_shape_survey
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: issue175-outer-angle-survey
-          path: gt175-outer-survey.*
+          path: |
+            gt175-outer-survey.*
+            gt175-shape-survey.json
           retention-days: 90
           if-no-files-found: warn

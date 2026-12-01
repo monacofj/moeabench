@@ -84,3 +84,7 @@ Derived a globally valid capacity factorization for consecutive outer upper angu
 ## 2026-12-01 — Reusable constructive threshold
 
 The upper-prefix factorization and prior archived counterexample tests passed in CI 46730538291 (unit job 142940357970; 2055 passed in the main suite). Derived the strict outer-coordinate threshold for the full upper-prefix family, independent of outer coordinate. See [proof](dtlz56-general-upper-threshold.md). Added interval implementation and 120 direct-classification comparisons. Validation of these new tests remains pending. Other angular families are not yet characterized.
+
+## 2026-12-01 — General finite critical-radius theorem and shape survey
+
+The reusable upper-prefix threshold tests passed in CI 46732168362 (2057 passed in the main suite). Extended the exact-real outer threshold to arbitrary inner shapes using finite lower-envelope intersection radii and concavity. See [theorem](dtlz56-general-critical-radii.md). Numerical root isolation of the general envelope is not yet implemented. A reflection-reduced survey of 78 ternary representatives across both problems and M=4,5,6 is now implemented in the existing adaptive workflow. It tests x1=0, K=1, tail=1, replays conclusive certificates and records unresolved outcomes. Results pending; these fixed representatives are not continuous strata.
