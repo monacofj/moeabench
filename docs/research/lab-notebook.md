@@ -108,3 +108,7 @@ CI 46739064665, job 142970856803, produced 228 certified candidates across four 
 ## 2026-12-01 — Continuous covering with uniform dominance pruning
 
 Added [uniform cell exclusion](dtlz56-continuous-pruning.md) using exact unit-radius capacity on lower objective caps. Cells touching radius one are retained. Added bounded experiments at 0,32,128 splits on frozen constructive references and dedicated tests. CI results pending; neither tightness nor acceptance is established.
+
+## 2026-12-01 — Held-out coverage results
+
+CI 46740308639 job 142975330353 succeeded. Archived the four configurations in [CSV](data/2026-12-01-dtlz56-held-out-coverage.csv) and [analysis](experiments/2026-12-01-dtlz56-held-out-results.md). DTLZ6 M6 demonstrates a substantially larger held-out than within-pool maximum. Continuous bounds pending; no acceptance conclusion.
