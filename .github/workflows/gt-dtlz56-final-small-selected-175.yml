@@ -543,6 +543,12 @@ jobs:
                                 sort_keys=True, allow_nan=False)
                   print(problem, "M=", m, report["counts"],
                         "audit seconds=", report["elapsed_seconds"], flush=True)
+                  print("Refined counts:", problem, m, report["refined_counts"], flush=True)
+                  for attempt in report["refinement_attempts"]:
+                      print("Refinement:", problem, m, attempt["index"],
+                            attempt["configuration"],
+                            attempt["certificate"]["conclusion"],
+                            attempt["certificate"]["basis"], flush=True)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
