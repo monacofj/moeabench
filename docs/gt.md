@@ -2332,6 +2332,11 @@ experiments, and rejected remedies are preserved in the
 [issue #89 memorial](research/hv-issue89-research-memorial.md)
 and its linked specialized research notes.
 
+
+### Fast constructive reference comparison (2026-12-01)
+
+CI [46763332837](https://github.com/monacofj/moeabench/actions/runs/46763332837), source `a5c88cbd5802f7228d1370bc9615eaf7e65762fe`: all 128 fast reference rows (32 per problem/dimension) independently audited as globally Pareto-optimal, with no dominated or unresolved rows. The fast generator improves finite-target mean distance relative to native pymoo in all four configurations, but has a larger maximum distance than the earlier constructive reference in all four. The full observed metrics are in [the comparison CSV](research/data/2026-12-01-dtlz56-fast-coverage.csv). These are finite-target distances, not continuous coverage certificates. The production sampler remains unchanged.
+
 ### 9.4. Read-only GT quality assessment (ADR 0059)
 
 MoeaBench exposes a read-only `mop.assess_gt()` method and includes the

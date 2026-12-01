@@ -148,3 +148,7 @@ CI 46756058608 job 143031779418 failed at DTLZ5 M5 K1 n32: 9 PF, 7 dominated of 
 ## 2026-12-01 — Scalable sufficient-condition results and coverage follow-up
 
 CI 46761881934 job 143052340099 passed all eight configurations, with 128/128 audited rows globally PF and no unresolved or dominated rows. Generation of 2000 points took 0.523–0.565 s (excluding audit). [CSV](data/2026-12-01-dtlz56-fast-scaling.csv) transcribes logs. Added a matched 32-point comparison with the frozen external challenge, previous rational constructive reference and native pymoo; all 32 fast points per configuration are audited rather than sampled. This does not establish all-row membership for large references or continuous completeness. Production dispatch remains unchanged.
+
+## 2026-12-01 — Matched fast comparison and targeted hybrid pilot
+
+Archived all 12 comparison rows from CI 46763332837 (job 143057365441). All 128 fast rows certified. Added bounded scalarized refinement using independent steering and held-out seeds, fixed cardinality, unit anchors protected, exact membership gate and lexicographic worst/mean steering distance. No test-target tuning, no requirement that held-out improvements occur, no continuous-coverage claim. Production dispatch unchanged.
