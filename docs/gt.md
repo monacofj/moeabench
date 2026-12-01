@@ -27,6 +27,66 @@ Three distinct concepts must be kept separate:
 
 A small sample can contain only globally optimal points yet be inadequate for coverage assessment. A dense sample can follow the wrong geometry. A historically reproducible reference can contain values that were later shown to be mathematically incorrect. These cases require different interpretations.
 
+
+### 1.1. Reference-front quality as a scientific contribution
+
+The arithmetic of distance indicators is distinct from the scientific
+validity of their reference. For a finite approximation A and reference R,
+the common mean-nearest-distance conventions are
+
+\[
+ GD_1(A,R)=|A|^{-1}\sum_{a\in A}\min_{r\in R}\|a-r\|_2,\qquad
+ IGD_1(A,R)=|R|^{-1}\sum_{r\in R}\min_{a\in A}\|r-a\|_2.
+\]
+
+Other power and normalization conventions exist and must be recorded
+when comparing implementations. For minimization, IGD+ replaces the
+Euclidean point distance from reference r to approximation a with
+the norm of the componentwise positive part of a-r. An indicator
+implementation does not establish global Pareto membership or reference
+coverage. HV uses a reference point instead of a sampled PF, although
+normalization and reference-volume calibration can depend on GT.
+
+For original DTLZ5/6 at M>3, the unit-radius g=0 curve is a genuine
+subset of the PF, but it excludes positive-g Pareto-optimal regions.
+GD can therefore assign positive error to genuinely optimal solutions
+outside that subset; IGD can reward an approximation of only the
+represented curve. IGD+ improves dominance compliance but cannot
+supply absent reference targets. Rankings can change with reference
+geometry, cardinality, weights, and normalization. Such a ranking change
+is a testable hypothesis, not a claim that every published result is
+invalid.
+
+#### Reference strategies in other frameworks
+
+| Framework | Observed reference strategy and scope |
+| --- | --- |
+| pymoo | DTLZ1 uses simplex directions; DTLZ2–4 use spherical directions. In the inspected upstream DTLZ5/6 source, M=3 loads remote reference files, and M>3 constructs the g=0 curve with equally spaced first angle and all remaining angles pi/4. Indicators accept reference arrays. |
+| PlatEMO | Problem-specific reference generators; a 2024 peer-reviewed study explicitly identifies the intended degenerate DTLZ5/6 references as inadequate for IGD+ at M>3. |
+| jMetal / Mooses | Distributes objective-space reference files; the inspected Mooses inventory lists DTLZ5 references at M=2,3. Absence of higher-dimensional data in this inventory is not evidence of incorrect higher-dimensional generation elsewhere. Empirical references can also be formed from pooled algorithm outputs. |
+| MOEA Framework 5.1 | Analytical solution generators; DTLZ6 API documentation acknowledges that the original DTLZ5/6 definitions have additional optimal solutions beyond the intended geometry. This warning is not a certificate of completeness of its generated references. |
+| MoeaBench (PR #212 research) | Problem-specific geometric construction, exact-real membership arguments, rational interval certificates on actual decision rows, independent numerical objective alignment, finite held-out coverage and rigorous continuous covering bounds. M>4 production integration and final acceptance remain pending. |
+
+Sources inspected 2026-12-01 (moving upstream source must be pinned
+in quantitative experiments):
+
+- [pymoo DTLZ implementation](https://github.com/anyoptimization/pymoo/blob/main/pymoo/problems/many/dtlz.py), especially DTLZ5/6 _calc_pareto_front; [indicator documentation](https://pymoo.org/misc/indicators.html).
+- [jMetal Mooses reference inventory](https://github.com/jMetal/Mooses); [jMetalPy documentation](https://jmetal.github.io/jMetalPy/).
+- [MOEA Framework 5.1 DTLZ6 API](https://moeaframework.org/javadoc/org/moeaframework/problem/DTLZ/DTLZ6.html).
+- H. Ishibuchi, H. Masuda, Y. Nojima, *Pareto Fronts of Many-Objective Degenerate Test Problems*, IEEE Transactions on Evolutionary Computation 20(5), 2016, pp. 807–813 [bibliographic search](https://ieeexplore.ieee.org/search/searchresult.jsp?queryText=Pareto%20Fronts%20of%20Many-Objective%20Degenerate%20Test%20Problems).
+- *A many-objective evolutionary algorithm based on learning assessment and mapping guidance of historical superior information*, Journal of Computational Design and Engineering 11(2), 194–229 (2024), [doi:10.1093/jcde/qwae022](https://doi.org/10.1093/jcde/qwae022). Its experimental discussion identifies incomplete PlatEMO reference sets for DTLZ5/6 above three objectives (and WFG3 from three objectives); the authors restrict their applicable IGD+ comparisons accordingly.
+
+The geometric defect is already known in the literature. The prospective
+scientific contribution here is a reproducible construction and validation
+method for the original mathematical problems, not priority for discovery
+of the defect. Exact global membership and representation of relevant
+components are essential. Absolute optimality of the finite distribution
+among all possible samples is not a prerequisite for a useful reference;
+coverage, regularity, cost and fitness for the declared indicators must
+instead be quantified against explicit acceptance criteria (ADR 0059).
+
+See the [cross-framework comparison protocol](research/experiments/2026-12-01-cross-framework-gt.md).
+
 ## 2. Mathematical Definitions and Terminology
 
 ### 2.1. Multiobjective functions and dominance

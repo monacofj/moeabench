@@ -124,3 +124,7 @@ CI 46741303205 job 142978902554: 128-split upper bounds 0.5842089003, 0.75754256
 ## 2026-12-01 — CI lifecycle cleanup
 
 Consolidated automatic full unit/integration and pinned numerical-reference verification in the canonical unit-contract workflow. Specialist #65 retains its focused scientific checks and its full cross-environment replay on dispatch. Stability separation retains distinct contract checks; duplicate complete unit/smoke and pinned reference runs are manual. Issue 175 retains actual M4 global membership and all active higher-dimensional experiments automatically; historical M4 patch, union, offray and sidecar investigations remain available on dispatch. M4 covering optimality and completed outer/ternary surveys are manual. No test assertion, fixture, baseline, or research script deleted. ADR 0050 updated to reflect the trigger arrangement; contributor guidance now requires periodic CI review. Required branch-protection contexts have not been inspected; verify before merging. New CI validation pending.
+
+## 2026-12-01 — Cross-framework scientific motivation
+
+Added literature and framework reference strategies to gt.md, plus a cross-framework comparison protocol and objective-array comparison utility. No claim of priority or completed external experiment. CI 46746365292 confirmed diversified pool improvement for DTLZ6 M6 (held-out maximum 0.751610 to 0.332397 at n=32); DTLZ6 M5 maximum slightly worsened. All six workflows succeeded.
