@@ -112,3 +112,7 @@ Added [uniform cell exclusion](dtlz56-continuous-pruning.md) using exact unit-ra
 ## 2026-12-01 — Held-out coverage results
 
 CI 46740308639 job 142975330353 succeeded. Archived the four configurations in [CSV](data/2026-12-01-dtlz56-held-out-coverage.csv) and [analysis](experiments/2026-12-01-dtlz56-held-out-results.md). DTLZ6 M6 demonstrates a substantially larger held-out than within-pool maximum. Continuous bounds pending; no acceptance conclusion.
+
+## 2026-12-01 — Controlled nested cardinality experiment
+
+Implemented [8/16/32 comparison](experiments/2026-12-01-dtlz56-cardinality.md) on frozen candidate and challenge inputs, with nested selections, monotonicity checks and input/reference digests. CI results pending. No change to production or acceptance criteria.
