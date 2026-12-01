@@ -549,6 +549,13 @@ jobs:
                             attempt["configuration"],
                             attempt["certificate"]["conclusion"],
                             attempt["certificate"]["basis"], flush=True)
+                      local = attempt["certificate"].get("local")
+                      if local is not None:
+                          bounds = local.get("derivative_bounds")
+                          print("Local derivative:", problem, m, attempt["index"],
+                                local["conclusion"], local["basis"],
+                                None if bounds is None else tuple(map(float, bounds)),
+                                flush=True)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
