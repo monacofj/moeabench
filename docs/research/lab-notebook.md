@@ -76,3 +76,7 @@ A necessary shape condition excludes every positive-radius inner pattern whose m
 Integrated the necessary degree obstruction into the independent implicit classifier after radius and axis checks. Added a new source-bound test using the six archived binary64 coordinates of the dominated DTLZ5 M6 row, and cross-checked the low-degree exclusions against the rational derivative certificate. No existing regression or production reference changed. CI validation pending.
 
 The survey viability chart is preserved as [SVG](figures/2026-12-01-dtlz56-outer-survey.svg), derived directly from the archived 60-row CSV. It describes only the tested configurations. A general reduction to one globally minimizing active polynomial has not been proved; the complete interval cover remains required.
+
+## 2026-12-01 — Exact upper-prefix factorization
+
+Derived a globally valid capacity factorization for consecutive outer upper angular endpoints, and a necessary-and-sufficient two-branch radial test for the continuous family with arbitrary innermost angle. See [proof](dtlz56-general-upper-prefix.md). Implemented a rational enclosure classifier and independent recurrence cross-checks. CI validation pending; no claim of completeness for other shapes.
