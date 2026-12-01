@@ -107,10 +107,23 @@ was introduced at 2ba5d66. Dedicated independent validation and
 integration into the global classifier remain pending. A successful
 general CI run alone does not establish that this new module was tested.
 
+## Subsequent evidence (2026-12-01)
+
+The source-local derivative oracle and integration passed the seven
+workflows at e21e953. The actual M6 DTLZ5 sample contained one proved
+dominated member; see [follow-up](experiments/2026-12-01-dtlz56-derivative-followup.md).
+The earlier table is retained as historical evidence, not the current
+membership outcome. Exact cross-run input identity remains pending.
+
+The [constructive outer-angle prototype](dtlz56-general-outer-brackets.md)
+and [survey protocol](experiments/2026-12-01-dtlz56-outer-survey.md)
+exploit the monotone interval theorem. They do not yet replace the
+production generator.
+
 ## Outstanding scientific obligations
 
-- Resolve the exact captured M6 row, without replacing it by a newly
-  sampled decision; validate the derivative criterion independently.
+- Recover and compare the exact captured M6 row and its certificate across
+  runs; the new audit has already proved one dominated member.
 - Characterize the complete positive-radius inner-shape domain for M>4
   and its angular thresholds, or establish an equivalent constructive method.
 - Validate the resulting production reference across supported configurations

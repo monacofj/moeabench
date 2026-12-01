@@ -51,3 +51,12 @@ data, with explicit distinction between certified and empirical quantities.
 ## 2026-12-01 — Negative membership result for higher-dimensional production GT
 
 At source e21e9531872376eb4c36697c6a129d6a0d834567, all seven CI workflows succeeded. The [production audit](https://github.com/monacofj/moeabench/actions/runs/46711319479), job 142871276374, classified 31 of 32 decisions as globally PF, one DTLZ5 M6 decision as dominated, and none as unverified. The previous audit had one unresolved row in the same configuration. The aggregate logs alone do not establish bitwise identity, row index, or the exact certificate basis; these require retrieval of the source-bound JSON. The current higher-M scalarized generator therefore fails membership acceptance. This is a negative scientific result, not an execution failure. See [follow-up record](experiments/2026-12-01-dtlz56-derivative-followup.md).
+
+## 2026-12-01 — Constructive outer-angle interval survey
+
+The [outer-bracket prototype](dtlz56-general-outer-brackets.md) was
+introduced at 1aaf8a581321373b457c7741975d0cfc2164659a. The aim is
+to construct exact-input Pareto subsets without approximate scalar
+optimization. A bounded survey now compares 60 fixed-shape/radial
+configurations. See [protocol](experiments/2026-12-01-dtlz56-outer-survey.md).
+The experiment is planned and implemented; numerical results are pending.

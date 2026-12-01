@@ -98,3 +98,13 @@ jobs:
       - run: python -m unittest scripts.audit.test_dtlz56_scalar_adaptive -v
       - name: Audit implicit radial certificates through M=40
         run: python -m scripts.audit.dtlz56_implicit_batch_audit
+      - name: Survey constructive outer-angle intervals
+        timeout-minutes: 8
+        run: python -m scripts.audit.dtlz56_outer_survey
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue175-outer-angle-survey
+          path: gt175-outer-survey.*
+          retention-days: 90
+          if-no-files-found: warn
