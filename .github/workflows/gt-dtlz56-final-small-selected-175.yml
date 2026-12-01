@@ -544,6 +544,20 @@ jobs:
                   print(problem, "M=", m, report["counts"],
                         "audit seconds=", report["elapsed_seconds"], flush=True)
                   print("Refined counts:", problem, m, report["refined_counts"], flush=True)
+                  for row in report["rows"]:
+                      if row["certificate"]["conclusion"] != "globally_pf":
+                          print("Non-PF row:", problem, m, row["index"],
+                                row["certificate"]["conclusion"],
+                                row["certificate"]["basis"],
+                                "decision_hex=", [float(v).hex() for v in row["decision"]],
+                                "matrix_sha256=", report["decision_matrix_sha256"],
+                                flush=True)
+                          local = row["certificate"].get("local")
+                          if local is not None:
+                              bounds = local.get("derivative_bounds")
+                              print("Initial local derivative:", local["conclusion"],
+                                    None if bounds is None else tuple(map(float, bounds)),
+                                    flush=True)
                   for attempt in report["refinement_attempts"]:
                       print("Refinement:", problem, m, attempt["index"],
                             attempt["configuration"],
