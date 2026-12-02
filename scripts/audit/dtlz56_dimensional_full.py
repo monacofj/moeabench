@@ -69,11 +69,11 @@ def main():
                          if r["certificate"]["conclusion"]=="globally_pf"]
                 bounds=None
                 residual=None
-                if m==10:
+                if m in (10,20,40):
                     start=perf_counter()
                     bounds=covering_upper(x,problem=name,m=m,k=1,splits=256,
                         multiple_radii=True,geometric_split=True,outer_restrict=True,
-                        local_prune=True,witness_search=True,dyadic_bits=40,
+                        local_prune=True,witness_search=True,dyadic_bits=40,integer_distance=True,
                         checkpoints=(64,128,256))
                     bounds["seconds"]=perf_counter()-start
                     # Use cell proposals only after the generator is fixed.
@@ -84,10 +84,10 @@ def main():
                         tail=.5+np.sqrt(g) if name=="DTLZ5" else g**10
                         probes.append([*angles,min(1.,tail)])
                     residual=audit_decisions(probes,problem=name,m=m,k=1,
-                        depth=4,root_bits=40,pi_terms=8)
+                        depth=4,root_bits=40,pi_terms=8,dyadic_bits=64)
                     extra=[r["decision"] for r in residual["rows"]
                            if r["certificate"]["conclusion"]=="globally_pf"]
-                    bounds.update(covering_lower(x,targets+extra,problem=name,m=m,k=1))
+                    bounds.update(covering_lower(x,targets+extra,problem=name,m=m,k=1,dyadic_bits=64))
                     assert bounds["squared_lower"]<=bounds["squared_upper"]
                 finite=evaluate_challenge(f,mop,challenge)
                 spacing={}

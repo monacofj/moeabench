@@ -268,21 +268,51 @@ def geometric_split_scores(cell):
     return [radial,hi*pi/2*float(outer[1]-outer[0]),*angular]
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False,witness_search=False):
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False,witness_search=False,integer_distance=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     if dyadic_bits is not None and (type(dyadic_bits) is not int or not 24<=dyadic_bits<=64):
         raise ValueError("Invalid dyadic precision")
+    if integer_distance and (dyadic_bits is None or radial_geometry):
+        raise ValueError("Integer distance requires dyadic boxes and no knapsack relaxation")
     refs=[]
     norms=[]
     for x in decisions:
-        radii,caps=original_squared_caps(x,problem=problem,m=m,k=k,
-                                     pi_terms=pi_terms,root_bits=root_bits)
-        refs.append(tuple((sqrt_bounds(a)[0],sqrt_bounds(b)[1]) for a,b in caps))
+        if integer_distance:
+            from .dtlz56_implicit_radial_cover import dyadic_source_caps
+            from .dtlz56_rational_interval import _as_exact_fraction
+            exact=tuple(_as_exact_fraction(v,name="decision") for v in x)
+            radii,caps=dyadic_source_caps(exact,problem=problem,m=m,k=k,
+                pi_terms=pi_terms,root_bits=root_bits,bits=dyadic_bits)
+            refs.append(tuple((sqrt_bounds(a,dyadic_bits)[0],
+                               sqrt_bounds(b,dyadic_bits)[1]) for a,b in caps))
+        else:
+            radii,caps=original_squared_caps(x,problem=problem,m=m,k=k,
+                                         pi_terms=pi_terms,root_bits=root_bits)
+            refs.append(tuple((sqrt_bounds(a)[0],sqrt_bounds(b)[1]) for a,b in caps))
         norms.append(radii[1]**2)
     if not refs:
         raise ValueError("Empty reference")
+    scale=1<<dyadic_bits if integer_distance else 1
+    def grid(box):
+        pairs=tuple((a*scale,b*scale) for a,b in box)
+        if any(a.denominator!=1 or b.denominator!=1 for a,b in pairs):
+            raise ArithmeticError("Non-dyadic distance enclosure")
+        return tuple((int(a),int(b)) for a,b in pairs)
+    integer_refs=[grid(ref) for ref in refs] if integer_distance else []
     def bound(cell,box):
+        if integer_distance:
+            # Exact integer arithmetic on a common dyadic grid. The norm
+            # identity additionally bounds squared distance by R^2+r^2
+            # minus twice the lower dot product of nonnegative images.
+            target=grid(box)
+            best=None
+            for ref,norm in zip(integer_refs,norms):
+                v=sum(max(abs(a-d),abs(b-c))**2 for (a,b),(c,d) in zip(target,ref))
+                radial=(cell[0][1]**2+norm)*scale**2-2*sum(a*c for (a,b),(c,d) in zip(target,ref))
+                v=min(F(v),radial)
+                best=v if best is None else min(best,v)
+            return best/scale**2
         # For each exact reference image, every point of the target
         # box is within this squared distance upper bound.
         bounds=[]
@@ -337,10 +367,10 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
                 scope="continuous_pf_superset",tightness="unverified",
                 radial_geometry=radial_geometry,geometric_split=geometric_split,
                 dyadic_bits=dyadic_bits,checkpoints=history,
-                outer_restrict=outer_restrict,local_prune=local_prune,witness_search=witness_search,
+                outer_restrict=outer_restrict,local_prune=local_prune,witness_search=witness_search,integer_distance=integer_distance,
                 worst_cells=[dict(squared_upper=-v,cell=c) for v,_,c in sorted(heap)[:8]])
 
-def covering_lower(decisions,targets,*,problem,m,k,root_bits=40,pi_terms=8):
+def covering_lower(decisions,targets,*,problem,m,k,root_bits=40,pi_terms=8,dyadic_bits=None):
     """Lower bound on continuous radius using certified PF target decisions.
 
     Reverify membership at the original exact decision, not merely its
@@ -348,8 +378,17 @@ def covering_lower(decisions,targets,*,problem,m,k,root_bits=40,pi_terms=8):
     """
     from .dtlz56_implicit_radial_cover import classify_implicit,replay_implicit
     kw=dict(problem=problem,m=m,k=k,root_bits=root_bits,pi_terms=pi_terms)
+    cert_kw=dict(kw)
+    if dyadic_bits is not None:
+        cert_kw['dyadic_bits']=dyadic_bits
     def enclosure(x):
-        _,caps=original_squared_caps(x,**kw)
+        if dyadic_bits is None:
+            _,caps=original_squared_caps(x,**kw)
+        else:
+            from .dtlz56_implicit_radial_cover import dyadic_source_caps
+            from .dtlz56_rational_interval import _as_exact_fraction
+            exact=tuple(_as_exact_fraction(v,name='decision') for v in x)
+            _,caps=dyadic_source_caps(exact,**kw,bits=dyadic_bits)
         return tuple((sqrt_bounds(a,bits=40)[0],sqrt_bounds(b,bits=40)[1])
                      for a,b in caps)
     refs=[enclosure(x) for x in decisions]
@@ -359,10 +398,10 @@ def covering_lower(decisions,targets,*,problem,m,k,root_bits=40,pi_terms=8):
     count=0
     witness=None
     for i,x in enumerate(targets):
-        cert=classify_implicit(x,depth=4,**kw)
+        cert=classify_implicit(x,depth=4,**cert_kw)
         if cert["conclusion"]!="globally_pf":
             continue
-        if not replay_implicit(x,cert,depth=4,**kw):
+        if not replay_implicit(x,cert,depth=4,**cert_kw):
             raise ArithmeticError("Target certificate replay failed")
         count+=1
         box=enclosure(x)
