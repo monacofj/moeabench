@@ -33,3 +33,7 @@ the DTLZ6 M5 hybrid bound increased despite better finite-target coverage.
 
 The change is research-only. It neither changes the production sampler
 nor constitutes a complete coverage certificate at a chosen tolerance.
+
+## 2026-12-01 — Negative radial tightening result and split scheduling
+
+Run 46792594386, job 143158500333, source 0ad5e56: five workflows succeeded; the continuous experiment did not finish within its step budget. Three completed configurations reproduced the prior bounds exactly, at 118.176, 118.606 and 180.513 seconds versus 22.316, 22.917 and 31.101 seconds. The exact rational knapsack relaxation is retained as an opt-in research method, disabled in routine comparisons. New experiment prioritizes bisection by geometric sensitivity instead of raw parameter width: outer angular width scales with radius, inner width scales with g and preceding cosine products, radial width includes angular drift. Floating-point scores affect scheduling only, never a mathematical bound or exclusion. Compare against identical 64-split baseline; no acceptance claim. No ADR, public API or existing regression test changed.

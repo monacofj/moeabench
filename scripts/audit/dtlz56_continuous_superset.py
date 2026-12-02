@@ -121,7 +121,34 @@ def radial_box_distance_upper(cell,box,ref,ref_norm_upper):
     return max(F(0),rh*rh+ref_norm_upper-2*lower)
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False):
+def geometric_split_scores(cell):
+    """Coordinate-wise arc-length upper estimates used only for scheduling.
+
+    Spherical angular derivatives have norm at most the radius times
+    the product of preceding cosines. For inner coordinates the cosine
+    factors are at most one; the first angle has a distinct derivative.
+    Radial movement includes the changing inner angles. These scores
+    determine which interval to bisect, not which cells to exclude.
+    """
+    from math import pi, cos, sqrt
+    (rl,rh),outer,*inner=cell
+    lo,hi=float(rl),float(rh)
+    # Uniform upper estimate for each inner angular derivative.
+    prefix=cos(float(outer[0])*pi/2)
+    angular=[]
+    for a,b in inner:
+        angular.append(prefix*pi*(hi-1)/2*float(b-a))
+        # The smallest feasible angle occurs at a radial endpoint.
+        amin=min((1+2*(r-1)*float(a))/(4*r) for r in (lo,hi))
+        prefix*=cos(pi*amin)
+    # Radial derivative of theta_i is pi*(2*x_i-1)/(4*r^2).
+    # Orthogonality of radial and angular derivatives gives a safe
+    # global estimate without relying on correlation between angles.
+    radial=float(rh-rl)*sqrt(1+len(inner)*(pi/(4*lo))**2)
+    return [radial,hi*pi/2*float(outer[1]-outer[0]),*angular]
+
+
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     refs=[]
@@ -161,7 +188,9 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     for _ in range(splits):
         neg,_,cell=heappop(heap)
         widths=[b-a for a,b in cell]
-        i=max(range(len(cell)),key=widths.__getitem__)
+        scores=geometric_split_scores(cell) if geometric_split else widths
+        i=max((j for j in range(len(cell)) if widths[j]>0),
+              key=lambda j:scores[j],default=0)
         if widths[i]==0:
             heappush(heap,(neg,next(serial),cell))
             break
@@ -179,4 +208,4 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
                 upper=sqrt_bounds(final)[1],splits=performed,
                 remaining_cells=len(heap),pruned_cells=pruned,metric="raw_euclidean",
                 scope="continuous_pf_superset",tightness="unverified",
-                radial_geometry=radial_geometry)
+                radial_geometry=radial_geometry,geometric_split=geometric_split)

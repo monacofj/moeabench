@@ -164,3 +164,7 @@ Run 46774233974, job 143095400254, source a315d4da2a8cb618964c3e808e6787f7bca0d6
 ## 2026-12-01 — Continuous coverage bounds and radial tightening
 
 Archived eight continuous coverage results from CI 46790632828, job 143151872967, source d28399f. All six workflows passed. Added exact rational squared-norm/dot-product relaxation using fractional knapsack, retaining the minimum of the coordinate and radial bounds. See [derivation](dtlz56-radial-cover-tightening.md). Same split budget and reference configurations; new validation pending. No production API, ADR or existing regression test changed.
+
+## 2026-12-01 — Negative radial tightening result and split scheduling
+
+Run 46792594386, job 143158500333, source 0ad5e56: five workflows succeeded; the continuous experiment did not finish within its step budget. Three completed configurations reproduced the prior bounds exactly, at 118.176, 118.606 and 180.513 seconds versus 22.316, 22.917 and 31.101 seconds. The exact rational knapsack relaxation is retained as an opt-in research method, disabled in routine comparisons. New experiment prioritizes bisection by geometric sensitivity instead of raw parameter width: outer angular width scales with radius, inner width scales with g and preceding cosine products, radial width includes angular drift. Floating-point scores affect scheduling only, never a mathematical bound or exclusion. Compare against identical 64-split baseline; no acceptance claim. No ADR, public API or existing regression test changed.
