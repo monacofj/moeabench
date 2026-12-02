@@ -35,8 +35,34 @@ def main():
                 generation=perf_counter()-start
                 f=np.asarray(mop.evaluation(x)["F"],dtype=float)
                 assert len(np.unique(f,axis=0))==n
-                audit=audit_decisions(x,problem=name,m=m,k=1,depth=4,root_bits=40,pi_terms=8)
-                assert audit["all_rows_pf"],(name,m,n,audit["counts"])
+                # Persist each chunk before beginning the next one.
+                chunks=[]
+                stem=f"gt175-dimensional-full-{name}-M{m}"
+                np.savez_compressed(stem+"-source.npz",decisions=x,objectives=f)
+                for first in range(0,n,16):
+                    part=audit_decisions(x[first:first+16],problem=name,m=m,k=1,
+                                         depth=4,root_bits=40,pi_terms=8,dyadic_bits=64)
+                    # Retain both records if the accelerated proof is unresolved.
+                    fallback=[]
+                    for row in part["rows"]:
+                        if row["certificate"]["conclusion"]=="unverified":
+                            full=audit_decisions([row["decision"]],problem=name,m=m,k=1,
+                                                 depth=4,root_bits=40,pi_terms=8)
+                            fallback.append(dict(index=row["index"],result=full))
+                    chunk=dict(first=first,source_digest=digest(x),fast=part,fallback=fallback)
+                    Path(f"{stem}-chunk-{first:03d}.json").write_text(
+                        json.dumps(chunk,default=encode,indent=2,allow_nan=False))
+                    chunks.append(chunk)
+                    print("Dimensional chunk:",name,m,first,part["counts"],
+                          part["elapsed_seconds"],len(fallback),flush=True)
+                counts={key:0 for key in ("globally_pf","dominated","unverified")}
+                for chunk in chunks:
+                    overrides={a["index"]:a["result"]["rows"][0]["certificate"]["conclusion"]
+                               for a in chunk["fallback"]}
+                    for row in chunk["fast"]["rows"]:
+                        counts[overrides.get(row["index"],row["certificate"]["conclusion"])]+=1
+                audit=dict(counts=counts,all_rows_pf=counts["globally_pf"]==n,chunks=chunks)
+                assert audit["all_rows_pf"],(name,m,n,counts)
                 alignment=audit_paired_candidate(x,f,problem=name,m=m,k=1,tolerance=1e-9)
                 assert alignment["independent_objective_alignment"]=="pass"
                 bounds=None

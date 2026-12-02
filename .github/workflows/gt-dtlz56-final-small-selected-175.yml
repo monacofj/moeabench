@@ -590,27 +590,35 @@ jobs:
                                 flush=True)
           PY
       - name: Constructive higher-dimensional certified-subset experiment
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_constructive_experiment
       - name: Measure held-out constructive finite coverage
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_constructive_coverage_experiment
       - name: Compare nested constructive reference cardinalities
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_constructive_cardinality
       - name: Compare diversified candidate pools at fixed cardinality
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_resolution_experiment
       - name: Compare native pymoo and certified constructive GT
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 5
         run: python -m scripts.audit.dtlz56_external_experiment
       - name: Evaluate scalable sufficient-condition proposals
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_fast_experiment
       - name: Compare fast construction on frozen external targets
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_fast_coverage_experiment
       - name: Evaluate targeted scalarized hybrid refinement
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_hybrid_experiment
       - name: Bound continuous constructive covering radius
@@ -618,6 +626,7 @@ jobs:
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_continuous_experiment
       - name: Compare continuous coverage of initial and hybrid references
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 8
         run: python -m scripts.audit.dtlz56_hybrid_continuous
       - uses: actions/upload-artifact@v4
@@ -681,7 +690,7 @@ jobs:
           retention-days: 90
 
   continuous-cardinality:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     env:

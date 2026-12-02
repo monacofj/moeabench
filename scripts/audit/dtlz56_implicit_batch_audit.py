@@ -13,10 +13,12 @@ from .dtlz56_rational_interval import _as_exact_fraction
 
 
 def audit_decisions(decisions, *, problem, m, k, depth=12,
-                    root_bits=56, pi_terms=16):
+                    root_bits=56, pi_terms=16, dyadic_bits=None):
     """Audit every row, preserving order, exact inputs and unresolved outcomes."""
     kwargs = dict(problem=problem, m=m, k=k, depth=depth,
                   root_bits=root_bits, pi_terms=pi_terms)
+    if dyadic_bits is not None:
+        kwargs["dyadic_bits"]=dyadic_bits
     rows = []
     counts = Counter()
     start = perf_counter()

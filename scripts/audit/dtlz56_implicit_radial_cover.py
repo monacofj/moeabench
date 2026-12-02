@@ -75,7 +75,7 @@ def evaluate_path(caps, w, path):
 
 
 def classify_implicit(decision, *, problem, m, k, depth=12,
-                      root_bits=56, pi_terms=16):
+                      root_bits=56, pi_terms=16, dyadic_bits=None):
     """Conservative adaptive certificate, without exponential expansion.
 
     Positive lower violation at two radii for the same path excludes
@@ -85,8 +85,10 @@ def classify_implicit(decision, *, problem, m, k, depth=12,
     if type(depth) is not int or not 0 <= depth <= 20:
         raise ValueError("Invalid subdivision depth")
     x = tuple(_as_exact_fraction(v, name="decision") for v in decision)
-    radii, caps = original_squared_caps(
-        x, problem=problem, m=m, k=k, root_bits=root_bits, pi_terms=pi_terms)
+    radii, caps = (original_squared_caps(x, problem=problem, m=m, k=k,
+                    root_bits=root_bits, pi_terms=pi_terms) if dyadic_bits is None else
+                    dyadic_source_caps(x, problem=problem, m=m, k=k,
+                    root_bits=root_bits, pi_terms=pi_terms, bits=dyadic_bits))
     rl, rh = radii
     if rh == 1:
         return {"conclusion": "globally_pf", "basis": "exact_unit_radius"}
@@ -114,6 +116,9 @@ def classify_implicit(decision, *, problem, m, k, depth=12,
     def evaluate(r):
         if r not in cache:
             w0,w1 = w_bounds(r, pi_terms)
+            if dyadic_bits is not None:
+                from .dtlz56_continuous_superset import round_out
+                w0,w1=round_out(w0,dyadic_bits),round_out(w1,dyadic_bits,upper=True)
             low_cap,_ = capacity_path(lower, w0)
             high_cap,path = capacity_path(upper, w1)
             cache[r] = (w1, r*r-c1-high_cap, r*r-c0-low_cap, path)
@@ -185,3 +190,21 @@ def replay_implicit(decision, record, **kwargs):
         return expected["conclusion"] != "unverified" and record == expected
     except (ValueError, TypeError, ArithmeticError):
         return False
+
+def dyadic_source_caps(x, *, problem, m, k, root_bits, pi_terms, bits):
+    """Outward enclosure using the same rational geometry as continuous cover."""
+    from .dtlz56_continuous_superset import image_box
+    from .dtlz56_dtlz6_radial_enclosure import rational_tenth_root_enclosure
+    if type(bits) is not int or not 24<=bits<=64:
+        raise ValueError("Invalid dyadic precision")
+    if problem not in ("DTLZ5","DTLZ6") or m<3 or k<1 or len(x)!=m+k-1 or any(not 0<=v<=1 for v in x):
+        raise ValueError("Invalid original decision")
+    if problem=="DTLZ5":
+        g=sum((v-Fraction(1,2))**2 for v in x[m-1:])
+        radii=(1+g,1+g)
+    else:
+        roots=[rational_tenth_root_enclosure(v,bits=root_bits) for v in x[m-1:]]
+        radii=(1+sum(a for a,b in roots),1+sum(b for a,b in roots))
+    cell=(radii,*((v,v) for v in x[:m-1]))
+    box=image_box(cell,pi_terms,dyadic_bits=bits)
+    return radii,tuple((a*a,b*b) for a,b in box)
