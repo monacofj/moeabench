@@ -679,3 +679,27 @@ jobs:
             gt175-maop-*.json
             gt175-maop-*.npz
           retention-days: 90
+
+  continuous-cardinality:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e . pytest
+      - run: python -m scripts.audit.dtlz56_continuous_cardinality
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue175-continuous-cardinality
+          path: |
+            gt175-cardinality-continuous-*.json
+            gt175-cardinality-continuous-*.npz
+          retention-days: 90
