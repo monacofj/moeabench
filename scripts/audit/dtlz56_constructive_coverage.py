@@ -14,9 +14,11 @@ from .dtlz56_active_degree import max_active_degree
 
 
 def challenge_set(*, problem,m,k,budget=24,seed=17503,depth=4,
-                  root_bits=32,pi_terms=8):
+                  root_bits=32,pi_terms=8,dyadic_bits=None):
     rng=Random(seed)
     kw=dict(problem=problem,m=m,k=k,depth=depth,root_bits=root_bits,pi_terms=pi_terms)
+    if dyadic_bits is not None:
+        kw['dyadic_bits']=dyadic_bits
     seen=set()
     rows=[]
     counts=Counter()

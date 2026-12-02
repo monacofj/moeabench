@@ -25,9 +25,6 @@ def main():
         for m in (args.m,):
             mop=cls(M=m,K=1)
             # Common independent targets, not used by the generator.
-            challenge=challenge_set(problem=name,m=m,k=1,budget=8,seed=17581)
-            targets=[r["decision"] for r in challenge["rows"]
-                     if r["certificate"]["conclusion"]=="globally_pf"]
             reports={}
             for n in (128,):
                 start=perf_counter()
@@ -62,9 +59,14 @@ def main():
                     for row in chunk["fast"]["rows"]:
                         counts[overrides.get(row["index"],row["certificate"]["conclusion"])]+=1
                 audit=dict(counts=counts,all_rows_pf=counts["globally_pf"]==n,chunks=chunks)
+                print("Dimensional membership complete:",name,m,counts,flush=True)
                 assert audit["all_rows_pf"],(name,m,n,counts)
                 alignment=audit_paired_candidate(x,f,problem=name,m=m,k=1,tolerance=1e-9)
                 assert alignment["independent_objective_alignment"]=="pass"
+                challenge=challenge_set(problem=name,m=m,k=1,budget=8,seed=17581,
+                                        dyadic_bits=64)
+                targets=[r["decision"] for r in challenge["rows"]
+                         if r["certificate"]["conclusion"]=="globally_pf"]
                 bounds=None
                 residual=None
                 if m==10:
