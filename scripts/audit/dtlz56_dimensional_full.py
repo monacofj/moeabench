@@ -74,6 +74,7 @@ def main():
                     bounds=covering_upper(x,problem=name,m=m,k=1,splits=256,
                         multiple_radii=True,geometric_split=True,outer_restrict=True,
                         local_prune=True,witness_search=True,dyadic_bits=40,integer_distance=True,
+                        spherical_dot=True,
                         checkpoints=(64,128,256))
                     bounds["seconds"]=perf_counter()-start
                     # Use cell proposals only after the generator is fixed.
