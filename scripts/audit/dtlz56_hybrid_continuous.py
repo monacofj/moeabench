@@ -8,6 +8,7 @@ from .dtlz56_continuous_superset import covering_upper, covering_lower
 from .dtlz56_constructive_coverage_experiment import decode
 from .compare_external_gt import digest
 from .dtlz56_outer_survey import encode
+from .dtlz56_implicit_batch_audit import audit_decisions
 
 
 def main():
@@ -23,15 +24,30 @@ def main():
                     start=perf_counter()
                     r=covering_upper(data[key],problem=problem,m=m,k=1,
                                      splits=1024,multiple_radii=True,geometric_split=True,
-                                     outer_restrict=True,
+                                     outer_restrict=True,local_prune=True,
                                      dyadic_bits=40,checkpoints=(256,512,1024))
                     r["seconds"]=perf_counter()-start
-                    r.update(covering_lower(data[key],targets,problem=problem,m=m,k=1))
+                    # Probe the worst remaining boxes, without treating
+                    # their midpoint classification as a cell certificate.
+                    probes=[]
+                    for item in r["worst_cells"]:
+                        cell=item["cell"]
+                        radius,*angles=[float((a+b)/2) for a,b in cell]
+                        g=max(0.,radius-1.)
+                        tail=.5+np.sqrt(g) if problem=="DTLZ5" else g**10
+                        probes.append([*angles,min(1.,tail)])
+                    audit=audit_decisions(probes,problem=problem,m=m,k=1,
+                                          depth=4,root_bits=40,pi_terms=8)
+                    r["worst_cell_probe_audit"]=audit
+                    certified=[row["decision"] for row in audit["rows"]
+                               if row["certificate"]["conclusion"]=="globally_pf"]
+                    r.update(covering_lower(data[key],targets+certified,problem=problem,m=m,k=1))
+                    print("Worst cell probe audit:",problem,m,method,audit["counts"],flush=True)
                     assert r["squared_lower"]<=r["squared_upper"]
                     r["decision_digest"]=digest(data[key])
                     r["bracket_width"]=r["upper"]-r["lower"]
                     reports[method]=r
-                    print("Hybrid restricted bracket:",problem,m,method,float(r["upper"]),
+                    print("Hybrid local bracket:",problem,m,method,float(r["upper"]),
                           r["pruned_cells"],r["seconds"],float(r["lower"]),
                           {k:float(v) for k,v in r["checkpoints"].items()},flush=True)
                     print("Worst cell:",problem,m,method,

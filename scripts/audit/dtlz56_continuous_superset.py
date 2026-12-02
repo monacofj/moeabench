@@ -102,7 +102,37 @@ def root_cells(problem,m,k,*,outer_restrict=False,dyadic_bits=40):
                 yield ((F(1),rmax),outer,*inner)
 
 
-def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False):
+def local_derivative_excluded(cell,box,pi_terms=8):
+    """Uniform upper bound on every possible source-active derivative.
+
+    A closed interval containing an endpoint permits its active branch,
+    even if most points do not have that branch. This overestimates the
+    true maximum and therefore cannot incorrectly discard PF images.
+    """
+    (rl,rh),_,*inner=cell
+    if rl<=1:
+        return False
+    pi1=_pi_rational_bounds(pi_terms)[1]
+    s0=cached_trig(1/(4*rh),pi_terms,True,40)[0]
+    c1=cached_trig(1/(4*rh),pi_terms,False,40)[1]
+    if s0<=0:
+        return False
+    w=round_out(1/s0**2,40,upper=True)
+    dw=round_out(pi1*c1/(4*rl**3*s0**3),40,upper=True)
+    caps=[b*b for a,b in box[:-1]]
+    b,e=caps[0],F(0)
+    for a,(lo,hi) in zip(caps[1:],reversed(inner)):
+        options=[e]
+        if hi==1:
+            options.append(e*w+b*dw)
+        if lo==0:
+            options.append(a*dw)
+        e=max(options)
+        b+=a
+    return e<=1
+
+
+def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False,local_prune=False):
     """Prove a uniform strict dominator for the entire closed cell.
 
     The unit-radius capacity criterion uses the lower coordinate caps.
@@ -111,6 +141,8 @@ def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False):
     """
     if cell[0][0]<=1:
         return False
+    if local_prune and local_derivative_excluded(cell,box,pi_terms):
+        return True
     from .dtlz56_implicit_radial_cover import capacity_path
     caps=tuple(a*a for a,b in box)
     if caps[-1]>=1:
@@ -187,7 +219,7 @@ def geometric_split_scores(cell):
     return [radial,hi*pi/2*float(outer[1]-outer[0]),*angular]
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False):
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     if dyadic_bits is not None and (type(dyadic_bits) is not int or not 24<=dyadic_bits<=64):
@@ -218,7 +250,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     def push(cell):
         nonlocal pruned
         box=image_box(cell,pi_terms,dyadic_bits)
-        if prune and dominated_cell(cell,box,pi_terms,multiple_radii=multiple_radii):
+        if prune and dominated_cell(cell,box,pi_terms,multiple_radii=multiple_radii,local_prune=local_prune):
             pruned+=1
             return
         heappush(heap,(-bound(cell,box),next(serial),cell))
@@ -256,7 +288,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
                 scope="continuous_pf_superset",tightness="unverified",
                 radial_geometry=radial_geometry,geometric_split=geometric_split,
                 dyadic_bits=dyadic_bits,checkpoints=history,
-                outer_restrict=outer_restrict,
+                outer_restrict=outer_restrict,local_prune=local_prune,
                 worst_cells=[dict(squared_upper=-v,cell=c) for v,_,c in sorted(heap)[:8]])
 
 def covering_lower(decisions,targets,*,problem,m,k,root_bits=40,pi_terms=8):
