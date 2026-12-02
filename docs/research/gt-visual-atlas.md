@@ -264,3 +264,10 @@ xychart-beta
 ```
 
 Series: IGD, IGD+, relative HV. Approximate zeros shown as zero.
+
+### Dimensional membership time and continuous coverage
+
+[Membership audit time](figures/2026-12-02-dtlz56-dimensional-membership-time.svg)
+shows the summed certification chunk times for each configuration in run 46929979199.
+[Continuous covering-radius brackets](figures/2026-12-02-dtlz56-local-cover.svg)
+show the local replay at 97e8f7f with K=1, n=128 and 256 subdivisions.

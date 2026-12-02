@@ -224,3 +224,34 @@ Commit 4ff11c7 returned only four successful PR workflow runs in the Actions API
 ## 2026-12-02 — Complete dimensional membership and scalable coverage pilot
 
 Run [46929979199](https://github.com/monacofj/moeabench/actions/runs/46929979199), source 1e5ccad: all seven automatic jobs in the selected-source workflow passed. All 768 reference rows across M10/M20/M40 passed membership and independent objective alignment, including both previously cancelled M40 cases. Total elapsed workflow duration 139 s versus 1525 s for the previous cancelled run (90.9% lower wall time, not aggregate runner minutes; changes combine arithmetic acceleration and historical replay consolidation). The commit-based API query was incomplete, but the exact run ID recovered all job logs. [CSV](data/2026-12-02-dtlz56-dimensional-certified.csv) and [figure](figures/2026-12-02-dtlz56-dimensional-certified.svg). Coverage at M10 remains loose; no continuous bounds yet for M20/M40. The next pilot computes continuous upper/lower bounds at all six dimensions with 256 splits. Optional exact integer distance calculation uses a common dyadic grid and the nonnegative dot-product norm identity. Each reference and target enclosure remains outward-rounded; integer distance bounds and radial bounds are independently valid, so their minimum is valid. Lower bounds use dyadic source enclosures and replayed membership, never approximate classifications. Default paths remain unchanged. No acceptance threshold, production API, ADR or existing regression change. New CI pending.
+
+### 2026-12-02 — Local replay of dimensional continuous bounds at 97e8f7f
+
+All six configurations completed the dimensional entry point with 128 verified decisions,
+independent objective alignment, K=1 and 256 subdivisions. Exact radius endpoints,
+64/128-split upper checkpoints, source digests, upper-bound timings and numbers of replayed
+lower witnesses are in the [local CSV](data/2026-12-02-dtlz56-local-cover.csv).
+Each segment in the [figure](figures/2026-12-02-dtlz56-local-cover.svg) brackets the
+unknown continuous covering radius. The gap is substantial in all six cases.
+A certified lower target witnesses a hole of at least the reported size. The upper
+endpoint bounds the distance of every point in the retained superset. No acceptance
+threshold or generalization to different M, K or n follows from these intervals.
+
+For each reference, interval endpoint differences bound the coordinate distances.
+The independent radial bound uses nonnegative coordinates: replacing both squared
+norms by upper bounds and each product in the subtracted dot product by a lower bound
+preserves an upper bound. Taking the smaller of these two upper bounds is valid.
+Scaling by a common power of two preserves differences and products exactly. Directed
+rounding precedes conversion to integers; the grid routine rejects nonintegral endpoints.
+
+Reproduce with Python 3.12, NumPy 2.5.5 and SciPy 1.18.1 at source 97e8f7f:
+run `python -m scripts.audit.dtlz56_dimensional_full --problem NAME --m M` for
+DTLZ5 and DTLZ6 at M=10,20,40. Then run
+`python -m scripts.audit.plot_dimensional_cover_replay --reports DIRECTORY`.
+The six local processes ran concurrently with OPENBLAS_NUM_THREADS=1.
+Upper-bound timings exclude witness replay. These are local research measurements.
+
+The separate [membership timing figure](figures/2026-12-02-dtlz56-dimensional-membership-time.svg)
+uses the archived chunk-time sums from CI run
+[46929979199](https://github.com/monacofj/moeabench/actions/runs/46929979199)
+at 1e5ccad. Rebuild it with `python -m scripts.audit.plot_dimensional_membership_time`.
