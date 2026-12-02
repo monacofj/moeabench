@@ -292,8 +292,10 @@ def spherical_dot_grid(ref, endpoints, scale):
     if len(ref)!=len(endpoints)+1:
         raise ValueError("Dimension mismatch")
     v=ref[0][0]
-    for (p,_),pair in zip(ref[1:],endpoints):
-        v=min(v*c+p*s for c,s in pair)//scale
+    for (p,_),((c0,s0),(c1,s1)) in zip(ref[1:],endpoints):
+        a=v*c0+p*s0
+        b=v*c1+p*s1
+        v=(a if a<=b else b)//scale
     return v
 
 
@@ -339,14 +341,24 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
             target=grid(box)
             endpoints=spherical_endpoint_grid(cell,pi_terms,dyadic_bits) if spherical_dot else None
             best=None
+            radius_term=cell[0][1]**2*scale**2
             for ref,norm in zip(integer_refs,norms):
                 v=sum(max(abs(a-d),abs(b-c))**2 for (a,b),(c,d) in zip(target,ref))
-                radial=(cell[0][1]**2+norm)*scale**2-2*sum(a*c for (a,b),(c,d) in zip(target,ref))
-                if endpoints is not None:
-                    dot=spherical_dot_grid(ref,endpoints,scale)
-                    radial=min(radial,(cell[0][1]**2+norm)*scale**2-2*cell[0][0]*dot*scale)
+                base=radius_term+norm*scale**2
+                radial=base-2*sum(a*c for (a,b),(c,d) in zip(target,ref))
                 v=min(F(v),radial)
                 best=v if best is None else min(best,v)
+                if endpoints is not None:
+                    # The spherical lower dot estimate times the minimum
+                    # radius cannot exceed any actual cell dot product.
+                    # Upper box endpoints bound that product from above.
+                    # Consequently this is a lower bound on the computed
+                    # spherical distance upper bound, not on the distance.
+                    floor=base-2*sum(b*d for (a,b),(c,d) in zip(target,ref))
+                    if floor>=best:
+                        continue
+                    dot=spherical_dot_grid(ref,endpoints,scale)
+                    best=min(best,base-2*cell[0][0]*dot*scale)
             return best/scale**2
         # For each exact reference image, every point of the target
         # box is within this squared distance upper bound.
