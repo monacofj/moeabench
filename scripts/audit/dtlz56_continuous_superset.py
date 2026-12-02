@@ -236,3 +236,38 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
                 scope="continuous_pf_superset",tightness="unverified",
                 radial_geometry=radial_geometry,geometric_split=geometric_split,
                 dyadic_bits=dyadic_bits,checkpoints=history)
+
+def covering_lower(decisions,targets,*,problem,m,k,root_bits=40,pi_terms=8):
+    """Lower bound on continuous radius using certified PF target decisions.
+
+    Reverify membership at the original exact decision, not merely its
+    floating-point image. Unresolved targets contribute no evidence.
+    """
+    from .dtlz56_implicit_radial_cover import classify_implicit,replay_implicit
+    kw=dict(problem=problem,m=m,k=k,root_bits=root_bits,pi_terms=pi_terms)
+    def enclosure(x):
+        _,caps=original_squared_caps(x,**kw)
+        return tuple((sqrt_bounds(a,bits=40)[0],sqrt_bounds(b,bits=40)[1])
+                     for a,b in caps)
+    refs=[enclosure(x) for x in decisions]
+    if not refs:
+        raise ValueError("Empty reference")
+    best=F(0)
+    count=0
+    witness=None
+    for i,x in enumerate(targets):
+        cert=classify_implicit(x,depth=4,**kw)
+        if cert["conclusion"]!="globally_pf":
+            continue
+        if not replay_implicit(x,cert,depth=4,**kw):
+            raise ArithmeticError("Target certificate replay failed")
+        count+=1
+        box=enclosure(x)
+        d=min(sum(max(F(0),a-d,c-b)**2
+                  for (a,b),(c,d) in zip(box,ref)) for ref in refs)
+        if d>best:
+            best,witness=d,i
+    if not count:
+        raise ArithmeticError("No certified lower-bound targets")
+    return dict(squared_lower=best,lower=sqrt_bounds(best)[0],
+                certified_targets=count,witness_index=witness)
