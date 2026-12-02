@@ -94,21 +94,56 @@ def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False):
     return False
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False):
+def radial_box_distance_upper(cell,box,ref,ref_norm_upper):
+    """Squared distance bound using the exact target radial identity.
+
+    For a nonnegative target y and reference p,
+    ||y-p||^2 = ||y||^2 + ||p||^2 - 2 y.p.
+    Bound the dot product below by both coordinate lower bounds and
+    the target squared norm constraint. All arithmetic is rational.
+    """
+    rl,rh=cell[0]
+    lower=sum(a*c for (a,b),(c,d) in zip(box,ref))
+    # y_i^2-a_i^2 <= (a_i+b_i)(y_i-a_i).
+    # Allocate the necessary residual squared norm to the cheapest
+    # coordinates first: a fractional-knapsack relaxation.
+    residual=max(F(0),rl*rl-sum(a*a for a,b in box))
+    capacities=sorted((c/(a+b),b*b-a*a) for (a,b),(c,d) in zip(box,ref)
+                      if b>a)
+    for cost,capacity in capacities:
+        take=min(residual,capacity)
+        lower+=cost*take
+        residual-=take
+        if not residual:
+            break
+    if residual:
+        raise ArithmeticError("Radial box enclosure inconsistent")
+    return max(F(0),rh*rh+ref_norm_upper-2*lower)
+
+
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     refs=[]
+    norms=[]
     for x in decisions:
-        _,caps=original_squared_caps(x,problem=problem,m=m,k=k,
+        radii,caps=original_squared_caps(x,problem=problem,m=m,k=k,
                                      pi_terms=pi_terms,root_bits=root_bits)
         refs.append(tuple((sqrt_bounds(a)[0],sqrt_bounds(b)[1]) for a,b in caps))
+        norms.append(radii[1]**2)
     if not refs:
         raise ValueError("Empty reference")
-    def bound(box):
+    def bound(cell,box):
         # For each exact reference image, every point of the target
         # box is within this squared distance upper bound.
-        return min(sum(max(abs(a-d),abs(b-c))**2
-                       for (a,b),(c,d) in zip(box,ref)) for ref in refs)
+        bounds=[]
+        for ref,norm in zip(refs,norms):
+            v=sum(max(abs(a-d),abs(b-c))**2
+                  for (a,b),(c,d) in zip(box,ref))
+            if radial_geometry:
+                v=min(v,radial_box_distance_upper(cell,box,ref,norm))
+            bounds.append(v)
+        return min(bounds)
     heap=[]
     serial=count()
     pruned=0
@@ -118,7 +153,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
         if prune and dominated_cell(cell,box,pi_terms,multiple_radii=multiple_radii):
             pruned+=1
             return
-        heappush(heap,(-bound(box),next(serial),cell))
+        heappush(heap,(-bound(cell,box),next(serial),cell))
     for cell in root_cells(problem,m,k):
         push(cell)
     initial=-heap[0][0]
@@ -143,4 +178,5 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     return dict(initial_squared_upper=initial,squared_upper=final,
                 upper=sqrt_bounds(final)[1],splits=performed,
                 remaining_cells=len(heap),pruned_cells=pruned,metric="raw_euclidean",
-                scope="continuous_pf_superset",tightness="unverified")
+                scope="continuous_pf_superset",tightness="unverified",
+                radial_geometry=radial_geometry)

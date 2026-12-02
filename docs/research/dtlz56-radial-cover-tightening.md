@@ -1,0 +1,35 @@
+# Radial-geometry tightening of continuous DTLZ5/6 covering bounds
+
+2026-12-01. The coordinate box bound ignores correlations among objective
+coordinates. For original DTLZ5/6, a target y at radius r satisfies
+||y||²=r². A reference p has an independently enclosed exact radius R.
+For a target cell with r in [l,h] and nonnegative objective intervals
+[a_i,b_i], and reference lower coordinate bounds c_i, use
+
+    ||y-p||² <= h² + R_upper² - 2 sum(c_i y_i).
+
+Write y_i=a_i+z_i. Since y_i²-a_i² <= (a_i+b_i) z_i,
+the variables v_i=(a_i+b_i)z_i obey
+0<=v_i<=b_i²-a_i² and sum(v_i)>=max(0,l²-sum(a_i²)).
+Consequently the dot product is bounded below by sum(a_i c_i)
+plus the minimum of sum(c_i v_i/(a_i+b_i)) over those linear constraints.
+Nonnegative costs make this a fractional knapsack problem, solved by
+ascending cost and exhausting capacity until the residual is met.
+Fixed coordinates require no allocation. The exact rational relaxation
+is valid even when its minimizer is not a feasible spherical image.
+
+Take the minimum of this radial bound and the independent coordinate
+box bound for each reference, then the minimum over references.
+For each fixed cell this cannot worsen the old bound. Adaptive splitting
+may choose different cells, so a finite-budget run is not guaranteed
+to improve the final result. No claim of tightness or acceptance.
+
+The experiment uses the same four M5/M6 K1 n32 initial/hybrid pairs
+and 64 splits. Prior results are archived in
+[data](data/2026-12-01-dtlz56-hybrid-continuous.csv) from run 46790632828,
+job 143151872967, source d28399f3e76b7647e861b1d1008c540b23984145.
+All six workflows succeeded. The prior bounds remain valid but loose;
+the DTLZ6 M5 hybrid bound increased despite better finite-target coverage.
+
+The change is research-only. It neither changes the production sampler
+nor constitutes a complete coverage certificate at a chosen tolerance.
