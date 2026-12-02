@@ -17,15 +17,20 @@ from .dtlz56_implicit_batch_audit import audit_decisions
 def repair_reference(initial, hybrid, witnesses):
     """Fixed-cardinality repair with certified proposals and separate test seed."""
     mop=DTLZ6(M=6,K=1)
-    x=np.asarray(hybrid).copy()
+    x=np.asarray(hybrid,dtype=np.float64).copy()
     candidates=np.asarray(witnesses,dtype=float)
     f=mop.evaluation(x)["F"]
     # Previous held-out challenges are now historical evidence, not fresh tests.
     steering=challenge_set(problem="DTLZ6",m=6,k=1,budget=32,seed=17561)
-    t=np.vstack((mop.evaluation(initial)["F"],f,
-                 mop.evaluation(candidates)["F"],
-                 mop.evaluation(np.asarray([r["decision"] for r in steering["rows"]
-                     if r["certificate"]["conclusion"]=="globally_pf"]))["F"]))
+    steering_x=np.asarray([r["decision"] for r in steering["rows"]
+                          if r["certificate"]["conclusion"]=="globally_pf"],
+                          dtype=np.float64).reshape(-1,mop.N)
+    parts=[mop.evaluation(np.asarray(initial,dtype=np.float64))["F"],
+           f.copy(),mop.evaluation(candidates)["F"]]
+    if len(steering_x):
+        parts.append(mop.evaluation(steering_x)["F"])
+    t=np.vstack(parts)
+    assert t.dtype==np.float64 and np.isfinite(t).all()
     attempts=[]
     for y in candidates:
         fy=mop.evaluation(y[None,:])["F"][0]

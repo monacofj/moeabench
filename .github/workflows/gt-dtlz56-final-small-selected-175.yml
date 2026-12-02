@@ -636,6 +636,7 @@ jobs:
             gt175-fast-*.npz
             gt175-hybrid-*.json
             gt175-hybrid-*.npz
+            gt175-repair-*.npz
             gt175-continuous-*.json
             gt175-final-*-paired.npz
             gt175-final-*-report.json
