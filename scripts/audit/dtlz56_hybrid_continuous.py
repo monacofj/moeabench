@@ -24,7 +24,7 @@ def main():
                     start=perf_counter()
                     r=covering_upper(data[key],problem=problem,m=m,k=1,
                                      splits=1024,multiple_radii=True,geometric_split=True,
-                                     outer_restrict=True,local_prune=True,
+                                     outer_restrict=True,local_prune=True,witness_search=True,
                                      dyadic_bits=40,checkpoints=(256,512,1024))
                     r["seconds"]=perf_counter()-start
                     # Probe the worst remaining boxes, without treating
@@ -42,12 +42,13 @@ def main():
                     certified=[row["decision"] for row in audit["rows"]
                                if row["certificate"]["conclusion"]=="globally_pf"]
                     r.update(covering_lower(data[key],targets+certified,problem=problem,m=m,k=1))
-                    print("Worst cell probe audit:",problem,m,method,audit["counts"],flush=True)
+                    print("Worst cell probe audit:",problem,m,method,audit["counts"],
+                          [row["certificate"].get("basis") for row in audit["rows"]],flush=True)
                     assert r["squared_lower"]<=r["squared_upper"]
                     r["decision_digest"]=digest(data[key])
                     r["bracket_width"]=r["upper"]-r["lower"]
                     reports[method]=r
-                    print("Hybrid local bracket:",problem,m,method,float(r["upper"]),
+                    print("Hybrid witness bracket:",problem,m,method,float(r["upper"]),
                           r["pruned_cells"],r["seconds"],float(r["lower"]),
                           {k:float(v) for k,v in r["checkpoints"].items()},flush=True)
                     print("Worst cell:",problem,m,method,

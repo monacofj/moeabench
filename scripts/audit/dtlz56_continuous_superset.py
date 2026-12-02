@@ -132,7 +132,54 @@ def local_derivative_excluded(cell,box,pi_terms=8):
     return e<=1
 
 
-def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False,local_prune=False):
+def feasible_cell_radius(cell,box,r,pi_terms=8):
+    """Verify a proposed strict smaller-radius witness for every cell image."""
+    if not 1<=r<cell[0][0]:
+        return False
+    from .dtlz56_implicit_radial_cover import capacity_path
+    caps=tuple(a*a for a,b in box)
+    # The last coordinate may itself admit the entire radius.
+    if caps[-1]>=r*r:
+        return r==1  # only the unit last-axis image is feasible
+    if r==1:
+        w=F(2)
+    else:
+        s=cached_trig(1/(4*r),pi_terms,True,40)[1]
+        w=round_out(1/s**2,40)
+    cap,_=capacity_path(caps[:-1],w)
+    return r*r-caps[-1]<=cap
+
+
+def adaptive_witness(cell,box,pi_terms=8):
+    """Search closer to the source; use numerical search only for proposals."""
+    from math import sin,pi
+    rl=cell[0][0]
+    if rl<=1:
+        return None
+    caps=[float(a*a) for a,b in box]
+    # Dyadic fractions at both ends of the admissible radius interval.
+    # In particular, cover the near-source witnesses missed by 1/2,3/4.
+    shares=sorted(set([F(i,16) for i in range(16)]+
+                      [1-F(1,2**j) for j in range(5,41)]))
+    candidates=[]
+    for share in shares:
+        r=1+share*(rl-1)
+        rr=float(r)
+        w=1/sin(pi/(4*rr))**2
+        c=caps[0]
+        for a in caps[1:-1]:
+            c=min(c+a,c*w,a*w)
+        violation=rr*rr-caps[-1]-c
+        candidates.append((violation,r))
+    # No floating result is itself a proof. Retry the best candidates
+    # using exact rational arithmetic and a strict radius inequality.
+    for _,r in sorted(candidates)[:4]:
+        if feasible_cell_radius(cell,box,r,pi_terms):
+            return r
+    return None
+
+
+def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False,local_prune=False,witness_search=False):
     """Prove a uniform strict dominator for the entire closed cell.
 
     The unit-radius capacity criterion uses the lower coordinate caps.
@@ -162,6 +209,8 @@ def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False,local_prune=False)
             cap,_=capacity_path(caps[:-1],wlo)
             if r*r-caps[-1]<=cap:
                 return True
+    if witness_search and adaptive_witness(cell,box,pi_terms) is not None:
+        return True
     return False
 
 
@@ -219,7 +268,7 @@ def geometric_split_scores(cell):
     return [radial,hi*pi/2*float(outer[1]-outer[0]),*angular]
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False):
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False,witness_search=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     if dyadic_bits is not None and (type(dyadic_bits) is not int or not 24<=dyadic_bits<=64):
@@ -250,7 +299,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     def push(cell):
         nonlocal pruned
         box=image_box(cell,pi_terms,dyadic_bits)
-        if prune and dominated_cell(cell,box,pi_terms,multiple_radii=multiple_radii,local_prune=local_prune):
+        if prune and dominated_cell(cell,box,pi_terms,multiple_radii=multiple_radii,local_prune=local_prune,witness_search=witness_search):
             pruned+=1
             return
         heappush(heap,(-bound(cell,box),next(serial),cell))
@@ -288,7 +337,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
                 scope="continuous_pf_superset",tightness="unverified",
                 radial_geometry=radial_geometry,geometric_split=geometric_split,
                 dyadic_bits=dyadic_bits,checkpoints=history,
-                outer_restrict=outer_restrict,local_prune=local_prune,
+                outer_restrict=outer_restrict,local_prune=local_prune,witness_search=witness_search,
                 worst_cells=[dict(squared_upper=-v,cell=c) for v,_,c in sorted(heap)[:8]])
 
 def covering_lower(decisions,targets,*,problem,m,k,root_bits=40,pi_terms=8):
