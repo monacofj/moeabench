@@ -255,3 +255,19 @@ The separate [membership timing figure](figures/2026-12-02-dtlz56-dimensional-me
 uses the archived chunk-time sums from CI run
 [46929979199](https://github.com/monacofj/moeabench/actions/runs/46929979199)
 at 1e5ccad. Rebuild it with `python -m scripts.audit.plot_dimensional_membership_time`.
+
+
+## 2026-12-02 — CI recovery and independent dimensional replay
+
+All six PR workflows for source `8fd067cda19262a1e387b90faeceb688fdf9c1cc` completed successfully after the missing-run interval. The [selected-source run 46935750246](https://github.com/monacofj/moeabench/actions/runs/46935750246) independently reproduced the local continuous radius endpoints (at the reported binary64 precision) for all six configurations in the [local CSV](data/2026-12-02-dtlz56-local-cover.csv) and [figure](figures/2026-12-02-dtlz56-local-cover.svg). Each reference has 128 distinct images, all globally PF, zero dominated/unverified and independent objective alignment passed. No fallback was required in the 48 membership chunks.
+
+| Problem | M | CI job | Lower | Upper | Upper-bound seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DTLZ5 | 10 | 143656854522 | 0.052509988425299525 | 0.6759031782858074 | 5.305484110 |
+| DTLZ5 | 20 | 143656854331 | 0.07109879539348185 | 1.0582123431377113 | 6.064993757 |
+| DTLZ5 | 40 | 143656854248 | 0.03501181909814477 | 1.1606598761864007 | 15.160421653 |
+| DTLZ6 | 10 | 143656854433 | 0.4265071128029376 | 1.8942897655069828 | 11.712437895 |
+| DTLZ6 | 20 | 143656854528 | 0.26000182516872883 | 2.1899435210507363 | 35.124674342 |
+| DTLZ6 | 40 | 143656854373 | 0.48681278247386217 | 2.208990015788004 | 18.772020730 |
+
+These decimal values transcribe CI logs; exact local endpoints are in the CSV. Exact equality of archived decision digests across environments has not been checked in this review. The actual production audit (job 143656853928) again found 31/32 globally PF and one dominated DTLZ5 M6 row (index 2, source-local derivative interval [0.7646299250991906, 0.7646299251031079], source decision matrix SHA256 aaecc3c2e35ed8fbd2054b980b617766bd5450c8d8e9631136ae2d302840b334). The experimental reference is not the production sampler. Unit/integration and reference numerical checks passed in run 46935750153. Historical manual-only steps were skipped, not newly validated. Continuous coverage remains loose and no acceptance threshold or production promotion follows. No ADR or regression change.
