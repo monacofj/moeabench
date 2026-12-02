@@ -63,7 +63,7 @@ def root_cells(problem,m,k):
                 yield ((F(1),rmax),free,*inner)
 
 
-def dominated_cell(cell,box,pi_terms=8):
+def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False):
     """Prove a uniform strict dominator for the entire closed cell.
 
     The unit-radius capacity criterion uses the lower coordinate caps.
@@ -77,10 +77,24 @@ def dominated_cell(cell,box,pi_terms=8):
     if caps[-1]>=1:
         return True
     capacity,_=capacity_path(caps[:-1],F(2))
-    return 1-caps[-1]<=capacity
+    if 1-caps[-1]<=capacity:
+        return True
+    if multiple_radii:
+        # Every trial radius is strictly below the cell minimum radius.
+        # The lower cap vector is feasible if the conservative lower
+        # capacity suffices; a witness then dominates the whole cell.
+        from .dtlz56_implicit_radial_cover import w_bounds
+        rl=cell[0][0]
+        for share in (F(1,2),F(3,4)):
+            r=1+share*(rl-1)
+            wlo,_=w_bounds(r,pi_terms)
+            cap,_=capacity_path(caps[:-1],wlo)
+            if r*r-caps[-1]<=cap:
+                return True
+    return False
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True):
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     refs=[]
@@ -101,7 +115,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     def push(cell):
         nonlocal pruned
         box=image_box(cell,pi_terms)
-        if prune and dominated_cell(cell,box,pi_terms):
+        if prune and dominated_cell(cell,box,pi_terms,multiple_radii=multiple_radii):
             pruned+=1
             return
         heappush(heap,(-bound(box),next(serial),cell))
