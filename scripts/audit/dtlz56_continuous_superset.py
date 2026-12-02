@@ -268,13 +268,44 @@ def geometric_split_scores(cell):
     return [radial,hi*pi/2*float(outer[1]-outer[0]),*angular]
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False,witness_search=False,integer_distance=False):
+def spherical_endpoint_grid(cell, pi_terms, bits):
+    """Lower sine/cosine endpoint coefficients on a common dyadic grid."""
+    (rl,rh),outer,*inner=cell
+    angles=[(outer[0]/2,outer[1]/2)]
+    for xl,xh in inner:
+        vals=[(1+2*(r-1)*x)/(4*r) for r in (rl,rh) for x in (xl,xh)]
+        angles.append((min(vals),max(vals)))
+    scale=1<<bits
+    return tuple(tuple((int(cached_trig(t,pi_terms,False,bits)[0]*scale),
+                        int(cached_trig(t,pi_terms,True,bits)[0]*scale))
+                       for t in (a,b)) for a,b in reversed(angles))
+
+
+def spherical_dot_grid(ref, endpoints, scale):
+    """Lower bound on unit-direction dot product, in grid units.
+
+    For nonnegative A,B, A*cos(t)+B*sin(t) is concave on [0,pi/2].
+    Its minimum is therefore at an endpoint. Recursing from the inner
+    angle preserves a lower bound even when the angles are dependent.
+    Integer floor division and lower trig endpoints are directed down.
+    """
+    if len(ref)!=len(endpoints)+1:
+        raise ValueError("Dimension mismatch")
+    v=ref[0][0]
+    for (p,_),pair in zip(ref[1:],endpoints):
+        v=min(v*c+p*s for c,s in pair)//scale
+    return v
+
+
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False,witness_search=False,integer_distance=False,spherical_dot=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     if dyadic_bits is not None and (type(dyadic_bits) is not int or not 24<=dyadic_bits<=64):
         raise ValueError("Invalid dyadic precision")
     if integer_distance and (dyadic_bits is None or radial_geometry):
         raise ValueError("Integer distance requires dyadic boxes and no knapsack relaxation")
+    if spherical_dot and not integer_distance:
+        raise ValueError("Spherical dot requires integer distance")
     refs=[]
     norms=[]
     for x in decisions:
@@ -306,10 +337,14 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
             # identity additionally bounds squared distance by R^2+r^2
             # minus twice the lower dot product of nonnegative images.
             target=grid(box)
+            endpoints=spherical_endpoint_grid(cell,pi_terms,dyadic_bits) if spherical_dot else None
             best=None
             for ref,norm in zip(integer_refs,norms):
                 v=sum(max(abs(a-d),abs(b-c))**2 for (a,b),(c,d) in zip(target,ref))
                 radial=(cell[0][1]**2+norm)*scale**2-2*sum(a*c for (a,b),(c,d) in zip(target,ref))
+                if endpoints is not None:
+                    dot=spherical_dot_grid(ref,endpoints,scale)
+                    radial=min(radial,(cell[0][1]**2+norm)*scale**2-2*cell[0][0]*dot*scale)
                 v=min(F(v),radial)
                 best=v if best is None else min(best,v)
             return best/scale**2
@@ -367,7 +402,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
                 scope="continuous_pf_superset",tightness="unverified",
                 radial_geometry=radial_geometry,geometric_split=geometric_split,
                 dyadic_bits=dyadic_bits,checkpoints=history,
-                outer_restrict=outer_restrict,local_prune=local_prune,witness_search=witness_search,integer_distance=integer_distance,
+                outer_restrict=outer_restrict,local_prune=local_prune,witness_search=witness_search,integer_distance=integer_distance,spherical_dot=spherical_dot,
                 worst_cells=[dict(squared_upper=-v,cell=c) for v,_,c in sorted(heap)[:8]])
 
 def covering_lower(decisions,targets,*,problem,m,k,root_bits=40,pi_terms=8,dyadic_bits=None):
