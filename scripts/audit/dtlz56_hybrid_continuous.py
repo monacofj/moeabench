@@ -17,11 +17,13 @@ def main():
                 for method,key in (("initial","initial_x"),("hybrid","final_x")):
                     start=perf_counter()
                     r=covering_upper(data[key],problem=problem,m=m,k=1,
-                                     splits=64,multiple_radii=True,geometric_split=True)
+                                     splits=256,multiple_radii=True,geometric_split=True,
+                                     dyadic_bits=40,checkpoints=(64,128,256))
                     r["seconds"]=perf_counter()-start
                     reports[method]=r
-                    print("Hybrid geometric continuous:",problem,m,method,float(r["upper"]),
-                          r["pruned_cells"],r["seconds"],flush=True)
+                    print("Hybrid dyadic continuous:",problem,m,method,float(r["upper"]),
+                          r["pruned_cells"],r["seconds"],
+                          {k:float(v) for k,v in r["checkpoints"].items()},flush=True)
             Path(f"gt175-hybrid-bound-{problem}-M{m}.json").write_text(
                 json.dumps(reports,default=encode,indent=2,allow_nan=False))
 

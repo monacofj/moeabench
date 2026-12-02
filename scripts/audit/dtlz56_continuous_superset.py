@@ -9,6 +9,7 @@ from fractions import Fraction as F
 from math import isqrt
 from heapq import heappush, heappop
 from itertools import count
+from functools import lru_cache
 
 from .dtlz56_general_interval_cover import original_squared_caps
 from .dtlz56_rational_interval import _pi_rational_bounds
@@ -25,10 +26,25 @@ def sqrt_bounds(q,bits=32):
     return lo,lo if lo*lo==q else F(n+1,scale)
 
 
-def image_box(cell,pi_terms=8):
+def round_out(value,bits,upper=False):
+    """Exact directed rounding to a dyadic grid; no binary64 conversion."""
+    scale=1<<bits
+    q=value*scale
+    n=-(-q.numerator//q.denominator) if upper else q.numerator//q.denominator
+    return F(n,scale)
+
+
+@lru_cache(maxsize=32768)
+def cached_trig(angle,pi_terms,sine,bits):
+    lo,hi=_trig_bounds(angle,_pi_rational_bounds(pi_terms),sine=sine)
+    if bits is not None:
+        lo,hi=round_out(lo,bits),round_out(hi,bits,upper=True)
+    return max(F(0),lo),min(F(1),hi)
+
+
+def image_box(cell,pi_terms=8,dyadic_bits=None):
     # Coordinates are radius, outer decision, then inner decisions.
     (rl,rh),outer,*inner=cell
-    pi=_pi_rational_bounds(pi_terms)
     angles=[(outer[0]/2,outer[1]/2)]
     for xl,xh in inner:
         vals=[(1+2*(r-1)*x)/(4*r) for r in (rl,rh) for x in (xl,xh)]
@@ -36,13 +52,16 @@ def image_box(cell,pi_terms=8):
     residual=(rl,rh)
     out=[]
     for a,b in angles:
-        sl=max(F(0),_trig_bounds(a,pi,sine=True)[0])
-        sh=min(F(1),_trig_bounds(b,pi,sine=True)[1])
-        cl=max(F(0),_trig_bounds(b,pi,sine=False)[0])
-        ch=min(F(1),_trig_bounds(a,pi,sine=False)[1])
+        sl=cached_trig(a,pi_terms,True,dyadic_bits)[0]
+        sh=cached_trig(b,pi_terms,True,dyadic_bits)[1]
+        cl=cached_trig(b,pi_terms,False,dyadic_bits)[0]
+        ch=cached_trig(a,pi_terms,False,dyadic_bits)[1]
         out.append((residual[0]*sl,residual[1]*sh))
         residual=(residual[0]*cl,residual[1]*ch)
-    return tuple(reversed((*out,residual)))
+    box=tuple(reversed((*out,residual)))
+    if dyadic_bits is not None:
+        box=tuple((round_out(a,dyadic_bits),round_out(b,dyadic_bits,upper=True)) for a,b in box)
+    return box
 
 
 def root_cells(problem,m,k):
@@ -148,9 +167,11 @@ def geometric_split_scores(cell):
     return [radial,hi*pi/2*float(outer[1]-outer[0]),*angular]
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False):
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=()):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
+    if dyadic_bits is not None and (type(dyadic_bits) is not int or not 24<=dyadic_bits<=64):
+        raise ValueError("Invalid dyadic precision")
     refs=[]
     norms=[]
     for x in decisions:
@@ -176,7 +197,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     pruned=0
     def push(cell):
         nonlocal pruned
-        box=image_box(cell,pi_terms)
+        box=image_box(cell,pi_terms,dyadic_bits)
         if prune and dominated_cell(cell,box,pi_terms,multiple_radii=multiple_radii):
             pruned+=1
             return
@@ -185,6 +206,8 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
         push(cell)
     initial=-heap[0][0]
     performed=0
+    history={}
+    best=initial
     for _ in range(splits):
         neg,_,cell=heappop(heap)
         widths=[b-a for a,b in cell]
@@ -200,7 +223,10 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
             child=cell[:i]+(segment,)+cell[i+1:]
             push(child)
         performed+=1
-    final=-heap[0][0]
+        best=min(best,-heap[0][0])
+        if performed in checkpoints:
+            history[str(performed)]=sqrt_bounds(best)[1]
+    final=best
     # Child boxes are not assumed nested numerically; the original
     # root bound remains independently valid.
     final=min(initial,final)
@@ -208,4 +234,5 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
                 upper=sqrt_bounds(final)[1],splits=performed,
                 remaining_cells=len(heap),pruned_cells=pruned,metric="raw_euclidean",
                 scope="continuous_pf_superset",tightness="unverified",
-                radial_geometry=radial_geometry,geometric_split=geometric_split)
+                radial_geometry=radial_geometry,geometric_split=geometric_split,
+                dyadic_bits=dyadic_bits,checkpoints=history)
