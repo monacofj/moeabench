@@ -64,13 +64,33 @@ def image_box(cell,pi_terms=8,dyadic_bits=None):
     return box
 
 
-def root_cells(problem,m,k):
+def root_cells(problem,m,k,*,outer_restrict=False,dyadic_bits=40):
+    """Cover unit curve plus necessary positive-radius strata.
+
+    The source-local obstruction requires d*cos(theta_1)^2*t*cot(t)>1
+    for some active degree d <= M-2, with t=pi/(4r)>0.
+    Since t*cot(t)<1, cos(theta_1)^2>1/(M-2) is necessary.
+    Bisection on exact cosine upper bounds gives an outward angular cap.
+    The separate unit-radius root retains the entire unit curve.
+    """
+    
     if problem not in ("DTLZ5","DTLZ6") or m<4 or k<1:
         raise ValueError("Invalid original configuration")
     free=(F(0),F(1))
     # Unit radius: all inner angles collapse, regardless of decisions.
     yield ((F(1),F(1)),free,*((F(1,2),F(1,2)),)*(m-2))
     rmax=1+(F(k,4) if problem=="DTLZ5" else F(k))
+    outer=free
+    if outer_restrict:
+        lo,hi=F(0),F(1)
+        for _ in range(20):
+            mid=(lo+hi)/2
+            c=cached_trig(mid/2,8,False,dyadic_bits)[1]
+            if (m-2)*c*c<=1:
+                hi=mid
+            else:
+                lo=mid
+        outer=(F(0),hi)
     # Degree >=2 requires an outer upper endpoint and a strictly
     # more internal endpoint of either sign. Overlap is harmless.
     for i in range(m-3):
@@ -79,7 +99,7 @@ def root_cells(problem,m,k):
                 inner=[free]*(m-2)
                 inner[i]=(F(1),F(1))
                 inner[j]=(side,side)
-                yield ((F(1),rmax),free,*inner)
+                yield ((F(1),rmax),outer,*inner)
 
 
 def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False):
@@ -167,7 +187,7 @@ def geometric_split_scores(cell):
     return [radial,hi*pi/2*float(outer[1]-outer[0]),*angular]
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=()):
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     if dyadic_bits is not None and (type(dyadic_bits) is not int or not 24<=dyadic_bits<=64):
@@ -202,7 +222,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
             pruned+=1
             return
         heappush(heap,(-bound(cell,box),next(serial),cell))
-    for cell in root_cells(problem,m,k):
+    for cell in root_cells(problem,m,k,outer_restrict=outer_restrict):
         push(cell)
     initial=-heap[0][0]
     performed=0
@@ -235,7 +255,9 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
                 remaining_cells=len(heap),pruned_cells=pruned,metric="raw_euclidean",
                 scope="continuous_pf_superset",tightness="unverified",
                 radial_geometry=radial_geometry,geometric_split=geometric_split,
-                dyadic_bits=dyadic_bits,checkpoints=history)
+                dyadic_bits=dyadic_bits,checkpoints=history,
+                outer_restrict=outer_restrict,
+                worst_cells=[dict(squared_upper=-v,cell=c) for v,_,c in sorted(heap)[:8]])
 
 def covering_lower(decisions,targets,*,problem,m,k,root_bits=40,pi_terms=8):
     """Lower bound on continuous radius using certified PF target decisions.

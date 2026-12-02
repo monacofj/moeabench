@@ -51,3 +51,9 @@ Run 46876184531, job 143442847609, source 4853a96, all six workflows succeeded. 
 ![Dyadic performance and convergence](figures/2026-12-02-dtlz56-dyadic-performance.svg)
 
 The left panel compares different split budgets (64 versus 256); the right panel shows certified upper bounds, not the true covering radius. Source: archived geometric and dyadic CSVs.
+
+## 2026-12-02 — Two-sided coverage evidence and necessary angular restriction
+
+Both runs 46878908871 and 46879826897 completed all six workflows successfully and reproduced all reported bracket endpoints. [CSV](data/2026-12-02-dtlz56-continuous-brackets.csv) records run 46879826897 job 143455600506, source fc6c88f. The gap remains large and several upper bounds plateau; the hybrid DTLZ6 M5 upper bound is worse than the initial reference. [Figure](figures/2026-12-02-dtlz56-continuous-brackets.svg) shows the intervals rather than point estimates. Introduced an optional necessary outer-angle restriction for positive-radius root cells using the source-local degree obstruction d cos²(theta_1) t cot(t)>1, t=pi/(4r). Since t cot(t)<1 and d<=M-2, any positive-radius PF image requires cos²(theta_1)>1/(M-2). Outward rational cosine bisection bounds the admissible outer coordinate; the separate unit curve remains unrestricted. Added worst-cell parameter boxes to diagnose residual upper bounds. Same 1024-split budget and references. No acceptance threshold or production change. No ADR or existing regression test changed. New validation pending.
+
+![Certified coverage intervals](figures/2026-12-02-dtlz56-continuous-brackets.svg)
