@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Cardinality scaling with common certified targets and continuous bounds."""
+import json
+from pathlib import Path
+from time import perf_counter
+import numpy as np
+from scipy.spatial import cKDTree
+from moeabench.mops import DTLZ5, DTLZ6
+from .dtlz56_fast_sufficient import select_proposals
+from .dtlz56_constructive_coverage import challenge_set,evaluate_challenge
+from .dtlz56_continuous_superset import covering_upper,covering_lower
+from .dtlz56_implicit_batch_audit import audit_decisions
+from .dtlz56_paired_gt_evidence import audit_paired_candidate
+from .dtlz56_outer_survey import encode
+from .compare_external_gt import digest
+
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--problem",choices=("DTLZ5","DTLZ6"),required=True)
+    parser.add_argument("--m",type=int,choices=(10,20,40),required=True)
+    args=parser.parse_args()
+    for name,cls in ((args.problem,{"DTLZ5":DTLZ5,"DTLZ6":DTLZ6}[args.problem]),):
+        for m in (args.m,):
+            mop=cls(M=m,K=1)
+            # Common independent targets, not used by the generator.
+            challenge=challenge_set(problem=name,m=m,k=1,budget=8,seed=17581)
+            targets=[r["decision"] for r in challenge["rows"]
+                     if r["certificate"]["conclusion"]=="globally_pf"]
+            reports={}
+            for n in (128,):
+                start=perf_counter()
+                x=select_proposals(mop,n)
+                generation=perf_counter()-start
+                f=np.asarray(mop.evaluation(x)["F"],dtype=float)
+                assert len(np.unique(f,axis=0))==n
+                audit=audit_decisions(x,problem=name,m=m,k=1,depth=4,root_bits=40,pi_terms=8)
+                assert audit["all_rows_pf"],(name,m,n,audit["counts"])
+                alignment=audit_paired_candidate(x,f,problem=name,m=m,k=1,tolerance=1e-9)
+                assert alignment["independent_objective_alignment"]=="pass"
+                bounds=None
+                residual=None
+                if m==10:
+                    start=perf_counter()
+                    bounds=covering_upper(x,problem=name,m=m,k=1,splits=256,
+                        multiple_radii=True,geometric_split=True,outer_restrict=True,
+                        local_prune=True,witness_search=True,dyadic_bits=40,
+                        checkpoints=(64,128,256))
+                    bounds["seconds"]=perf_counter()-start
+                    # Use cell proposals only after the generator is fixed.
+                    probes=[]
+                    for item in bounds["worst_cells"]:
+                        r,*angles=[float((a+b)/2) for a,b in item["cell"]]
+                        g=max(0.,r-1.)
+                        tail=.5+np.sqrt(g) if name=="DTLZ5" else g**10
+                        probes.append([*angles,min(1.,tail)])
+                    residual=audit_decisions(probes,problem=name,m=m,k=1,
+                        depth=4,root_bits=40,pi_terms=8)
+                    extra=[r["decision"] for r in residual["rows"]
+                           if r["certificate"]["conclusion"]=="globally_pf"]
+                    bounds.update(covering_lower(x,targets+extra,problem=name,m=m,k=1))
+                    assert bounds["squared_lower"]<=bounds["squared_upper"]
+                finite=evaluate_challenge(f,mop,challenge)
+                spacing={}
+                unit=np.linalg.norm(f,axis=1)<=1+1e-12
+                for label,subset in (("unit",f[unit]),("positive",f[~unit])):
+                    if len(subset)<2:
+                        spacing[label]={"count":len(subset),"mean":None,"cv":None}
+                        continue
+                    d=cKDTree(subset).query(subset,k=2)[0][:,1]
+                    spacing[label]={"count":len(subset),"mean":float(d.mean()),
+                        "cv":float(d.std()/d.mean())}
+                reports[str(n)]=dict(bounds=bounds,audit=audit,alignment=alignment,
+                    finite=finite,spacing=spacing,residual=residual,
+                    generation_seconds=generation,decision_digest=digest(x))
+                print("Dimensional full audit:",name,m,n,
+                      None if bounds is None else float(bounds["lower"]),
+                      None if bounds is None else float(bounds["upper"]),
+                      None if bounds is None else bounds["seconds"],generation,
+                      finite["all"]["max"],finite["all"]["mean"],
+                      audit["counts"],spacing,flush=True)
+                np.savez_compressed(f"gt175-dimensional-full-{name}-M{m}-n{n}.npz",
+                                    decisions=x,objectives=f)
+            Path(f"gt175-dimensional-full-{name}-M{m}.json").write_text(
+                json.dumps(dict(challenge=challenge,reports=reports),default=encode,
+                           indent=2,allow_nan=False),encoding="utf-8")
+
+
+if __name__=="__main__":
+    main()
