@@ -9,6 +9,9 @@ case "$scope" in build|basic|unit|integration|numeric) ;; *) exit 2;; esac
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Commit tracked changes before running reference tests." >&2; exit 2
 fi
+if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
+  bash infra/testing/publish.sh auth
+fi
 sha="$(git rev-parse HEAD)"
 root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
 mkdir -p "$root"
@@ -16,9 +19,19 @@ run="$(mktemp -d "$root/$scope-${sha:0:12}-XXXXXXXX")"
 mkdir "$run/source"
 git archive "$sha" | tar -xf - -C "$run/source"
 image="localhost/moeabench-test:$sha"
-podman build --file "$run/source/infra/testing/Containerfile" --tag "$image" "$run/source" 2>&1 | tee "$run/build.log"
-podman image inspect --format '{{.Id}}' "$image" > "$run/image-id.txt"
 printf '%s\n' "$sha" > "$run/source-sha.txt"
+set +e
+podman build --file "$run/source/infra/testing/Containerfile" --tag "$image" "$run/source" 2>&1 | tee "$run/build.log"
+rc=${PIPESTATUS[0]}
+set -e
+if (( rc != 0 )); then
+  printf '%s\n' "$rc" > "$run/exit-code.txt"
+  if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
+    bash infra/testing/publish.sh "$run" || echo "Publication failed; retry with make test-publish RUN=$run" >&2
+  fi
+  exit "$rc"
+fi
+podman image inspect --format '{{.Id}}' "$image" > "$run/image-id.txt"
 if [[ "$scope" == build ]]; then echo "Candidate image built: $image"; exit 0; fi
 echo "Evidence directory: $run"
 set +e
@@ -31,6 +44,9 @@ set -e
 printf '%s\n' "$rc" > "$run/exit-code.txt"
 echo "Test exit code: $rc; evidence: $run"
 if [[ "${PUBLISH:-1}" == 1 ]]; then
-  echo "Automatic publication not implemented yet; evidence retained locally." >&2
+  if ! bash infra/testing/publish.sh "$run"; then
+    echo "Publication failed; retry with make test-publish RUN=$run" >&2
+    if (( rc == 0 )); then exit 3; fi
+  fi
 fi
 exit "$rc"
