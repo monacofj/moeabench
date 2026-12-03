@@ -1,6 +1,6 @@
 # Original DTLZ5/DTLZ6 GT certification: research status and evidence index
 
-Status: 2026-12-01. PR [#212](https://github.com/monacofj/moeabench/pull/212), issues #65 and #175. This is a research status record, not acceptance under ADR 0059. The permanent explanation of the GT architecture is [gt.md](../gt.md).
+Status: 2026-12-03. PR [#212](https://github.com/monacofj/moeabench/pull/212), issues #65 and #175. This is a research status record, not acceptance under ADR 0059. The permanent explanation of the GT architecture is [gt.md](../gt.md).
 
 ## Current generator and historical context
 
@@ -140,3 +140,7 @@ in this index changes the current ADRs or the release status.
 ## Active experimental follow-up
 
 [Fast construction](dtlz56-scalable-sufficient-condition.md) and [hybrid refinement protocol](dtlz56-hybrid-refinement.md) document the current proposals. The [matched comparison CSV](data/2026-12-01-dtlz56-fast-coverage.csv) records 128/128 certified fast rows in four small references. Higher-dimensional MaOP quality experiments pending; public higher-M scalarization remains provisional and must be replaced only after review of coverage and membership evidence.
+
+### Confirmed higher-dimensional research reference (2026-12-03)
+
+The experimental sufficient-condition proposal generator is separate from the public GT generator. At bd34dcb, [CI run 47019658622](https://github.com/monacofj/moeabench/actions/runs/47019658622), all 768 selected decisions (128 per configuration, K=1, M=10,20,40 for both problems) passed global membership and independent objective alignment. All 30 rational coverage checkpoints at 64 through 1024 splits matched the preceding grouped-root run. Continuous upper bounds remain substantially above the certified lower bounds; this is not a complete coverage or regularity acceptance. The [grouped-root comparison](data/2026-12-02-dtlz56-grouped-roots.csv), [exact convergence checkpoints](data/2026-12-02-dtlz56-exact-convergence.csv), and [dyadic witness performance replay](data/2026-12-03-dtlz56-dyadic-witness.csv) provide evidence, with figures in the corresponding research figure directory. The optimized witness check reduced the observed M40 DTLZ5 bound runtime from 1199.49 to 36.09 seconds; the separate runner timings are not a controlled benchmark. Endpoint-pattern pruning excluded no additional cells in that run. Source digest comparison between runs is still pending. At 2380994 the experimental budget was extended to 4096 splits, with explicit source digest logging. The public M>4 generator remains provisional, and the previously proved dominated production row remains an open defect. No acceptance or ADR change.
