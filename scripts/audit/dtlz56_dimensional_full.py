@@ -101,7 +101,55 @@ def main():
                         depth=4,root_bits=40,pi_terms=8,dyadic_bits=64)
                     extra=[r["decision"] for r in residual["rows"]
                            if r["certificate"]["conclusion"]=="globally_pf"]
-                    bounds.update(covering_lower(x,targets+extra,problem=name,m=m,k=1,dyadic_bits=64))
+                    baseline=covering_lower(x,targets+extra,problem=name,m=m,k=1,dyadic_bits=64)
+                    # Fixed independent extension: do not tune the reference
+                    # or replace the original finite challenge.
+                    expanded=challenge_set(problem=name,m=m,k=1,budget=64,
+                                           seed=17581,dyadic_bits=64)
+                    extended=[r["decision"] for r in expanded["rows"]
+                              if r["certificate"]["conclusion"]=="globally_pf"]
+                    # Probe endpoint-compatible shapes in residual boxes.
+                    # Proposals are not assumed feasible or nondominated.
+                    rng=np.random.default_rng(17593)
+                    proposals=[]
+                    for item in bounds["worst_cells"]:
+                        cell=item["cell"]
+                        for trial in range(16):
+                            v=[float(a+(b-a)*float(rng.random())) for a,b in cell]
+                            pairs=[(i,j,side) for i in range(2,len(cell))
+                                   if cell[i][1]==1
+                                   for j in range(i+1,len(cell))
+                                   for side in (0,1)
+                                   if cell[j][0]<=side<=cell[j][1]]
+                            if not pairs:
+                                continue
+                            i,j,side=pairs[int(rng.integers(len(pairs)))]
+                            v[i]=1.
+                            v[j]=float(side)
+                            g=max(0.,v[0]-1.)
+                            tail=.5+np.sqrt(g) if name=="DTLZ5" else g**10
+                            proposals.append([*v[1:],min(1.,tail)])
+                    if proposals:
+                        pf=np.asarray(mop.evaluation(np.asarray(proposals))["F"])
+                        order=np.argsort(-cKDTree(f).query(pf,k=1)[0],kind="stable")
+                        chosen=np.asarray(proposals)[order[:32]]
+                        residual_extended=audit_decisions(chosen,problem=name,m=m,k=1,
+                            depth=4,root_bits=40,pi_terms=8,dyadic_bits=64)
+                        extended.extend(r["decision"] for r in residual_extended["rows"]
+                            if r["certificate"]["conclusion"]=="globally_pf")
+                    else:
+                        residual_extended=None
+                    bounds.update(covering_lower(x,targets+extra+extended,
+                        problem=name,m=m,k=1,dyadic_bits=64))
+                    assert bounds["squared_lower"]>=baseline["squared_lower"]
+                    bounds["baseline_lower"]=baseline
+                    Path(stem+"-extended-witnesses.json").write_text(json.dumps(
+                        dict(challenge=expanded,residual=residual_extended),
+                        default=encode,indent=2,allow_nan=False),encoding="utf-8")
+                    print("Dimensional witness extension:",name,m,
+                          str(baseline["lower"]),str(bounds["lower"]),
+                          baseline["certified_targets"],bounds["certified_targets"],
+                          expanded["counts"],flush=True)
                     assert bounds["squared_lower"]<=bounds["squared_upper"]
                 finite=evaluate_challenge(f,mop,challenge)
                 spacing={}
