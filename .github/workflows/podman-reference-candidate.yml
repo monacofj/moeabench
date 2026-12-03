@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Podman reference environment candidate (#216)
+on:
+  pull_request:
+    paths:
+      - 'infra/testing/**'
+      - 'Makefile'
+      - '.github/workflows/podman-reference-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Podman availability and script syntax
+        run: |
+          podman info
+          bash -n infra/testing/run.sh infra/testing/inside.sh
+      - name: Run unmodified basic suite inside candidate environment
+        run: make test PUBLISH=0 JOBS=1
+      - name: Preserve candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: podman-reference-candidate
+          path: |
+            ~/.local/state/moeabench/testing/*/*.log
+            ~/.local/state/moeabench/testing/*/*.txt
+          if-no-files-found: warn
