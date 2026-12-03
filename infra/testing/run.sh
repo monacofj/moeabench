@@ -10,7 +10,9 @@ if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Commit tracked changes before running reference tests." >&2; exit 2
 fi
 if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
-  bash infra/testing/publish.sh auth
+  if ! bash infra/testing/publish.sh auth; then
+    echo "GitHub authentication unavailable; continuing locally. Publication will be retried after testing." >&2
+  fi
 fi
 sha="$(git rev-parse HEAD)"
 root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
@@ -41,7 +43,7 @@ git archive "$sha" | tar -xf - -C "$source_dir"
 if [[ -z "${2:-}" ]]; then
   image="localhost/moeabench-test:$sha"
   set +e
-  podman build --file "$source_dir/infra/testing/Containerfile" --tag "$image" "$source_dir" 2>&1 | tee "$run/build.log"
+  podman build --iidfile "$run/image-id.txt" --file "$source_dir/infra/testing/Containerfile" --tag "$image" "$source_dir" 2>&1 | tee "$run/build.log"
   rc=${PIPESTATUS[0]}
   set -e
   if (( rc != 0 )); then
@@ -52,7 +54,6 @@ if [[ -z "${2:-}" ]]; then
     fi
     exit "$rc"
   fi
-  podman image inspect --format '{{.Id}}' "$image" > "$run/image-id.txt"
   image="$(cat "$run/image-id.txt")"
 fi
 if [[ "$scope" == build ]]; then echo "Candidate image built: $image"; exit 0; fi
