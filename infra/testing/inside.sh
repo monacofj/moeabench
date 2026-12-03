@@ -3,6 +3,8 @@
 set -euo pipefail
 cd /workspace
 # Install only the checked-out candidate, without resolving new dependencies.
+python -m venv --system-site-packages /tmp/moeabench-venv
+source /tmp/moeabench-venv/bin/activate
 python -m pip install --no-deps --no-build-isolation -e .
 python -m pip check
 python - <<'PY'
