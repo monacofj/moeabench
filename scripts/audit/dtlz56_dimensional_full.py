@@ -151,6 +151,43 @@ def main():
                           baseline["certified_targets"],bounds["certified_targets"],
                           expanded["counts"],flush=True)
                     assert bounds["squared_lower"]<=bounds["squared_upper"]
+                # Bounded matched production pilot at a smaller budget.
+                # Never infer Pareto membership from finite distance metrics.
+                from .compare_external_gt import compare, describe
+                pilot_n=16
+                pilot={}
+                common=challenge_set(problem=name,m=m,k=1,budget=64,
+                                     seed=17581,dyadic_bits=64)
+                matrices={}
+                for label,generate in (
+                    ("public",lambda: mop.ps(n_points=pilot_n)),
+                    ("constructive",lambda: select_proposals(mop,pilot_n))):
+                    try:
+                        start=perf_counter()
+                        px=np.asarray(generate(),dtype=float)
+                        elapsed=perf_counter()-start
+                        assert px.shape==(pilot_n,m)
+                        pf=np.asarray(mop.evaluation(px)["F"],dtype=float)
+                        pa=audit_paired_candidate(px,pf,problem=name,m=m,k=1,tolerance=1e-9)
+                        assert pa["independent_objective_alignment"]=="pass"
+                        proof=audit_decisions(px,problem=name,m=m,k=1,
+                            depth=4,root_bits=40,pi_terms=8,dyadic_bits=64)
+                        matrices[label]=pf
+                        np.savez_compressed(stem+"-pilot-"+label+".npz",decisions=px,objectives=pf)
+                        pilot[label]=dict(seconds=elapsed,counts=proof["counts"],
+                            audit=proof,alignment=pa,geometry=describe(pf),
+                            finite=evaluate_challenge(pf,mop,common),
+                            decision_digest=digest(px))
+                        print("Matched pilot:",name,m,label,elapsed,proof["counts"],
+                              pilot[label]["finite"],flush=True)
+                    except Exception as exc:
+                        pilot[label]=dict(error=type(exc).__name__,message=str(exc))
+                        print("Matched pilot error:",name,m,label,repr(exc),flush=True)
+                if len(matrices)==2:
+                    pilot["pairwise_observational"]=compare(matrices["public"],matrices["constructive"])
+                Path(stem+"-matched-pilot.json").write_text(json.dumps(
+                    dict(n=pilot_n,challenge=common,results=pilot),
+                    default=encode,indent=2,allow_nan=False),encoding="utf-8")
                 finite=evaluate_challenge(f,mop,challenge)
                 spacing={}
                 unit=np.linalg.norm(f,axis=1)<=1+1e-12
