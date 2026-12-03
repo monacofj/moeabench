@@ -69,7 +69,13 @@ rc=${PIPESTATUS[0]}
 set -e
 printf '%s\n' "$rc" > "$attempt/exit-code.txt"
 cp "$attempt/exit-code.txt" "$run/exit-code.txt"
+snapshot_rc=0
+python3 infra/testing/snapshot.py "$run" "$attempt" || snapshot_rc=$?
 echo "Test exit code: $rc; evidence: $run"
+if (( snapshot_rc != 0 )); then
+  echo "Evidence snapshot failed; originals retained at $run" >&2
+  if (( rc == 0 )); then exit 3; else exit "$rc"; fi
+fi
 if [[ "${PUBLISH:-1}" == 1 ]]; then
   if ! bash infra/testing/publish.sh "$attempt"; then
     echo "Publication failed; retry with make test-publish RUN=$attempt" >&2
