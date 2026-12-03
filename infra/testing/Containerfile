@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Candidate reference image; qualification is separate from construction.
-# Override with a reviewed digest-pinned image for a formal reference build.
-ARG BASE_IMAGE=docker.io/library/python:3.14.4-slim
+# Immutable candidate base captured in CI run 47157130034.
+ARG BASE_IMAGE=docker.io/library/python@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
 FROM ${BASE_IMAGE}
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     NPY_DISABLE_CPU_FEATURES=X86_V4 OPENBLAS_CORETYPE=HASWELL \
@@ -9,7 +9,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     MPLBACKEND=Agg
 WORKDIR /opt/build
 COPY pyproject.toml README.md ./
-COPY infra/testing/requirements.lock ./requirements.lock
-RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements.lock \
+COPY infra/testing/requirements-hashed.lock ./requirements.lock
+RUN python -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.lock \
     && python -m pip check
 WORKDIR /workspace
