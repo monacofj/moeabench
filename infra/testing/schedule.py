@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Independent task scheduling; no changes to scientific algorithms or seeds."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 import hashlib
 import json
 import os
@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 import uuid
+import math
 
 def digest(path):
     with path.open("rb") as stream:
@@ -62,6 +63,24 @@ def run_task(task, output, identity):
         pending.replace(marker)
     return name, rc
 
+def resource_sample():
+    """Container cgroup v2 metrics; absent metrics remain explicitly unknown."""
+    base = Path("/sys/fs/cgroup")
+    def read(name):
+        try:
+            return (base / name).read_text().strip()
+        except OSError:
+            return None
+    cpu = read("cpu.stat")
+    usage = dict(line.split() for line in cpu.splitlines()).get("usage_usec") if cpu else None
+    memory = read("memory.current")
+    limit = read("memory.max")
+    quota = read("cpu.max")
+    return {"cpu_usage_usec": int(usage) if usage else None,
+            "memory_bytes": int(memory) if memory and memory.isdigit() else None,
+            "memory_limit_bytes": int(limit) if limit and limit.isdigit() else None,
+            "cpu_quota": quota}
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
@@ -85,21 +104,46 @@ def main():
                  for i in range(4)]
     # Thread workers supervise independent Python processes, not numerical threads.
     workers = min(args.jobs, len(tasks), len(os.sched_getaffinity(0)))
+    resources = resource_sample()
+    quota = resources["cpu_quota"]
+    if quota:
+        amount, period = quota.split()
+        if amount != "max":
+            workers = min(workers, max(1, math.floor(int(amount) / int(period))))
+    # Conservative planning estimate, not a hard per-worker memory limit.
+    available = resources["memory_limit_bytes"]
+    if available is not None:
+        available -= resources["memory_bytes"] or 0
+        workers = min(workers, max(1, available // (2 * 1024**3)))
     os.environ["PYTHONPATH"] = "/workspace"
     print(f"Scheduling {len(tasks)} tasks with {workers} workers", flush=True)
     started = time.monotonic()
     failures = 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = [pool.submit(run_task, task, output, args.identity) for task in tasks]
-        for done, future in enumerate(as_completed(futures), 1):
-            try:
-                _, rc = future.result()
-                failures += bool(rc)
-            except Exception as exc:
-                failures += 1
-                print(f"Task error: {exc}", flush=True)
+        pending = set(futures)
+        done = 0
+        previous = resource_sample()
+        sampled = time.monotonic()
+        while pending:
+            finished, pending = wait(pending, timeout=15, return_when=FIRST_COMPLETED)
+            for future in finished:
+                done += 1
+                try:
+                    _, rc = future.result()
+                    failures += bool(rc)
+                except Exception as exc:
+                    failures += 1
+                    print(f"Task error: {exc}", flush=True)
+            current = resource_sample()
+            now = time.monotonic()
+            cpu = None
+            if previous["cpu_usage_usec"] is not None and current["cpu_usage_usec"] is not None and now > sampled:
+                cpu = round((current["cpu_usage_usec"]-previous["cpu_usage_usec"])/((now-sampled)*1e6), 2)
             print(f"Progress: {done}/{len(tasks)} finished, {failures} failed, "
-                  f"elapsed={time.monotonic()-started:.1f}s", flush=True)
+                  f"elapsed={now-started:.1f}s, cpu_cores={cpu}, "
+                  f"memory_bytes={current['memory_bytes']}, memory_limit={current['memory_limit_bytes']}", flush=True)
+            previous, sampled = current, now
     return int(bool(failures))
 
 if __name__ == "__main__":
