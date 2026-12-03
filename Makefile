@@ -2,7 +2,7 @@
 # The existing test.py remains the authoritative test runner.
 .PHONY: test-env test test-unit test-integration test-numeric
 PUBLISH ?= 1
-JOBS ?= 1
+JOBS ?= auto
 export PUBLISH JOBS
 
 test-env:
@@ -23,3 +23,10 @@ test-numeric:
 .PHONY: test-publish
 test-publish:
 	bash infra/testing/publish.sh "$(RUN)"
+
+.PHONY: test-scheduler certify-gt
+test-scheduler:
+	bash infra/testing/run.sh pilot
+
+certify-gt:
+	bash infra/testing/run.sh gt
