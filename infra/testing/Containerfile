@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Candidate reference image; qualification is separate from construction.
+# Override with a reviewed digest-pinned image for a formal reference build.
+ARG BASE_IMAGE=docker.io/library/python:3.14.4-slim
+FROM ${BASE_IMAGE}
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    NPY_DISABLE_CPU_FEATURES=X86_V4 OPENBLAS_CORETYPE=HASWELL \
+    OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+    MPLBACKEND=Agg
+WORKDIR /opt/build
+COPY pyproject.toml README.md ./
+COPY moeabench/requirements.txt ./requirements.txt
+RUN python -m pip install --no-cache-dir -r requirements.txt \
+    numpy==2.5.4 scipy==1.18.1 pymoo==0.6.2 deap==1.4.4 \
+    moocore==0.3.2 pandas==3.0.6 pytest threadpoolctl \
+    && python -m pip check
+WORKDIR /workspace
