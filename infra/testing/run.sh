@@ -15,34 +15,52 @@ fi
 sha="$(git rev-parse HEAD)"
 root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
 mkdir -p "$root"
-run="$(mktemp -d "$root/$scope-${sha:0:12}-XXXXXXXX")"
-mkdir "$run/source" "$run/evidence"
-git archive "$sha" | tar -xf - -C "$run/source"
-image="localhost/moeabench-test:$sha"
 if [[ "${JOBS:-auto}" == auto ]]; then JOBS="$(nproc)"; fi
 [[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive or auto" >&2; exit 2; }
-printf '%s\n' "$sha" > "$run/source-sha.txt"
-set +e
-podman build --file "$run/source/infra/testing/Containerfile" --tag "$image" "$run/source" 2>&1 | tee "$run/build.log"
-rc=${PIPESTATUS[0]}
-set -e
-if (( rc != 0 )); then
-  printf '%s\n' "$rc" > "$run/exit-code.txt"
-  if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
-    bash infra/testing/publish.sh "$run" || echo "Publication failed; retry with make test-publish RUN=$run" >&2
-  fi
-  exit "$rc"
+if [[ -n "${2:-}" ]]; then
+  [[ "$scope" == gt || "$scope" == pilot ]] || exit 2
+  run="$(realpath "$2")"
+  [[ "$(dirname "$run")" == "$(realpath "$root")" && "$(basename "$run")" == "$scope-${sha:0:12}-"* ]] || exit 2
+  [[ "$(cat "$run/source-sha.txt")" == "$sha" ]] || { echo "Source mismatch" >&2; exit 2; }
+  image="$(cat "$run/image-id.txt")"
+  [[ "$image" =~ ^(sha256:)?[a-f0-9]{64}$ ]] || exit 2
+  podman image exists "$image" || { echo "Original image unavailable; cannot resume" >&2; exit 2; }
+  [[ ! -e "$run/published.txt" && ! -e "$run/publication-started.txt" ]] || { echo "Published or publication attempted; create a new run to preserve evidence" >&2; exit 2; }
+else
+  run="$(mktemp -d "$root/$scope-${sha:0:12}-XXXXXXXX")"
+  mkdir "$run/evidence"
+  printf '%s\n' "$sha" > "$run/source-sha.txt"
 fi
-podman image inspect --format '{{.Id}}' "$image" > "$run/image-id.txt"
+exec 9>"$run/run.lock"
+flock -n 9 || { echo "Run already active" >&2; exit 2; }
+# Fresh source for every invocation: do not trust generated or edited prior copies.
+source_dir="$(mktemp -d "$run/source-XXXXXXXX")"
+git archive "$sha" | tar -xf - -C "$source_dir"
+if [[ -z "${2:-}" ]]; then
+  image="localhost/moeabench-test:$sha"
+  set +e
+  podman build --file "$source_dir/infra/testing/Containerfile" --tag "$image" "$source_dir" 2>&1 | tee "$run/build.log"
+  rc=${PIPESTATUS[0]}
+  set -e
+  if (( rc != 0 )); then
+    printf '%s\n' "$rc" > "$run/exit-code.txt"
+    if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
+      bash infra/testing/publish.sh "$run" || echo "Publication failed; retry with make test-publish RUN=$run" >&2
+    fi
+    exit "$rc"
+  fi
+  podman image inspect --format '{{.Id}}' "$image" > "$run/image-id.txt"
+  image="$(cat "$run/image-id.txt")"
+fi
 if [[ "$scope" == build ]]; then echo "Candidate image built: $image"; exit 0; fi
 echo "Evidence directory: $run"
 set +e
 podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
-  --volume "$run/source:/workspace:Z" --workdir /workspace \
+  --volume "$source_dir:/workspace:Z" --workdir /workspace \
   --volume "$run/evidence:/evidence:Z" \
   --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" \
   --env "RUN_IDENTITY=$sha:$(cat "$run/image-id.txt")" \
-  "$image" bash infra/testing/inside.sh 2>&1 | tee "$run/test.log"
+  "$image" bash infra/testing/inside.sh 2>&1 | tee -a "$run/test.log"
 rc=${PIPESTATUS[0]}
 set -e
 printf '%s\n' "$rc" > "$run/exit-code.txt"
