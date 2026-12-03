@@ -16,9 +16,12 @@ fi
 if [[ "${1:-}" == auth ]]; then exit 0; fi
 run="$(realpath "${1:?evidence directory required}")"
 root="$(realpath "${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing")"
-[[ "$run" == "$root/"* && "$(dirname "$run")" == "$root" ]] || exit 2
-id="$(basename "$run")"
-[[ "$id" =~ ^[a-z]+-[a-f0-9]{12}-[A-Za-z0-9]{8}$ ]] || exit 2
+parent="$(dirname "$run")"
+[[ "$(dirname "$parent")" == "$root" ]] || exit 2
+base="$(basename "$parent")"
+attempt="$(basename "$run")"
+[[ "$base" =~ ^[a-z]+-[a-f0-9]{12}-[A-Za-z0-9]{8}$ && "$attempt" =~ ^attempt-[A-Za-z0-9]{8}$ ]] || exit 2
+id="$base-$attempt"
 # Publish bounded structured summaries only; raw logs stay local pending explicit review.
 for name in source-sha.txt exit-code.txt; do
   [[ -f "$run/$name" && ! -L "$run/$name" ]] || exit 2
@@ -45,7 +48,8 @@ else
   gh api --method PUT "repos/$repo/contents/$path" -f "message=Record local test $id [skip ci]" -f "branch=$ref" -f "content=$encoded" >/dev/null
 fi
 url="https://github.com/$repo/blob/$ref/$path"
-if ! gh api --paginate "repos/$repo/issues/$issue/comments" --jq '.[].body' | grep -F "$url" >/dev/null; then
+comments="$(gh api --paginate "repos/$repo/issues/$issue/comments" --jq '.[].body')"
+if ! grep -F "$url" >/dev/null <<< "$comments"; then
   gh issue comment "$issue" --repo "$repo" --body "Local test run $id: exit code $rc. Source: $sha. Evidence: $url"
 fi
 printf '%s\n' "$url" > "$run/published.txt"
