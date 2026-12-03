@@ -71,11 +71,11 @@ def main():
                 residual=None
                 if m in (10,20,40):
                     start=perf_counter()
-                    bounds=covering_upper(x,problem=name,m=m,k=1,splits=256,
+                    bounds=covering_upper(x,problem=name,m=m,k=1,splits=1024,
                         multiple_radii=True,geometric_split=True,outer_restrict=True,
                         local_prune=True,witness_search=True,dyadic_bits=40,integer_distance=True,
                         spherical_dot=True,
-                        checkpoints=(64,128,256))
+                        checkpoints=(64,128,256,512,1024))
                     bounds["seconds"]=perf_counter()-start
                     # Use cell proposals only after the generator is fixed.
                     probes=[]
