@@ -46,7 +46,7 @@ if [[ -z "${2:-}" ]]; then
   set -e
   if (( rc != 0 )); then
     printf '%s\n' "$rc" > "$attempt/exit-code.txt"
-  cp "$attempt/exit-code.txt" "$run/exit-code.txt"
+    cp "$attempt/exit-code.txt" "$run/exit-code.txt"
     if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
       bash infra/testing/publish.sh "$attempt" || echo "Publication failed; retry with make test-publish RUN=$attempt" >&2
     fi
@@ -71,7 +71,7 @@ printf '%s\n' "$rc" > "$attempt/exit-code.txt"
 cp "$attempt/exit-code.txt" "$run/exit-code.txt"
 echo "Test exit code: $rc; evidence: $run"
 if [[ "${PUBLISH:-1}" == 1 ]]; then
-  if ! bash infra/testing/publish.sh "$run"; then
+  if ! bash infra/testing/publish.sh "$attempt"; then
     echo "Publication failed; retry with make test-publish RUN=$attempt" >&2
     if (( rc == 0 )); then exit 3; fi
   fi
