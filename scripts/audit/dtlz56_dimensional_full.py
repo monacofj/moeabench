@@ -59,7 +59,8 @@ def main():
                     for row in chunk["fast"]["rows"]:
                         counts[overrides.get(row["index"],row["certificate"]["conclusion"])]+=1
                 audit=dict(counts=counts,all_rows_pf=counts["globally_pf"]==n,chunks=chunks)
-                print("Dimensional membership complete:",name,m,counts,flush=True)
+                print("Dimensional membership complete:",name,m,counts,
+                      "source_digest",digest(x),flush=True)
                 assert audit["all_rows_pf"],(name,m,n,counts)
                 alignment=audit_paired_candidate(x,f,problem=name,m=m,k=1,tolerance=1e-9)
                 assert alignment["independent_objective_alignment"]=="pass"
@@ -71,12 +72,12 @@ def main():
                 residual=None
                 if m in (10,20,40):
                     start=perf_counter()
-                    bounds=covering_upper(x,problem=name,m=m,k=1,splits=1024,
+                    bounds=covering_upper(x,problem=name,m=m,k=1,splits=4096,
                         multiple_radii=True,geometric_split=True,outer_restrict=True,
                         local_prune=True,witness_search=True,dyadic_bits=40,integer_distance=True,
                         spherical_dot=True,grouped_roots=True,
                         endpoint_prune=True,dyadic_witness=True,
-                        checkpoints=(64,128,256,512,1024))
+                        checkpoints=(64,128,256,512,1024,2048,4096))
                     bounds["seconds"]=perf_counter()-start
                     print("Dimensional convergence:",name,m,
                           bounds["splits"],bounds["stop_reason"],
