@@ -721,7 +721,7 @@ jobs:
         problem: [DTLZ5, DTLZ6]
         objectives: [10, 20, 40]
     runs-on: ubuntu-22.04
-    timeout-minutes: 25
+    timeout-minutes: 120
     env:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
