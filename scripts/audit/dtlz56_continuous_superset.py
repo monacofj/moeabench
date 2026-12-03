@@ -188,7 +188,18 @@ def adaptive_witness(cell,box,pi_terms=8):
     return None
 
 
-def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False,local_prune=False,witness_search=False):
+def endpoint_pair_possible(cell):
+    """Necessary degree-two endpoint pattern, tested on a closed box."""
+    seen_upper=False
+    for lo,hi in cell[2:]:
+        if seen_upper and (lo==0 or hi==1):
+            return True
+        if hi==1:
+            seen_upper=True
+    return False
+
+
+def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False,local_prune=False,witness_search=False,dyadic_witness=False):
     """Prove a uniform strict dominator for the entire closed cell.
 
     The unit-radius capacity criterion uses the lower coordinate caps.
@@ -214,10 +225,14 @@ def dominated_cell(cell,box,pi_terms=8,*,multiple_radii=False,local_prune=False,
         rl=cell[0][0]
         for share in (F(1,2),F(3,4)):
             r=1+share*(rl-1)
-            wlo,_=w_bounds(r,pi_terms)
-            cap,_=capacity_path(caps[:-1],wlo)
-            if r*r-caps[-1]<=cap:
-                return True
+            if dyadic_witness:
+                if feasible_cell_radius(cell,box,r,pi_terms):
+                    return True
+            else:
+                wlo,_=w_bounds(r,pi_terms)
+                cap,_=capacity_path(caps[:-1],wlo)
+                if r*r-caps[-1]<=cap:
+                    return True
     if witness_search and adaptive_witness(cell,box,pi_terms) is not None:
         return True
     return False
@@ -308,7 +323,7 @@ def spherical_dot_grid(ref, endpoints, scale):
     return v
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False,witness_search=False,integer_distance=False,spherical_dot=False,grouped_roots=False):
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False,witness_search=False,integer_distance=False,spherical_dot=False,grouped_roots=False,endpoint_prune=False,dyadic_witness=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     if dyadic_bits is not None and (type(dyadic_bits) is not int or not 24<=dyadic_bits<=64):
@@ -382,10 +397,15 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     heap=[]
     serial=count()
     pruned=0
+    endpoint_exclusions=0
     def push(cell):
-        nonlocal pruned
+        nonlocal pruned,endpoint_exclusions
+        if endpoint_prune and cell[0][0]>1 and not endpoint_pair_possible(cell):
+            pruned+=1
+            endpoint_exclusions+=1
+            return
         box=image_box(cell,pi_terms,dyadic_bits)
-        if prune and dominated_cell(cell,box,pi_terms,multiple_radii=multiple_radii,local_prune=local_prune,witness_search=witness_search):
+        if prune and dominated_cell(cell,box,pi_terms,multiple_radii=multiple_radii,local_prune=local_prune,witness_search=witness_search,dyadic_witness=dyadic_witness):
             pruned+=1
             return
         heappush(heap,(-bound(cell,box),next(serial),cell))
@@ -422,7 +442,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     final=min(initial,final)
     return dict(initial_squared_upper=initial,squared_upper=final,
                 upper=sqrt_bounds(final)[1],splits=performed,
-                remaining_cells=len(heap),initial_cells=initial_cells,grouped_roots=grouped_roots,pruned_cells=pruned,stop_reason=stop_reason,metric="raw_euclidean",
+                remaining_cells=len(heap),initial_cells=initial_cells,grouped_roots=grouped_roots,endpoint_exclusions=endpoint_exclusions,endpoint_prune=endpoint_prune,dyadic_witness=dyadic_witness,pruned_cells=pruned,stop_reason=stop_reason,metric="raw_euclidean",
                 scope="continuous_pf_superset",tightness="unverified",
                 radial_geometry=radial_geometry,geometric_split=geometric_split,
                 dyadic_bits=dyadic_bits,checkpoints=history,
