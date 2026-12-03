@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 DTLZ6 bounded stratified source-ray audit (issue 175)
 
+# Historical research experiment: run explicitly against the intended source revision.
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-dtlz56-stratified-medium-175.yml"
-      - "scripts/audit/dtlz56_stratified_medium_pilot.py"
-      - "tests/unit/test_gt_dtlz56_stratified_medium_pilot_issue175.py"
   workflow_dispatch:
 
 permissions:

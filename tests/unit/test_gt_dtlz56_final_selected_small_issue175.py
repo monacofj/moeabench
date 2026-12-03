@@ -31,7 +31,7 @@ def test_readonly_final_selected_analysis_reports_geometry_and_limits(problem):
         x,y,problem=problem,m=4,k=1,
     )
     assert result["n_points"]==16
-    assert result["source"]=="unchanged_production_mop.ps_final_maximin_selection"
+    assert result["source"]=="supplied_original_decision_objective_pair"
     assert result["radial"]["exact_numeric_zero_count"]==14
     assert result["radial"]["positive_count"]==2
     assert result["radial"]["positive_row_indices"]==[14,15]
@@ -81,8 +81,9 @@ def test_paired_capture_calls_public_ps_once_and_replays_original_rows(
     assert calls==[16]
     assert bundle.exists() and output.exists()
     stored=json.loads(output.read_text())
-    assert stored["source_expected_total_scalarizations"]==448
-    assert stored["source_ray_pool_size"]==256
+    assert stored["source_expected_total_scalarizations"]==0
+    assert stored["source"]=="production_mop.ps_constructive_m4"
+    assert stored["production_sampler_policy"]=="constructive_m4_raw_euclidean_maximin"
     assert stored["paired_artifact_sha256"]==report["paired_artifact_sha256"]
     assert stored["scientific_certification"]=="unverified"
     assert stored["radial"]["positive_count"]==2
@@ -120,13 +121,25 @@ def test_proven_dominated_source_decision_blocks_experimental_reference():
     result=audit.analyze_final_selected(
         x,y,problem="DTLZ5",m=4,k=1,
     )
-    assert result["proven_dominated_decision_row_indices"]==[15]
+    # Both positive-g rows have f4 > 1, so the feasible original
+    # decision (1, 1/2, 1/2, 1/2), with F=(0,0,0,1), dominates them.
+    # For row 14: f4=(5/4)sin(7*pi/15) > 5*sqrt(3)/8 > 1.
+    # For modified row 15: f4=1+(0.7-0.5)^2=26/25 > 1.
+    # These proofs are independent of the adaptive oracle.
+    assert 5*np.sqrt(3)/8 > 1
+    assert np.all(y[14:,3] > 1)
+    assert result["proven_dominated_decision_row_indices"]==[14,15]
     assert result["experimental_reference_gate"]=="blocked_proven_dominated_decision"
     assert result["scientific_certification"]=="unverified"
 
 
 def test_no_known_dominator_never_implies_certification():
+    # Every row has g=0 and ||F||=1. No feasible original competitor
+    # has radius below 1, hence none of these distinct rows is dominated.
+    # Nevertheless finite sampling does not establish continuous coverage,
+    # indicator adequacy, or scientific certification under ADR 0059.
     x=_synthetic_original_decisions("DTLZ5")
+    x[:,3]=.5
     y,_=_original_objectives(x,problem="DTLZ5",m=4,k=1)
     result=audit.analyze_final_selected(
         x,y,problem="DTLZ5",m=4,k=1,

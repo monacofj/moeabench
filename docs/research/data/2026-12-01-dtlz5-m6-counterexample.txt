@@ -1,0 +1,2 @@
+2026-12-01T19:26:42.2457156Z Non-PF row: DTLZ5 6 2 dominated source_local_dominance decision_hex= ['0x1.2550cbaa24e52p-1', '0x1.0000000000000p+0', '0x1.0000000000000p+0', '0x1.ffffe7a2481dap-1', '0x0.0p+0', '0x1.5bf38fbd8499bp-1'] matrix_sha256= aaecc3c2e35ed8fbd2054b980b617766bd5450c8d8e9631136ae2d302840b334
+2026-12-01T19:26:42.2458704Z Initial local derivative: dominated (0.7646299250991906, 0.7646299251031079)

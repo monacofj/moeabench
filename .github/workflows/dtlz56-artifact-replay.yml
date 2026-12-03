@@ -1,0 +1,78 @@
+name: DTLZ56 archived matrix reproducibility
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/dtlz56-artifact-replay.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        include:
+          - m: 20
+            old: 15715837404
+            new: 15715403983
+          - m: 40
+            old: 15716130614
+            new: 15715133415
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy
+      - name: Download original archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OLD: ${{ matrix.old }}
+          NEW: ${{ matrix.new }}
+        run: |
+          gh api "repos/$REPO/actions/artifacts/$OLD/zip" > old.zip
+          gh api "repos/$REPO/actions/artifacts/$NEW/zip" > new.zip
+          unzip -q old.zip -d old
+          unzip -q new.zip -d new
+      - name: Compare exact arrays and nearest rows
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          import numpy as np
+          from scipy.spatial.distance import cdist
+          def load(folder):
+              paths=list(Path(folder).rglob('*-source.npz'))
+              assert len(paths)==1, paths
+              with np.load(paths[0],allow_pickle=False) as z:
+                  return {k:z[k] for k in ('decisions','objectives')}
+          a,b=load('old'),load('new')
+          report={}
+          for key in a:
+              x=np.ascontiguousarray(a[key],dtype='<f8')
+              y=np.ascontiguousarray(b[key],dtype='<f8')
+              assert x.shape==y.shape and np.isfinite(x).all() and np.isfinite(y).all()
+              d=cdist(x,y)
+              ux=x.view('<u8')
+              uy=y.view('<u8')
+              assert (x>=0).all() and (y>=0).all()
+              ulp=np.maximum(ux,uy)-np.minimum(ux,uy)
+              report[key]=dict(shape=x.shape,
+                  old_digest=hashlib.sha256(x.tobytes()).hexdigest(),
+                  new_digest=hashlib.sha256(y.tobytes()).hexdigest(),
+                  changed_elements=int(np.count_nonzero(ux!=uy)),
+                  changed_rows=int(np.count_nonzero(np.any(ux!=uy,axis=1))),
+                  max_abs=float(np.max(np.abs(x-y))),
+                  max_ulp=int(ulp.max()),
+                  exact_row_multiset=sorted(map(bytes,ux))==sorted(map(bytes,uy)),
+                  directed_nearest_max=[float(d.min(axis=1).max()),float(d.min(axis=0).max())],
+                  nearest_index_mismatches=int(np.count_nonzero(d.argmin(axis=1)!=np.arange(len(x)))))
+          print('Artifact reproducibility:',json.dumps(report,sort_keys=True))
+          Path('comparison.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dtlz56-archived-comparison-M${{ matrix.m }}
+          path: comparison.json

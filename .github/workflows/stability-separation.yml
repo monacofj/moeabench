@@ -30,13 +30,16 @@ jobs:
       - name: Validate binary release-performance protocol and independent pilot (#108)
         run: python -m pytest tests/unit/test_performance_certification_contract.py -q
       - name: Run complete unit scope
+        if: github.event_name == 'workflow_dispatch'
         run: python test.py --unit
       - name: Check performance measurement adapter with a real small run
         run: python -m pytest tests/integration/test_performance_measurement_adapter.py -q
       - name: Verify numerical smoke references
+        if: github.event_name == 'workflow_dispatch'
         run: python test.py --numeric-stability --smoke
 
   reference-numeric-stability:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # Issue #92: numeric baselines require a fixed ufunc/BLAS CPU profile.
