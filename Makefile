@@ -3,7 +3,7 @@
 .PHONY: test-env test test-unit test-integration test-numeric
 PUBLISH ?= 1
 JOBS ?= auto
-export PUBLISH JOBS
+export PUBLISH JOBS RUN
 
 test-env:
 	bash infra/testing/run.sh build
@@ -22,11 +22,11 @@ test-numeric:
 
 .PHONY: test-publish
 test-publish:
-	bash infra/testing/publish.sh "$(RUN)"
+	bash infra/testing/publish.sh "$RUN"
 
 .PHONY: test-scheduler certify-gt
 test-scheduler:
-	bash infra/testing/run.sh pilot
+	bash infra/testing/run.sh pilot "$RUN"
 
 certify-gt:
-	bash infra/testing/run.sh gt
+	bash infra/testing/run.sh gt "$RUN"
