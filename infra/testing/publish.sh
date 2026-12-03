@@ -47,7 +47,8 @@ if existing="$(gh api "repos/$repo/contents/$path?ref=$ref" --jq .content 2>/dev
 else
   gh api --method PUT "repos/$repo/contents/$path" -f "message=Record local test $id [skip ci]" -f "branch=$ref" -f "content=$encoded" >/dev/null
 fi
-url="https://github.com/$repo/blob/$ref/$path"
+python3 "$(dirname "$0")/publish_artifacts.py" "$run" "$repo" "$ref" "evidence/testing/$id"
+url="https://github.com/$repo/tree/$ref/evidence/testing/$id"
 comments="$(gh api --paginate "repos/$repo/issues/$issue/comments" --jq '.[].body')"
 if ! grep -F "$url" >/dev/null <<< "$comments"; then
   gh issue comment "$issue" --repo "$repo" --body "Local test run $id: exit code $rc. Source: $sha. Evidence: $url"
