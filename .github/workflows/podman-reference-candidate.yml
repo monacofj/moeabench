@@ -25,6 +25,14 @@ jobs:
         run: python3 infra/testing/check_scheduler.py
       - name: Run unmodified basic suite inside candidate environment
         run: make test PUBLISH=0 JOBS=1
+      - name: Collect candidate base and wheel lock
+        run: bash infra/testing/collect-lock.sh "$RUNNER_TEMP/moeabench-lock"
+      - name: Upload candidate immutable lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: podman-candidate-lock
+          path: ${{ runner.temp }}/moeabench-lock/
+          if-no-files-found: error
       - name: Preserve candidate evidence
         if: always()
         uses: actions/upload-artifact@v4
