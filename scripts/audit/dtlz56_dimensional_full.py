@@ -77,6 +77,15 @@ def main():
                         spherical_dot=True,
                         checkpoints=(64,128,256,512,1024))
                     bounds["seconds"]=perf_counter()-start
+                    print("Dimensional convergence:",name,m,
+                          bounds["splits"],bounds["stop_reason"],
+                          bounds["remaining_cells"],bounds["pruned_cells"],
+                          {key: str(value) for key,value in bounds["checkpoints"].items()},
+                          flush=True)
+                    for index,item in enumerate(bounds["worst_cells"]):
+                        print("Dimensional residual cell:",name,m,index,
+                              str(item["squared_upper"]),
+                              [(str(a),str(b)) for a,b in item["cell"]],flush=True)
                     # Use cell proposals only after the generator is fixed.
                     probes=[]
                     for item in bounds["worst_cells"]:
