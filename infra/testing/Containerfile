@@ -9,9 +9,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     MPLBACKEND=Agg
 WORKDIR /opt/build
 COPY pyproject.toml README.md ./
-COPY moeabench/requirements.txt ./requirements.txt
-RUN python -m pip install --no-cache-dir -r requirements.txt \
-    numpy==2.5.4 scipy==1.18.1 pymoo==0.6.2 deap==1.4.4 \
-    moocore==0.3.2 pandas==3.0.6 pytest threadpoolctl setuptools wheel \
+COPY infra/testing/requirements.lock ./requirements.lock
+RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements.lock \
     && python -m pip check
 WORKDIR /workspace
