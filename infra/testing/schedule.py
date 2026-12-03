@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import uuid
 
 def digest(path):
     with path.open("rb") as stream:
@@ -33,7 +34,11 @@ def run_task(task, output, identity):
         raise RuntimeError(f"{name}: checkpoint mismatch; preserve evidence and use a new run")
     if any(directory.iterdir()):
         # Interrupted/failed attempts are preserved, not reused as complete.
-        raise RuntimeError(f"{name}: incomplete attempt exists; use a fresh run or archive that task directory")
+        archive = output / "attempts"
+        archive.mkdir(exist_ok=True)
+        directory.rename(archive / f"{name}-{uuid.uuid4().hex}")
+        directory.mkdir()
+        print(f"{name}: previous incomplete attempt archived", flush=True)
     started = time.monotonic()
     print(f"{name}: started", flush=True)
     with (directory / "task.log").open("w") as log:
