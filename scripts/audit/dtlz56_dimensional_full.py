@@ -74,12 +74,13 @@ def main():
                     bounds=covering_upper(x,problem=name,m=m,k=1,splits=1024,
                         multiple_radii=True,geometric_split=True,outer_restrict=True,
                         local_prune=True,witness_search=True,dyadic_bits=40,integer_distance=True,
-                        spherical_dot=True,
+                        spherical_dot=True,grouped_roots=True,
                         checkpoints=(64,128,256,512,1024))
                     bounds["seconds"]=perf_counter()-start
                     print("Dimensional convergence:",name,m,
                           bounds["splits"],bounds["stop_reason"],
                           bounds["remaining_cells"],bounds["pruned_cells"],
+                          "initial",bounds["initial_cells"],
                           {key: str(value) for key,value in bounds["checkpoints"].items()},
                           flush=True)
                     for index,item in enumerate(bounds["worst_cells"]):
