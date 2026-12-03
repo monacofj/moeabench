@@ -386,6 +386,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     performed=0
     history={}
     best=initial
+    stop_reason='budget'
     for _ in range(splits):
         neg,_,cell=heappop(heap)
         widths=[b-a for a,b in cell]
@@ -394,6 +395,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
               key=lambda j:scores[j],default=0)
         if widths[i]==0:
             heappush(heap,(neg,next(serial),cell))
+            stop_reason='point_cell'
             break
         a,b=cell[i]
         mid=(a+b)/2
@@ -410,7 +412,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     final=min(initial,final)
     return dict(initial_squared_upper=initial,squared_upper=final,
                 upper=sqrt_bounds(final)[1],splits=performed,
-                remaining_cells=len(heap),pruned_cells=pruned,metric="raw_euclidean",
+                remaining_cells=len(heap),pruned_cells=pruned,stop_reason=stop_reason,metric="raw_euclidean",
                 scope="continuous_pf_superset",tightness="unverified",
                 radial_geometry=radial_geometry,geometric_split=geometric_split,
                 dyadic_bits=dyadic_bits,checkpoints=history,
