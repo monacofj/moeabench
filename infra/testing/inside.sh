@@ -33,6 +33,11 @@ PY
     ;;
 esac
 case "$TEST_SCOPE" in
+  pilot|gt)
+    # Qualify the actual execution environment against unchanged numeric references.
+    python test.py --numeric-stability --basic
+    exec python infra/testing/schedule.py --plan "$TEST_SCOPE" --jobs "$JOBS" --identity "$RUN_IDENTITY" --output /evidence/tasks
+    ;;
   basic) exec python test.py --basic ;;
   unit) exec python test.py --unit ;;
   integration) exec python test.py --integration --basic ;;
