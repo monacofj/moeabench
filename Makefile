@@ -19,3 +19,7 @@ test-integration:
 
 test-numeric:
 	bash infra/testing/run.sh numeric
+
+.PHONY: test-publish
+test-publish:
+	bash infra/testing/publish.sh "$(RUN)"
