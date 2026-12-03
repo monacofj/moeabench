@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Verify a frozen artifact snapshot and publish it in one evidence commit."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+attempt = Path(sys.argv[1]).resolve()
+repo, ref, prefix = sys.argv[2:]
+root = attempt / "artifacts"
+if not root.exists():
+    sys.exit(0)  # Build failure: no scientific artifacts exist.
+manifest = root / "manifest.json"
+if not manifest.is_file() or manifest.is_symlink():
+    raise RuntimeError("Missing complete artifact manifest")
+entries = json.loads(manifest.read_text())
+pattern = re.compile(r"(?:DTLZ[56]-M(?:10|20|40)|pilot-[0-3])/(?:gt175-dimensional-full-DTLZ[56]-M(?:10|20|40)(?:-[A-Za-z0-9-]+)?\.(?:json|npz)|complete\.json|result\.txt)")
+total = 0
+for name, expected in entries.items():
+    if not pattern.fullmatch(name):
+        raise RuntimeError("Unexpected artifact path")
+    path = root / name
+    if path.resolve() != path or not path.is_file():
+        raise RuntimeError("Unsafe or missing artifact")
+    size = path.stat().st_size
+    total += size
+    if size != expected["bytes"] or size > 90 * 1024**2 or total > 512 * 1024**2:
+        raise RuntimeError("Artifact size mismatch or budget exceeded")
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected["sha256"]:
+            raise RuntimeError("Artifact digest mismatch")
+
+# Git transport avoids REST contents API payload limits. Use a temporary repository
+# and an empty Git credential-helper configuration scoped to this subprocess.
+def git(*args, **kwargs):
+    return subprocess.run(["git", "-c", "credential.helper=", "-c",
+                           "credential.helper=!gh auth git-credential", *args],
+                          check=True, text=True, **kwargs)
+
+with tempfile.TemporaryDirectory() as tmp:
+    work = Path(tmp)
+    git("init", "-q", tmp)
+    git("-C", tmp, "remote", "add", "origin", f"https://github.com/{repo}.git")
+    git("-C", tmp, "fetch", "--depth=1", "origin", f"refs/heads/{ref}")
+    git("-C", tmp, "checkout", "--detach", "FETCH_HEAD")
+    target = work / prefix / "artifacts"
+    if target.exists():
+        # Retry must match the already published snapshot exactly.
+        remote = {str(p.relative_to(target)): p.read_bytes()
+                  for p in target.rglob("*") if p.is_file()}
+        local = {n: (root/n).read_bytes() for n in entries}
+        local["manifest.json"] = manifest.read_bytes()
+        if remote != local:
+            raise RuntimeError("Conflicting published artifacts; refusing overwrite")
+    else:
+        import shutil
+        target.mkdir(parents=True)
+        for name in [*entries, "manifest.json"]:
+            dest = target / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root / name, dest)
+        git("-C", tmp, "add", "--", str(target.relative_to(work)))
+        git("-C", tmp, "-c", "user.name=MoeaBench evidence",
+            "-c", "user.email=moeabench-evidence@users.noreply.github.com",
+            "commit", "-m", "Record scientific evidence [skip ci]")
+        git("-C", tmp, "push", "origin", f"HEAD:refs/heads/{ref}")
