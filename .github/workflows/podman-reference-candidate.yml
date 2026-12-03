@@ -20,7 +20,9 @@ jobs:
       - name: Verify Podman availability and script syntax
         run: |
           podman info
-          bash -n infra/testing/run.sh infra/testing/inside.sh
+          for script in infra/testing/*.sh; do bash -n "$script"; done
+      - name: Check scheduler resume and corruption rejection
+        run: python3 infra/testing/check_scheduler.py
       - name: Run unmodified basic suite inside candidate environment
         run: make test PUBLISH=0 JOBS=1
       - name: Preserve candidate evidence
@@ -31,4 +33,6 @@ jobs:
           path: |
             ~/.local/state/moeabench/testing/*/*.log
             ~/.local/state/moeabench/testing/*/*.txt
+            ~/.local/state/moeabench/testing/*/attempt-*/*.log
+            ~/.local/state/moeabench/testing/*/attempt-*/*.txt
           if-no-files-found: warn
