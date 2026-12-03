@@ -64,7 +64,7 @@ def image_box(cell,pi_terms=8,dyadic_bits=None):
     return box
 
 
-def root_cells(problem,m,k,*,outer_restrict=False,dyadic_bits=40):
+def root_cells(problem,m,k,*,outer_restrict=False,dyadic_bits=40,grouped_roots=False):
     """Cover unit curve plus necessary positive-radius strata.
 
     The source-local obstruction requires d*cos(theta_1)^2*t*cot(t)>1
@@ -93,6 +93,15 @@ def root_cells(problem,m,k,*,outer_restrict=False,dyadic_bits=40):
         outer=(F(0),hi)
     # Degree >=2 requires an outer upper endpoint and a strictly
     # more internal endpoint of either sign. Overlap is harmless.
+    if grouped_roots:
+        # For each outer fixed endpoint, replace the union over all
+        # inner endpoint choices by its containing parameter box.
+        # This is a relaxation, not an equivalent decomposition.
+        for i in range(m-3):
+            inner=[free]*(m-2)
+            inner[i]=(F(1),F(1))
+            yield ((F(1),rmax),outer,*inner)
+        return
     for i in range(m-3):
         for j in range(i+1,m-2):
             for side in (F(0),F(1)):
@@ -299,7 +308,7 @@ def spherical_dot_grid(ref, endpoints, scale):
     return v
 
 
-def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False,witness_search=False,integer_distance=False,spherical_dot=False):
+def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,prune=True,multiple_radii=False,radial_geometry=False,geometric_split=False,dyadic_bits=None,checkpoints=(),outer_restrict=False,local_prune=False,witness_search=False,integer_distance=False,spherical_dot=False,grouped_roots=False):
     if type(splits) is not int or splits<0:
         raise ValueError("Invalid split budget")
     if dyadic_bits is not None and (type(dyadic_bits) is not int or not 24<=dyadic_bits<=64):
@@ -380,8 +389,9 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
             pruned+=1
             return
         heappush(heap,(-bound(cell,box),next(serial),cell))
-    for cell in root_cells(problem,m,k,outer_restrict=outer_restrict):
+    for cell in root_cells(problem,m,k,outer_restrict=outer_restrict,grouped_roots=grouped_roots):
         push(cell)
+    initial_cells=len(heap)
     initial=-heap[0][0]
     performed=0
     history={}
@@ -412,7 +422,7 @@ def covering_upper(decisions,*,problem,m,k,splits=64,pi_terms=8,root_bits=32,pru
     final=min(initial,final)
     return dict(initial_squared_upper=initial,squared_upper=final,
                 upper=sqrt_bounds(final)[1],splits=performed,
-                remaining_cells=len(heap),pruned_cells=pruned,stop_reason=stop_reason,metric="raw_euclidean",
+                remaining_cells=len(heap),initial_cells=initial_cells,grouped_roots=grouped_roots,pruned_cells=pruned,stop_reason=stop_reason,metric="raw_euclidean",
                 scope="continuous_pf_superset",tightness="unverified",
                 radial_geometry=radial_geometry,geometric_split=geometric_split,
                 dyadic_bits=dyadic_bits,checkpoints=history,
