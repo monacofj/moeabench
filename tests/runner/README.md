@@ -66,3 +66,18 @@ The maintainer's local pilot at revision 28cb20ac7bdbba9dc47f2dac7218372dd1adbd0
 ### Corrected operational pilot
 
 The subsequent local pilot at da0db08664412b80b87ca117a68424b0669f8f45 passed 41/41 numerical basic tests (11.05 s; one warning), four scheduled tasks, and publication. All three diagnostic files, summary and manifest were independently retrieved, as were all eight checkpoint/result files. Pilot results were 0, 1, 4, 9 with matching source/image identities. See [issue comment](https://github.com/monacofj/moeabench/issues/216#issuecomment-7413258392). This verifies the successful operational transport path, not formal scientific certification.
+
+## Local formal certification (candidate validation)
+
+Run `make certify-numeric` explicitly. The disposable source tree issues
+its own numeric certificate and updated environment manifest; the runner
+copies both to the printed run directory and the immutable attempt snapshot.
+For a separate performance study, pass the successful numeric attempt's
+artifact directory: `make certify-performance NUMERIC_RUN=/absolute/path/to/attempt/artifacts`.
+The content identity, environment, numerical profile and frozen fixture
+hashes are checked before measurements. Neither operation launches the other.
+The historical baseline is unchanged. PUBLISH=0 disables GitHub publication;
+local evidence remains available. The runner still uses Git to extract the
+checkout, whereas the scientific certification identity itself does not.
+Do not commit candidate certificate files to the development branch merely
+to transfer them. Local execution does not by itself authorize a release.
