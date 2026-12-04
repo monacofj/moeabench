@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+scope="${1:?select build/basic/unit/integration/numeric/pilot/gt}"
+command -v podman >/dev/null || { echo "Install Podman first." >&2; exit 2; }
+case "$scope" in build|basic|unit|integration|numeric|pilot|gt) ;; *) exit 2;; esac
+# Clean source snapshot; never send host credentials or arbitrary untracked files.
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+  echo "Commit tracked changes before running reference tests." >&2; exit 2
+fi
+if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
+  if ! bash tests/runner/publish.sh auth; then
+    echo "GitHub authentication unavailable; continuing locally. Publication will be retried after testing." >&2
+  fi
+fi
+sha="$(git rev-parse HEAD)"
+root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
+mkdir -p "$root"
+if [[ "${JOBS:-auto}" == auto ]]; then JOBS="$(nproc)"; fi
+[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive or auto" >&2; exit 2; }
+if [[ -n "${2:-}" ]]; then
+  [[ "$scope" == gt || "$scope" == pilot ]] || exit 2
+  run="$(realpath "$2")"
+  [[ "$(dirname "$run")" == "$(realpath "$root")" && "$(basename "$run")" == "$scope-${sha:0:12}-"* ]] || exit 2
+  [[ "$(cat "$run/source-sha.txt")" == "$sha" ]] || { echo "Source mismatch" >&2; exit 2; }
+  image="$(cat "$run/image-id.txt")"
+  [[ "$image" =~ ^(sha256:)?[a-f0-9]{64}$ ]] || exit 2
+  podman image exists "$image" || { echo "Original image unavailable; cannot resume" >&2; exit 2; }
+else
+  run="$(mktemp -d "$root/$scope-${sha:0:12}-XXXXXXXX")"
+  mkdir "$run/evidence"
+  printf '%s\n' "$sha" > "$run/source-sha.txt"
+fi
+exec 9>"$run/run.lock"
+flock -n 9 || { echo "Run already active" >&2; exit 2; }
+# Each attempt has an immutable publication identity; checkpoints remain in the run.
+attempt="$(mktemp -d "$run/attempt-XXXXXXXX")"
+printf "%s\n" "$sha" > "$attempt/source-sha.txt"
+# Fresh source for every invocation: do not trust generated or edited prior copies.
+source_dir="$(mktemp -d "$run/source-XXXXXXXX")"
+git archive "$sha" | tar -xf - -C "$source_dir"
+if [[ -z "${2:-}" ]]; then
+  image="localhost/moeabench-test:$sha"
+  set +e
+  podman build --iidfile "$run/image-id.txt" --file "$source_dir/tests/runner/Containerfile" --tag "$image" "$source_dir" 2>&1 | tee "$run/build.log"
+  rc=${PIPESTATUS[0]}
+  set -e
+  if (( rc != 0 )); then
+    printf '%s\n' "$rc" > "$attempt/exit-code.txt"
+    cp "$attempt/exit-code.txt" "$run/exit-code.txt"
+    if [[ "$scope" != build ]]; then
+      python3 tests/runner/snapshot.py "$run" "$attempt" || echo "Diagnostic snapshot failed" >&2
+    fi
+    if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
+      bash tests/runner/publish.sh "$attempt" || echo "Publication failed; retry with make test-publish RUN=$attempt" >&2
+    fi
+    exit "$rc"
+  fi
+  image="$(cat "$run/image-id.txt")"
+fi
+if [[ "$scope" == build ]]; then echo "Candidate image built: $image"; exit 0; fi
+cp "$run/image-id.txt" "$attempt/image-id.txt"
+echo "Evidence directory: $run"
+set +e
+podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
+  --volume "$source_dir:/workspace:Z" --workdir /workspace \
+  --volume "$run/evidence:/evidence:Z" \
+  --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" \
+  --env "RUN_IDENTITY=$sha:$(cat "$run/image-id.txt")" \
+  "$image" bash tests/runner/inside.sh 2>&1 | tee "$attempt/test.log"
+rc=${PIPESTATUS[0]}
+set -e
+printf '%s\n' "$rc" > "$attempt/exit-code.txt"
+cp "$attempt/exit-code.txt" "$run/exit-code.txt"
+snapshot_rc=0
+python3 tests/runner/snapshot.py "$run" "$attempt" || snapshot_rc=$?
+echo "Test exit code: $rc; evidence: $run"
+if (( snapshot_rc != 0 )); then
+  echo "Evidence snapshot failed; originals retained at $run" >&2
+  if (( rc == 0 )); then exit 3; else exit "$rc"; fi
+fi
+if [[ "${PUBLISH:-1}" == 1 ]]; then
+  if ! bash tests/runner/publish.sh "$attempt"; then
+    echo "Publication failed; retry with make test-publish RUN=$attempt" >&2
+    if (( rc == 0 )); then exit 3; fi
+  fi
+fi
+exit "$rc"
