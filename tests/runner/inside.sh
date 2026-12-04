@@ -19,6 +19,13 @@ print(json.dumps({"python": sys.version, "platform": platform.platform(), "packa
 PY
 python scripts/check_numerical_reference_runtime.py
 case "$TEST_SCOPE" in
+  basic|unit|integration|numeric)
+    export PYTHONPATH="/workspace/tests/runner${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTEST_PLUGINS=reference_receipt
+    export MOEABENCH_RECEIPT_DIR=/evidence/receipts
+    ;;
+esac
+case "$TEST_SCOPE" in
   pilot|gt)
     # Qualify the actual execution environment against unchanged numeric references.
     python test.py --numeric-stability --basic
