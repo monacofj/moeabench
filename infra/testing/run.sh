@@ -49,6 +49,9 @@ if [[ -z "${2:-}" ]]; then
   if (( rc != 0 )); then
     printf '%s\n' "$rc" > "$attempt/exit-code.txt"
     cp "$attempt/exit-code.txt" "$run/exit-code.txt"
+    if [[ "$scope" != build ]]; then
+      python3 infra/testing/snapshot.py "$run" "$attempt" || echo "Diagnostic snapshot failed" >&2
+    fi
     if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
       bash infra/testing/publish.sh "$attempt" || echo "Publication failed; retry with make test-publish RUN=$attempt" >&2
     fi
