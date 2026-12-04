@@ -36,6 +36,20 @@ for directory in sorted(task_root.glob("*")):
         shutil.copyfile(source, target)
         with target.open("rb") as stream:
             manifest[str(relative)] = {"bytes": size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+# Formal certification artifacts are distinct from operational reports.
+for name in ("numeric-certificate.json", "certified_environment.json", "performance-vs-0.18.0.json"):
+    source = root / "evidence" / name
+    if not source.exists():
+        continue
+    if source.is_symlink() or not source.is_file():
+        raise RuntimeError("Unsafe certification artifact")
+    size = source.stat().st_size
+    total += size
+    if size > 90 * 1024**2 or total > 512 * 1024**2:
+        raise RuntimeError("Certification artifact exceeds publication budget")
+    target = out / name
+    shutil.copyfile(source, target)
+    manifest[name] = {"bytes": size, "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
 # Older synthetic transport fixtures lack attempt metadata; preserve their contract.
 if (attempt / "source-sha.txt").is_file():
     for name, data in collect(attempt).items():
