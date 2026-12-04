@@ -28,5 +28,15 @@ case "$TEST_SCOPE" in
   unit) exec python test.py --unit ;;
   integration) exec python test.py --integration --basic ;;
   numeric) exec python test.py --numeric-stability --basic ;;
+  certify-numeric)
+    python test.py --certify-numeric
+    python tests/runner/certification_artifacts.py export-numeric /evidence
+    ;;
+  certify-performance)
+    python tests/runner/certification_artifacts.py import-numeric /evidence
+    exec python test.py --certify-performance \
+      --reference moeabench/resources/certifications/0.18.0/performance-reference.json \
+      --output /evidence/performance-vs-0.18.0.json
+    ;;
   *) exit 2 ;;
 esac
