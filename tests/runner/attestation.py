@@ -78,6 +78,7 @@ def complete(report, scope):
     return batches
 
 def manifest(directory):
+    require(directory.is_dir() and not directory.is_symlink(), "Unsafe artifact directory")
     entries = load(directory/"manifest.json")
     require(isinstance(entries,dict) and "results.json" in entries, "Missing results")
     for name, info in entries.items():
@@ -85,6 +86,9 @@ def manifest(directory):
         path = directory/name
         require(path.is_file() and not path.is_symlink() and path.stat().st_size == info["bytes"] and file_digest(path) == info["sha256"], "Artifact mismatch")
     return digest(canonical(entries))
+
+def reference_environment(root):
+    return file_digest(root / "moeabench/resources/certified_environment.json")
 
 def claim(root, artifacts, scope):
     report = load(artifacts/"results.json")
@@ -98,7 +102,8 @@ def claim(root, artifacts, scope):
     require(not subprocess.check_output(["git","-C",str(root),"status","--porcelain","--untracked-files=no"],text=True).strip(), "Dirty source")
     return dict(schema=NAMESPACE, scope=scope, command=["make", {"basic":"test","unit":"test-unit","integration":"test-integration","numeric":"test-numeric"}[scope]],
                 source_revision=source, identity=identity(root), execution_contract=execution_contract(root),
-                image_sha256=image, artifact_manifest_sha256=manifest(artifacts),
+                image_sha256=image, reference_environment_sha256=reference_environment(root),
+                artifact_manifest_sha256=manifest(artifacts),
                 batches=batches, issued_at=datetime.now(timezone.utc).isoformat())
 
 def verify(root, artifacts, evidence, signature, policy, scope):
@@ -109,6 +114,7 @@ def verify(root, artifacts, evidence, signature, policy, scope):
     require(record.get("schema") == NAMESPACE and record.get("scope") == scope, "Scope/schema mismatch")
     require(evidence.read_bytes() == canonical(record), "Noncanonical attestation")
     require(record["identity"] == identity(root) and record["execution_contract"] == execution_contract(root), "Stale execution")
+    require(record["reference_environment_sha256"] == reference_environment(root), "Changed reference environment")
     require(record["image_sha256"] in p["approved_images"], "Unqualified image")
     require(record["execution_contract"] in p["approved_contracts"], "Unqualified execution contract")
     require(record["artifact_manifest_sha256"] == manifest(artifacts), "Manifest mismatch")
