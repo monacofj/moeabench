@@ -22,7 +22,7 @@ class AttestationChecks(unittest.TestCase):
         for name in ("moeabench/core.py", "tests/test_example.py", "scripts/check_numerical_reference_runtime.py",
                      "pyproject.toml", "test.py", "tests/runner/Containerfile",
                      "tests/runner/requirements-hashed.lock", "tests/runner/inside.sh",
-                     "tests/runner/run.sh"):
+                     "tests/runner/run.sh", "tests/runner/report.py", "tests/runner/snapshot.py", "tests/runner/attestation.py"):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("synthetic input\n")
@@ -47,6 +47,8 @@ class AttestationChecks(unittest.TestCase):
             subprocess.run(["ssh-keygen","-q","-t","ed25519","-N","","-f",str(key)],check=True)
         self.policy = self.base / "policy.json"
         self.policy_data = dict(schema=a.NAMESPACE, approved_images=[self.image],
+            approved_contracts=[a.execution_contract(self.root)],
+            approved_inventory={a.digest(a.canonical(a.identity(self.root))): {"UNIT":2,"INTEGRATION (BASIC)":1,"STABILITY (BASIC)":1}},
             principal="test-issuer", allowed_signers=["test-issuer "+self.key.with_suffix(".pub").read_text().strip()],
             not_before="2000-01-01T00:00:00+00:00")
         self.write_policy()
@@ -100,6 +102,25 @@ class AttestationChecks(unittest.TestCase):
 
     def test_runner_change(self):
         (self.root/"tests/runner/inside.sh").write_text("changed")
+        self.reject()
+
+    def test_unapproved_contract(self):
+        self.policy_data["approved_contracts"]=[]
+        self.write_policy()
+        self.reject()
+
+    def test_unknown_inventory(self):
+        self.policy_data["approved_inventory"]={}
+        self.write_policy()
+        self.reject()
+
+    def test_reduced_count(self):
+        self.report["batches"][0].update(passed=1,total=1)
+        self.report["batches"][-1].update(passed=3,total=3)
+        self.write_artifacts()
+        self.record["batches"]=self.report["batches"]
+        self.record["artifact_manifest_sha256"]=a.manifest(self.artifacts)
+        self.sign(self.key)
         self.reject()
 
     def test_unapproved_image(self):
