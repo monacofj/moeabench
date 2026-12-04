@@ -75,6 +75,12 @@ fi
 if [[ "$scope" == build ]]; then echo "Candidate image built: $image"; exit 0; fi
 cp "$run/image-id.txt" "$attempt/image-id.txt"
 echo "Evidence directory: $run"
+# Optional host-side observation; never change the scientific exit code.
+stop="$attempt/telemetry.stop"
+python3 tests/runner/telemetry.py "$attempt/telemetry.json" "$stop" 9>&- &
+monitor=$!
+stop_monitor() { touch "$stop"; wait "$monitor" || echo "Telemetry unavailable" >&2; }
+trap stop_monitor EXIT
 set +e
 podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
   --volume "$source_dir:/workspace:Z" --workdir /workspace \
@@ -84,6 +90,8 @@ podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
   "$image" bash tests/runner/inside.sh 2>&1 | tee "$attempt/test.log"
 rc=${PIPESTATUS[0]}
 set -e
+stop_monitor
+trap - EXIT
 printf '%s\n' "$rc" > "$attempt/exit-code.txt"
 cp "$attempt/exit-code.txt" "$run/exit-code.txt"
 snapshot_rc=0
