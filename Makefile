@@ -38,3 +38,28 @@ certify-numeric:
 
 certify-performance:
 	bash tests/runner/run.sh certify-performance
+
+# Explicit remote execution always runs the complete selected scope.
+.PHONY: test-ci test-unit-ci test-integration-ci test-numeric-ci certify-numeric-ci certify-performance-ci certify-gt-ci
+export NUMERIC_CI_RUN
+
+test-ci:
+	bash tests/runner/dispatch.sh basic
+
+test-unit-ci:
+	bash tests/runner/dispatch.sh unit
+
+test-integration-ci:
+	bash tests/runner/dispatch.sh integration
+
+test-numeric-ci:
+	bash tests/runner/dispatch.sh numeric
+
+certify-numeric-ci:
+	bash tests/runner/dispatch.sh certify-numeric
+
+certify-performance-ci:
+	bash tests/runner/dispatch.sh certify-performance
+
+certify-gt-ci:
+	bash tests/runner/dispatch.sh gt
