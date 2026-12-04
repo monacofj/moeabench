@@ -1,0 +1,4 @@
+run=pilot-28cb20ac7bdb-vhmwAx9C-attempt-XOWOOWI5
+source=28cb20ac7bdbba9dc47f2dac7218372dd1adbd09
+image=sha256:eee37f001743e03d4705f9eb270298304f93d2262ed0a49733cbd30e295f571f
+exit_code=0
