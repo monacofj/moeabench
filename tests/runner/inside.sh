@@ -19,20 +19,6 @@ print(json.dumps({"python": sys.version, "platform": platform.platform(), "packa
 PY
 python scripts/check_numerical_reference_runtime.py
 case "$TEST_SCOPE" in
-  basic|integration)
-    python - <<'PY'
-from pathlib import Path
-import moeabench as mb
-for algorithm, filename in ((mb.moeas.NSGA2, "example_full_exp1.zip"), (mb.moeas.NSGA3, "example_full_exp2.zip")):
-    path = Path("examples") / filename
-    if not path.exists():
-        exp = mb.experiment(mop=mb.mops.DTLZ2(M=3), moea=algorithm(population=32, generations=8, seed=17))
-        exp.run(repeat=3, silent=True)
-        exp.save(str(path))
-PY
-    ;;
-esac
-case "$TEST_SCOPE" in
   pilot|gt)
     # Qualify the actual execution environment against unchanged numeric references.
     python test.py --numeric-stability --basic
