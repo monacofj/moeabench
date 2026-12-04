@@ -22,6 +22,8 @@ with tempfile.TemporaryDirectory() as tmp:
     source = root/"source"
     git("init","--bare",remote)
     git("init",source)
+    (source/".gitignore").write_text("*.log\n")
+    git("-C",source,"add",".gitignore")
     git("-C",source,"-c","user.name=Test","-c","user.email=test@example.invalid",
         "commit","--allow-empty","-m","synthetic fixture")
     ref = "evidence/testing/synthetic"
@@ -33,6 +35,9 @@ with tempfile.TemporaryDirectory() as tmp:
     (task/"result.txt").write_text("0")
     attempt = run/"attempt"
     attempt.mkdir()
+    (attempt/"source-sha.txt").write_text("a"*40)
+    (attempt/"exit-code.txt").write_text("1")
+    (attempt/"test.log").write_text("tests/unit/test_fixture.py::test_failure FAILED [100%]\nE AssertionError: private message\n")
     subprocess.run([sys.executable,str(snapshot),str(run),str(attempt)],check=True)
     prefix = "evidence/testing/synthetic"
     argv = [sys.executable,str(publisher),str(attempt),"test/fixture",ref,prefix]
@@ -53,6 +58,11 @@ with tempfile.TemporaryDirectory() as tmp:
     published=head()
     assert published!=initial
     assert git("--git-dir",remote,"show",published+":"+prefix+"/artifacts/pilot-0/result.txt")=="0"
+    for name in ("report.md", "results.json", "execution.log", "manifest.json"):
+        actual = git("--git-dir",remote,"show",published+":"+prefix+"/artifacts/"+name)
+        assert actual == (attempt/"artifacts"/name).read_text().strip(), name
+    assert "AssertionError" in (attempt/"artifacts/execution.log").read_text()
+    assert "private message" not in (attempt/"artifacts/execution.log").read_text()
     publish(True)
     assert head()==published
     file=attempt/"artifacts/pilot-0/result.txt"
