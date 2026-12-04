@@ -81,6 +81,9 @@ jobs:
             ~/.local/state/moeabench/testing/*/*.txt
             ~/.local/state/moeabench/testing/*/attempt-*/*.log
             ~/.local/state/moeabench/testing/*/attempt-*/*.txt
+            ~/.local/state/moeabench/testing/*/attempt-*/artifacts/telemetry.json
+            ~/.local/state/moeabench/testing/*/attempt-*/artifacts/report.md
+            ~/.local/state/moeabench/testing/*/attempt-*/artifacts/manifest.json
             ${{ runner.temp }}/podman-resume/moeabench/testing/**/manifest.json
             ${{ runner.temp }}/resume.log
             ${{ runner.temp }}/recovery.log
