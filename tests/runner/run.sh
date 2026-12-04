@@ -40,6 +40,10 @@ printf "%s\n" "$sha" > "$attempt/source-sha.txt"
 # Fresh source for every invocation: do not trust generated or edited prior copies.
 source_dir="$(mktemp -d "$run/source-XXXXXXXX")"
 git archive "$sha" | tar -xf - -C "$source_dir"
+# Documentation examples must not be prerequisites of any test scope.
+# Remove only the disposable extracted copy, never the maintainer checkout.
+rm -rf -- "$source_dir/examples"
+[[ ! -e "$source_dir/examples" && ! -L "$source_dir/examples" ]]
 if [[ -z "${2:-}" ]]; then
   image="localhost/moeabench-test:$sha"
   set +e
