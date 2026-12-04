@@ -13,7 +13,7 @@ LIMIT = 2 * 1024**2
 def collect(attempt):
     # Only publish recognized pytest output. Arbitrary stdout, environment
     # dumps, exception text and captured streams remain on the local host.
-    cases, batches, lines = [], [], []
+    cases, batches, lines, diagnostics, tasks = [], [], [], [], []
     log = attempt / "test.log"
     if log.is_file():
         with log.open(errors="replace") as stream:
@@ -28,6 +28,25 @@ def collect(attempt):
                     if re.fullmatch(r"tests/[A-Za-z0-9_./:-]+", node):
                         cases.append({"test": node, "status": status})
                         lines.append(f"{node} {status}")
+                # Extract source locations and exception classes, never the
+                # exception message, locals, captured output or absolute paths.
+                location = re.fullmatch(r"(?:/workspace/)?((?:tests|moeabench|scripts)/[A-Za-z0-9_./-]+\.py):(\d+):\s*([A-Za-z_][A-Za-z0-9_.]*(?:Error|Exception|Failure))", line)
+                if location:
+                    path, number, kind = location.groups()
+                    diagnostics.append(dict(path=path, line=int(number), exception=kind))
+                    lines.append(f"{path}:{number}: {kind}")
+                exception = re.fullmatch(r"E\s+([A-Za-z_][A-Za-z0-9_.]*(?:Error|Exception|Failure))(?::.*)?", line)
+                if exception:
+                    kind = exception.group(1)
+                    diagnostics.append(dict(exception=kind))
+                    lines.append(f"Exception: {kind}")
+                task = re.fullmatch(r"((?:DTLZ[56]-M(?:10|20|40)|pilot-[0-3])): (?:exit=(-?\d+), elapsed=([0-9.]+)s|(verified checkpoint reused))", line)
+                if task:
+                    name, status, seconds, reused = task.groups()
+                    tasks.append(dict(task=name, exit_code=int(status) if status is not None else 0,
+                                      seconds=float(seconds) if seconds is not None else None,
+                                      checkpoint_reused=bool(reused)))
+                    lines.append(line)
                 batch = BATCH.fullmatch(line)
                 if batch:
                     name, status, passed, total, failed, errors, skipped, warnings, duration = batch.groups()
@@ -48,6 +67,7 @@ def collect(attempt):
         raise ValueError("Invalid exit code")
     result = dict(schema=1, kind="operational-test-result", source=source,
                   image=image, exit_code=int(code), batches=batches, cases=cases,
+                  diagnostics=diagnostics, tasks=tasks,
                   raw_log_published=False, certification=False)
     report = ["# Local test execution", "", f"- Source: {source}",
               f"- Image: {image or 'unavailable'}", f"- Exit code: {code}",
@@ -62,6 +82,12 @@ def collect(attempt):
         report.append("No recognized suite summary (possibly a setup or build failure).")
     report.extend(["", "## Individual non-passing tests", ""])
     report.extend(f"- {c['status']}: {c['test']}" for c in cases if c["status"] != "PASSED")
+    report.extend(["", "## Diagnostic locations and exception classes", ""])
+    for d in diagnostics:
+        report.append("- " + (f"{d['path']}:{d['line']}: " if "path" in d else "") + d["exception"])
+    report.extend(["", "## Scheduled tasks", ""])
+    for t in tasks:
+        report.append(f"- {t['task']}: exit={t['exit_code']}, seconds={t['seconds']}, reused={t['checkpoint_reused']}")
     report.extend(["", "See results.json and execution.log for recognized individual outcomes.", ""])
     outputs = {"results.json": json.dumps(result, indent=2) + "\n",
                "report.md": "\n".join(report),
