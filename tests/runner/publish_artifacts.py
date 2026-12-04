@@ -20,7 +20,7 @@ entries = json.loads(manifest.read_text())
 pattern = re.compile(r"(?:DTLZ[56]-M(?:10|20|40)|pilot-[0-3])/(?:gt175-dimensional-full-DTLZ[56]-M(?:10|20|40)(?:-[A-Za-z0-9-]+)?\.(?:json|npz)|complete\.json|result\.txt)")
 total = 0
 for name, expected in entries.items():
-    if name not in {"report.md", "results.json", "execution.log", "numeric-certificate.json", "certified_environment.json", "performance-vs-0.18.0.json", "telemetry.json"} and not pattern.fullmatch(name):
+    if name not in {"report.md", "results.json", "execution.log", "numeric-certificate.json", "certified_environment.json", "performance-vs-0.18.0.json", "telemetry.json", "receipt-unit.json", "receipt-integration.json", "receipt-numeric.json"} and not pattern.fullmatch(name):
         raise RuntimeError("Unexpected artifact path")
     path = root / name
     if path.resolve() != path or not path.is_file():
