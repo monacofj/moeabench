@@ -62,7 +62,7 @@ def identity(root):
 
 def execution_contract(root):
     runner = root / "tests/runner"
-    paths = ["Containerfile", "requirements-hashed.lock", "inside.sh", "run.sh", "report.py", "snapshot.py", "attestation.py"]
+    paths = ["Containerfile", "requirements-hashed.lock", "inside.sh", "run.sh", "report.py", "snapshot.py", "attestation.py", "reference_receipt.py"]
     return digest(canonical({name:file_digest(runner/name) for name in paths}))
 
 def complete(report, scope):
@@ -82,10 +82,28 @@ def manifest(directory):
     entries = load(directory/"manifest.json")
     require(isinstance(entries,dict) and "results.json" in entries, "Missing results")
     for name, info in entries.items():
-        require(name in {"report.md","results.json","execution.log","telemetry.json"}, "Unexpected ordinary evidence")
+        require(name in {"report.md","results.json","execution.log","telemetry.json","receipt-unit.json","receipt-integration.json","receipt-numeric.json"}, "Unexpected ordinary evidence")
         path = directory/name
         require(path.is_file() and not path.is_symlink() and path.stat().st_size == info["bytes"] and file_digest(path) == info["sha256"], "Artifact mismatch")
     return digest(canonical(entries))
+
+RECEIPT_SCOPES = {"UNIT":"unit", "INTEGRATION (BASIC)":"integration", "STABILITY (BASIC)":"numeric"}
+MARKERS = {"unit":"scope_unit", "integration":"scope_integration and (level_smoke or level_basic)", "numeric":"scope_stability and (level_smoke or level_basic)"}
+
+def receipts(artifacts, batches):
+    entries = load(artifacts/"manifest.json")
+    result = {}
+    for batch in batches[:-1]:
+        scope = RECEIPT_SCOPES[batch["suite"]]
+        name = f"receipt-{scope}.json"
+        require(name in entries, "Receipt missing from signed manifest")
+        item = load(artifacts/name)
+        require(item["schema"] == "moeabench-pytest-receipt-v1" and item["scope"] == scope and item["marker"] == MARKERS[scope], "Unexpected receipt selection")
+        require(item["complete"] is True and item["exit_code"] == 0 and item["selected"] == item["passed"] == batch["passed"], "Incomplete receipt")
+        require(HEX.fullmatch(item["inventory_sha256"]), "Invalid inventory hash")
+        result[batch["suite"]] = item["inventory_sha256"]
+    require({n for n in entries if n.startswith("receipt-")} == {f"receipt-{RECEIPT_SCOPES[n]}.json" for n in result}, "Unexpected receipt scope")
+    return result
 
 def reference_environment(root):
     return file_digest(root / "moeabench/resources/certified_environment.json")
@@ -116,7 +134,7 @@ def claim(root, artifacts, scope):
                 source_revision=source, identity=source_id, execution_contract=contract,
                 image_sha256=image, reference_environment_sha256=environment,
                 artifact_manifest_sha256=manifest(artifacts),
-                batches=batches, issued_at=datetime.now(timezone.utc).isoformat())
+                batches=batches, inventory_sha256=receipts(artifacts,batches), issued_at=datetime.now(timezone.utc).isoformat())
 
 def verify(root, artifacts, evidence, signature, policy, scope):
     # Policy is a trusted external file. Its key allowlist is not read from PR code.
@@ -137,8 +155,10 @@ def verify(root, artifacts, evidence, signature, policy, scope):
     # Missing inventory is not proof of completeness and must force execution.
     identity_key = digest(canonical(record["identity"]))
     expected = p["approved_inventory"][identity_key]
+    require(record["inventory_sha256"] == receipts(artifacts,record["batches"]), "Receipt mismatch")
     for batch in record["batches"][:-1]:
-        require(batch["passed"] == expected[batch["suite"]], "Incomplete approved inventory")
+        approved = expected[batch["suite"]]
+        require(batch["passed"] == approved["count"] and record["inventory_sha256"][batch["suite"]] == approved["sha256"], "Incomplete approved inventory")
     require(record["source_revision"] == report["source"] and record["image_sha256"] == report["image"].removeprefix("sha256:"), "Provenance mismatch")
     require(record["command"] == ["make", {"basic":"test","unit":"test-unit","integration":"test-integration","numeric":"test-numeric"}[scope]], "Command mismatch")
     issued = datetime.fromisoformat(record["issued_at"])
