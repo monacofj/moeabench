@@ -62,8 +62,14 @@ with tempfile.TemporaryDirectory() as tmp:
             dest = target / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(root / name, dest)
-        git("-C", tmp, "add", "--", str(target.relative_to(work)))
+        # Only the already validated manifest entries may bypass ignore rules.
+        expected_paths = [str((target / name).relative_to(work)) for name in [*entries, "manifest.json"]]
+        git("-C", tmp, "add", "-f", "--", *expected_paths)
+        staged = git("-C", tmp, "diff", "--cached", "--name-only", "-z",
+                     capture_output=True).stdout.split("\0")
+        if set(filter(None, staged)) != set(expected_paths):
+            raise RuntimeError("Staged publication differs from manifest")
         git("-C", tmp, "-c", "user.name=MoeaBench evidence",
             "-c", "user.email=moeabench-evidence@users.noreply.github.com",
-            "commit", "-m", "Record scientific evidence [skip ci]")
+            "commit", "-m", "Record local execution artifacts [skip ci]")
         git("-C", tmp, "push", "origin", f"HEAD:refs/heads/{ref}")
