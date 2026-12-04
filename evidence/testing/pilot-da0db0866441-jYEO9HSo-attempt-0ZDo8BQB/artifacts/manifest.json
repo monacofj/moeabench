@@ -1,0 +1,46 @@
+{
+  "execution.log": {
+    "bytes": 3405,
+    "sha256": "27767049300a30b9aa9e7ec1625b81fddee15dfc6087b9213fd6b0f10b5dede6"
+  },
+  "pilot-0/complete.json": {
+    "bytes": 422,
+    "sha256": "ad0d1ca64c89a8e899b8962258a96af613bbdefcadf5b0d1e0a0105d927d4caf"
+  },
+  "pilot-0/result.txt": {
+    "bytes": 1,
+    "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+  },
+  "pilot-1/complete.json": {
+    "bytes": 422,
+    "sha256": "c1b943d7fe3abd9ea079a8fc193e234ee535fe85fdec3c725650c202c27b0dfb"
+  },
+  "pilot-1/result.txt": {
+    "bytes": 1,
+    "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  },
+  "pilot-2/complete.json": {
+    "bytes": 422,
+    "sha256": "f5b17a55a645432c5be058e9e628f369599a576c76b0da6a967246ead0c70249"
+  },
+  "pilot-2/result.txt": {
+    "bytes": 1,
+    "sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+  },
+  "pilot-3/complete.json": {
+    "bytes": 422,
+    "sha256": "46203f0b801b636103d2c2fe53eab1efa3fd2217e9791fa45f6848d3e5eb37f2"
+  },
+  "pilot-3/result.txt": {
+    "bytes": 1,
+    "sha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+  },
+  "report.md": {
+    "bytes": 823,
+    "sha256": "83e875eff2450cf826dcfe1484e66d36bc1f9c6b032781bac402c8c00f000c61"
+  },
+  "results.json": {
+    "bytes": 6312,
+    "sha256": "e56d3488b540bf3a81bcfd1066d7d7f18b70e2724dde490010ebee2a32f9d29b"
+  }
+}

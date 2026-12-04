@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "kind": "operational-test-result",
+  "source": "da0db08664412b80b87ca117a68424b0669f8f45",
+  "image": "sha256:eee37f001743e03d4705f9eb270298304f93d2262ed0a49733cbd30e295f571f",
+  "exit_code": 0,
+  "batches": [
+    {
+      "suite": "STABILITY (BASIC)",
+      "status": "PASS",
+      "passed": 41,
+      "total": 41,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "duration": "11.05s"
+    },
+    {
+      "suite": "TOTAL",
+      "status": "PASS",
+      "passed": 41,
+      "total": 41,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "duration": "11.05s"
+    }
+  ],
+  "cases": [
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_absolute_hv_uses_calibrated_mop_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_absolute_hv_uses_calibrated_mop_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_seeded_mc_hv_against_analytic_volume",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_seeded_mc_hv_against_analytic_volume",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_rng_backend_signature_python_random",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_rng_backend_signature_numpy_randomstate",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_rng_backend_signature_numpy_default_rng",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_experiment_seed_schedule_signature",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_gt_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_gt_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_front_reproducibility",
+      "status": "PASSED"
+    }
+  ],
+  "diagnostics": [],
+  "tasks": [
+    {
+      "task": "pilot-1",
+      "exit_code": 0,
+      "seconds": 0.1,
+      "checkpoint_reused": false
+    },
+    {
+      "task": "pilot-2",
+      "exit_code": 0,
+      "seconds": 0.1,
+      "checkpoint_reused": false
+    },
+    {
+      "task": "pilot-3",
+      "exit_code": 0,
+      "seconds": 0.1,
+      "checkpoint_reused": false
+    },
+    {
+      "task": "pilot-0",
+      "exit_code": 0,
+      "seconds": 0.1,
+      "checkpoint_reused": false
+    }
+  ],
+  "raw_log_published": false,
+  "certification": false
+}
