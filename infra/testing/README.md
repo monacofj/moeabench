@@ -35,3 +35,14 @@ Publication transfers allowlisted dimensional audit JSON/NPZ files and checkpoin
 CI run 47155641118 (commit 01c31d324e050b206e1a204391ad5fbcefdcb0ed) passed the scheduler smoke checks and the unchanged basic suite with the observed version lock. The other two existing regression workflows also passed. The lock was derived from run 47150647216. The version lock alone does not fix the base image or wheel bytes. Full publication, host-side resume, scientific worker-count equivalence, native/container performance comparison and the complete digest/hash lock require additional evidence. The dimensional audit currently lives on PR #212, not the infrastructure branch. The Make target deliberately refuses to run an absent scientific implementation.
 
 No release baseline or accepted ADR is modified by this candidate. PR #217 must remain unmerged pending maintainer authorization.
+
+## Paired overhead qualification — 2026-12-04
+
+CI [run 47326481023](https://github.com/monacofj/moeabench/actions/runs/47326481023), source head 70725780fbe25368096ea1c3ea911961dcff5902, passed all candidate stages. The ten measured NSGA-II/DTLZ2 pairs matched sorted objective hashes and checked numerical threadpool profiles. Ratios below are Podman/native, not absolute times.
+
+| Measurement | Minimum | Median | Maximum |
+| --- | ---: | ---: | ---: |
+| Algorithm execution | 0.885884 | 1.007363 | 1.021271 |
+| End-to-end process | 1.556138 | 1.716556 | 1.898814 |
+
+Median algorithm overhead was 0.74%; median end-to-end overhead was 71.66% for this short workload. These observations apply to this runner and workload only; they are not a release performance certificate or proof of equivalence for every scientific task. The full evidence is [artifact 15835269696](https://github.com/monacofj/moeabench/actions/runs/47326481023/artifacts/15835269696), ZIP SHA-256 a40d4a76fec89b7bc1a579ddc72b088eaa95ea73867fc2bcf72f8194aaac4ff4. The same run passed integrated Makefile resume/recovery and the unchanged basic regression suite. The candidate now uses a digest-pinned base and hash-enforced wheel lock. Live publication and scientific-plan worker-count equivalence remain separate acceptance gates.
