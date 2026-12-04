@@ -22,11 +22,11 @@ test-numeric:
 
 .PHONY: test-publish
 test-publish:
-	bash infra/testing/publish.sh "$RUN"
+	bash infra/testing/publish.sh "${RUN}"
 
 .PHONY: test-scheduler certify-gt
 test-scheduler:
-	bash infra/testing/run.sh pilot "$RUN"
+	bash infra/testing/run.sh pilot "${RUN}"
 
 certify-gt:
-	bash infra/testing/run.sh gt "$RUN"
+	bash infra/testing/run.sh gt "${RUN}"
