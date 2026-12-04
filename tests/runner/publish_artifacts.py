@@ -33,6 +33,23 @@ for name, expected in entries.items():
         if hashlib.file_digest(stream, "sha256").hexdigest() != expected["sha256"]:
             raise RuntimeError("Artifact digest mismatch")
 
+# Detached signatures bind the manifest without making its hash circular.
+# This transports an issuer assertion; only the independent verifier grants trust.
+sidecars = {}
+for name in ("attestation.json", "attestation.json.sig"):
+    path = attempt / name
+    if path.exists() or path.is_symlink():
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 2 * 1024**2:
+            raise RuntimeError("Unsafe attestation sidecar")
+        sidecars[name] = path.read_bytes()
+if sidecars:
+    if set(sidecars) != {"attestation.json", "attestation.json.sig"}:
+        raise RuntimeError("Incomplete detached attestation")
+    record = json.loads(sidecars["attestation.json"])
+    canonical = (json.dumps(entries, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)+"\n").encode("ascii")
+    if record.get("artifact_manifest_sha256") != hashlib.sha256(canonical).hexdigest():
+        raise RuntimeError("Attestation manifest mismatch")
+
 # Git transport avoids REST contents API payload limits. Use a temporary repository
 # and an empty Git credential-helper configuration scoped to this subprocess.
 def git(*args, **kwargs):
@@ -53,7 +70,8 @@ with tempfile.TemporaryDirectory() as tmp:
                   for p in target.rglob("*") if p.is_file()}
         local = {n: (root/n).read_bytes() for n in entries}
         local["manifest.json"] = manifest.read_bytes()
-        if remote != local:
+        remote_sidecars = {name: (target.parent/name).read_bytes() for name in ("attestation.json", "attestation.json.sig") if (target.parent/name).is_file()}
+        if remote != local or remote_sidecars != sidecars:
             raise RuntimeError("Conflicting published artifacts; refusing overwrite")
     else:
         import shutil
@@ -64,6 +82,10 @@ with tempfile.TemporaryDirectory() as tmp:
             shutil.copyfile(root / name, dest)
         # Only the already validated manifest entries may bypass ignore rules.
         expected_paths = [str((target / name).relative_to(work)) for name in [*entries, "manifest.json"]]
+        for name, data in sidecars.items():
+            dest = target.parent/name
+            dest.write_bytes(data)
+            expected_paths.append(str(dest.relative_to(work)))
         git("-C", tmp, "add", "-f", "--", *expected_paths)
         staged = git("-C", tmp, "diff", "--cached", "--name-only", "-z",
                      capture_output=True).stdout.split("\0")
