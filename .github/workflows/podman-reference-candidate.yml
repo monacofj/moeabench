@@ -35,10 +35,10 @@ jobs:
           run="$(find "$XDG_STATE_HOME/moeabench/testing" -mindepth 1 -maxdepth 1 -type d -name 'pilot-*')"
           test -d "$run"
           make test-scheduler PUBLISH=0 JOBS=4 RUN="$run" | tee "$RUNNER_TEMP/resume.log"
-          test "$(grep -c 'verified checkpoint reused' "$RUNNER_TEMP/resume.log")" -eq 4
+          test "$(grep -o 'verified checkpoint reused' "$RUNNER_TEMP/resume.log" | wc -l)" -eq 4
           rm "$run/evidence/tasks/pilot-0/complete.json"
           make test-scheduler PUBLISH=0 JOBS=2 RUN="$run" | tee "$RUNNER_TEMP/recovery.log"
-          test "$(grep -c 'verified checkpoint reused' "$RUNNER_TEMP/recovery.log")" -eq 3
+          test "$(grep -o 'verified checkpoint reused' "$RUNNER_TEMP/recovery.log" | wc -l)" -eq 3
           grep -F 'pilot-0: previous incomplete attempt archived' "$RUNNER_TEMP/recovery.log"
           test "$(cat "$run/evidence/tasks/pilot-0/result.txt")" = 0
       - uses: actions/setup-python@v5
