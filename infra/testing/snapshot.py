@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import sys
+from report import collect
 
 root, attempt = map(Path, sys.argv[1:])
 out = attempt / "artifacts"
@@ -35,4 +36,14 @@ for directory in sorted(task_root.glob("*")):
         shutil.copyfile(source, target)
         with target.open("rb") as stream:
             manifest[str(relative)] = {"bytes": size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+# Older synthetic transport fixtures lack attempt metadata; preserve their contract.
+if (attempt / "source-sha.txt").is_file():
+    for name, data in collect(attempt).items():
+        target = out / name
+        target.write_text(data, encoding="utf-8")
+        size = target.stat().st_size
+        total += size
+        if total > 512 * 1024**2:
+            raise RuntimeError("Publication budget exceeded")
+        manifest[name] = {"bytes": size, "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
 (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
