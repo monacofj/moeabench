@@ -41,6 +41,24 @@ jobs:
           test "$(grep -c 'verified checkpoint reused' "$RUNNER_TEMP/recovery.log")" -eq 3
           grep -F 'pilot-0: previous incomplete attempt archived' "$RUNNER_TEMP/recovery.log"
           test "$(cat "$run/evidence/tasks/pilot-0/result.txt")" = 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.4'
+      - name: Measure paired native and Podman workload
+        run: |
+          python -m venv "$RUNNER_TEMP/benchmark-native"
+          native="$RUNNER_TEMP/benchmark-native/bin/python"
+          "$native" -m pip install --require-hashes --only-binary=:all: -r infra/testing/requirements-hashed.lock
+          "$native" -m pip check
+          image="$(cat "$(find "$HOME/.local/state/moeabench/testing" -maxdepth 2 -path '*/basic-*/image-id.txt' -print -quit)")"
+          python infra/testing/benchmark_pair.py --native-python "$native" --image "$image" --pairs 10 --output "$RUNNER_TEMP/paired-benchmark"
+      - name: Upload paired benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: podman-paired-benchmark
+          path: ${{ runner.temp }}/paired-benchmark/evidence.json
+          if-no-files-found: warn
       - name: Collect candidate base and wheel lock
         run: bash infra/testing/collect-lock.sh "$RUNNER_TEMP/moeabench-lock"
       - name: Upload candidate immutable lock
