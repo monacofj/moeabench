@@ -335,7 +335,9 @@ def main():
             if args.output or args.reference:
                 parser.error("--certify-numeric does not take --output or --reference")
             from moeabench.certification import ensure_numeric_certification_slot
+            from moeabench.source_identity import source_identity
             try:
+                identity_before = source_identity()
                 ensure_numeric_certification_slot()
             except (OSError, ValueError, RuntimeError) as exc:
                 parser.exit(2, f"Numeric version already certified: {exc}\n")
@@ -345,6 +347,8 @@ def main():
                 sys.exit(1)
             from moeabench.certification import register_numeric_history
             try:
+                if source_identity() != identity_before:
+                    raise RuntimeError("Certification inputs changed during numerical verification")
                 evidence = None
                 if os.getenv("GITHUB_REPOSITORY") and os.getenv("GITHUB_RUN_ID"):
                     evidence = "https://github.com/{}/actions/runs/{}".format(
