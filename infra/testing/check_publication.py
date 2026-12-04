@@ -56,8 +56,8 @@ with tempfile.TemporaryDirectory() as tmp:
     publish(True)
     assert head()==published
     file=attempt/"artifacts/pilot-0/result.txt"
-    file.write_text("corrupted")
-    assert "digest mismatch" in publish(False).stderr.lower() or False
+    file.write_text("1")
+    assert "digest mismatch" in publish(False).stderr.lower()
     assert head()==published
     # A locally valid but different manifest cannot overwrite existing evidence.
     manifest=attempt/"artifacts/manifest.json"
