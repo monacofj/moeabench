@@ -62,7 +62,7 @@ def identity(root):
 
 def execution_contract(root):
     runner = root / "tests/runner"
-    paths = ["Containerfile", "requirements-hashed.lock", "inside.sh", "run.sh"]
+    paths = ["Containerfile", "requirements-hashed.lock", "inside.sh", "run.sh", "report.py", "snapshot.py", "attestation.py"]
     return digest(canonical({name:file_digest(runner/name) for name in paths}))
 
 def complete(report, scope):
@@ -110,9 +110,16 @@ def verify(root, artifacts, evidence, signature, policy, scope):
     require(evidence.read_bytes() == canonical(record), "Noncanonical attestation")
     require(record["identity"] == identity(root) and record["execution_contract"] == execution_contract(root), "Stale execution")
     require(record["image_sha256"] in p["approved_images"], "Unqualified image")
+    require(record["execution_contract"] in p["approved_contracts"], "Unqualified execution contract")
     require(record["artifact_manifest_sha256"] == manifest(artifacts), "Manifest mismatch")
     report = load(artifacts/"results.json")
     require(record["batches"] == complete(report,scope), "Result mismatch")
+    # Independently approved expected counts, keyed by both scientific digests.
+    # Missing inventory is not proof of completeness and must force execution.
+    identity_key = digest(canonical(record["identity"]))
+    expected = p["approved_inventory"][identity_key]
+    for batch in record["batches"][:-1]:
+        require(batch["passed"] == expected[batch["suite"]], "Incomplete approved inventory")
     require(record["source_revision"] == report["source"] and record["image_sha256"] == report["image"].removeprefix("sha256:"), "Provenance mismatch")
     require(record["command"] == ["make", {"basic":"test","unit":"test-unit","integration":"test-integration","numeric":"test-numeric"}[scope]], "Command mismatch")
     issued = datetime.fromisoformat(record["issued_at"])
