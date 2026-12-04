@@ -3,7 +3,7 @@ name: Podman reference environment candidate (#216)
 on:
   pull_request:
     paths:
-      - 'infra/testing/**'
+      - 'tests/runner/**'
       - 'Makefile'
       - '.github/workflows/podman-reference-candidate.yml'
   workflow_dispatch:
@@ -23,11 +23,13 @@ jobs:
       - name: Verify Podman availability and script syntax
         run: |
           podman info
-          for script in infra/testing/*.sh; do bash -n "$script"; done
+          for script in tests/runner/*.sh; do bash -n "$script"; done
       - name: Check scheduler resume and corruption rejection
-        run: python3 infra/testing/check_scheduler.py
+        run: python3 tests/runner/check_scheduler.py
+      - name: Verify operational reports
+        run: python3 tests/runner/check_report.py
       - name: Verify artifact publication with isolated Git remote
-        run: python3 infra/testing/check_publication.py
+        run: python3 tests/runner/check_publication.py
       - name: Run unmodified basic suite inside candidate environment
         run: make test PUBLISH=0 JOBS=1
       - name: Verify Makefile and Podman checkpoint resume
@@ -50,10 +52,10 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/benchmark-native"
           native="$RUNNER_TEMP/benchmark-native/bin/python"
-          "$native" -m pip install --require-hashes --only-binary=:all: -r infra/testing/requirements-hashed.lock
+          "$native" -m pip install --require-hashes --only-binary=:all: -r tests/runner/requirements-hashed.lock
           "$native" -m pip check
           image="$(cat "$(find "$HOME/.local/state/moeabench/testing" -maxdepth 2 -path '*/basic-*/image-id.txt' -print -quit)")"
-          python infra/testing/benchmark_pair.py --native-python "$native" --image "$image" --pairs 10 --output "$RUNNER_TEMP/paired-benchmark"
+          python tests/runner/benchmark_pair.py --native-python "$native" --image "$image" --pairs 10 --output "$RUNNER_TEMP/paired-benchmark"
       - name: Upload paired benchmark evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -62,7 +64,7 @@ jobs:
           path: ${{ runner.temp }}/paired-benchmark/evidence.json
           if-no-files-found: warn
       - name: Collect candidate base and wheel lock
-        run: bash infra/testing/collect-lock.sh "$RUNNER_TEMP/moeabench-lock"
+        run: bash tests/runner/collect-lock.sh "$RUNNER_TEMP/moeabench-lock"
       - name: Upload candidate immutable lock
         uses: actions/upload-artifact@v4
         with:
