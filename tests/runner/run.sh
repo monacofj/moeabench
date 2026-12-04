@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-scope="${1:?select build/basic/unit/integration/numeric/pilot/gt}"
+scope="${1:?select build/basic/unit/integration/numeric/pilot/gt/certify-numeric/certify-performance}"
 command -v podman >/dev/null || { echo "Install Podman first." >&2; exit 2; }
-case "$scope" in build|basic|unit|integration|numeric|pilot|gt) ;; *) exit 2;; esac
+case "$scope" in build|basic|unit|integration|numeric|pilot|gt|certify-numeric|certify-performance) ;; *) exit 2;; esac
 # Clean source snapshot; never send host credentials or arbitrary untracked files.
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Commit tracked changes before running reference tests." >&2; exit 2
@@ -19,6 +19,12 @@ root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
 mkdir -p "$root"
 if [[ "${JOBS:-auto}" == auto ]]; then JOBS="$(nproc)"; fi
 [[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive or auto" >&2; exit 2; }
+if [[ "$scope" == certify-performance ]]; then
+  [[ -n "${NUMERIC_RUN:-}" ]] || { echo "Specify NUMERIC_RUN=/path/to/successful/numeric/attempt/artifacts" >&2; exit 2; }
+  for name in numeric-certificate.json certified_environment.json; do
+    [[ -f "$NUMERIC_RUN/$name" && ! -L "$NUMERIC_RUN/$name" ]] || { echo "Missing numeric evidence: $name" >&2; exit 2; }
+  done
+fi
 if [[ -n "${2:-}" ]]; then
   [[ "$scope" == gt || "$scope" == pilot ]] || exit 2
   run="$(realpath "$2")"
@@ -31,6 +37,9 @@ else
   run="$(mktemp -d "$root/$scope-${sha:0:12}-XXXXXXXX")"
   mkdir "$run/evidence"
   printf '%s\n' "$sha" > "$run/source-sha.txt"
+fi
+if [[ "$scope" == certify-performance ]]; then
+  cp -- "$NUMERIC_RUN/numeric-certificate.json" "$NUMERIC_RUN/certified_environment.json" "$run/evidence/"
 fi
 exec 9>"$run/run.lock"
 flock -n 9 || { echo "Run already active" >&2; exit 2; }
