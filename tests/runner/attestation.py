@@ -100,9 +100,21 @@ def claim(root, artifacts, scope):
     actual = subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
     require(source == actual, "Attestation must originate from tested revision")
     require(not subprocess.check_output(["git","-C",str(root),"status","--porcelain","--untracked-files=no"],text=True).strip(), "Dirty source")
+    # Compute identities from the exact Git archive, not mutable/untracked files.
+    with tempfile.TemporaryDirectory() as tmp:
+        archive = Path(tmp)/"source.tar"
+        with archive.open("wb") as stream:
+            subprocess.run(["git","-C",str(root),"archive",actual],stdout=stream,check=True)
+        import tarfile
+        with tarfile.open(archive) as tar:
+            tar.extractall(Path(tmp)/"tree",filter="data")
+        source_root = Path(tmp)/"tree"
+        source_id = identity(source_root)
+        contract = execution_contract(source_root)
+        environment = reference_environment(source_root)
     return dict(schema=NAMESPACE, scope=scope, command=["make", {"basic":"test","unit":"test-unit","integration":"test-integration","numeric":"test-numeric"}[scope]],
-                source_revision=source, identity=identity(root), execution_contract=execution_contract(root),
-                image_sha256=image, reference_environment_sha256=reference_environment(root),
+                source_revision=source, identity=source_id, execution_contract=contract,
+                image_sha256=image, reference_environment_sha256=environment,
                 artifact_manifest_sha256=manifest(artifacts),
                 batches=batches, issued_at=datetime.now(timezone.utc).isoformat())
 
@@ -111,6 +123,7 @@ def verify(root, artifacts, evidence, signature, policy, scope):
     p = load(policy)
     require(p.get("schema") == NAMESPACE, "Unknown trust policy")
     record = load(evidence)
+    require(isinstance(record,dict), "Malformed record")
     require(record.get("schema") == NAMESPACE and record.get("scope") == scope, "Scope/schema mismatch")
     require(evidence.read_bytes() == canonical(record), "Noncanonical attestation")
     require(record["identity"] == identity(root) and record["execution_contract"] == execution_contract(root), "Stale execution")
