@@ -19,7 +19,7 @@ class AttestationChecks(unittest.TestCase):
         self.base = Path(self.tmp.name)
         self.root = self.base / "candidate"
         self.root.mkdir()
-        for name in ("moeabench/core.py", "tests/test_example.py", "scripts/check_numerical_reference_runtime.py",
+        for name in ("moeabench/core.py", "moeabench/resources/certified_environment.json", "tests/test_example.py", "scripts/check_numerical_reference_runtime.py",
                      "pyproject.toml", "test.py", "tests/runner/Containerfile",
                      "tests/runner/requirements-hashed.lock", "tests/runner/inside.sh",
                      "tests/runner/run.sh", "tests/runner/report.py", "tests/runner/snapshot.py", "tests/runner/attestation.py"):
@@ -91,6 +91,10 @@ class AttestationChecks(unittest.TestCase):
     def test_documentation_change(self):
         (self.root/"README.md").write_text("documentation only")
         self.verify()
+
+    def test_reference_environment_change(self):
+        (self.root/"moeabench/resources/certified_environment.json").write_text("changed")
+        self.reject()
 
     def test_source_change(self):
         (self.root/"moeabench/core.py").write_text("changed")
