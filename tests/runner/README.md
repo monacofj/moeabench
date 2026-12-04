@@ -93,3 +93,44 @@ includes container initialization and execution but excludes image building and
 publication. Telemetry does not determine the scientific verdict. No hostnames,
 process arguments or machine identifiers are collected. Sampling adds some
 observer overhead; compare the same revision, workload and instrumentation.
+
+
+## Adaptive execution qualification (ADR 0060)
+
+The development implementation is deliberately not yet enabled as a required
+CI check. Existing workflows remain authoritative until qualification and
+protected deployment are complete.
+
+Run `make qualify-runner` on a clean trusted maintainer checkout. This runs
+the infrastructure checks, an ordinary full basic execution inside Podman,
+and a disposable signed-evidence/fallback pilot. No pilot key is installed
+as a production trust root and nothing is published. To run just the
+host diagnostics, use `bash tests/runner/qualify.sh --host-only`.
+
+After deployment of the explicit workflow to the default branch, the seven
+Make targets ending in -ci dispatch a complete scope for the exact pushed
+revision. Performance additionally requires `NUMERIC_CI_RUN=<run-id>`,
+identifying an independently successful explicit numeric execution.
+The dispatch command does not push or merge source.
+
+The local signing option is `ATTESTATION_KEY=/absolute/path/to/key make test`.
+Use it only for reviewed trusted source and on a trusted host. A signature is
+a maintainer assertion, not proof that candidate code cannot fabricate output.
+The verifier must be run from a separate protected checkout; never install
+the pilot policy or source a policy from the PR being checked. Production
+policy must bind approved image, execution contract, independent test inventory,
+issuer and revocation threshold. A missing approval forces ordinary execution.
+
+The merge gate is separate: the protected scientific authority must review
+actual certification artifacts and explicitly decide numeric, performance
+and GT applicability for the candidate identity, reference environment and
+execution contract. The offline gate checks that decision; it does not
+independently certify the underlying artifacts. Require a fresh full basic
+CI job for the actual merge candidate in addition to this gate. Neither a
+passing development plan nor a post-merge job satisfies the merge gate.
+
+Before activation, qualify the actual signing and receipt transport, a
+trusted hosted issuer, independent inventory construction, protected policy
+storage, workflow provenance, merge-candidate execution and required-check
+settings. Retire redundant workflows only after these checks pass. PR #217
+is not authorized to merge by this documentation.
