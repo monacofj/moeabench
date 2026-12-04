@@ -1,0 +1,4 @@
+run=basic-b96ab5cdbc89-lTiX1Rvn-attempt-EqK6zZMy
+source=b96ab5cdbc89c3edb5d716ea294542b0018a1884
+image=sha256:c140b29dc19539a90cfca4d670e36e13f250e595e52dac4289fb4db9d7cd7f9c
+exit_code=1
