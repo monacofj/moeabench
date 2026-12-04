@@ -15,7 +15,7 @@ import tempfile
 REPO = "monacofj/moeabench"
 REF = re.compile(r"refs/heads/evidence/testing/((?:basic|unit|integration|numeric)-[0-9a-f]{12}-[A-Za-z0-9]{8}-attempt-[A-Za-z0-9]{8})")
 MAX_CANDIDATES = 64
-FILES = ("results.json", "manifest.json", "report.md", "execution.log", "telemetry.json")
+FILES = ("results.json", "manifest.json", "report.md", "execution.log", "telemetry.json", "receipt-unit.json", "receipt-integration.json", "receipt-numeric.json")
 LIMIT = 2 * 1024**2
 
 
