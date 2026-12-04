@@ -1,0 +1,4 @@
+run=basic-de08100bd28b-6hHPSrVr-attempt-rv4BxUiP
+source=de08100bd28b2311b40143af5c116fdc6b809b0f
+image=sha256:eee37f001743e03d4705f9eb270298304f93d2262ed0a49733cbd30e295f571f
+exit_code=0
