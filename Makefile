@@ -30,3 +30,11 @@ test-scheduler:
 
 certify-gt:
 	bash tests/runner/run.sh gt "${RUN}"
+
+.PHONY: certify-numeric certify-performance
+export NUMERIC_RUN
+certify-numeric:
+	bash tests/runner/run.sh certify-numeric
+
+certify-performance:
+	bash tests/runner/run.sh certify-performance
