@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Snapshot only known audit outputs; retain immutable per-attempt evidence."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import sys
+from report import collect
+
+root, attempt = map(Path, sys.argv[1:])
+out = attempt / "artifacts"
+out.mkdir(exist_ok=False)
+pattern = re.compile(r"gt175-dimensional-full-(DTLZ5|DTLZ6)-M(10|20|40)(?:-[A-Za-z0-9-]+)?\.(json|npz)")
+task_root = root / "evidence" / "tasks"
+manifest = {}
+total = 0
+for directory in sorted(task_root.glob("*")):
+    if directory.is_symlink() or not directory.is_dir():
+        continue
+    if not re.fullmatch(r"(DTLZ5|DTLZ6)-M(10|20|40)|pilot-[0-3]", directory.name):
+        continue
+    for source in sorted(directory.iterdir()):
+        if source.is_symlink() or not source.is_file():
+            continue
+        if not (pattern.fullmatch(source.name) or source.name == "complete.json" or
+                (directory.name.startswith("pilot-") and source.name == "result.txt")):
+            continue
+        size = source.stat().st_size
+        total += size
+        if size > 90 * 1024**2 or total > 512 * 1024**2:
+            raise RuntimeError("Evidence exceeds publication budget; original files retained locally")
+        relative = Path(directory.name) / source.name
+        target = out / relative
+        target.parent.mkdir(exist_ok=True)
+        shutil.copyfile(source, target)
+        with target.open("rb") as stream:
+            manifest[str(relative)] = {"bytes": size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+# Older synthetic transport fixtures lack attempt metadata; preserve their contract.
+if (attempt / "source-sha.txt").is_file():
+    for name, data in collect(attempt).items():
+        target = out / name
+        target.write_text(data, encoding="utf-8")
+        size = target.stat().st_size
+        total += size
+        if total > 512 * 1024**2:
+            raise RuntimeError("Publication budget exceeded")
+        manifest[name] = {"bytes": size, "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
+(out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
