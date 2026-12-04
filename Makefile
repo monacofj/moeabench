@@ -6,27 +6,27 @@ JOBS ?= auto
 export PUBLISH JOBS RUN
 
 test-env:
-	bash infra/testing/run.sh build
+	bash tests/runner/run.sh build
 
 test:
-	bash infra/testing/run.sh basic
+	bash tests/runner/run.sh basic
 
 test-unit:
-	bash infra/testing/run.sh unit
+	bash tests/runner/run.sh unit
 
 test-integration:
-	bash infra/testing/run.sh integration
+	bash tests/runner/run.sh integration
 
 test-numeric:
-	bash infra/testing/run.sh numeric
+	bash tests/runner/run.sh numeric
 
 .PHONY: test-publish
 test-publish:
-	bash infra/testing/publish.sh "${RUN}"
+	bash tests/runner/publish.sh "${RUN}"
 
 .PHONY: test-scheduler certify-gt
 test-scheduler:
-	bash infra/testing/run.sh pilot "${RUN}"
+	bash tests/runner/run.sh pilot "${RUN}"
 
 certify-gt:
-	bash infra/testing/run.sh gt "${RUN}"
+	bash tests/runner/run.sh gt "${RUN}"
