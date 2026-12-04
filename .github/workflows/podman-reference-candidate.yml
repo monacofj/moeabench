@@ -26,6 +26,8 @@ jobs:
           for script in infra/testing/*.sh; do bash -n "$script"; done
       - name: Check scheduler resume and corruption rejection
         run: python3 infra/testing/check_scheduler.py
+      - name: Verify artifact publication with isolated Git remote
+        run: python3 infra/testing/check_publication.py
       - name: Run unmodified basic suite inside candidate environment
         run: make test PUBLISH=0 JOBS=1
       - name: Verify Makefile and Podman checkpoint resume
