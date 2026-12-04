@@ -14,6 +14,7 @@ def collect(attempt):
     # Only publish recognized pytest output. Arbitrary stdout, environment
     # dumps, exception text and captured streams remain on the local host.
     cases, batches, lines, diagnostics, tasks = [], [], [], [], []
+    certifications = []
     log = attempt / "test.log"
     if log.is_file():
         with log.open(errors="replace") as stream:
@@ -47,6 +48,11 @@ def collect(attempt):
                                       seconds=float(seconds) if seconds is not None else None,
                                       checkpoint_reused=bool(reused)))
                     lines.append(line)
+                certification = re.fullmatch(r"CERTIFICATION (dtlz2-nsga2|dtlz2-nsga3|dtlz2-moead|dtlz7-nsga2|dtlz7-nsga3|dpf1-nsga3) (CERTIFIED|NOT_CERTIFIED) ([A-Z_]+)", line)
+                if certification:
+                    name, verdict, reason = certification.groups()
+                    certifications.append(dict(case=name, verdict=verdict, reason=reason))
+                    lines.append(line)
                 batch = BATCH.fullmatch(line)
                 if batch:
                     name, status, passed, total, failed, errors, skipped, warnings, duration = batch.groups()
@@ -67,7 +73,7 @@ def collect(attempt):
         raise ValueError("Invalid exit code")
     result = dict(schema=1, kind="operational-test-result", source=source,
                   image=image, exit_code=int(code), batches=batches, cases=cases,
-                  diagnostics=diagnostics, tasks=tasks,
+                  diagnostics=diagnostics, tasks=tasks, performance_cases=certifications,
                   raw_log_published=False, certification=False)
     report = ["# Local test execution", "", f"- Source: {source}",
               f"- Image: {image or 'unavailable'}", f"- Exit code: {code}",
@@ -79,7 +85,10 @@ def collect(attempt):
                       f"{b['failed']} failed, {b['errors']} errors, {b['skipped']} skipped, "
                       f"{b['warnings']} warnings; {b['duration']}")
     if not batches:
-        report.append("No recognized suite summary (possibly a setup or build failure).")
+        report.append("No pytest suite summary; see performance or scheduled task results below." if certifications or tasks else "No recognized suite summary (possibly a setup or build failure).")
+    if certifications:
+        report.extend(["", "## Performance certification cases", ""])
+        report.extend(f"- {c['case']}: {c['verdict']} ({c['reason']})" for c in certifications)
     report.extend(["", "## Individual non-passing tests", ""])
     report.extend(f"- {c['status']}: {c['test']}" for c in cases if c["status"] != "PASSED")
     report.extend(["", "## Diagnostic locations and exception classes", ""])
