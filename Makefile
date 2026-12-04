@@ -63,3 +63,7 @@ certify-performance-ci:
 
 certify-gt-ci:
 	bash tests/runner/dispatch.sh gt
+
+.PHONY: qualify-runner
+qualify-runner:
+	bash tests/runner/qualify.sh
