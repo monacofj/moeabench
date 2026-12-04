@@ -50,6 +50,17 @@ for name in ("numeric-certificate.json", "certified_environment.json", "performa
     target = out / name
     shutil.copyfile(source, target)
     manifest[name] = {"bytes": size, "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
+# Host telemetry belongs to this attempt, not to a resumable task.
+source = attempt / "telemetry.json"
+if source.is_file() and not source.is_symlink():
+    data = source.read_bytes()
+    if len(data) > 2 * 1024**2:
+        raise RuntimeError("Telemetry exceeds publication budget")
+    total += len(data)
+    if total > 512 * 1024**2:
+        raise RuntimeError("Publication budget exceeded")
+    (out / source.name).write_bytes(data)
+    manifest[source.name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 # Older synthetic transport fixtures lack attempt metadata; preserve their contract.
 if (attempt / "source-sha.txt").is_file():
     for name, data in collect(attempt).items():
