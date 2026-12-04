@@ -99,6 +99,7 @@ jobs:
           data=json.loads(certificate.read_text())
           assert data["schema"] == "moeabench-numeric-certificate"
           assert data["version"] == "1.0.0"
+          assert data["source_identity"] == cert.source_identity()
           assert data["source_revision"] == os.environ["GITHUB_SHA"]
           assert data["counts"] == {"suite": "basic", "status": "PASSED"}
           assert data["evidence_url"].endswith(os.environ["GITHUB_RUN_ID"])
