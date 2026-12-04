@@ -22,7 +22,7 @@ class AttestationChecks(unittest.TestCase):
         for name in ("moeabench/core.py", "moeabench/resources/certified_environment.json", "tests/test_example.py", "scripts/check_numerical_reference_runtime.py",
                      "pyproject.toml", "test.py", "tests/runner/Containerfile",
                      "tests/runner/requirements-hashed.lock", "tests/runner/inside.sh",
-                     "tests/runner/run.sh", "tests/runner/report.py", "tests/runner/snapshot.py", "tests/runner/attestation.py"):
+                     "tests/runner/run.sh", "tests/runner/report.py", "tests/runner/snapshot.py", "tests/runner/attestation.py", "tests/runner/reference_receipt.py"):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("synthetic input\n")
@@ -48,7 +48,7 @@ class AttestationChecks(unittest.TestCase):
         self.policy = self.base / "policy.json"
         self.policy_data = dict(schema=a.NAMESPACE, approved_images=[self.image],
             approved_contracts=[a.execution_contract(self.root)],
-            approved_inventory={a.digest(a.canonical(a.identity(self.root))): {"UNIT":2,"INTEGRATION (BASIC)":1,"STABILITY (BASIC)":1}},
+            approved_inventory={a.digest(a.canonical(a.identity(self.root))): {b["suite"]: {"count":b["passed"],"sha256":a.digest(b["suite"].encode())} for b in self.report["batches"][:-1]}},
             principal="test-issuer", allowed_signers=["test-issuer "+self.key.with_suffix(".pub").read_text().strip()],
             not_before="2000-01-01T00:00:00+00:00")
         self.write_policy()
@@ -63,8 +63,21 @@ class AttestationChecks(unittest.TestCase):
     def write_artifacts(self):
         data = a.canonical(self.report)
         (self.artifacts/"results.json").write_bytes(data)
-        (self.artifacts/"manifest.json").write_bytes(a.canonical(
-            {"results.json":dict(bytes=len(data),sha256=a.digest(data))}))
+        entries = {"results.json":dict(bytes=len(data),sha256=a.digest(data))}
+        for old in self.artifacts.glob("receipt-*.json"):
+            old.unlink()
+        for batch in self.report["batches"][:-1]:
+            suite = batch["suite"]
+            scope = a.RECEIPT_SCOPES[suite]
+            receipt = dict(schema="moeabench-pytest-receipt-v1", scope=scope,
+                           marker=a.MARKERS[scope], complete=True, exit_code=0,
+                           selected=batch["passed"], passed=batch["passed"],
+                           inventory_sha256=a.digest(suite.encode()))
+            name = f"receipt-{scope}.json"
+            raw = a.canonical(receipt)
+            (self.artifacts/name).write_bytes(raw)
+            entries[name] = dict(bytes=len(raw),sha256=a.digest(raw))
+        (self.artifacts/"manifest.json").write_bytes(a.canonical(entries))
 
     def write_policy(self):
         self.policy.write_bytes(a.canonical(self.policy_data))
