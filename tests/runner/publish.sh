@@ -20,7 +20,7 @@ parent="$(dirname "$run")"
 [[ "$(dirname "$parent")" == "$root" ]] || exit 2
 base="$(basename "$parent")"
 attempt="$(basename "$run")"
-[[ "$base" =~ ^[a-z]+-[a-f0-9]{12}-[A-Za-z0-9]{8}$ && "$attempt" =~ ^attempt-[A-Za-z0-9]{8}$ ]] || exit 2
+[[ "$base" =~ ^(basic|unit|integration|numeric|pilot|gt|certify-numeric|certify-performance)-[a-f0-9]{12}-[A-Za-z0-9]{8}$ && "$attempt" =~ ^attempt-[A-Za-z0-9]{8}$ ]] || exit 2
 id="$base-$attempt"
 # Publish bounded structured summaries only; raw logs stay local pending explicit review.
 for name in source-sha.txt exit-code.txt; do
