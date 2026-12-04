@@ -1,0 +1,4 @@
+run=pilot-da0db0866441-jYEO9HSo-attempt-0ZDo8BQB
+source=da0db08664412b80b87ca117a68424b0669f8f45
+image=sha256:eee37f001743e03d4705f9eb270298304f93d2262ed0a49733cbd30e295f571f
+exit_code=0
