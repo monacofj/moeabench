@@ -18,7 +18,9 @@ ENV = dict(NPY_DISABLE_CPU_FEATURES="X86_V4", OPENBLAS_CORETYPE="HASWELL",
 
 def run(argv, env=None):
     start = time.perf_counter()
-    proc = subprocess.run(argv, env=env, text=True, check=True, capture_output=True)
+    proc = subprocess.run(argv, env=env, text=True, capture_output=True)
+    if proc.returncode:
+        raise RuntimeError(f"Command failed (exit {proc.returncode}): {argv!r}\nstdout:\n{proc.stdout}\nstderr:\n{proc.stderr}")
     return proc.stdout.strip(), time.perf_counter()-start
 
 def main():
@@ -40,19 +42,21 @@ def main():
     env.pop("PYTHONPATH", None)
     env["PYTHONNOUSERSITE"] = "1"
     cpu = min(os.sched_getaffinity(0))
-    os.sched_setaffinity(0, {cpu})
+    
+    # Pin the numerical workload, not the rootless Podman control process.
+    native_cmd = ["taskset", "-c", str(cpu), native]
     pod = ["podman", "run", "--rm", "--network=none", "--pull=never",
            "--userns=keep-id", "--user", f"{os.getuid()}:{os.getgid()}",
-           "--cpuset-cpus", str(cpu), "--volume", f"{here}:/benchmark:ro,Z"]
+           "--volume", f"{here}:/benchmark:ro,Z"]
     for key, value in ENV.items():
         pod += ["--env", f"{key}={value}"]
-    pod += ["--env", "HOME=/tmp", args.image, "python"]
+    pod += ["--env", "HOME=/tmp", args.image, "taskset", "-c", str(cpu), "python"]
     meta = ('import json,platform,importlib.metadata as m; '
             'print(json.dumps(dict(python=platform.python_version(), '
             'machine=platform.machine(), system=platform.system(), '
             'packages={d.metadata["Name"].lower().replace("_","-"):d.version for d in m.distributions()})))')
     hosts = {k:json.loads(run(cmd+["-c",meta], env if k=="native" else None)[0])
-             for k,cmd in [("native",[native]),("podman",pod)]}
+             for k,cmd in [("native",native_cmd),("podman",pod)]}
     expected = {}
     for line in lock.read_text().splitlines():
         if not line.strip() or line.startswith("#"):
@@ -73,7 +77,7 @@ def main():
                     lock_sha256=hashlib.sha256(lock.read_bytes()).hexdigest(),
                     environments=hosts, environment_variables=ENV, pairs=[])
     def measure(mode, seed):
-        cmd = [native,str(workload)] if mode=="native" else pod+["/benchmark/benchmark_workload.py"]
+        cmd = native_cmd+[str(workload)] if mode=="native" else pod+["/benchmark/benchmark_workload.py"]
         raw, wall = run(cmd+["--seed",str(seed)], env if mode=="native" else None)
         data = json.loads(raw)
         if not math.isfinite(data["seconds"]) or data["seconds"] <= 0:
