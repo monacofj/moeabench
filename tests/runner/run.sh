@@ -101,6 +101,18 @@ if (( snapshot_rc != 0 )); then
   echo "Evidence snapshot failed; originals retained at $run" >&2
   if (( rc == 0 )); then exit 3; else exit "$rc"; fi
 fi
+if (( rc == 0 )) && [[ -n "${ATTESTATION_KEY:-}" ]]; then
+  case "$scope" in
+    basic|unit|integration|numeric)
+      # Opt-in by a trusted maintainer, after Podman exits.
+      # Never mount a signing key into a container or sign untrusted source.
+      if ! python3 tests/runner/attestation.py emit --root "$PWD" --scope "$scope" \
+          --artifacts "$attempt/artifacts" --evidence "$attempt/attestation.json" --key "$ATTESTATION_KEY"; then
+        echo "Attestation failed; test evidence remains local at $attempt" >&2
+        exit 3
+      fi ;;
+  esac
+fi
 if [[ "${PUBLISH:-1}" == 1 ]]; then
   if ! bash tests/runner/publish.sh "$attempt"; then
     echo "Publication failed; retry with make test-publish RUN=$attempt" >&2
