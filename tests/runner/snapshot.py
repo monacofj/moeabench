@@ -50,6 +50,18 @@ for name in ("numeric-certificate.json", "certified_environment.json", "performa
     target = out / name
     shutil.copyfile(source, target)
     manifest[name] = {"bytes": size, "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
+# Ordinary pytest receipts contain only hashes and counts, never node IDs.
+for scope in ("unit", "integration", "numeric"):
+    name = f"receipt-{scope}.json"
+    source = root / "evidence" / "receipts" / name
+    if not source.exists():
+        continue
+    if source.is_symlink() or not source.is_file() or source.stat().st_size > 16384:
+        raise RuntimeError("Unsafe pytest receipt")
+    data = source.read_bytes()
+    (out / name).write_bytes(data)
+    total += len(data)
+    manifest[name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 # Host telemetry belongs to this attempt, not to a resumable task.
 source = attempt / "telemetry.json"
 if source.is_file() and not source.is_symlink():
