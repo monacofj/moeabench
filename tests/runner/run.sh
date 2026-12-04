@@ -39,7 +39,7 @@ else
   printf '%s\n' "$sha" > "$run/source-sha.txt"
 fi
 if [[ "$scope" == certify-performance ]]; then
-  cp -- "$NUMERIC_RUN/numeric-certificate.json" "$NUMERIC_RUN/certified_environment.json" "$run/evidence/"
+  python3 tests/runner/stage_numeric.py "$NUMERIC_RUN" "$run/evidence/"
 fi
 exec 9>"$run/run.lock"
 flock -n 9 || { echo "Run already active" >&2; exit 2; }
