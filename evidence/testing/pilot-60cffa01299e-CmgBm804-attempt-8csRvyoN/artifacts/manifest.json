@@ -1,0 +1,34 @@
+{
+  "pilot-0/complete.json": {
+    "bytes": 422,
+    "sha256": "b74b9714d9b2d9119610e5329d3403e561610dffc987f72344dde3b9ee1a43ac"
+  },
+  "pilot-0/result.txt": {
+    "bytes": 1,
+    "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+  },
+  "pilot-1/complete.json": {
+    "bytes": 422,
+    "sha256": "a9aa583b54fb598864a88465efaa4ca4a51943c7241b83b943aaa963ad388a13"
+  },
+  "pilot-1/result.txt": {
+    "bytes": 1,
+    "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  },
+  "pilot-2/complete.json": {
+    "bytes": 422,
+    "sha256": "e36ddcbb665d34d2556adf798dfbe1949dbe316d24a7b66e7bb4d2bc7d11c273"
+  },
+  "pilot-2/result.txt": {
+    "bytes": 1,
+    "sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+  },
+  "pilot-3/complete.json": {
+    "bytes": 422,
+    "sha256": "0784fb46fc137f6e5eada4dbed1a915e4f77599e592b9df4402d4956e2c7e7df"
+  },
+  "pilot-3/result.txt": {
+    "bytes": 1,
+    "sha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+  }
+}
