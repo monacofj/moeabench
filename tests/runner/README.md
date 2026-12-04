@@ -13,7 +13,7 @@ Linux x86_64 with the approved effective NumPy/OpenBLAS dispatch, rootless Podma
 | make test-env | Build candidate image |
 | make test | Existing full basic suite |
 | make test-unit | Unit scope |
-| make test-integration | Full integration scope, with deterministic example preparation |
+| make test-integration | Full integration scope, with deterministic test fixtures |
 | make test-numeric | Frozen numerical basic suite |
 | make test-scheduler JOBS=4 | Small independent scheduler pilot |
 | make certify-gt JOBS=4 | Run dimensional DTLZ5/6 audit tasks when the scientific implementation is present |
@@ -81,3 +81,15 @@ local evidence remains available. The runner still uses Git to extract the
 checkout, whereas the scientific certification identity itself does not.
 Do not commit candidate certificate files to the development branch merely
 to transfer them. Local execution does not by itself authorize a release.
+
+## Host telemetry
+
+Each container execution samples host CPU utilization, frequency, thermal sensors,
+swap counters and pressure at one-second intervals. Missing sensors are omitted.
+The bounded telemetry.json is stored per attempt and included in the hashed
+publication manifest; the Podman candidate CI archives the same artifact.
+It measures the whole host, not exclusive container CPU consumption. The window
+includes container initialization and execution but excludes image building and
+publication. Telemetry does not determine the scientific verdict. No hostnames,
+process arguments or machine identifiers are collected. Sampling adds some
+observer overhead; compare the same revision, workload and instrumentation.
