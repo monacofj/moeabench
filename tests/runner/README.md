@@ -192,3 +192,9 @@ The Reference merge candidate qualification workflow separates fresh basic execu
 ### Merge protocol qualification result
 
 Run [47524673088](https://github.com/monacofj/moeabench/actions/runs/47524673088) passed the fresh basic and synthetic positive/negative policy-protocol jobs. Actual scientific and aggregate acceptance jobs rejected absent policy, as intended. Synthetic decisions do not constitute scientific acceptance. All other workflows on f526092 passed. Production enforcement remains disabled pending protected workflow provenance and real scientific acceptance.
+
+### Adaptive execution pilot result and enforcement boundary
+
+Run [47525534314](https://github.com/monacofj/moeabench/actions/runs/47525534314) independently verified the maintainer signature, reported pending scopes=[], and completed the execution job without repeating ordinary scopes. Legacy checks remained active. This proves actual adaptive scheduling for the approved unchanged identity. It does not qualify hosted production issuance or mandatory merge enforcement.
+
+Repository-level required status names alone do not establish immutable workflow provenance. GitHub's independently required workflow rule is documented at organization/enterprise level. For a personal repository, do not assume that rule is available. Before activation, either qualify an independently enforced workflow source or a separately trusted status issuer; keep existing checks in place. The explicit dispatch workflow is now on main and can be exercised independently with GitHub CLI. Do not supply a private signing key to the hosted candidate workflow.
