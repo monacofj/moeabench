@@ -1,0 +1,9 @@
+{
+  "schema": "moeabench-test-attestation-v1",
+  "principal": "moeabench-maintainer",
+  "allowed_signers": [],
+  "approved_images": [],
+  "approved_contracts": [],
+  "approved_inventory": {},
+  "not_before": "2026-12-04T00:00:00+00:00"
+}
