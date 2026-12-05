@@ -1,0 +1,178 @@
+# Podman reference testing (candidate, issue #216)
+
+The infrastructure runs the existing test.py contracts on a committed source snapshot. It does not regenerate historical references, issue release certificates, or replace ADR 0050, 0056 or 0059 gates. A passing container is evidence for its tested source and runtime, not a blanket scientific certificate.
+
+## Requirements
+
+Linux x86_64 with the approved effective NumPy/OpenBLAS dispatch, rootless Podman, GNU Make, Git, Bash, util-linux flock, Python 3.11+ on the host, and GitHub CLI (gh) for publication. The container uses Python 3.14.4. Do not run the Make commands through sudo. The source checkout must have no tracked modifications; untracked files are excluded by git archive.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| make test-env | Build candidate image |
+| make test | Existing full basic suite |
+| make test-unit | Unit scope |
+| make test-integration | Full integration scope, with deterministic test fixtures |
+| make test-numeric | Frozen numerical basic suite |
+| make test-scheduler JOBS=4 | Small independent scheduler pilot |
+| make certify-gt JOBS=4 | Run dimensional DTLZ5/6 audit tasks when the scientific implementation is present |
+| make certify-gt JOBS=2 RUN=/path/to/run | Resume same source and image |
+| make test-publish RUN=/path/to/run/attempt-ID | Retry publication without recomputation |
+
+PUBLISH=0 disables GitHub publication. Otherwise authentication is checked on the host before execution; interactive login may require user consent. Credentials are not mounted into the container. Evidence is published to per-attempt refs in monacofj/moeabench and linked from issue #216. The account must have repository write access. Source commits must already exist on GitHub.
+
+## Evidence and limits
+
+Runs are stored under `${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing`. Source SHA, image ID, exit code, build and execution logs remain local. Each attempt has its own directory and publication record. Task checkpoints bind source/image identity, command and file digests. Resume requires the original image still to exist and the same committed source. Incomplete tasks restart from their beginning; previous attempts remain archived. Digest validation detects changes to the checkpoint artifacts but does not independently establish mathematical validity. A successful process exit is not equivalent to scientific acceptance.
+
+JOBS is an upper bound on independent subprocesses; automatic selection uses CPU affinity and available cgroup limits. BLAS threads remain fixed at one. The provisional memory planning allowance is 2 GiB per worker where a cgroup memory limit is available; it is not an enforced per-task maximum. Progress counts completed tasks and reports elapsed time and cgroup CPU/memory readings where available. No internal percentage or ETA is fabricated.
+
+Publication transfers allowlisted dimensional audit JSON/NPZ files and checkpoint records, with a SHA-256 manifest; limits are 90 MiB per file and 512 MiB total. Raw logs and archived incomplete task directories remain local. The repository is public: review the scope before extending the allowlist. Failed publication can be retried independently. GNU Make reports recipe failures via its own exit status; exact test exit code is preserved in the attempt record.
+
+## Qualification status
+
+CI run 47155641118 (commit 01c31d324e050b206e1a204391ad5fbcefdcb0ed) passed the scheduler smoke checks and the unchanged basic suite with the observed version lock. The other two existing regression workflows also passed. The lock was derived from run 47150647216. The version lock alone does not fix the base image or wheel bytes. Full publication, host-side resume, scientific worker-count equivalence, native/container performance comparison and the complete digest/hash lock require additional evidence. The dimensional audit currently lives on PR #212, not the infrastructure branch. The Make target deliberately refuses to run an absent scientific implementation.
+
+No release baseline or accepted ADR is modified by this candidate. PR #217 must remain unmerged pending maintainer authorization.
+
+## Paired overhead qualification — 2026-12-04
+
+CI [run 47326481023](https://github.com/monacofj/moeabench/actions/runs/47326481023), source head 70725780fbe25368096ea1c3ea911961dcff5902, passed all candidate stages. The ten measured NSGA-II/DTLZ2 pairs matched sorted objective hashes and checked numerical threadpool profiles. Ratios below are Podman/native, not absolute times.
+
+| Measurement | Minimum | Median | Maximum |
+| --- | ---: | ---: | ---: |
+| Algorithm execution | 0.885884 | 1.007363 | 1.021271 |
+| End-to-end process | 1.556138 | 1.716556 | 1.898814 |
+
+Median algorithm overhead was 0.74%; median end-to-end overhead was 71.66% for this short workload. These observations apply to this runner and workload only; they are not a release performance certificate or proof of equivalence for every scientific task. The full evidence is [artifact 15835269696](https://github.com/monacofj/moeabench/actions/runs/47326481023/artifacts/15835269696), ZIP SHA-256 a40d4a76fec89b7bc1a579ddc72b088eaa95ea73867fc2bcf72f8194aaac4ff4. The same run passed integrated Makefile resume/recovery and the unchanged basic regression suite. The candidate now uses a digest-pinned base and hash-enforced wheel lock. Live publication and scientific-plan worker-count equivalence remain separate acceptance gates.
+
+## Publication transport qualification — 2026-12-04
+
+[CI run 47328986759](https://github.com/monacofj/moeabench/actions/runs/47328986759), head 4ce07dae4b793a3da3fee14a8d0ace4337dfc37c, passed check_publication.py using the actual artifact snapshot and publisher against an isolated disposable Git remote. The test exercises unavailable transport, retry, exact bytes, idempotence, same-size corruption and conflicting valid manifests. No synthetic evidence was posted to GitHub. The host gh authentication, GitHub REST summary and issue-comment path still require an authenticated operational pilot. To perform that pilot on a clean checkout of this branch with rootless Podman and gh installed, run make test-scheduler JOBS=2 PUBLISH=1, then repeat make test-publish RUN=<attempt-directory> using the printed evidence path. Check that the published branch contains result.txt and the artifact manifest, and that retry does not duplicate the issue comment. These are infrastructure pilot results, not scientific certification.
+
+## Authenticated operational pilot — 2026-12-04
+
+The maintainer executed `make test-scheduler JOBS=2` on a local Linux host at source revision 60cffa01299e36b84f153050e7549efb46f9eb9f. The numerical basic suite passed 41/41 (one warning), all four pilot tasks completed with exit code zero, and authenticated publication succeeded. The evidence ref is [pilot-60cffa01299e-CmgBm804-attempt-8csRvyoN](https://github.com/monacofj/moeabench/tree/evidence/testing/pilot-60cffa01299e-CmgBm804-attempt-8csRvyoN/evidence/testing/pilot-60cffa01299e-CmgBm804-attempt-8csRvyoN), evidence commit 1ce6d7e, issue comment 7411180177. The remote result and eight artifact manifest entries were independently retrieved. Repeating `make test-publish` for the same attempt succeeded and retained commit 1ce6d7e; no new push or comment appeared in the supplied terminal output. This establishes operational publication and retry for the pilot. Scientific-plan worker-count equivalence remains a separate task on PR #212; this does not issue a release certificate or authorize merging PR #217.
+
+## Operational execution reports
+
+Each new execution attempt snapshots `report.md`, `results.json` and `execution.log` under its artifact directory, including nonzero test exits and container build failures. These files are produced locally even with `PUBLISH=0` and included in the existing hashed publication manifest. They are operational diagnostics, not versioned numerical or performance certificates under ADR 0056. Individual test identifiers and suite counts are extracted from recognized pytest and test.py output; absence of a recognized summary does not imply a pass. Parameter values, arbitrary stdout, traceback text and raw logs remain local. The filtered log is deliberately not a complete failure traceback; detailed failure diagnosis may still require a separately reviewed excerpt. The diagnostic size limit is 2 MiB per file. Run `python3 tests/runner/check_report.py` for a standalone smoke check without Podman or network access. Existing regression assertions and certification archives are untouched.
+
+## Operational-report pilot and publication correction — 2026-12-04
+
+The maintainer's local pilot at revision 28cb20ac7bdbba9dc47f2dac7218372dd1adbd09 completed with exit 0, 41/41 numeric basic checks passed (one warning, 9.99 s), and all four scheduled tasks completed. The issue [publication notice](https://github.com/monacofj/moeabench/issues/216#issuecomment-7413195216) and the remote report, structured JSON, manifest and four pilot results were independently retrieved. The manifest also listed execution.log, but the remote file was missing (HTTP 404); the repository's *.log ignore rule explains the omission. The publisher now explicitly stages only validated manifest paths using git add -f and checks the staged set before committing. The isolated publication smoke check now includes an ignored log, a failed-test diagnostic and verifies that the private exception message is not exported. The original incomplete attempt remains unchanged. A new attempt must validate the correction; do not overwrite that historical ref. The reported successful test exit is not a scientific certificate.
+
+### Corrected operational pilot
+
+The subsequent local pilot at da0db08664412b80b87ca117a68424b0669f8f45 passed 41/41 numerical basic tests (11.05 s; one warning), four scheduled tasks, and publication. All three diagnostic files, summary and manifest were independently retrieved, as were all eight checkpoint/result files. Pilot results were 0, 1, 4, 9 with matching source/image identities. See [issue comment](https://github.com/monacofj/moeabench/issues/216#issuecomment-7413258392). This verifies the successful operational transport path, not formal scientific certification.
+
+## Local formal certification (candidate validation)
+
+Run `make certify-numeric` explicitly. The disposable source tree issues
+its own numeric certificate and updated environment manifest; the runner
+copies both to the printed run directory and the immutable attempt snapshot.
+For a separate performance study, pass the successful numeric attempt's
+artifact directory: `make certify-performance NUMERIC_RUN=/absolute/path/to/attempt/artifacts`.
+The content identity, environment, numerical profile and frozen fixture
+hashes are checked before measurements. Neither operation launches the other.
+The historical baseline is unchanged. PUBLISH=0 disables GitHub publication;
+local evidence remains available. The runner still uses Git to extract the
+checkout, whereas the scientific certification identity itself does not.
+Do not commit candidate certificate files to the development branch merely
+to transfer them. Local execution does not by itself authorize a release.
+
+## Host telemetry
+
+Each container execution samples host CPU utilization, frequency, thermal sensors,
+swap counters and pressure at one-second intervals. Missing sensors are omitted.
+The bounded telemetry.json is stored per attempt and included in the hashed
+publication manifest; the Podman candidate CI archives the same artifact.
+It measures the whole host, not exclusive container CPU consumption. The window
+includes container initialization and execution but excludes image building and
+publication. Telemetry does not determine the scientific verdict. No hostnames,
+process arguments or machine identifiers are collected. Sampling adds some
+observer overhead; compare the same revision, workload and instrumentation.
+
+
+## Adaptive execution qualification (ADR 0060)
+
+The development implementation is deliberately not yet enabled as a required
+CI check. Existing workflows remain authoritative until qualification and
+protected deployment are complete.
+
+Run `make qualify-runner` on a clean trusted maintainer checkout. This runs
+the infrastructure checks, an ordinary full basic execution inside Podman,
+and a disposable signed-evidence/fallback pilot. No pilot key is installed
+as a production trust root and nothing is published. To run just the
+host diagnostics, use `bash tests/runner/qualify.sh --host-only`.
+
+After deployment of the explicit workflow to the default branch, the seven
+Make targets ending in -ci dispatch a complete scope for the exact pushed
+revision. Performance additionally requires `NUMERIC_CI_RUN=<run-id>`,
+identifying an independently successful explicit numeric execution.
+The dispatch command does not push or merge source.
+
+The local signing option is `ATTESTATION_KEY=/absolute/path/to/key make test`.
+Use it only for reviewed trusted source and on a trusted host. A signature is
+a maintainer assertion, not proof that candidate code cannot fabricate output.
+The verifier must be run from a separate protected checkout; never install
+the pilot policy or source a policy from the PR being checked. Production
+policy must bind approved image, execution contract, independent test inventory,
+issuer and revocation threshold. A missing approval forces ordinary execution.
+
+The merge gate is separate: the protected scientific authority must review
+actual certification artifacts and explicitly decide numeric, performance
+and GT applicability for the candidate identity, reference environment and
+execution contract. The offline gate checks that decision; it does not
+independently certify the underlying artifacts. Require a fresh full basic
+CI job for the actual merge candidate in addition to this gate. Neither a
+passing development plan nor a post-merge job satisfies the merge gate.
+
+Before activation, qualify the actual signing and receipt transport, a
+trusted hosted issuer, independent inventory construction, protected policy
+storage, workflow provenance, merge-candidate execution and required-check
+settings. Retire redundant workflows only after these checks pass. PR #217
+is not authorized to merge by this documentation.
+
+
+### Local signed-evidence qualification — 2026-12-04
+
+Maintainer supplied terminal output of `make qualify-runner` at revision
+`606f0ce91f647eacca0bc4045f3111e6e2651b0c`.
+All 1858 basic tests passed (1801 unit, 16 integration, 41 numeric stability),
+zero failures/errors/skips, three warnings, total 60.4 s.
+The signed and independently extracted committed identities matched:
+
+- source: db67021e06c26b37b68f44bf14df164f4daf0e0cef1e1348f9d83f9fed380585
+- verification: d28ee0e29d344af686e0056162683b72450e1b688ddacd07fb9675680fe5cdbe
+- execution contract: 7b2007f3f25249a4dbe81aea9ae5055a8bf236b638d00e0c44a1cdd885aaef3b
+- image: c140b29dc19539a90cfca4d670e36e13f250e595e52dac4289fb4db9d7cd7f9c
+
+Observed inventory hashes:
+
+| Suite | Count | SHA-256 |
+| --- | ---: | --- |
+| UNIT | 1801 | 37fd149f115830ff96f19637f9466dc4a8b21ed45afbd314c3d3605df4e918b7 |
+| INTEGRATION (BASIC) | 16 | 7d3e82a402c867a9b307de7093ff665b9113625d0b0c9a585f349a984dffe057 |
+| STABILITY (BASIC) | 41 | e1665f08ccf7bf2e6ffbca098ec0623ea402d30c6c391c14901507d3f4fe7f84 |
+
+The output confirms two successful SSH signature verifications and
+`QUALIFICATION ONLY: signed receipt and fallback verified`.
+The pilot used a disposable issuer and inventory derived from observed output.
+This is a maintainer-reported local qualification, not independently retrieved
+production evidence or authorization to skip CI. Hosted issuance, protected
+policy, signed remote transport, independent inventory approval and merge
+enforcement remain deployment gates. The earlier pilot at bc63d16 passed basic
+and signing but failed identity comparison against the working tree; the
+606f0ce correction compares the committed snapshot instead.
+
+### Hosted and signed transport qualification
+
+Hosted run [47468326170](https://github.com/monacofj/moeabench/actions/runs/47468326170) passed all steps at 58a5014, with matching scientific identities, contract and inventory, and hosted image ae51e33418f81697e7265c6fd60c9a79c4674296ae2c1eeb8d7e2104e0861b9f. Disposable issuer only. The maintainer's subsequently published signed basic attempt at e43ae22 passed 1858/1858 in 60.2 s; see [issue evidence](https://github.com/monacofj/moeabench/issues/216#issuecomment-7430506084).
+
+### Protected deployment bootstrap
+
+The Reference policy shadow workflow checks out the base SHA as verifier and the actual PR merge SHA as candidate data. Before the verifier is present in the protected base, it reports bootstrap and authorizes no reuse. Repository administrators may stage independent JSON policies in Settings > Secrets and variables > Actions > Variables (MOEABENCH_EXECUTION_POLICY and MOEABENCH_SCIENTIFIC_POLICY). The checked-in candidate policy is a review aid, never an authority. Empty or missing policy does not authorize reuse or scientific acceptance. Do not set the shadow status as a required acceptance check: its diagnostic success is not a merge verdict. Required workflow provenance and branch protection must be qualified separately; keep all existing checks. The explicit dispatch workflow is only registered after default-branch deployment. No signing private key belongs in these variables or a candidate job.
+
+Maintainer authorized the staged bootstrap on 2026-12-05, conditional on successful CI; enforcement and retirement remain subject to qualification.

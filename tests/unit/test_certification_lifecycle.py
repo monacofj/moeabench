@@ -109,6 +109,12 @@ def test_numeric_history_carries_only_hashes_not_copied_fronts(monkeypatch, tmp_
     assert "front" not in json.dumps(obj).replace("stability_reference_fronts", "")
     # Exact repeat is idempotent; changed source cannot overwrite the archive.
     assert cert.register_numeric_history(tmp_path) == file
+    # Git is optional provenance; a different Git revision alone is harmless.
     monkeypatch.setattr(cert, "_revision", lambda: "different-revision")
+    assert cert.register_numeric_history(tmp_path) == file
+    identity = cert.source_identity()
+    monkeypatch.setattr(cert, "source_identity", lambda: dict(
+        identity, source_sha256="0" * 64 if identity["source_sha256"] != "0" * 64 else "1" * 64
+    ))
     with pytest.raises(RuntimeError, match="different source revision"):
         cert.register_numeric_history(tmp_path)

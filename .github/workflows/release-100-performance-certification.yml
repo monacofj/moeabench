@@ -131,6 +131,7 @@ jobs:
                                         text=True).strip()
           assert sha == os.environ["GITHUB_SHA"], (sha, os.environ["GITHUB_SHA"])
           numeric = cert.require_current_numeric_certificate()
+          assert numeric["source_identity"] == cert.source_identity()
           assert numeric["source_revision"] == sha
           assert numeric["counts"] == {"suite": "basic", "status": "PASSED"}
           assert ev.verify_version(force=True)["status"] == "MATCH"

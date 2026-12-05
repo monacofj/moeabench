@@ -81,6 +81,15 @@ def _marker_expr(scope: str, level: str) -> str:
     return f"scope_{scope} and ({levels})"
 
 
+def _neutral_progress(line: str) -> str:
+    # Only rewrite an ANSI-colored percentage suffix, never test outcomes.
+    return re.sub(
+        r"(?:\x1b\[[0-9;]*m)+(\[\s*\d{1,3}%\])(?:\x1b\[[0-9;]*m)+(?=\s*$)",
+        lambda match: ANSI_RESET + match.group(1) + ANSI_RESET,
+        line,
+    )
+
+
 def _run_pytest(label: str, args: list[str], marker_expr: str):
     print("\n" + "=" * 60)
     print(_color(f"RUNNING {label} TESTS", ANSI_BOLD))
@@ -102,7 +111,9 @@ def _run_pytest(label: str, args: list[str], marker_expr: str):
     captured = []
     assert proc.stdout is not None
     for line in proc.stdout:
-        print(line, end="")
+        # Pytest colors progress by aggregate session status. Keep the
+        # progress suffix neutral while preserving individual outcome colors.
+        print(_neutral_progress(line), end="")
         captured.append(line)
 
     proc.wait()
@@ -324,7 +335,9 @@ def main():
             if args.output or args.reference:
                 parser.error("--certify-numeric does not take --output or --reference")
             from moeabench.certification import ensure_numeric_certification_slot
+            from moeabench.source_identity import source_identity
             try:
+                identity_before = source_identity()
                 ensure_numeric_certification_slot()
             except (OSError, ValueError, RuntimeError) as exc:
                 parser.exit(2, f"Numeric version already certified: {exc}\n")
@@ -334,6 +347,8 @@ def main():
                 sys.exit(1)
             from moeabench.certification import register_numeric_history
             try:
+                if source_identity() != identity_before:
+                    raise RuntimeError("Certification inputs changed during numerical verification")
                 evidence = None
                 if os.getenv("GITHUB_REPOSITORY") and os.getenv("GITHUB_RUN_ID"):
                     evidence = "https://github.com/{}/actions/runs/{}".format(

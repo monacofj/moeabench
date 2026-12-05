@@ -1,0 +1,31 @@
+{
+  "schema": "moeabench-test-attestation-v1",
+  "principal": "moeabench-maintainer",
+  "allowed_signers": [
+    "moeabench-maintainer ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFiLg2i1Fpw573AuQbHwIUXJaOR6TSOzr7cmY33gIOcu"
+  ],
+  "approved_images": [
+    "c140b29dc19539a90cfca4d670e36e13f250e595e52dac4289fb4db9d7cd7f9c",
+    "ae51e33418f81697e7265c6fd60c9a79c4674296ae2c1eeb8d7e2104e0861b9f"
+  ],
+  "approved_contracts": [
+    "7b2007f3f25249a4dbe81aea9ae5055a8bf236b638d00e0c44a1cdd885aaef3b"
+  ],
+  "approved_inventory": {
+    "278cb3786eb3f3288fb8bdef4cdb8d2ef4b27303479f57a198e9d9cac80daee3": {
+      "UNIT": {
+        "count": 1801,
+        "sha256": "37fd149f115830ff96f19637f9466dc4a8b21ed45afbd314c3d3605df4e918b7"
+      },
+      "INTEGRATION (BASIC)": {
+        "count": 16,
+        "sha256": "7d3e82a402c867a9b307de7093ff665b9113625d0b0c9a585f349a984dffe057"
+      },
+      "STABILITY (BASIC)": {
+        "count": 41,
+        "sha256": "e1665f08ccf7bf2e6ffbca098ec0623ea402d30c6c391c14901507d3f4fe7f84"
+      }
+    }
+  },
+  "not_before": "2026-12-04T00:00:00+00:00"
+}

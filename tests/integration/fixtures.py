@@ -4,25 +4,37 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 import moeabench as mb
 
 
-def _load_example_experiment(zip_name: str):
-    exp = mb.experiment()
-    exp.load(str(Path("examples") / zip_name))
-    return exp
+@pytest.fixture(scope="session")
+def canonical_experiment_archives(tmp_path_factory):
+    """Generate the established integration inputs once, in pytest-owned storage."""
+    directory = tmp_path_factory.mktemp("integration-experiments")
+    paths = []
+    for algorithm in (mb.moeas.NSGA2, mb.moeas.NSGA3):
+        path = directory / f"{algorithm.__name__}.zip"
+        exp = mb.experiment(
+            mop=mb.mops.DTLZ2(M=3),
+            moea=algorithm(population=32, generations=8, seed=17),
+        )
+        exp.run(repeat=3, silent=True)
+        exp.save(str(path))
+        paths.append(path)
+    return tuple(paths)
 
 
 @pytest.fixture
-def paired_experiments():
-    """Fresh pair of canonical experiments derived from example_full assets."""
-    exp1 = _load_example_experiment("example_full_exp1.zip")
-    exp2 = _load_example_experiment("example_full_exp2.zip")
-    return exp1, exp2
+def paired_experiments(canonical_experiment_archives):
+    """Load fresh independent experiments from test-owned canonical inputs."""
+    experiments = []
+    for path in canonical_experiment_archives:
+        exp = mb.experiment()
+        exp.load(str(path))
+        experiments.append(exp)
+    return tuple(experiments)
 
 
 @pytest.fixture

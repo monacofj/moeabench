@@ -17,6 +17,8 @@ import platform
 import subprocess
 import sys
 
+from .source_identity import source_identity
+
 import numpy as np
 from scipy import stats
 
@@ -74,6 +76,14 @@ def _revision():
         ).strip()
     except (OSError, subprocess.CalledProcessError):
         return "unavailable"
+
+
+def _matches_source(record):
+    """Legacy certificates require Git; new records fail closed on either hash."""
+    if "source_identity" in record:
+        return record["source_identity"] == source_identity()
+    revision = _revision()
+    return revision != "unavailable" and record.get("source_revision") == revision
 
 
 def _reference_runtime():
@@ -324,7 +334,7 @@ def require_current_numeric_certificate(root=None):
     record = json.loads(path.read_text(encoding="utf-8"))
     if (record.get("schema") != "moeabench-numeric-certificate"
             or record.get("version") != current_version
-            or record.get("source_revision") != _revision()):
+            or not _matches_source(record)):
         raise RuntimeError("Numerical certificate does not identify the current source revision")
     counts = record.get("counts")
     if not isinstance(counts, dict) or counts.get("status") != "PASSED" or counts.get("suite") != "basic":
@@ -356,7 +366,8 @@ def certify_performance(reference_path, output_path):
     from .system import version
     if version(show=False) == reference["source_version"]:
         raise ValueError("Performance certification requires a candidate version distinct from the historical baseline")
-    require_current_numeric_certificate()
+    numeric = require_current_numeric_certificate()
+    identity = source_identity()
     current_environment = _reference_runtime()
     output = Path(output_path)
     if output.exists():
@@ -382,8 +393,11 @@ def certify_performance(reference_path, output_path):
         print("CERTIFICATION", case["id"], report["decision"], report["reason"], flush=True)
     status = ("CERTIFIED" if all(r["decision"] == "CERTIFIED" for r in reports)
               else "NOT_CERTIFIED")
+    if source_identity() != identity:
+        raise RuntimeError("Certification inputs changed during performance measurement")
     result = {
         "schema": "moeabench-performance-certificate",
+        "source_identity": identity,
         "status": status,
         "baseline_sha256": _hash_file(reference_path),
         "baseline_source_revision": reference["source_revision"],
@@ -406,7 +420,7 @@ def ensure_numeric_certification_slot(root=None):
     path = target / version(show=False) / "numeric-certificate.json"
     if path.exists():
         record = json.loads(path.read_text(encoding="utf-8"))
-        if record.get("source_revision") != _revision():
+        if not _matches_source(record):
             raise RuntimeError(
                 "Version already certified for a different source revision; "
                 "advance package version before recertification"
@@ -439,6 +453,7 @@ def register_numeric_history(root=None, *, evidence_url=None, counts=None):
         raise RuntimeError("Existing numeric certificate differs from current reference fixtures/environment")
     document = {
         "schema": "moeabench-numeric-certificate",
+        "source_identity": source_identity(),
         "version": version(show=False),
         "source_revision": _revision(),
         "environment": snapshot(),
@@ -476,10 +491,12 @@ def certification_history(root=None):
                 "status": performance["status"],
                 "baseline_source_revision": performance["baseline_source_revision"],
                 "candidate_source_revision": performance["candidate_source_revision"],
+                "source_identity": performance.get("source_identity"),
                 "file": performance_path.name,
             })
         results.append({
             "version": record["version"], "source_revision": record["source_revision"],
+            "source_identity": record.get("source_identity"),
             "environment": record["environment"],
             "numerical_fixtures_sha256": record["numerical_fixtures_sha256"],
             "evidence_url": record.get("evidence_url"), "numeric_certified": True,

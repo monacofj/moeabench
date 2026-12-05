@@ -84,25 +84,6 @@ jobs:
           assert not Path("moeabench/resources/certifications/1.0.0/numeric-certificate.json").exists()
           print("Approved 0.18.0 reference intact; 1.0.0 candidate slot free")
           PY
-      - name: Prepare required deterministic integration archives
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import moeabench as mb
-          for algorithm, filename in (
-              (mb.moeas.NSGA2, "example_full_exp1.zip"),
-              (mb.moeas.NSGA3, "example_full_exp2.zip"),
-          ):
-              path = Path("examples") / filename
-              if path.exists():
-                  continue
-              experiment=mb.experiment(
-                  mop=mb.mops.DTLZ2(M=3),
-                  moea=algorithm(population=32, generations=8, seed=17),
-              )
-              experiment.run(repeat=3, silent=True)
-              experiment.save(str(path))
-          PY
       - name: Verify the actual reference ufunc/BLAS kernels
         run: python scripts/check_numerical_reference_runtime.py
       - name: Certify full basic suite for this exact candidate revision
@@ -118,6 +99,7 @@ jobs:
           data=json.loads(certificate.read_text())
           assert data["schema"] == "moeabench-numeric-certificate"
           assert data["version"] == "1.0.0"
+          assert data["source_identity"] == cert.source_identity()
           assert data["source_revision"] == os.environ["GITHUB_SHA"]
           assert data["counts"] == {"suite": "basic", "status": "PASSED"}
           assert data["evidence_url"].endswith(os.environ["GITHUB_RUN_ID"])

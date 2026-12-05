@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The existing test.py remains the authoritative test runner.
+.PHONY: test-env test test-unit test-integration test-numeric
+PUBLISH ?= 1
+JOBS ?= auto
+export PUBLISH JOBS RUN
+
+test-env:
+	bash tests/runner/run.sh build
+
+test:
+	bash tests/runner/run.sh basic
+
+test-unit:
+	bash tests/runner/run.sh unit
+
+test-integration:
+	bash tests/runner/run.sh integration
+
+test-numeric:
+	bash tests/runner/run.sh numeric
+
+.PHONY: test-publish
+test-publish:
+	bash tests/runner/publish.sh "${RUN}"
+
+.PHONY: test-scheduler certify-gt
+test-scheduler:
+	bash tests/runner/run.sh pilot "${RUN}"
+
+certify-gt:
+	bash tests/runner/run.sh gt "${RUN}"
+
+.PHONY: certify-numeric certify-performance
+export NUMERIC_RUN
+certify-numeric:
+	bash tests/runner/run.sh certify-numeric
+
+certify-performance:
+	bash tests/runner/run.sh certify-performance
+
+# Explicit remote execution always runs the complete selected scope.
+.PHONY: test-ci test-unit-ci test-integration-ci test-numeric-ci certify-numeric-ci certify-performance-ci certify-gt-ci
+export NUMERIC_CI_RUN
+
+test-ci:
+	bash tests/runner/dispatch.sh basic
+
+test-unit-ci:
+	bash tests/runner/dispatch.sh unit
+
+test-integration-ci:
+	bash tests/runner/dispatch.sh integration
+
+test-numeric-ci:
+	bash tests/runner/dispatch.sh numeric
+
+certify-numeric-ci:
+	bash tests/runner/dispatch.sh certify-numeric
+
+certify-performance-ci:
+	bash tests/runner/dispatch.sh certify-performance
+
+certify-gt-ci:
+	bash tests/runner/dispatch.sh gt
+
+.PHONY: qualify-runner
+qualify-runner:
+	bash tests/runner/qualify.sh

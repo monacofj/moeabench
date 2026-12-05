@@ -191,9 +191,7 @@ For the complete integration suite, use:
 python test.py --integration --basic
 ~~~
 
-The complete integration suite needs two example archives on a clean
-checkout; their preparation is shown in
-[Section 2.3](#23-prepare-the-integration-examples).
+The integration suite prepares its own deterministic experiment archives in pytest temporary storage. No documentation examples are required.
 
 **To check a small set of deterministic numerical regressions:**
 
@@ -275,33 +273,14 @@ preflight means the current host cannot claim the validated reference
 profile. These settings are for controlled verification, not a general
 requirement for users running optimization experiments.
 
-### 2.3 Prepare the integration examples
+### 2.3 Run the complete basic suite
 
-On a clean checkout, create the archives required by the full
-integration suite. This reproduces the deterministic setup used in CI:
+The integration fixtures generate and reload their own deterministic archives
+using DTLZ2, NSGA-II and NSGA-III (population 32, eight generations, seed 17,
+three repeats). They are stored in pytest-owned temporary directories.
+The documentation directory `examples/` is not a test input.
 
-~~~bash
-python - <<'PY'
-from pathlib import Path
-import moeabench as mb
-
-for algorithm, filename in (
-    (mb.moeas.NSGA2, "example_full_exp1.zip"),
-    (mb.moeas.NSGA3, "example_full_exp2.zip"),
-):
-    path = Path("examples") / filename
-    if not path.exists():
-        exp = mb.experiment(
-            mop=mb.mops.DTLZ2(M=3),
-            moea=algorithm(population=32, generations=8, seed=17),
-        )
-        exp.run(repeat=3, silent=True)
-        exp.save(str(path))
-PY
-~~~
-
-**To run all unit, integration and numerical basic tests**, first complete
-Sections 2.2 and 2.3, then execute:
+After selecting the reference runtime in Section 2.2, run:
 
 ~~~bash
 python test.py --basic
