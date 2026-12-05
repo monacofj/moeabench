@@ -2,6 +2,9 @@
 name: Protected pre-merge qualification
 # Diagnostic bootstrap only. Never select this context as a required check.
 on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
       pr:
@@ -14,7 +17,7 @@ on:
         type: string
 permissions: {}
 concurrency:
-  group: protected-pre-merge-qualification
+  group: protected-pre-merge-qualification-${{ github.event.pull_request.number || inputs.pr }}
   cancel-in-progress: false
 jobs:
   resolve:
@@ -25,7 +28,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      pr: ${{ inputs.pr }}
+      pr: ${{ github.event.pull_request.number || inputs.pr }}
       base: ${{ steps.bind.outputs.base }}
       head: ${{ steps.bind.outputs.head }}
       merge: ${{ steps.bind.outputs.merge }}
@@ -34,8 +37,8 @@ jobs:
         name: Bind the exact live merge candidate
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ inputs.pr }}
-          EXPECTED: ${{ inputs.head }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          EXPECTED: ${{ github.event.pull_request.head.sha || inputs.head }}
         run: |
           set -euo pipefail
           [[ "$PR" =~ ^[1-9][0-9]*$ && "$EXPECTED" =~ ^[a-f0-9]{40}$ ]]
@@ -57,6 +60,7 @@ jobs:
           parents = [git("refs/qualification/merge^1"), git("refs/qualification/merge^2")]
           print("Resolution:", dict(state=p["state"], mergeable=p["mergeable"], api_base=p["base"]["sha"], main=main, api_merge=p["merge_commit_sha"], ref_merge=merge, parents=parents))
           assert p["state"] == "open" and p["mergeable"] is True
+          assert p["head"]["repo"]["full_name"] == os.environ["GITHUB_REPOSITORY"], "Forks excluded from diagnostic pilot"
           assert p["base"]["ref"] == "main" and p["base"]["repo"]["full_name"] == os.environ["GITHUB_REPOSITORY"]
           assert p["head"]["sha"] == os.environ["EXPECTED"]
           assert main == os.environ["GITHUB_SHA"]
