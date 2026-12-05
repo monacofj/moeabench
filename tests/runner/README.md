@@ -180,3 +180,5 @@ Maintainer authorized the staged bootstrap on 2026-12-05, conditional on success
 ### Post-bootstrap qualification
 
 This documentation-only candidate exercises the independent base verifier against an unchanged scientific source and verification identity. Existing checks remain mandatory. With no protected policy the adaptive plan must execute every ordinary scope and the scientific acceptance gate must reject missing decisions.
+
+Maintainer reports installation of the repository execution-policy variable; the next shadow run must independently demonstrate authenticated reuse before activation.
