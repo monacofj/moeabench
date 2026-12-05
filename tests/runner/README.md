@@ -134,3 +134,35 @@ trusted hosted issuer, independent inventory construction, protected policy
 storage, workflow provenance, merge-candidate execution and required-check
 settings. Retire redundant workflows only after these checks pass. PR #217
 is not authorized to merge by this documentation.
+
+
+### Local signed-evidence qualification — 2026-12-04
+
+Maintainer supplied terminal output of `make qualify-runner` at revision
+`606f0ce91f647eacca0bc4045f3111e6e2651b0c`.
+All 1858 basic tests passed (1801 unit, 16 integration, 41 numeric stability),
+zero failures/errors/skips, three warnings, total 60.4 s.
+The signed and independently extracted committed identities matched:
+
+- source: db67021e06c26b37b68f44bf14df164f4daf0e0cef1e1348f9d83f9fed380585
+- verification: d28ee0e29d344af686e0056162683b72450e1b688ddacd07fb9675680fe5cdbe
+- execution contract: 7b2007f3f25249a4dbe81aea9ae5055a8bf236b638d00e0c44a1cdd885aaef3b
+- image: c140b29dc19539a90cfca4d670e36e13f250e595e52dac4289fb4db9d7cd7f9c
+
+Observed inventory hashes:
+
+| Suite | Count | SHA-256 |
+| --- | ---: | --- |
+| UNIT | 1801 | 37fd149f115830ff96f19637f9466dc4a8b21ed45afbd314c3d3605df4e918b7 |
+| INTEGRATION (BASIC) | 16 | 7d3e82a402c867a9b307de7093ff665b9113625d0b0c9a585f349a984dffe057 |
+| STABILITY (BASIC) | 41 | e1665f08ccf7bf2e6ffbca098ec0623ea402d30c6c391c14901507d3f4fe7f84 |
+
+The output confirms two successful SSH signature verifications and
+`QUALIFICATION ONLY: signed receipt and fallback verified`.
+The pilot used a disposable issuer and inventory derived from observed output.
+This is a maintainer-reported local qualification, not independently retrieved
+production evidence or authorization to skip CI. Hosted issuance, protected
+policy, signed remote transport, independent inventory approval and merge
+enforcement remain deployment gates. The earlier pilot at bc63d16 passed basic
+and signing but failed identity comparison against the working tree; the
+606f0ce correction compares the committed snapshot instead.
