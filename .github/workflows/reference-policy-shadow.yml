@@ -31,8 +31,13 @@ jobs:
             echo "Bootstrap: protected base has no verifier; no reuse authorized."
             exit 0
           fi
-          printf '%s\n' "${EXECUTION_POLICY:-{}}" > "$RUNNER_TEMP/execution.json"
-          printf '%s\n' "${MERGE_POLICY:-{}}" > "$RUNNER_TEMP/scientific.json"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          for name, var in (("execution.json","EXECUTION_POLICY"),("scientific.json","MERGE_POLICY")):
+              (root/name).write_text(os.environ.get(var) or "{}")
+          PY
           python3 verifier/tests/runner/ci_plan.py --repository candidate --revision "$REVISION" --policy "$RUNNER_TEMP/execution.json" --mode adaptive
           if ! python3 verifier/tests/runner/ci_plan.py --repository candidate --revision "$REVISION" --policy "$RUNNER_TEMP/execution.json" --merge-policy "$RUNNER_TEMP/scientific.json" --mode merge; then
             echo "Shadow only: scientific gate would block merge."
