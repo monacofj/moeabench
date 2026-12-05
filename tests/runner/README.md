@@ -166,3 +166,11 @@ policy, signed remote transport, independent inventory approval and merge
 enforcement remain deployment gates. The earlier pilot at bc63d16 passed basic
 and signing but failed identity comparison against the working tree; the
 606f0ce correction compares the committed snapshot instead.
+
+### Hosted and signed transport qualification
+
+Hosted run [47468326170](https://github.com/monacofj/moeabench/actions/runs/47468326170) passed all steps at 58a5014, with matching scientific identities, contract and inventory, and hosted image ae51e33418f81697e7265c6fd60c9a79c4674296ae2c1eeb8d7e2104e0861b9f. Disposable issuer only. The maintainer's subsequently published signed basic attempt at e43ae22 passed 1858/1858 in 60.2 s; see [issue evidence](https://github.com/monacofj/moeabench/issues/216#issuecomment-7430506084).
+
+### Protected deployment bootstrap
+
+The Reference policy shadow workflow checks out the base SHA as verifier and the actual PR merge SHA as candidate data. Before the verifier is present in the protected base, it reports bootstrap and authorizes no reuse. Repository administrators may stage independent JSON policies in Settings > Secrets and variables > Actions > Variables (MOEABENCH_EXECUTION_POLICY and MOEABENCH_SCIENTIFIC_POLICY). The checked-in candidate policy is a review aid, never an authority. Empty or missing policy does not authorize reuse or scientific acceptance. Do not set the shadow status as a required acceptance check: its diagnostic success is not a merge verdict. Required workflow provenance and branch protection must be qualified separately; keep all existing checks. The explicit dispatch workflow is only registered after default-branch deployment. No signing private key belongs in these variables or a candidate job.
