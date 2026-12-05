@@ -1,0 +1,269 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Protected pre-merge qualification
+# Diagnostic bootstrap only. Never select this context as a required check.
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+      head:
+        description: Expected exact PR head SHA
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths: [.github/workflows/pre-merge-protected-qualification.yml]
+permissions: {}
+concurrency:
+  group: protected-pre-merge-qualification
+  cancel-in-progress: false
+jobs:
+  resolve:
+    if: github.repository == 'monacofj/moeabench' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      pr: ${{ github.event_name == 'push' && '218' || inputs.pr }}
+      base: ${{ steps.bind.outputs.base }}
+      head: ${{ steps.bind.outputs.head }}
+      merge: ${{ steps.bind.outputs.merge }}
+    steps:
+      - id: bind
+        name: Bind the exact live merge candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event_name == 'push' && '218' || inputs.pr }}
+          EXPECTED: ${{ github.event_name == 'push' && '1075661a3aca034d98e7702e93ce8fbe6d822029' || inputs.head }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ && "$EXPECTED" =~ ^[a-f0-9]{40}$ ]]
+          git init -q "$RUNNER_TEMP/bind"
+          git -C "$RUNNER_TEMP/bind" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          for attempt in $(seq 1 12); do
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+            gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" > "$RUNNER_TEMP/main.json"
+            if git -C "$RUNNER_TEMP/bind" fetch --no-tags --depth=2 origin "+refs/pull/$PR/merge:refs/qualification/merge" &&
+              python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          t = Path(os.environ["RUNNER_TEMP"])
+          p = json.loads((t/"pr.json").read_text())
+          main = json.loads((t/"main.json").read_text())["object"]["sha"]
+          def git(ref):
+              return subprocess.check_output(["git","-C",str(t/"bind"),"rev-parse",ref],text=True).strip()
+          merge = git("refs/qualification/merge")
+          parents = [git("refs/qualification/merge^1"), git("refs/qualification/merge^2")]
+          print("Resolution:", dict(state=p["state"], mergeable=p["mergeable"], api_base=p["base"]["sha"], main=main, api_merge=p["merge_commit_sha"], ref_merge=merge, parents=parents))
+          assert p["state"] == "open" and p["mergeable"] is True
+          assert p["base"]["ref"] == "main" and p["base"]["repo"]["full_name"] == os.environ["GITHUB_REPOSITORY"]
+          assert p["head"]["sha"] == os.environ["EXPECTED"]
+          assert main == os.environ["GITHUB_SHA"]
+          assert parents == [main,p["head"]["sha"]] and merge == p["merge_commit_sha"]
+          values = dict(base=main, head=p["head"]["sha"], merge=merge)
+          assert all(re.fullmatch("[a-f0-9]{40}", x) for x in values.values())
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              for k, v in values.items():
+                  out.write(f"{k}={v}\n")
+          print("Bound candidate:", values)
+          PY
+            then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "No current matching merge ref after bounded retries" >&2
+          exit 1
+  scientific:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PR: ${{ needs.resolve.outputs.pr }}
+      BASE: ${{ needs.resolve.outputs.base }}
+      HEAD_SHA: ${{ needs.resolve.outputs.head }}
+      MERGE: ${{ needs.resolve.outputs.merge }}
+      POLICY: ${{ vars.MOEABENCH_SCIENTIFIC_POLICY }}
+    steps:
+      - name: Evaluate real protected scientific policy without executing candidate
+        run: |
+          set -euo pipefail
+          git init -q repo
+          git -C repo remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C repo fetch --no-tags --depth=2 origin refs/heads/main refs/pull/$PR/merge
+          test "$(git -C repo rev-parse "$MERGE^1")" = "$BASE"
+          test "$(git -C repo rev-parse "$MERGE^2")" = "$HEAD_SHA"
+          git -C repo worktree add --detach "$RUNNER_TEMP/verifier" "$BASE"
+          printf '%s' "$POLICY" > "$RUNNER_TEMP/scientific.json"
+          python3 "$RUNNER_TEMP/verifier/tests/runner/ci_plan.py" --repository repo --revision "$MERGE" --policy "$RUNNER_TEMP/scientific.json" --merge-policy "$RUNNER_TEMP/scientific.json" --mode merge
+  basic:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PR: ${{ needs.resolve.outputs.pr }}
+      BASE: ${{ needs.resolve.outputs.base }}
+      HEAD_SHA: ${{ needs.resolve.outputs.head }}
+      MERGE: ${{ needs.resolve.outputs.merge }}
+      INVENTORY_POLICY: ${{ vars.MOEABENCH_EXECUTION_POLICY }}
+    steps:
+      - name: Verify exact parents and restrict this bootstrap to reviewed non-scientific changes
+        run: |
+          set -euo pipefail
+          git init -q repo
+          git -C repo remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C repo fetch --no-tags --depth=2 origin refs/heads/main refs/pull/$PR/merge
+          test "$(git -C repo rev-parse "$MERGE^1")" = "$BASE"
+          test "$(git -C repo rev-parse "$MERGE^2")" = "$HEAD_SHA"
+          git -C repo worktree add --detach "$RUNNER_TEMP/verifier" "$BASE"
+          # Intentionally narrow pilot: no candidate executable changes except
+          # the unused protocol harness. General source changes are not qualified.
+          python3 - <<'PY'
+          import os, subprocess, sys
+          from pathlib import Path
+          t = Path(os.environ["RUNNER_TEMP"])
+          allowed = {
+              ".github/workflows/pre-merge-issuer-qualification.yml",
+              ".github/workflows/reference-adaptive-candidate.yml",
+              ".github/workflows/reference-merge-candidate.yml",
+              "tests/runner/README.md",
+              "tests/runner/qualification_merge_policy.py",
+          }
+          changed = set(subprocess.check_output(["git","-C","repo","diff","--name-only","-z",os.environ["BASE"],os.environ["MERGE"]]).decode().rstrip("\0").split("\0")) - {""}
+          assert changed <= allowed, "Candidate outside diagnostic bootstrap scope"
+          sys.path.insert(0, str(t/"verifier/tests/runner"))
+          import attestation as a
+          from ci_plan import snapshot
+          root = t/"candidate"
+          snapshot(Path("repo"), os.environ["MERGE"], root)
+          assert a.identity(root) == a.identity(t/"verifier")
+          assert a.execution_contract(root) == a.execution_contract(t/"verifier")
+          assert a.reference_environment(root) == a.reference_environment(t/"verifier")
+          key = a.digest(a.canonical(a.identity(root)))
+          policy = __import__("json").loads(os.environ["INVENTORY_POLICY"], object_pairs_hook=a.unique)
+          assert policy["schema"] == a.NAMESPACE
+          assert a.execution_contract(root) in policy["approved_contracts"]
+          expected = policy["approved_inventory"][key]
+          assert set(expected) == set(a.SCOPES["basic"])
+          (t/"expected.json").write_bytes(a.canonical(expected))
+          PY
+      - name: Execute fresh full basic suite using the protected reference recipe
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/attempt"
+          rm -rf -- "$RUNNER_TEMP/candidate/examples"
+          podman build --iidfile "$RUNNER_TEMP/attempt/image-id.txt" \
+            --file "$RUNNER_TEMP/verifier/tests/runner/Containerfile" \
+            "$RUNNER_TEMP/verifier"
+          image=$(cat "$RUNNER_TEMP/attempt/image-id.txt")
+          [[ "$image" =~ ^(sha256:)?[a-f0-9]{64}$ ]]
+          printf '%s\n' "$MERGE" > "$RUNNER_TEMP/attempt/source-sha.txt"
+          set +e
+          podman run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges \
+            --userns=keep-id --user "$(id -u):$(id -g)" \
+            --volume "$RUNNER_TEMP/candidate:/workspace:Z" \
+            --volume "$RUNNER_TEMP/evidence:/evidence:Z" \
+            --volume "$RUNNER_TEMP/verifier/tests/runner:/trusted:ro,Z" \
+            --workdir /workspace --env HOME=/tmp --env TEST_SCOPE=basic \
+            --env JOBS=1 "$image" bash /trusted/inside.sh \
+            > "$RUNNER_TEMP/attempt/test.log" 2>&1
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/attempt/exit-code.txt"
+          test "$rc" = 0
+      - name: Check complete outcome and independently approved inventory
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          t = Path(os.environ["RUNNER_TEMP"])
+          sys.path.insert(0, str(t/"verifier/tests/runner"))
+          import attestation as a
+          from report import collect
+          report = json.loads(collect(t/"attempt")["results.json"])
+          assert report["source"] == os.environ["MERGE"]
+          batches = a.complete(report, "basic")
+          expected = a.load(t/"expected.json")
+          for batch in batches[:-1]:
+              suite = batch["suite"]
+              scope = a.RECEIPT_SCOPES[suite]
+              receipt = a.load(t/"evidence/receipts"/f"receipt-{scope}.json")
+              assert receipt["schema"] == "moeabench-pytest-receipt-v1"
+              assert receipt["scope"] == scope and receipt["marker"] == a.MARKERS[scope]
+              assert receipt["complete"] is True and receipt["exit_code"] == 0
+              assert receipt["selected"] == receipt["passed"] == batch["passed"] == expected[suite]["count"]
+              assert receipt["inventory_sha256"] == expected[suite]["sha256"]
+              print(suite, batch["passed"], "complete passing tests")
+          print("Fresh basic passed on", os.environ["MERGE"], "image", report["image"])
+          PY
+  issue-diagnostic:
+    if: always() && needs.resolve.result == 'success' && github.repository == 'monacofj/moeabench' && github.ref == 'refs/heads/main'
+    needs: [resolve, scientific, basic]
+    environment: pre-merge-issuer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Reject stale candidate and derive verdict from protected job results
+        id: verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.resolve.outputs.pr }}
+          BASE: ${{ needs.resolve.outputs.base }}
+          HEAD_SHA: ${{ needs.resolve.outputs.head }}
+          MERGE: ${{ needs.resolve.outputs.merge }}
+          SCIENTIFIC: ${{ needs.scientific.result }}
+          BASIC: ${{ needs.basic.result }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" > "$RUNNER_TEMP/main.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          e = os.environ
+          t = Path(e["RUNNER_TEMP"])
+          p = json.loads((t/"pr.json").read_text())
+          main = json.loads((t/"main.json").read_text())["object"]["sha"]
+          assert p["state"] == "open" and p["mergeable"] is True
+          assert p["base"]["ref"] == "main" and p["base"]["repo"]["full_name"] == e["GITHUB_REPOSITORY"]
+          assert main == e["BASE"] == e["GITHUB_SHA"]
+          ref = __import__("subprocess").check_output(["git","ls-remote","https://github.com/"+e["GITHUB_REPOSITORY"]+".git","refs/pull/"+e["PR"]+"/merge"],text=True).split()
+          assert ref == [e["MERGE"], "refs/pull/"+e["PR"]+"/merge"]
+          assert p["head"]["sha"] == e["HEAD_SHA"] and p["merge_commit_sha"] == e["MERGE"]
+          state = "success" if e["SCIENTIFIC"] == e["BASIC"] == "success" else "failure"
+          with open(e["GITHUB_OUTPUT"],"a") as out:
+              out.write(f"state={state}\n")
+          print("Diagnostic only:", e["SCIENTIFIC"], e["BASIC"], state)
+          PY
+      - name: Authenticate dedicated status issuer
+        id: issuer
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: '6073769'
+          private-key: ${{ secrets.PRE_MERGE_APP_PRIVATE_KEY }}
+          permission-statuses: write
+      - name: Publish diagnostic verdict only
+        env:
+          GH_TOKEN: ${{ steps.issuer.outputs.token }}
+          APP_SLUG: ${{ steps.issuer.outputs.app-slug }}
+          MERGE: ${{ needs.resolve.outputs.merge }}
+          STATE: ${{ steps.verdict.outputs.state }}
+        run: |
+          set -euo pipefail
+          test "$APP_SLUG" = moeabench-pre-merge-gate
+          test "$(gh api installation/repositories --jq '.repositories[].full_name')" = "$GITHUB_REPOSITORY"
+          [[ "$MERGE" =~ ^[a-f0-9]{40}$ && "$STATE" =~ ^(success|failure)$ ]]
+          actor=$(gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$MERGE" \
+            -f state="$STATE" -f context=moeabench/pre-merge-qualification \
+            -f description='Diagnostic only; not authorized for merge enforcement' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --jq '.creator.login')
+          test "$actor" = 'moeabench-pre-merge-gate[bot]'
