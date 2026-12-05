@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Reference image publication qualification
+# Publishing is a bootstrap operation, not scientific acceptance.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/reference-image-publication.yml]
+permissions: {}
+concurrency:
+  group: reference-image-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'monacofj/moeabench' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Build and exercise protected reference recipe
+        run: |
+          set -euo pipefail
+          git init -q repo
+          git -C repo fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -C repo checkout --detach FETCH_HEAD
+          test "$(git -C repo rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/attempt"
+          git -C repo archive HEAD | tar -x -C "$RUNNER_TEMP/attempt"
+          rm -rf "$RUNNER_TEMP/attempt/examples"
+          podman build --iidfile "$RUNNER_TEMP/image-id" -f repo/tests/runner/Containerfile repo
+          image=$(cat "$RUNNER_TEMP/image-id")
+          podman run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges \
+            --userns=keep-id --user "$(id -u):$(id -g)" \
+            -v "$RUNNER_TEMP/attempt:/workspace:Z" \
+            -v "$RUNNER_TEMP/evidence:/evidence:Z" \
+            -v "$PWD/repo/tests/runner:/trusted:ro,Z" \
+            -w /workspace -e HOME=/tmp -e TEST_SCOPE=basic -e JOBS=1 \
+            "$image" bash /trusted/inside.sh > "$RUNNER_TEMP/test.log" 2>&1
+          tail -n 30 "$RUNNER_TEMP/test.log"
+      - name: Validate approved test inventory and execution contract
+        env:
+          POLICY: ${{ vars.MOEABENCH_EXECUTION_POLICY }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          root = Path("repo").resolve()
+          sys.path.insert(0, str(root/"tests/runner"))
+          import attestation as a
+          p = json.loads(os.environ["POLICY"], object_pairs_hook=a.unique)
+          assert p["schema"] == a.NAMESPACE
+          assert a.execution_contract(root) in p["approved_contracts"]
+          expected = p["approved_inventory"][a.digest(a.canonical(a.identity(root)))]
+          assert set(expected) == set(a.SCOPES["basic"])
+          for suite, item in expected.items():
+              scope = a.RECEIPT_SCOPES[suite]
+              receipt = a.load(Path(os.environ["RUNNER_TEMP"])/"evidence/receipts"/f"receipt-{scope}.json")
+              assert receipt["schema"] == "moeabench-pytest-receipt-v1"
+              assert receipt["scope"] == scope and receipt["marker"] == a.MARKERS[scope]
+              assert receipt["complete"] is True and receipt["exit_code"] == 0
+              assert receipt["selected"] == receipt["passed"] == item["count"]
+              assert receipt["inventory_sha256"] == item["sha256"]
+              print(suite, item["count"], "passed")
+          PY
+      - name: Publish candidate image and verify immutable round trip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          image=$(cat "$RUNNER_TEMP/image-id")
+          package="ghcr.io/${GITHUB_REPOSITORY,,}/reference"
+          tag="$package:qualification-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          printf '%s' "$GH_TOKEN" | podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'podman logout ghcr.io' EXIT
+          podman push --format oci --digestfile "$RUNNER_TEMP/manifest-digest" "$image" "docker://$tag"
+          digest=$(cat "$RUNNER_TEMP/manifest-digest")
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          podman pull "$package@$digest"
+          actual=$(podman image inspect "$package@$digest" --format '{{.Id}}')
+          test "${actual#sha256:}" = "${image#sha256:}"
+          printf 'Candidate registry reference: %s@%s\nImage ID: %s\n' "$package" "$digest" "$actual" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo 'Publication alone does not approve the image or authorize merges.' >> "$GITHUB_STEP_SUMMARY"
