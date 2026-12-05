@@ -14,6 +14,7 @@ import tempfile
 import tarfile
 import re
 import adaptive
+import sys
 import discover_evidence
 import merge_gate
 
@@ -43,7 +44,16 @@ def main():
                 discover_evidence.discover(args.revision,evidence)
             except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError):
                 pass
-        result=adaptive.plan(root,evidence,args.policy,args.mode)
+        # Keep SSH verifier diagnostics off the machine-readable stdout.
+        import os
+        stdout = os.dup(1)
+        try:
+            os.dup2(2,1)
+            result=adaptive.plan(root,evidence,args.policy,args.mode)
+            sys.stdout.flush()
+        finally:
+            os.dup2(stdout,1)
+            os.close(stdout)
         if args.mode=="merge":
             if args.merge_policy is None:
                 raise ValueError("Independent scientific acceptance policy required")
