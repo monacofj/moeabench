@@ -42,25 +42,42 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$PR" =~ ^[1-9][0-9]*$ && "$EXPECTED" =~ ^[a-f0-9]{40}$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
-          gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" > "$RUNNER_TEMP/main.json"
-          python3 - <<'PY'
-          import json, os, re
+          git init -q "$RUNNER_TEMP/bind"
+          git -C "$RUNNER_TEMP/bind" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          for attempt in $(seq 1 12); do
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+            gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" > "$RUNNER_TEMP/main.json"
+            if git -C "$RUNNER_TEMP/bind" fetch --no-tags --depth=2 origin "+refs/pull/$PR/merge:refs/qualification/merge" &&
+              python3 - <<'PY'
+          import json, os, re, subprocess
           from pathlib import Path
           t = Path(os.environ["RUNNER_TEMP"])
           p = json.loads((t/"pr.json").read_text())
           main = json.loads((t/"main.json").read_text())["object"]["sha"]
+          def git(ref):
+              return subprocess.check_output(["git","-C",str(t/"bind"),"rev-parse",ref],text=True).strip()
+          merge = git("refs/qualification/merge")
+          parents = [git("refs/qualification/merge^1"), git("refs/qualification/merge^2")]
+          print("Resolution:", dict(state=p["state"], mergeable=p["mergeable"], api_base=p["base"]["sha"], main=main, api_merge=p["merge_commit_sha"], ref_merge=merge, parents=parents))
           assert p["state"] == "open" and p["mergeable"] is True
           assert p["base"]["ref"] == "main" and p["base"]["repo"]["full_name"] == os.environ["GITHUB_REPOSITORY"]
           assert p["head"]["sha"] == os.environ["EXPECTED"]
-          assert p["base"]["sha"] == main == os.environ["GITHUB_SHA"]
-          values = dict(base=main, head=p["head"]["sha"], merge=p["merge_commit_sha"])
+          assert main == os.environ["GITHUB_SHA"]
+          assert parents == [main,p["head"]["sha"]] and merge == p["merge_commit_sha"]
+          values = dict(base=main, head=p["head"]["sha"], merge=merge)
           assert all(re.fullmatch("[a-f0-9]{40}", x) for x in values.values())
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               for k, v in values.items():
                   out.write(f"{k}={v}\n")
           print("Bound candidate:", values)
           PY
+            then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "No current matching merge ref after bounded retries" >&2
+          exit 1
   scientific:
     needs: resolve
     runs-on: ubuntu-24.04
@@ -217,7 +234,9 @@ jobs:
           main = json.loads((t/"main.json").read_text())["object"]["sha"]
           assert p["state"] == "open" and p["mergeable"] is True
           assert p["base"]["ref"] == "main" and p["base"]["repo"]["full_name"] == e["GITHUB_REPOSITORY"]
-          assert p["base"]["sha"] == main == e["BASE"] == e["GITHUB_SHA"]
+          assert main == e["BASE"] == e["GITHUB_SHA"]
+          ref = __import__("subprocess").check_output(["git","ls-remote","https://github.com/"+e["GITHUB_REPOSITORY"]+".git","refs/pull/"+e["PR"]+"/merge"],text=True).split()
+          assert ref == [e["MERGE"], "refs/pull/"+e["PR"]+"/merge"]
           assert p["head"]["sha"] == e["HEAD_SHA"] and p["merge_commit_sha"] == e["MERGE"]
           state = "success" if e["SCIENTIFIC"] == e["BASIC"] == "success" else "failure"
           with open(e["GITHUB_OUTPUT"],"a") as out:
