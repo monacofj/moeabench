@@ -32,7 +32,6 @@ jobs:
     timeout-minutes: 360
     env:
       PUBLISH: '0'
-      XDG_STATE_HOME: ${{ runner.temp }}/reference-state
       REQUESTED_SCOPE: ${{ inputs.scope }}
       REQUESTED_REVISION: ${{ inputs.revision }}
       NUMERIC_RUN_ID: ${{ inputs.numeric_run }}
@@ -76,6 +75,7 @@ jobs:
       - name: Execute requested complete scope
         run: |
           set -euo pipefail
+          export XDG_STATE_HOME="$RUNNER_TEMP/reference-state"
           podman info
           case "$REQUESTED_SCOPE" in
             basic) make test ;;
@@ -96,8 +96,6 @@ jobs:
         with:
           name: reference-${{ inputs.scope }}
           path: |
-            ${{ runner.temp }}/reference-state/moeabench/testing/*/attempt-*/artifacts/**
-            ${{ runner.temp }}/reference-state/moeabench/testing/*/attempt-*/exit-code.txt
-            ${{ runner.temp }}/reference-state/moeabench/testing/*/attempt-*/source-sha.txt
+            ${{ runner.temp }}/reference-state/moeabench/testing/
           if-no-files-found: warn
           retention-days: 90
