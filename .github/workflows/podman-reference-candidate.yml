@@ -24,14 +24,18 @@ jobs:
         run: |
           podman info
           for script in tests/runner/*.sh; do bash -n "$script"; done
-      - name: Check scheduler resume and corruption rejection
-        run: python3 tests/runner/check_scheduler.py
-      - name: Verify operational reports
-        run: python3 tests/runner/check_report.py
-      - name: Verify artifact publication with isolated Git remote
-        run: python3 tests/runner/check_publication.py
-      - name: Run unmodified basic suite inside candidate environment
-        run: make test PUBLISH=0 JOBS=1
+      - name: Qualify host evidence protocol and scientific gate
+        run: bash tests/runner/qualify.sh --host-only
+      - name: Qualify signed basic execution and fallback on hosted runner
+        run: |
+          set -euo pipefail
+          keydir="$(mktemp -d)"
+          trap 'rm -rf -- "$keydir"' EXIT
+          ssh-keygen -q -t ed25519 -N '' -f "$keydir/key"
+          export XDG_STATE_HOME="$HOME/.local/state"
+          export ATTESTATION_KEY="$keydir/key"
+          make test PUBLISH=0 JOBS=1
+          python3 tests/runner/check_live_receipt.py "$XDG_STATE_HOME/moeabench/testing" "$PWD" "$keydir/key.pub" | tee "$RUNNER_TEMP/hosted-qualification.txt"
       - name: Verify Makefile and Podman checkpoint resume
         run: |
           export XDG_STATE_HOME="$RUNNER_TEMP/podman-resume"
@@ -85,6 +89,7 @@ jobs:
             ~/.local/state/moeabench/testing/*/attempt-*/artifacts/report.md
             ~/.local/state/moeabench/testing/*/attempt-*/artifacts/manifest.json
             ${{ runner.temp }}/podman-resume/moeabench/testing/**/manifest.json
+            ${{ runner.temp }}/hosted-qualification.txt
             ${{ runner.temp }}/resume.log
             ${{ runner.temp }}/recovery.log
           if-no-files-found: warn
