@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Reference merge candidate qualification
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  scientific:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: verifier
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Evaluate independent scientific policy
+        env:
+          MERGE_POLICY: ${{ vars.MOEABENCH_SCIENTIFIC_POLICY }}
+          REVISION: ${{ github.sha }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          (Path(os.environ["RUNNER_TEMP"])/"scientific.json").write_text(os.environ.get("MERGE_POLICY") or "{}")
+          PY
+          python3 verifier/tests/runner/ci_plan.py --repository candidate --revision "$REVISION" --policy "$RUNNER_TEMP/scientific.json" --merge-policy "$RUNNER_TEMP/scientific.json" --mode merge
+  basic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Fresh complete basic execution on merge candidate
+        env:
+          PUBLISH: '0'
+          REVISION: ${{ github.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          podman info
+          make test
+  acceptance:
+    if: always()
+    needs: [scientific, basic]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require both independent conditions
+        env:
+          SCIENTIFIC: ${{ needs.scientific.result }}
+          BASIC: ${{ needs.basic.result }}
+        run: |
+          test "$SCIENTIFIC" = success
+          test "$BASIC" = success
