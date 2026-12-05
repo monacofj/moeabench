@@ -48,6 +48,18 @@ jobs:
           test "$(git rev-parse HEAD)" = "$REVISION"
           podman info
           make test
+  policy-protocol-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Exercise synthetic decisions only
+        env:
+          REVISION: ${{ github.sha }}
+        run: python3 tests/runner/qualification_merge_policy.py --repository . --revision "$REVISION"
   acceptance:
     if: always()
     needs: [scientific, basic]
