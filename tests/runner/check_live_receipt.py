@@ -7,6 +7,8 @@ independently approved production inventory. No trust policy is installed.
 import sys
 from pathlib import Path
 import tempfile
+import subprocess
+import tarfile
 import attestation as a
 import adaptive
 
@@ -24,18 +26,34 @@ expected = {b["suite"]:{"count":b["passed"],"sha256":record["inventory_sha256"][
 policy = dict(schema=a.NAMESPACE, principal="qualification-only",
               allowed_signers=["qualification-only "+public_key.read_text().strip()],
               approved_images=[record["image_sha256"]],
-              approved_contracts=[a.execution_contract(root)],
-              approved_inventory={a.digest(a.canonical(a.identity(root))):expected},
+              approved_contracts=[],
+              approved_inventory={},
               not_before="2000-01-01T00:00:00+00:00")
 with tempfile.TemporaryDirectory() as tmp:
+    # The executor tests git archive, not the developer's working directory.
+    # Verify the same committed tree independently, without local generated files.
+    revision = subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
+    a.require(revision == record["source_revision"],"Qualification revision changed")
+    archive = Path(tmp)/"source.tar"
+    with archive.open("wb") as stream:
+        subprocess.run(["git","-C",str(root),"archive",revision],stdout=stream,check=True)
+    candidate = Path(tmp)/"candidate"
+    with tarfile.open(archive) as tar:
+        tar.extractall(candidate,filter="data")
+    policy["approved_contracts"] = [a.execution_contract(candidate)]
+    policy["approved_inventory"] = {a.digest(a.canonical(a.identity(candidate))):expected}
+    print("Signed identity:",record["identity"])
+    print("Committed identity:",a.identity(candidate))
+    print("Signed contract:",record["execution_contract"])
+    print("Committed contract:",a.execution_contract(candidate))
     path=Path(tmp)/"policy.json"
     path.write_bytes(a.canonical(policy))
-    a.verify(root,artifacts,record_path,attempt/"attestation.json.sig",path,"basic")
-    plan=adaptive.plan(root,attempt.parent,path,"adaptive")
+    a.verify(candidate,artifacts,record_path,attempt/"attestation.json.sig",path,"basic")
+    plan=adaptive.plan(candidate,attempt.parent,path,"adaptive")
     a.require(not plan["execute"] and set(plan["reuse"])==set(adaptive.ORDINARY),"Adaptive reuse failed")
     policy["approved_inventory"]={}
     path.write_bytes(a.canonical(policy))
-    plan=adaptive.plan(root,attempt.parent,path,"adaptive")
+    plan=adaptive.plan(candidate,attempt.parent,path,"adaptive")
     a.require(plan["execute"]==list(adaptive.ORDINARY),"Fallback failed")
 print("QUALIFICATION ONLY: signed receipt and fallback verified")
 print(a.canonical({"identity":record["identity"],"inventory":expected,
