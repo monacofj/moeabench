@@ -176,3 +176,25 @@ Hosted run [47468326170](https://github.com/monacofj/moeabench/actions/runs/4746
 The Reference policy shadow workflow checks out the base SHA as verifier and the actual PR merge SHA as candidate data. Before the verifier is present in the protected base, it reports bootstrap and authorizes no reuse. Repository administrators may stage independent JSON policies in Settings > Secrets and variables > Actions > Variables (MOEABENCH_EXECUTION_POLICY and MOEABENCH_SCIENTIFIC_POLICY). The checked-in candidate policy is a review aid, never an authority. Empty or missing policy does not authorize reuse or scientific acceptance. Do not set the shadow status as a required acceptance check: its diagnostic success is not a merge verdict. Required workflow provenance and branch protection must be qualified separately; keep all existing checks. The explicit dispatch workflow is only registered after default-branch deployment. No signing private key belongs in these variables or a candidate job.
 
 Maintainer authorized the staged bootstrap on 2026-12-05, conditional on successful CI; enforcement and retirement remain subject to qualification.
+
+### Post-bootstrap qualification
+
+This documentation-only candidate exercises the independent base verifier against an unchanged scientific source and verification identity. Existing checks remain mandatory. With no protected policy the adaptive plan must execute every ordinary scope and the scientific acceptance gate must reject missing decisions.
+
+Maintainer reports installation of the repository execution-policy variable; the next shadow run must independently demonstrate authenticated reuse before activation.
+
+### Protected-policy positive and negative qualification
+
+Shadow run [47516463650](https://github.com/monacofj/moeabench/actions/runs/47516463650) verified the maintainer's ED25519 signature under the administrator-installed policy and returned execute=[], reuse=[unit,integration,numeric]. Earlier run 47515637708 returned all three scopes pending with no policy. Both runs rejected absent scientific decisions. These are diagnostic results, not permission to skip required checks.
+
+The Reference merge candidate qualification workflow separates fresh basic execution, independent scientific policy evaluation, and an aggregate acceptance job. Its first run without a scientific policy is intentionally expected to reject acceptance even if basic passes. It remains non-required during qualification. A candidate-editable workflow alone is not a protected trust boundary; independent enforcement of workflow provenance and exact merge candidate remains necessary before required-check activation. Do not retire existing checks on the strength of this pilot.
+
+### Merge protocol qualification result
+
+Run [47524673088](https://github.com/monacofj/moeabench/actions/runs/47524673088) passed the fresh basic and synthetic positive/negative policy-protocol jobs. Actual scientific and aggregate acceptance jobs rejected absent policy, as intended. Synthetic decisions do not constitute scientific acceptance. All other workflows on f526092 passed. Production enforcement remains disabled pending protected workflow provenance and real scientific acceptance.
+
+### Adaptive execution pilot result and enforcement boundary
+
+Run [47525534314](https://github.com/monacofj/moeabench/actions/runs/47525534314) independently verified the maintainer signature, reported pending scopes=[], and completed the execution job without repeating ordinary scopes. Legacy checks remained active. This proves actual adaptive scheduling for the approved unchanged identity. It does not qualify hosted production issuance or mandatory merge enforcement.
+
+Repository-level required status names alone do not establish immutable workflow provenance. GitHub's independently required workflow rule is documented at organization/enterprise level. For a personal repository, do not assume that rule is available. Before activation, either qualify an independently enforced workflow source or a separately trusted status issuer; keep existing checks in place. The explicit dispatch workflow is now on main and can be exercised independently with GitHub CLI. Do not supply a private signing key to the hosted candidate workflow.
