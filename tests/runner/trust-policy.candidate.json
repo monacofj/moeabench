@@ -1,0 +1,16 @@
+{
+  "schema": "moeabench-test-attestation-v1",
+  "principal": "moeabench-maintainer",
+  "allowed_signers": [
+    "moeabench-maintainer ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFiLg2i1Fpw573AuQbHwIUXJaOR6TSOzr7cmY33gIOcu"
+  ],
+  "approved_images": [
+    "c140b29dc19539a90cfca4d670e36e13f250e595e52dac4289fb4db9d7cd7f9c",
+    "ae51e33418f81697e7265c6fd60c9a79c4674296ae2c1eeb8d7e2104e0861b9f"
+  ],
+  "approved_contracts": [
+    "7b2007f3f25249a4dbe81aea9ae5055a8bf236b638d00e0c44a1cdd885aaef3b"
+  ],
+  "approved_inventory": {},
+  "not_before": "2026-12-04T00:00:00+00:00"
+}
