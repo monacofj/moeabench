@@ -1,0 +1,4 @@
+run=basic-e43ae222dc13-8avuieEa-attempt-sueEe2k9
+source=e43ae222dc13acaa27cf58e41ff812a246ce8a10
+image=sha256:c140b29dc19539a90cfca4d670e36e13f250e595e52dac4289fb4db9d7cd7f9c
+exit_code=0
