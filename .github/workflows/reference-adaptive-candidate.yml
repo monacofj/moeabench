@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Adaptive execution qualification
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      pending: ${{ steps.plan.outputs.pending }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: verifier
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - id: plan
+        name: Plan ordinary scope execution
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POLICY: ${{ vars.MOEABENCH_EXECUTION_POLICY }}
+          REVISION: ${{ github.sha }}
+        run: |
+          set -eu
+          printf '%s' "$POLICY" > "$RUNNER_TEMP/policy.json"
+          if ! python3 verifier/tests/runner/ci_plan.py --repository candidate --revision "$REVISION" --policy "$RUNNER_TEMP/policy.json" --mode adaptive > "$RUNNER_TEMP/plan.json"; then
+            echo '{"execute":["unit","integration","numeric"],"reuse":[]}' > "$RUNNER_TEMP/plan.json"
+          fi
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          scopes = ["unit","integration","numeric"]
+          try:
+              p = json.loads((Path(os.environ["RUNNER_TEMP"])/"plan.json").read_text())
+              pending, reuse = p["execute"], p["reuse"]
+              if not isinstance(pending,list) or not isinstance(reuse,list) or sorted(pending+reuse)!=sorted(scopes):
+                  raise ValueError("Incomplete plan")
+          except (OSError,ValueError,KeyError,TypeError):
+              pending = scopes
+          print("Qualification pending scopes:",pending)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              out.write("pending="+json.dumps(pending,separators=(",",":"))+"\n")
+          PY
+  execute:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Execute only pending scopes in this pilot
+        env:
+          PENDING: ${{ needs.plan.outputs.pending }}
+          PUBLISH: '0'
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          pending=json.loads(os.environ["PENDING"])
+          targets={"unit":"test-unit","integration":"test-integration","numeric":"test-numeric"}
+          for scope in pending:
+              subprocess.run(["make",targets[scope]],check=True)
+          print("Qualification only; legacy checks remain active.")
+          PY
