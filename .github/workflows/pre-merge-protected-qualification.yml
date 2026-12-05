@@ -12,9 +12,6 @@ on:
         description: Expected exact PR head SHA
         required: true
         type: string
-  push:
-    branches: [main]
-    paths: [.github/workflows/pre-merge-protected-qualification.yml]
 permissions: {}
 concurrency:
   group: protected-pre-merge-qualification
@@ -28,7 +25,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      pr: ${{ github.event_name == 'push' && '218' || inputs.pr }}
+      pr: ${{ inputs.pr }}
       base: ${{ steps.bind.outputs.base }}
       head: ${{ steps.bind.outputs.head }}
       merge: ${{ steps.bind.outputs.merge }}
@@ -37,8 +34,8 @@ jobs:
         name: Bind the exact live merge candidate
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event_name == 'push' && '218' || inputs.pr }}
-          EXPECTED: ${{ github.event_name == 'push' && '1075661a3aca034d98e7702e93ce8fbe6d822029' || inputs.head }}
+          PR: ${{ inputs.pr }}
+          EXPECTED: ${{ inputs.head }}
         run: |
           set -euo pipefail
           [[ "$PR" =~ ^[1-9][0-9]*$ && "$EXPECTED" =~ ^[a-f0-9]{40}$ ]]
@@ -104,6 +101,8 @@ jobs:
     needs: resolve
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    permissions:
+      packages: read
     env:
       PR: ${{ needs.resolve.outputs.pr }}
       BASE: ${{ needs.resolve.outputs.base }}
@@ -151,16 +150,29 @@ jobs:
           assert set(expected) == set(a.SCOPES["basic"])
           (t/"expected.json").write_bytes(a.canonical(expected))
           PY
-      - name: Execute fresh full basic suite using the protected reference recipe
+      - name: Execute fresh full basic suite using the immutable reference image
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/attempt"
           rm -rf -- "$RUNNER_TEMP/candidate/examples"
-          podman build --iidfile "$RUNNER_TEMP/attempt/image-id.txt" \
-            --file "$RUNNER_TEMP/verifier/tests/runner/Containerfile" \
-            "$RUNNER_TEMP/verifier"
-          image=$(cat "$RUNNER_TEMP/attempt/image-id.txt")
-          [[ "$image" =~ ^(sha256:)?[a-f0-9]{64}$ ]]
+          reference='ghcr.io/monacofj/moeabench/reference@sha256:781ac6c72573ac5c846dbea2e03d9dcbc3effdfc9745484a925c961286b9569f'
+          expected='cd18ff04cbb93a892938e399bacae968270c07b9c4ec3459219201cd0d19fd38'
+          python3 - <<'PY'
+          import json, os
+          p = json.loads(os.environ["INVENTORY_POLICY"])
+          assert "cd18ff04cbb93a892938e399bacae968270c07b9c4ec3459219201cd0d19fd38" in p["approved_images"], "Immutable reference image has not been independently approved"
+          PY
+          printf '%s' "$REGISTRY_TOKEN" | podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'podman logout ghcr.io' EXIT
+          podman pull "$reference"
+          image=$(podman image inspect "$reference" --format '{{.Id}}')
+          test "${image#sha256:}" = "$expected"
+          podman logout ghcr.io
+          trap - EXIT
+          unset REGISTRY_TOKEN
+          printf '%s\n' "$image" > "$RUNNER_TEMP/attempt/image-id.txt"
           printf '%s\n' "$MERGE" > "$RUNNER_TEMP/attempt/source-sha.txt"
           set +e
           podman run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges \
