@@ -182,3 +182,9 @@ Maintainer authorized the staged bootstrap on 2026-12-05, conditional on success
 This documentation-only candidate exercises the independent base verifier against an unchanged scientific source and verification identity. Existing checks remain mandatory. With no protected policy the adaptive plan must execute every ordinary scope and the scientific acceptance gate must reject missing decisions.
 
 Maintainer reports installation of the repository execution-policy variable; the next shadow run must independently demonstrate authenticated reuse before activation.
+
+### Protected-policy positive and negative qualification
+
+Shadow run [47516463650](https://github.com/monacofj/moeabench/actions/runs/47516463650) verified the maintainer's ED25519 signature under the administrator-installed policy and returned execute=[], reuse=[unit,integration,numeric]. Earlier run 47515637708 returned all three scopes pending with no policy. Both runs rejected absent scientific decisions. These are diagnostic results, not permission to skip required checks.
+
+The Reference merge candidate qualification workflow separates fresh basic execution, independent scientific policy evaluation, and an aggregate acceptance job. Its first run without a scientific policy is intentionally expected to reject acceptance even if basic passes. It remains non-required during qualification. A candidate-editable workflow alone is not a protected trust boundary; independent enforcement of workflow provenance and exact merge candidate remains necessary before required-check activation. Do not retire existing checks on the strength of this pilot.
