@@ -93,3 +93,5 @@ jobs:
             ${{ runner.temp }}/resume.log
             ${{ runner.temp }}/recovery.log
           if-no-files-found: warn
+
+# Qualification requested by maintainer; retain existing required checks.
