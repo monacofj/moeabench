@@ -8,6 +8,195 @@ The dedicated protected-gate architecture is superseded;
 its implementation and qualification evidence remain in Git history,
 issue #216 and closed PR #218.
 
+## Overview: how testing works in practice
+
+The guiding principle is to **test frequently, certify when necessary, and
+avoid repeating computations for which valid evidence already exists.**
+GitHub Actions coordinates routine verification. Developers can use their
+own computers for the same reference tests and, preferentially, for
+expensive scientific certification.
+
+### Everyday development: adaptive CI
+
+Keep a pull request to main in draft while developing. Opening or updating
+it triggers the routine CI workflow. For each basic scope — unit,
+integration and numerical stability — CI looks for a complete, successful
+and applicable execution receipt, either from an earlier hosted reference
+run or from a trusted signed local run.
+
+CI checks the scientific source and verification identities, reference
+environment, execution contract, provenance, completeness and artifact
+integrity. A documentation-only commit can preserve these identities;
+changing scientific code or test inputs generally invalidates the old
+receipts. A matching commit hash alone is not sufficient proof.
+
+For example, suppose the developer has already executed the unit and
+integration scopes for the applicable content:
+
+| Basic scope | Evidence found | CI action |
+|---|---|---|
+| Unit | Valid | Reuse |
+| Integration | Valid | Reuse |
+| Numerical stability | Missing or invalid | Execute |
+
+If all three scopes are covered, none needs recomputation. If no valid
+evidence exists, CI executes the complete basic suite. Unavailable,
+incomplete, failed, invalid or untrusted evidence cannot justify skipping.
+Reuse applies to same-repository draft PRs to main; fork PRs run the full
+basic suite. Existing focused checks and infrastructure checks can also
+run according to their own triggers.
+
+```text
+Open or update draft PR to main
+               |
+               v
+  Find and validate evidence per basic scope
+               |
+        +------+------+
+        |             |
+      valid      missing/invalid
+        |             |
+      reuse         execute
+        |             |
+        +------+------+
+               v
+ Basic results and scientific review signals
+```
+
+### Explicit tests: choose where to run them
+
+The local and explicitly requested hosted reference executors use rootless
+Podman on Linux/x86_64, a digest-pinned base, hash-pinned dependencies and
+effective numerical runtime checks. They run the same committed source
+and test contracts. This controls the reference environment without
+claiming universal equivalence across CPUs.
+
+An explicit command executes the entire requested scope, regardless of
+existing evidence. The Make targets without a `-ci` suffix execute on
+the local computer; those with `-ci` dispatch GitHub Actions.
+
+| Operation | Local computer | GitHub Actions |
+|---|---|---|
+| Complete basic suite | `make test` | `make test-ci` |
+| Unit tests | `make test-unit` | `make test-unit-ci` |
+| Integration (basic) | `make test-integration` | `make test-integration-ci` |
+| Numerical stability (basic) | `make test-numeric` | `make test-numeric-ci` |
+| Numerical certification | `make certify-numeric` | `make certify-numeric-ci` |
+| Performance certification | `make certify-performance NUMERIC_RUN=<artifact-dir>` | `make certify-performance-ci NUMERIC_CI_RUN=<run-id>` |
+| Scheduled GT audit | `make certify-gt` | `make certify-gt-ci` |
+
+Run the commands from the repository root in a clean, committed checkout.
+Push the exact revision before publishing results or dispatching a hosted
+execution. Local tests publish bounded evidence to GitHub by default
+using repository write access. The Makefile uses the existing
+`~/.ssh/moeabench-attestation` signing key when present;
+`ATTESTATION_KEY` overrides that path. Only trusted signed local basic
+receipts can be reused automatically; unsigned results remain available
+for review. Hosted runs upload artifacts, currently retained for 90 days.
+For a local-only execution, set `PUBLISH=0`. If publication fails, retry
+with `make test-publish RUN=<attempt-directory>` without recomputing.
+
+Performance certification requires applicable successful numerical
+certification evidence from a separate run. The scheduled GT target
+currently covers the DTLZ5/6 dimensional audit (M=10, 20, 40), provided
+its scientific implementation is available on the selected branch.
+It is not a general certification of all GTs. Independent tasks can run
+in parallel using `JOBS`; interrupted GT audits can resume with
+`make certify-gt RUN=<run-directory> JOBS=4`, using the same revision
+and original image. See [the reference runner manual](../../tests/runner/README.md)
+for setup and publication details.
+
+### Scientific review: certify selectively
+
+Basic regression tests and scientific certification serve different
+purposes. Passing the unit, integration and numerical stability suites
+provides routine evidence; it does not itself establish a new scientific
+certificate. Certification establishes more specific claims under ADRs
+0050, 0056 and 0059 and can require expensive computations.
+
+CI reports failures and changes in scientific source, verification
+content, the reference environment or the certification archive. These
+are signals for review, not automatic recertification orders. The
+current signal is conservative: it does not automatically distinguish
+a harmless change to presentation from a change to a solver or GT
+generator. The maintainer assesses the impact and determines which
+scientific evidence, if any, needs renewal.
+
+| Example | Next action |
+|---|---|
+| Documentation-only edit | No new scientific trigger if relevant identities remain unchanged. |
+| Numerical regression | Investigate the cause and preserve frozen references. |
+| Change to a MOEA operator | Assess numerical and performance evidence; certify affected scopes if required. |
+| Change to a GT generator | Assess GT, numerical and other affected scientific claims. |
+| Prior certification remains applicable | Do not repeat the certification. |
+
+A failed basic test may require a bug fix rather than a new certification.
+Conversely, a material change may invalidate a certificate even if every
+basic test passes. The absence of a new alert does not clear an existing
+scientific obligation. The exact content binding and other acceptance
+requirements of the scientific ADRs remain mandatory.
+
+When certification is required, the maintainer explicitly selects its
+scope, preferably executes it locally, and reviews the published evidence.
+Remote execution remains available on request. Neither a successful
+numerical certificate nor a numerical failure automatically launches
+performance certification, GT calibration or baseline renewal. Historical
+long-running research and calibration workflows are also explicitly
+requested.
+
+```text
+Basic results and scientific review signals
+                   |
+                   v
+         Review changes and evidence
+                   |
+          +--------+--------+
+          |                 |
+ No new certificate    New certificate
+      required             required
+          |                 |
+          |         Explicit execution
+          |         (preferably local)
+          |                 |
+          |         Publish and review
+          |                 |
+          +--------+--------+
+                   v
+           Continue development
+```
+
+### Final verification before integration
+
+When development is finished, mark the PR ready for review. CI runs a
+fresh complete basic suite in Podman, irrespective of previous receipts,
+plus the preserved conventional native regression workflows. Subsequent
+updates to a ready PR repeat these checks. Return the PR to draft to
+resume adaptive development.
+
+Before merging, the maintainer confirms that the checks apply to the
+current merge candidate and reviews the applicable scientific evidence.
+A new certification is required only when the applicable scientific
+requirements demand it; merging does not automatically launch expensive
+studies. Unresolved mandatory evidence blocks maintainer approval.
+Conventional branch protection is preferred; until configured, the
+maintainer applies these checks explicitly.
+
+| Mode | Execution location | Reuses basic evidence? |
+|---|---|---|
+| Routine draft PR CI | GitHub | Yes, when valid |
+| Explicit local execution | Developer's computer | No |
+| Explicit hosted execution | GitHub | No |
+| Final ready-for-review checks | GitHub | No |
+| Scientific certification | Local preferred; remote on request | Prior certificates reviewed for applicability |
+
+In a typical session, the developer commits a change, CI reuses or
+executes the basic scopes, and the results are reviewed. If an expensive
+scientific study is genuinely needed, the developer requests it explicitly,
+publishes and reviews its evidence, then continues development. Final
+fresh CI checks and scientific review precede integration.
+
+The following decision and evidence requirements specify the normative details. See also [the testing tutorial](../test.md).
+
 ## Decision
 
 Use the rootless Podman reference executor on local and hosted Linux
