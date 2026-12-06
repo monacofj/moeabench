@@ -1,77 +1,78 @@
-# ADR 0060: Evidence-driven distributed verification
+# ADR 0060: Distributed reference verification
 
 ## Status
 
-Accepted architecture — maintainer decision 2026-12-04, issue #216, PR #217.
-Implementation and deployment qualification remain pending.
+Accepted — original decision 2026-12-04 (issue #216, PR #217); revised
+by maintainer authorization on 2026-12-05 to simplify deployment.
+The previous adaptive and protected-gate architecture is superseded;
+its implementation and qualification evidence remain in Git history,
+issue #216 and closed PR #218.
 
 ## Decision
 
-Local and hosted execution use the same qualified Podman reference executor.
-Automatic development CI is adaptive: reuse authenticated, applicable,
-successful evidence from local or hosted execution; execute only missing
-ordinary required checks. Explicit Make targets ending in -ci and equivalent
-workflow dispatch controls always execute their requested scope on CI,
-without an additional FORCE flag.
+Use the rootless Podman reference executor on local and hosted Linux
+x86_64. Preserve the existing test.py scopes, digest-pinned base,
+wheel-hashed dependencies, runtime checks, exact committed source,
+bounded per-attempt evidence, publication and checkpoint/resume.
+Independent audit tasks may be parallelized subject to scientific
+qualification of worker-count equivalence.
 
-Before merge, require a fresh independent full basic suite in CI for the
-actual merge candidate and valid evidence of all applicable scientific
-certifications. Missing, stale, failed or untrusted mandatory certification
-evidence blocks merge; the merge gate does not automatically launch expensive
-certification. Explicit remote requests remain available. Branch protection
-must enforce this gate before merge; a post-merge run is not a substitute.
+Make targets without -ci execute locally. Targets ending in -ci
+explicitly dispatch their complete selected scope on GitHub Actions
+for the exact pushed revision. Numeric, performance and GT
+certifications remain separate explicit operations. Performance
+requires its applicable successful numeric evidence; numeric success
+never triggers performance, baseline recording or GT calibration.
 
-Scientific certification stays separately authorized and scoped. Numeric
-success never triggers performance certification, baseline recording or GT
-calibration. The approved scientific acceptance matrix determines applicable
-certifications. Unknown requirements must not be treated as satisfied.
+Ordinary PR CI executes its existing regression checks without
+attestation-based skipping. Use conventional GitHub checks and branch
+protection rather than a dedicated GitHub App, privileged
+pull_request_target workflow, custom status issuer or per-identity
+administrative approval registry. Before integrating a candidate,
+the maintainer must confirm the complete applicable basic checks
+passed for the current merge candidate and review all applicable
+scientific certification evidence under ADRs 0050, 0056 and 0059.
+Unknown applicability, missing, stale, failed or untrusted mandatory
+evidence blocks maintainer approval. Expensive certification is not
+automatically triggered by a merge request. Conventional protection
+should require the existing basic checks and an up-to-date candidate;
+until configured, the maintainer applies these checks explicitly.
+No custom automated scientific acceptance gate is required.
 
-## Evidence protocol
+## Evidence and trust
 
-An execution attestation is a trusted issuer's assertion of observed execution,
-not a mathematical proof. Bind a versioned scope, exact command and selection,
-both ADR 0056 content digests, the qualified execution contract (runner, lock,
-immutable image and runtime checks), applicable reference/input hashes, exit
-status, complete outcomes, artifact digests and UTC execution time. Content
-identities, rather than file modification times, govern invalidation.
-Timestamps are provenance; explicit expiry/revocation may further restrict
-reuse. Initially use the whole scientific source and verification digests for
-every scope. Finer dependency graphs require independent qualification.
-
-Only complete passing evidence is reusable. Partial, skipped mandatory,
-negative and unknown outcomes do not satisfy required checks. Authenticate
-the exact attestation and artifact hashes. A hash, successful publication,
-Git author string or self-asserted JSON alone is not authentication. Trust
-roots and acceptance policy are maintained independently of candidate source.
-Do not expose signing credentials to candidate code or fork PRs. Reject
-untrusted, malformed, revoked or mismatching evidence; ordinary adaptive
-checks fall back to execution. Do not enable skipping until the independent
-verifier and trust boundary are qualified.
-
-The operational execution contract is distinct from scientific identity.
-Changes to execution semantics invalidate execution attestations, while
-documentation and runner-only changes do not alter ADR 0056 content digests.
-Pin image and wheel bytes and verify actual numerical kernels. Kernel and CPU
-variation remains possible. Frozen performance and GT inputs are separately
-bound. Evidence is immutable per attempt and published outside candidate
-source. Local and hosted producers use the same protocol. An attestation
-does not automatically promote a release certificate.
+Bind evidence to exact source and verification identities under ADR
+0056, execution environment and contract, selection, applicable
+inputs, observed outcomes and artifact digests. Preserve per-attempt
+provenance and distinguish publication failure from execution failure.
+An optional signed attestation is an assertion of observed execution,
+not a mathematical proof or release certificate. Independently
+validate its authenticity, applicability and completeness when relied
+upon. Do not expose signing credentials to candidate code or fork PRs.
+No local result automatically substitutes for ordinary CI or promotes
+a scientific certificate. Kernel and CPU variation remain possible.
 
 ## Compatibility
 
-ADRs 0050, 0056 and 0059 remain normative for scientific acceptance.
-This decision changes execution scheduling, not existing test assertions,
-numerical tolerances, statistical design, historical references, or independent
-mathematical/environment/result gates. No regression modification, calibration,
-baseline replacement, release promotion or merge is authorized by this ADR.
+ADRs 0050, 0056 and 0059 remain normative. Existing test assertions,
+numerical tolerances, statistical design, historical references,
+independent mathematical/environment/result gates and release
+acceptance requirements are unchanged. This decision does not
+authorize regression modification, calibration, baseline replacement,
+release promotion or scientific PR merge.
 
-## Deployment gates
+## Operational scope and closure
 
-1. Qualify evidence production, authenticity, completeness and invalidation.
-2. Qualify the independent verifier, including adversarial negative cases.
-3. Qualify explicit remote dispatch and adaptive fallback.
-4. Enforce independent basic and applicable certification gates before merge.
-5. Only then retire redundant automatic workflows. Maintain full execution
-   capability for independent review and troubleshooting.
-
-Until these gates pass, retain existing required verification without skips.
+Retain local execution, explicit hosted execution, publication,
+checkpoint/resume, the pinned reference environment and conventional
+regression workflows. Preserve historical qualification evidence and
+optional offline evidence tooling without deploying adaptive skipping.
+Retire the experimental protected issuer, protected diagnostic,
+shadow policy and policy-dependent image-publication workflows.
+Preserve the already published OCI image and its historical provenance;
+ordinary reference execution builds from the pinned base and hashed
+wheel lock, so it does not require the experimental registry policy.
+Remove the dedicated App, its credentials and special Actions policy,
+and obsolete repository policy variables. No new custom security
+infrastructure is needed. Further scientific qualification takes place
+on the scientific branch under the applicable ADRs.
