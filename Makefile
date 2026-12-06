@@ -3,7 +3,8 @@
 .PHONY: test-env test test-unit test-integration test-numeric
 PUBLISH ?= 1
 JOBS ?= auto
-export PUBLISH JOBS RUN
+GT_PLAN ?= dimensional
+export PUBLISH JOBS RUN GT_PLAN
 # Use the existing local evidence signer when present; no CI secret is needed.
 ATTESTATION_KEY ?= $(wildcard $(HOME)/.ssh/moeabench-attestation)
 export ATTESTATION_KEY
@@ -65,6 +66,7 @@ certify-performance-ci:
 	bash tests/runner/dispatch.sh certify-performance
 
 certify-gt-ci:
+	@test "$(GT_PLAN)" = dimensional || { echo "GT_PLAN=diversification is local-only" >&2; exit 2; }
 	bash tests/runner/dispatch.sh gt
 
 .PHONY: qualify-runner
