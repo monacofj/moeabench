@@ -271,7 +271,8 @@ def sample_original_dtlz56_ps(mop, n_points, *, scalar_tol=1e-7):
     if mop.M == 4:
         from ._dtlz56_m4 import sample_m4_ps
         return sample_m4_ps(mop, n_points)
-    return _sample_scalarized_dtlz56_ps(mop, n_points, scalar_tol=scalar_tol)
+    from ._dtlz56_higher import sample_higher_ps
+    return sample_higher_ps(mop, n_points)
 
 
 def _sample_scalarized_dtlz56_ps(mop, n_points, *, scalar_tol=1e-7):

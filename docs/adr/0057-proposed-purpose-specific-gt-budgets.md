@@ -153,3 +153,13 @@ mathematical derivations, negative experiments, selection tradeoffs
 and migration proposals. Previous dated decisions formerly embedded
 in this ADR are preserved in
 `docs/research/gt-issue119/adr-0057-historical-decisions.md`.
+
+## Higher-M DTLZ5/6 provisional integration (2026-12-06)
+
+For M>4, use the constructive sufficient-condition proposal pool and
+raw-distance maximin policy qualified in the 2026-12-06 research reports.
+DTLZ6 M=10 also uses the qualified bounded steering refinement when enough
+certified targets are available. Numerical proposal filtering is not itself
+an exact certificate. Complete component support remains unverified; the
+maintainer authorizes provisional use with explicit quality diagnostics,
+not full scientific acceptance. M4 and historical replay remain unchanged.

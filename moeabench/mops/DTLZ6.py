@@ -30,8 +30,9 @@ class DTLZ6(DTLZ5):
         """Sample DTLZ6's historical g=0 Pareto subset.
 
         For M=4, construct the original unit curve and both positive-g
-        Pareto surfaces directly. For M>4, retain provisional bounded
-        scalarization, including g>0 Pareto regions. M<=3 retains
+        Pareto surfaces directly. For M>4, use constructive sufficient-condition proposals and
+        deterministic selection, including g>0 Pareto regions.
+        Full component coverage remains unverified. M<=3 retains
         the analytically valid historical degenerate sampler.
         """
         M = self.M
