@@ -143,3 +143,10 @@ provenance. The separate diagnostic qualification compares all 384
 planned observations (IGD+, GD+, EMD, front size and seed) and the actual
 six adaptive reports exactly, without issuing a release certificate.
 Parallel deployment remains conditional on successful qualification.
+
+First qualification attempt [47667979179](https://github.com/monacofj/moeabench/actions/runs/47667979179)
+stopped before any measurement: the formal certificate environment gate
+correctly rejected candidate 1.0.0 versus the historical certified 0.18.0.
+The diagnostic now checks every non-package dependency and effective
+numerical kernels, records both fingerprints and does not issue a
+certificate. The production certificate gate remains unchanged.

@@ -3,13 +3,15 @@
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 import json
+import subprocess
+import sys
 from multiprocessing import get_context
 from pathlib import Path
 import time
 import numpy as np
 from moeabench.certification import (
     _measure_batch, _performance_reports, load_performance_reference,
-    _reference_runtime, _canonical, _revision, _hash_file, PILOT_SEEDS, MAX_SEEDS,
+    _canonical, _revision, _hash_file, MAX_SEEDS,
 )
 from schedule import resource_sample
 from worker_budget import effective_workers
@@ -21,13 +23,22 @@ def main():
     args = p.parse_args()
     path = Path("moeabench/resources/certifications/0.18.0/performance-reference.json")
     reference = load_performance_reference(path)
-    _reference_runtime()
+    # This is not certification: the candidate version is deliberately newer
+    # than the certified historical package. Verify every other dependency
+    # and the effective numerical kernels; never rewrite the manifest.
+    from moeabench.environment_verification import snapshot, certified_manifest
+    actual = snapshot()
+    expected = certified_manifest()["versions"]
+    if {k:v for k,v in actual.items() if k!="moeabench"} != {k:v for k,v in expected.items() if k!="moeabench"}:
+        raise RuntimeError("Reference dependency mismatch")
+    subprocess.run([sys.executable, "scripts/check_numerical_reference_runtime.py"], check=True)
     workers = effective_workers(args.jobs, MAX_SEEDS, resource_sample())
     if workers < 2:
         raise RuntimeError("Parallel qualification requires at least two workers")
     evidence = {"schema":"moeabench-performance-worker-qualification-v1",
                 "revision":_revision(), "baseline_sha256":_hash_file(path),
-                "workers":workers, "cases":[], "status":"INCOMPLETE"}
+                "workers":workers, "candidate_environment":actual, "certified_environment":expected,
+                "cases":[], "status":"INCOMPLETE"}
     def save():
         args.output.write_text(json.dumps(evidence, indent=2, sort_keys=True)+"\n")
     save()
