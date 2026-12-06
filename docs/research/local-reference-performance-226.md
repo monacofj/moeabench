@@ -196,3 +196,16 @@ The full-observation batches took 54.26% less elapsed time (2.186x).
 The local eight-worker equivalence and sustained responsiveness check
 for the actual performance protocol is still required. This diagnostic
 does not qualify DTLZ5/6 GT audits or certify a release.
+
+### Local sustained qualification
+
+Run `bash tests/runner/qualify-performance-local.sh` from a clean committed
+checkout with the Balanced host profile. JOBS=auto selects the resource
+budget; the diagnostic reports the actual worker count. The wrapper records
+exact archive revision, image, power profile, timing, telemetry and the
+complete observation/report comparison. It does not publish or certify.
+Review host responsiveness during the run and return qualification.json,
+telemetry.json and timing.json, including any observed usability problems.
+If memory limits select fewer than eight workers, report the actual count
+rather than overriding the resource caps. A successful diagnostic is not a
+formal numeric or performance certificate.
