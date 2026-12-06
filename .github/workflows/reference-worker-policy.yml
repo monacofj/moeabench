@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Reference worker allocation and advisory checks (#226)
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/runner/worker_budget.py'
+      - 'tests/runner/check_worker_budget.py'
+      - 'tests/runner/check_advisory_policy.py'
+      - 'tests/runner/performance_report.py'
+      - 'tests/runner/telemetry.py'
+      - 'tests/runner/run.sh'
+      - '.github/workflows/reference-worker-policy.yml'
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check allocation and advisory decisions
+        run: |
+          python3 tests/runner/check_worker_budget.py
+          python3 tests/runner/check_advisory_policy.py
+          python3 -m py_compile tests/runner/telemetry.py tests/runner/performance_report.py
+          bash -n tests/runner/run.sh

@@ -39,7 +39,8 @@ def sample():
             value = read(path)
             if value.lstrip("-").isdigit():
                 temps.append(int(value) / 1000)
-    return dict(cpu=cpu, mhz=freq, swap={k:int(vm[k]) for k in ("pswpin","pswpout") if k in vm},
+    mem = {k.rstrip(":"): int(v.split()[0])*1024 for k,v in (line.split(":",1) for line in read("/proc/meminfo").splitlines() if ":" in line) if k in ("MemTotal","MemAvailable","SwapTotal","SwapFree") and v.split() and v.split()[0].isdigit()}
+    return dict(memory=mem, cpu=cpu, mhz=freq, swap={k:int(vm[k]) for k in ("pswpin","pswpout") if k in vm},
                 pressure=pressure, cpu_temperature_c=max(temps) if temps else None)
 
 def main():
@@ -48,6 +49,8 @@ def main():
     first = previous = sample()
     utilization, frequencies, temperatures = {}, {}, []
     count = 0
+    available = []
+    swap_used = []
     while not stop.exists():
         time.sleep(1)
         current = sample()
@@ -62,12 +65,18 @@ def main():
             frequencies.setdefault(key, []).append(value)
         if current["cpu_temperature_c"] is not None:
             temperatures.append(current["cpu_temperature_c"])
+        if "MemAvailable" in current["memory"]:
+            available.append(current["memory"]["MemAvailable"])
+        if "SwapTotal" in current["memory"] and "SwapFree" in current["memory"]:
+            swap_used.append(current["memory"]["SwapTotal"]-current["memory"]["SwapFree"])
         previous = current
     def stats(values):
         return {"mean": round(statistics.mean(values), 2), "max": round(max(values), 2)}
     model = next((line.split(":",1)[1].strip() for line in read("/proc/cpuinfo").splitlines()
                   if line.startswith("model name") and ":" in line), "unavailable")
-    result = dict(schema=1, cpu_model=model, logical_cpus=len(first["cpu"])-1,
+    result = dict(schema=2, memory_total_bytes=first["memory"].get("MemTotal"),
+        memory_available_min_bytes=min(available) if available else None,
+        swap_used_peak_bytes=max(swap_used) if swap_used else None, cpu_model=model, logical_cpus=len(first["cpu"])-1,
         governor=read("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor") or None,
         elapsed_seconds=round(time.monotonic()-start, 3), samples=count,
         utilization_pct={k:stats(v) for k,v in utilization.items()},
