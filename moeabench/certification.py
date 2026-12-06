@@ -16,6 +16,8 @@ from pathlib import Path
 import platform
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 
 from .source_identity import source_identity
 
@@ -360,7 +362,42 @@ def require_current_numeric_certificate(root=None):
     return record
 
 
-def certify_performance(reference_path, output_path):
+def _measurement_task(task):
+    case, seed, front = task
+    return _measure(case, seed, front)
+
+
+def _measure_batch(case, seeds, front, pool=None):
+    """Preserve seed order and the original per-observation computation."""
+    tasks = [(case, seed, front) for seed in seeds]
+    if pool is None:
+        return [_measurement_task(task) for task in tasks]
+    return list(pool.map(_measurement_task, tasks))
+
+
+def _performance_reports(reference, pool=None):
+    """Complete pilot before selecting the confirmatory sample, per case."""
+    reports = []
+    for case in reference["cases"]:
+        front = np.asarray(reference["reference_fronts"][case["reference_id"]]["points"], dtype=float)
+        baseline = [o["igdplus"] for o in case["observations"]]
+        pilot = [o["igdplus"] for o in _measure_batch(case, case["seeds"][:PILOT_SEEDS], front, pool)]
+        margin = max(NUMERIC_FLOOR, MARGIN_FRACTION * float(np.mean(baseline)))
+        sd = float(np.std(np.asarray(pilot) - np.asarray(baseline[:PILOT_SEEDS]), ddof=1))
+        required = _required_confirmatory(sd, margin, len(CASES))
+        confirmatory = []
+        if required is not None:
+            confirmatory = [o["igdplus"] for o in _measure_batch(
+                case, case["seeds"][PILOT_SEEDS:PILOT_SEEDS + required], front, pool)]
+        report = assess_paired(case, pilot, confirmatory, baseline)
+        report["pilot_scores"] = pilot
+        report["confirmatory_scores"] = confirmatory
+        reports.append(report)
+        print("CERTIFICATION", case["id"], report["decision"], report["reason"], flush=True)
+    return reports
+
+
+def certify_performance(reference_path, output_path, *, workers=1):
     """Compare with a frozen approved historical reference; never change it."""
     reference = load_performance_reference(reference_path)
     from .system import version
@@ -372,25 +409,14 @@ def certify_performance(reference_path, output_path):
     output = Path(output_path)
     if output.exists():
         raise FileExistsError("Performance certificate already exists")
-    reports = []
-    for case in reference["cases"]:
-        front = np.asarray(reference["reference_fronts"][case["reference_id"]]["points"], dtype=float)
-        baseline = [o["igdplus"] for o in case["observations"]]
-        pilot = [_measure(case, seed, front)["igdplus"] for seed in case["seeds"][:PILOT_SEEDS]]
-        margin = max(NUMERIC_FLOOR, MARGIN_FRACTION * float(np.mean(baseline)))
-        sd = float(np.std(np.asarray(pilot) - np.asarray(baseline[:PILOT_SEEDS]), ddof=1))
-        required = _required_confirmatory(sd, margin, len(CASES))
-        confirmatory = []
-        if required is not None:
-            confirmatory = [
-                _measure(case, seed, front)["igdplus"]
-                for seed in case["seeds"][PILOT_SEEDS:PILOT_SEEDS + required]
-            ]
-        report = assess_paired(case, pilot, confirmatory, baseline)
-        report["pilot_scores"] = pilot
-        report["confirmatory_scores"] = confirmatory
-        reports.append(report)
-        print("CERTIFICATION", case["id"], report["decision"], report["reason"], flush=True)
+    if not isinstance(workers, int) or isinstance(workers, bool) or workers < 1:
+        raise ValueError("workers must be a positive integer")
+    if workers == 1:
+        reports = _performance_reports(reference)
+    else:
+        # Spawn fresh interpreters; never fork a live numerical runtime.
+        with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn")) as pool:
+            reports = _performance_reports(reference, pool)
     status = ("CERTIFIED" if all(r["decision"] == "CERTIFIED" for r in reports)
               else "NOT_CERTIFIED")
     if source_identity() != identity:
@@ -405,6 +431,7 @@ def certify_performance(reference_path, output_path):
         "candidate_environment": current_environment,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "cases": reports,
+        "execution_workers": workers,
     }
     return _write_once(output, result), result
 

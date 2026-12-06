@@ -129,3 +129,17 @@ or a guarantee of responsiveness. Maintain single-thread numerical kernels.
 The policy yields eight workers on the measured workstation when enough
 tasks and memory are available. Do not enable parallel performance
 certification until worker-count equivalence is separately qualified.
+
+### Performance certification implementation
+
+The runner selects the same adaptive budget for the explicit performance
+scope. Direct Python API and historical baseline generation remain
+sequential by default. Spawned worker interpreters reuse an independent
+process pool; map preserves seed order, and each pilot batch is complete
+before the unchanged confirmatory sample-size decision. Existing numerical
+certificate gates, historical references and statistical acceptance
+criteria are preserved. Worker count is recorded in new certificate
+provenance. The separate diagnostic qualification compares all 384
+planned observations (IGD+, GD+, EMD, front size and seed) and the actual
+six adaptive reports exactly, without issuing a release certificate.
+Parallel deployment remains conditional on successful qualification.
