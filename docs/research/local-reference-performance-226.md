@@ -58,5 +58,41 @@ kernels. PR #212 remains paused.
 
 ## Results
 
-Pending matched hosted and workstation measurements. Do not infer a
-local speed advantage from the independent-workload pilot alone.
+### Hosted reference measurement — 2026-12-06
+
+[Run 47664539491](https://github.com/monacofj/moeabench/actions/runs/47664539491),
+PR head `f0634939be14cd424bc4f3e443e20c9792a63553`.
+[Artifact 15994540517](https://github.com/monacofj/moeabench/actions/runs/47664539491/artifacts/15994540517),
+ZIP SHA-256 `c07fc835a2b682698283696c3eb2a98f9789fbcff7b6814fb227f4e30f2f181c`.
+
+The GitHub runner permitted worker counts 1, 2 and 4. The workflow logs
+recorded the following batch wall times (eight independent jobs each).
+
+| Workers | Rep 1 (s) | Rep 2 (s) | Rep 3 (s) | Median (s) | Speedup | Parallel efficiency |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 7.336 | 7.160 | 6.983 | 7.160 | 1.000 | 100% |
+| 2 | 3.744 | 3.614 | 3.563 | 3.614 | 1.981 | 99.1% |
+| 4 | 2.794 | 2.855 | 2.764 | 2.794 | 2.563 | 64.1% |
+
+All nine batches (72 measured workload executions) reported matching
+sorted-front hashes, point counts, seed and numerical library profile
+against the first sequential batch. The four-worker batch reduced
+median elapsed time by approximately 61%. This is a workload-specific
+qualification result, not a general scientific equivalence claim.
+
+![Hosted batch wall time and speedup](local-reference-performance-226-hosted.svg)
+
+The numbers above are from the workflow logs, rounded to milliseconds;
+the raw JSON artifact is retained by GitHub Actions. The companion
+Podman qualification and routine CI checks also passed. The benchmark
+does not yet establish the workstation's absolute or relative performance.
+The local measurement must use the exact tested source revision recorded
+in the hosted scaling.json (the synthetic PR merge commit), or verify
+matching content and benchmark/lock digests if testing an equivalent
+head checkout. Preserve evidence of that distinction.
+
+### Workstation measurement
+
+Pending. Use the same diagnostic, compare output signatures and report
+wall times and CPU/thermal telemetry. Do not interpret a local speed
+advantage before receiving those measurements.
