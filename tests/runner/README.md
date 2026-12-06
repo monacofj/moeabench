@@ -5,7 +5,7 @@ The infrastructure runs the existing test.py contracts on a committed source sna
 ## Current operating procedure — 2026-12-05
 
 ADR 0060 was revised to retain distributed execution and conventional CI,
-without adaptive skipping or the dedicated pre-merge App. The sections
+with routine adaptive scheduling and without the dedicated pre-merge App. The sections
 below record historical qualification; references to candidate status,
 pending protected deployment and PR #217 being unmerged describe their
 original dates, not current instructions. PR #217 is merged; PR #218 is
@@ -24,8 +24,17 @@ Review scientific evidence under ADRs 0050, 0056 and 0059 before integration.
 
 The optional local signing and offline qualification commands remain for
 reproducibility of the earlier experiments; no production approval registry,
-automatic reuse or custom status issuer is deployed. Do not configure the
-historical policy examples for production. The published reference image is
+custom status issuer is deployed. The routine pilot uses the already
+qualified maintainer public key from the base checkout (only its signer and
+revocation fields, not the legacy per-identity registry). Set ATTESTATION_KEY
+to the existing local signing key when requesting reusable local basic
+results. Unsigned local results remain available for review but are not
+reused. Successful hosted reference runs publish a compact receipt artifact.
+The routine pilot checks exact scientific content, environment, runner
+contract and complete receipts; missing/malformed evidence means execution.
+Existing ordinary checks remain authoritative until this pilot is qualified.
+Scientific review signals never start a certification; use the explicit
+local commands by default. A signal is not a scientific acceptance decision. The published reference image is
 retained as historical evidence; the ordinary executor builds from the
 pinned base and wheel lock.
 
