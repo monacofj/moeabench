@@ -124,6 +124,12 @@ class BaseMop(Reportable, ABC):
         from .calibration import calibrated_gt
         return calibrated_gt(self)
 
+    @property
+    def rf(self):
+        """Read-only view of the explicitly calibrated finite reference."""
+        from .reference_front import ReferenceFront
+        return ReferenceFront(self)
+
     def assess_gt(self, reference=None, *, n_points=None, probes=128,
                   seed=0, tolerance=1e-9, dominance_margin=None,
                   dominance_max_intervals=4096,

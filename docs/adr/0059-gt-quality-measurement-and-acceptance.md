@@ -501,3 +501,17 @@ in [`docs/gt.md`](../gt.md); historical experiments belong in
 
 These items remain open scientific qualification work, **not**
 unimplemented parts of the already available inspection API.
+
+
+## Additive reference-front property interface (2026-12-06)
+
+The calibrated finite reference is accessible through `mop.rf` as a read-only
+snapshot with defensive objective-array copies, provenance, membership,
+coverage, components, density and regularity properties. Existing
+`assess_gt()` and report contracts remain supported for compatibility,
+including their explicit audit options. Quality properties reuse the
+independent assessment machinery; no property implicitly calibrates or
+writes a reference. Density describes observed raw nearest-neighbor
+distances and has no universal acceptance threshold. Finite probes do not
+certify continuous coverage. This additive interface does not itself
+change existing acceptance gates or certify additional configurations.
