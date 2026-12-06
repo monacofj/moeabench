@@ -1,0 +1,49 @@
+tests/test_stability_basic.py::test_gt_reference_reproducibility PASSED
+tests/test_stability_basic.py::test_gt_reference_reproducibility PASSED
+tests/test_stability_basic.py::test_gt_reference_reproducibility PASSED
+tests/test_stability_basic.py::test_gt_reference_reproducibility PASSED
+tests/test_stability_basic.py::test_gt_reference_reproducibility PASSED
+tests/test_stability_basic.py::test_gt_reference_reproducibility PASSED
+tests/test_stability_basic.py::test_front_reproducibility PASSED
+tests/test_stability_basic.py::test_front_reproducibility PASSED
+tests/test_stability_basic.py::test_front_reproducibility PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_distance_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_identity_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_identity_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_identity_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_identity_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_identity_indicator_values PASSED
+tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values PASSED
+tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values PASSED
+tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values PASSED
+tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values PASSED
+tests/test_stability_metrics.py::test_frozen_absolute_hv_uses_calibrated_mop_gt PASSED
+tests/test_stability_metrics.py::test_frozen_absolute_hv_uses_calibrated_mop_gt PASSED
+tests/test_stability_metrics.py::test_seeded_mc_hv_against_analytic_volume PASSED
+tests/test_stability_metrics.py::test_seeded_mc_hv_against_analytic_volume PASSED
+tests/test_stability_smoke.py::test_rng_backend_signature_python_random PASSED
+tests/test_stability_smoke.py::test_rng_backend_signature_numpy_randomstate PASSED
+tests/test_stability_smoke.py::test_rng_backend_signature_numpy_default_rng PASSED
+tests/test_stability_smoke.py::test_experiment_seed_schedule_signature PASSED
+tests/test_stability_smoke.py::test_smoke_gt_reproducibility PASSED
+tests/test_stability_smoke.py::test_smoke_gt_reproducibility PASSED
+tests/test_stability_smoke.py::test_smoke_front_reproducibility PASSED
+tests/test_stability_smoke.py::test_smoke_front_reproducibility PASSED
+tests/test_stability_smoke.py::test_smoke_front_reproducibility PASSED
+STABILITY (BASIC)        PASS    41/41             0      0      0      1     10.67s
+TOTAL                    PASS    41/41             0      0      0      1     10.67s
+diversification-DTLZ5-M10: exit=0, elapsed=7.7s
+diversification-DTLZ6-M10: exit=0, elapsed=8.1s
+diversification-DTLZ6-M20: exit=0, elapsed=11.3s
+diversification-DTLZ5-M40: exit=0, elapsed=13.5s
+diversification-DTLZ5-M20: exit=0, elapsed=20.5s
+diversification-DTLZ6-M40: exit=0, elapsed=58.3s
