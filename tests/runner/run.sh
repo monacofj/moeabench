@@ -92,6 +92,7 @@ rc=${PIPESTATUS[0]}
 set -e
 stop_monitor
 trap - EXIT
+python3 tests/runner/performance_report.py "$attempt" || echo "Performance report unavailable" >&2
 printf '%s\n' "$rc" > "$attempt/exit-code.txt"
 cp "$attempt/exit-code.txt" "$run/exit-code.txt"
 snapshot_rc=0

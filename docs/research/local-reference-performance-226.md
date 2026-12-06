@@ -209,3 +209,21 @@ telemetry.json and timing.json, including any observed usability problems.
 If memory limits select fewer than eight workers, report the actual count
 rather than overriding the resource caps. A successful diagnostic is not a
 formal numeric or performance certificate.
+
+### Maintainer decision — 2026-12-06
+
+The local sustained run at 146c7e7 selected two workers and completed in
+777.649 s (Balanced). The maintainer reported no responsiveness loss.
+Host available memory in a subsequent diagnostic was 4.66 GiB with 16
+logical CPUs. Six successive representative experiments in one process
+reported cumulative peak RSS 175.2, 942.9, 945.9, 945.9, 947.0, 949.1 MiB.
+These are not independent per-case peaks or bounds for eight workers.
+The maintainer prioritizes computation and accepts OS-managed paging.
+Remove the transient host MemAvailable cap; preserve explicit cgroup
+memory limits, affinity, quota, task count and one-thread kernels.
+Report actual allocation and host-wide CPU, memory, swap, pressure and
+temperature observations after execution. Advisory thresholds (1% low
+pressure, 5% substantial stalls, 80% peak CPU and 2 GiB headroom per
+additional worker) are heuristics, not measured causal thresholds.
+No mid-run worker adjustment. Eight-worker full-protocol qualification
+remains outstanding; no release certificate is issued here.

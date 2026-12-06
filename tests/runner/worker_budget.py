@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Conservative worker allocation for independent reference tasks."""
 import os
-from pathlib import Path
+import json
 
 GIB = 1024**3
 
@@ -25,13 +25,14 @@ def effective_workers(request, tasks, resources):
     limit = resources["memory_limit_bytes"]
     if limit is not None:
         available.append(max(0, limit - (resources["memory_bytes"] or 0)))
-    try:
-        for line in Path("/proc/meminfo").read_text().splitlines():
-            if line.startswith("MemAvailable:"):
-                available.append(int(line.split()[1]) * 1024)
-                break
-    except OSError:
-        pass
-    return worker_budget(request, tasks, affinity=len(os.sched_getaffinity(0)),
-                         quota=resources["cpu_quota"],
-                         available=min(available) if available else None)
+    affinity = len(os.sched_getaffinity(0))
+    capacity = worker_budget(str(affinity), tasks, affinity=affinity,
+                             quota=resources["cpu_quota"],
+                             available=min(available) if available else None)
+    selected = worker_budget(request, tasks, affinity=affinity,
+                              quota=resources["cpu_quota"],
+                              available=min(available) if available else None)
+    print("WORKER_BUDGET " + json.dumps(dict(request=request, workers=selected,
+          capacity=capacity, affinity=affinity, cpu_quota=resources["cpu_quota"],
+          container_memory_limit_bytes=limit, tasks=tasks)), flush=True)
+    return selected
