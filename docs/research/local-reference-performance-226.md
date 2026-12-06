@@ -93,6 +93,39 @@ head checkout. Preserve evidence of that distinction.
 
 ### Workstation measurement
 
-Pending. Use the same diagnostic, compare output signatures and report
-wall times and CPU/thermal telemetry. Do not interpret a local speed
-advantage before receiving those measurements.
+Two maintainer runs on Ryzen 7 5800H (16 logical CPUs), source
+`f0634939be14cd424bc4f3e443e20c9792a63553`, same pinned image,
+workload and lock digests. Balanced and Performance each reported MATCHED
+for all 96 executions. The eight seed-specific objective hashes agree
+between both local runs.
+
+| Workers | Balanced median (s) | Performance median (s) | Hosted median (s) |
+|---:|---:|---:|---:|
+| 1 | 9.213457 | 9.189877 | 7.160 |
+| 2 | 4.867363 | 4.938283 | 3.614 |
+| 4 | 2.617532 | 2.627853 | 2.794 |
+| 8 | 1.505180 | 1.497525 | — |
+
+Balanced speedup: 6.121x at eight workers; Performance: 6.137x.
+Balanced mean/peak temperature: 88.29/91.88 C; Performance:
+91.79/96.12 C. Cached build: 0.489/0.362 s; total: 57.502/57.739 s.
+The maintainer reported acceptable host responsiveness with eight workers
+during the short benchmark. No swap or memory pressure was recorded.
+Performance profile yielded no practically meaningful timing gain in this
+short paired observation; Balanced is preferred. Sustained responsiveness
+and temperature are not yet qualified. Hosted/local hash comparison remains
+pending access to the hosted raw artifact; timing comparison is descriptive.
+
+![Local scaling comparison](local-reference-performance-226-local.svg)
+
+### Adaptive execution policy
+
+Default JOBS=auto reserves half the effective logical CPU capacity
+(round down, minimum one). Bound by affinity, visible cgroup CPU quota,
+task count and a conservative 2 GiB per worker estimate using available
+host/cgroup memory. Explicit positive JOBS overrides the half-CPU rule,
+not the resource caps. This is a planning heuristic, not hard isolation
+or a guarantee of responsiveness. Maintain single-thread numerical kernels.
+The policy yields eight workers on the measured workstation when enough
+tasks and memory are available. Do not enable parallel performance
+certification until worker-count equivalence is separately qualified.

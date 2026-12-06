@@ -17,8 +17,8 @@ fi
 sha="$(git rev-parse HEAD)"
 root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
 mkdir -p "$root"
-if [[ "${JOBS:-auto}" == auto ]]; then JOBS="$(nproc)"; fi
-[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive or auto" >&2; exit 2; }
+JOBS="${JOBS:-auto}"
+[[ "$JOBS" == auto || "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive or auto" >&2; exit 2; }
 if [[ "$scope" == certify-performance ]]; then
   [[ -n "${NUMERIC_RUN:-}" ]] || { echo "Specify NUMERIC_RUN=/path/to/successful/numeric/attempt/artifacts" >&2; exit 2; }
   for name in numeric-certificate.json certified_environment.json; do

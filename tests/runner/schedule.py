@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 import uuid
-import math
+from worker_budget import effective_workers
 
 def digest(path):
     with path.open("rb") as stream:
@@ -85,11 +85,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--identity", required=True, help="Source and image identity")
-    parser.add_argument("--jobs", type=int, required=True)
+    parser.add_argument("--jobs", required=True)
     parser.add_argument("--plan", choices=("pilot", "gt"), required=True)
     args = parser.parse_args()
-    if args.jobs < 1:
-        parser.error("jobs must be positive")
+    if args.jobs != "auto" and (not args.jobs.isdecimal() or int(args.jobs) < 1):
+        parser.error("jobs must be positive or auto")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     if args.plan == "gt":
@@ -103,18 +103,7 @@ def main():
                  f"from pathlib import Path; Path('result.txt').write_text(str({i}**2))"])
                  for i in range(4)]
     # Thread workers supervise independent Python processes, not numerical threads.
-    workers = min(args.jobs, len(tasks), len(os.sched_getaffinity(0)))
-    resources = resource_sample()
-    quota = resources["cpu_quota"]
-    if quota:
-        amount, period = quota.split()
-        if amount != "max":
-            workers = min(workers, max(1, math.floor(int(amount) / int(period))))
-    # Conservative planning estimate, not a hard per-worker memory limit.
-    available = resources["memory_limit_bytes"]
-    if available is not None:
-        available -= resources["memory_bytes"] or 0
-        workers = min(workers, max(1, available // (2 * 1024**3)))
+    workers = effective_workers(args.jobs, len(tasks), resource_sample())
     os.environ["PYTHONPATH"] = "/workspace"
     print(f"Scheduling {len(tasks)} tasks with {workers} workers", flush=True)
     started = time.monotonic()
