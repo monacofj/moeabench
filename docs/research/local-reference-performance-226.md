@@ -113,8 +113,7 @@ The maintainer reported acceptable host responsiveness with eight workers
 during the short benchmark. No swap or memory pressure was recorded.
 Performance profile yielded no practically meaningful timing gain in this
 short paired observation; Balanced is preferred. Sustained responsiveness
-and temperature are not yet qualified. Hosted/local hash comparison remains
-pending access to the hosted raw artifact; timing comparison is descriptive.
+and temperature are not yet qualified. Hosted/local hash comparison is confirmed below; timing comparisons remain descriptive.
 
 ![Local scaling comparison](local-reference-performance-226-local.svg)
 
@@ -150,3 +149,50 @@ correctly rejected candidate 1.0.0 versus the historical certified 0.18.0.
 The diagnostic now checks every non-package dependency and effective
 numerical kernels, records both fingerprints and does not issue a
 certificate. The production certificate gate remains unchanged.
+
+### Independent artifact review — 2026-12-06
+
+[Scaling run 47668203815](https://github.com/monacofj/moeabench/actions/runs/47668203815),
+[artifact 15995970230](https://github.com/monacofj/moeabench/actions/runs/47668203815/artifacts/15995970230),
+ZIP SHA-256 `2b9cb4cc66ca5540451e199d40d58ffba294daa46e0afcffe151d765f5f394da`.
+Downloaded bytes independently hashed and parsed. Exact hosted head
+`29c15006599187216ec7a662e05647ed21737723`; local head f063493.
+Both local profiles and this hosted run share workload SHA-256
+`4507491585dceab74dc48b846efc673dbdbeefa864d34baee3b9419bd5c4028a`
+and lock SHA-256
+`15aed6baabce62a2ec36f07c7d24a3a1391e5745604fd4b48316e12b4dedd3cc`.
+All 264 measured observations across the three runs match the eight
+seed-specific front hashes, cardinalities and numerical threadpool
+signatures. This establishes equivalence for this diagnostic across
+machines and profiles, not identical full source revisions.
+The second hosted medians (1/2/4 workers) were 12.118/6.193/5.205 s,
+illustrating hosted timing variability; the earlier hosted measurement
+remains separately recorded. Neither comparison isolates CPU model effects.
+
+[Performance qualification run 47668203821](https://github.com/monacofj/moeabench/actions/runs/47668203821),
+[artifact 15995817715](https://github.com/monacofj/moeabench/actions/runs/47668203821/artifacts/15995817715),
+ZIP SHA-256 `2182653dd119029f5bdebb3e41b80f6443f91289c1ec0b9b829ba165213a1bcb`.
+Downloaded bytes independently hashed and parsed. Four workers, exact
+candidate head bound by Actions run/checkout provenance (the container
+has no git executable, hence its internal revision is unavailable).
+Baseline SHA-256 `6a1b1f145c300be69b98571122067acf6934f7518d2394ee9a0c8250984e74c9`.
+Every one of the 384 paired observations matched exactly, as did all six
+adaptive reports (eight pilot and eight confirmatory seeds per case).
+No formal certificate was emitted.
+
+| Case | Serial (s) | Four workers (s) |
+|---|---:|---:|
+| DTLZ2 NSGA-II | 45.077 | 23.754 |
+| DTLZ2 NSGA-III | 52.592 | 22.865 |
+| DTLZ2 MOEA/D | 135.483 | 62.301 |
+| DTLZ7 NSGA-II | 43.960 | 20.445 |
+| DTLZ7 NSGA-III | 52.308 | 22.827 |
+| DPF1 NSGA-III | 51.825 | 22.203 |
+| Total | 381.246 | 174.394 |
+
+The full-observation batches took 54.26% less elapsed time (2.186x).
+![Performance protocol scaling](local-reference-performance-226-protocol.svg)
+
+The local eight-worker equivalence and sustained responsiveness check
+for the actual performance protocol is still required. This diagnostic
+does not qualify DTLZ5/6 GT audits or certify a release.
