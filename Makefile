@@ -66,7 +66,7 @@ certify-performance-ci:
 	bash tests/runner/dispatch.sh certify-performance
 
 certify-gt-ci:
-	@test "$(GT_PLAN)" = dimensional || { echo "GT_PLAN=diversification is local-only" >&2; exit 2; }
+	@test "$(GT_PLAN)" = dimensional || { echo "Alternative GT_PLAN values are local-only" >&2; exit 2; }
 	bash tests/runner/dispatch.sh gt
 
 .PHONY: qualify-runner

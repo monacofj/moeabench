@@ -87,7 +87,7 @@ def main():
     parser.add_argument("--identity", required=True, help="Source and image identity")
     parser.add_argument("--jobs", required=True)
     parser.add_argument("--plan", choices=("pilot", "gt"), required=True)
-    parser.add_argument("--gt-plan", choices=("dimensional", "diversification"), default="dimensional")
+    parser.add_argument("--gt-plan", choices=("dimensional", "diversification", "selection"), default="dimensional")
     args = parser.parse_args()
     if args.plan != "gt" and args.gt_plan != "dimensional":
         parser.error("GT plan requires --plan gt")
@@ -96,8 +96,8 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     if args.plan == "gt":
-        module = "dtlz56_dimensional_full" if args.gt_plan == "dimensional" else "dtlz56_diversification"
-        prefix = "" if args.gt_plan == "dimensional" else "diversification-"
+        module = {"dimensional": "dtlz56_dimensional_full", "diversification": "dtlz56_diversification", "selection": "dtlz56_selection"}[args.gt_plan]
+        prefix = "" if args.gt_plan == "dimensional" else args.gt_plan + "-"
         if not Path(f"/workspace/scripts/audit/{module}.py").is_file():
             parser.error("GT audit implementation is absent on this source revision")
         tasks = [(f"{prefix}{p}-M{m}", [sys.executable, "-m", f"scripts.audit.{module}",

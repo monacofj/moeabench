@@ -19,7 +19,7 @@ root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
 mkdir -p "$root"
 JOBS="${JOBS:-auto}"
 GT_PLAN="${GT_PLAN:-dimensional}"
-[[ "$GT_PLAN" == dimensional || "$GT_PLAN" == diversification ]] || { echo "Invalid GT_PLAN" >&2; exit 2; }
+[[ "$GT_PLAN" == dimensional || "$GT_PLAN" == diversification || "$GT_PLAN" == selection ]] || { echo "Invalid GT_PLAN" >&2; exit 2; }
 [[ "$scope" == gt || "$GT_PLAN" == dimensional ]] || { echo "GT_PLAN applies only to gt" >&2; exit 2; }
 [[ "$JOBS" == auto || "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive or auto" >&2; exit 2; }
 if [[ "$scope" == certify-performance ]]; then
