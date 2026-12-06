@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Routine adaptive reference checks
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: routine-adaptive-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  routine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: verifier
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Validate routine planner and evidence handling
+        working-directory: candidate
+        run: python3 tests/runner/check_routine_ci.py
+      - name: Plan routine execution and report certification review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADAPTIVE: ${{ github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          set -euo pipefail
+          planner=verifier/tests/runner/routine_ci.py
+          # Initial PR is a qualification only; legacy checks stay active.
+          if [[ ! -f "$planner" ]]; then planner=candidate/tests/runner/routine_ci.py; fi
+          args=()
+          if [[ "$ADAPTIVE" == true ]]; then args+=(--allow-reuse); fi
+          if ! python3 "$planner" plan --root candidate --verifier verifier \
+              --revision "$GITHUB_SHA" "${args[@]}" --output "$RUNNER_TEMP/routine-plan.json"; then
+            echo '{"execute":["unit","integration","numeric"],"reuse":{},"scientific_review":"REVIEW: planner unavailable; investigate."}' > "$RUNNER_TEMP/routine-plan.json"
+          fi
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(os.environ["RUNNER_TEMP"])/"routine-plan.json"
+          scopes = ["unit","integration","numeric"]
+          try:
+              plan = json.loads(path.read_text())
+              assert sorted(plan["execute"] + list(plan["reuse"])) == sorted(scopes)
+          except (ValueError, KeyError, TypeError, AssertionError):
+              plan = dict(execute=scopes, reuse={}, scientific_review="REVIEW: invalid plan.")
+              path.write_text(json.dumps(plan))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+              out.write("## Routine CI plan\n\n")
+              for scope in scopes:
+                  out.write(f"- {scope}: " + ("execute" if scope in plan["execute"] else
+                            "reuse " + plan["reuse"][scope]) + "\n")
+              out.write("\n## Scientific certification review\n\n"+plan["scientific_review"]+"\n")
+          PY
+      - name: Execute missing ordinary scopes
+        working-directory: candidate
+        env:
+          PUBLISH: '0'
+        run: |
+          set -euo pipefail
+          export XDG_STATE_HOME="$RUNNER_TEMP/routine-state"
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          temp = Path(os.environ["RUNNER_TEMP"])
+          plan = json.loads((temp/"routine-plan.json").read_text())
+          failed = []
+          pending = plan["execute"]
+          scopes = ["basic"] if set(pending) == {"unit","integration","numeric"} else pending
+          for scope in scopes:
+              target = {"basic":"test","unit":"test-unit","integration":"test-integration","numeric":"test-numeric"}[scope]
+              rc = subprocess.run(["make",target]).returncode
+              if rc:
+                  failed.append(scope)
+                  continue
+              # Incomplete receipts are never reusable; passing checks remain passing.
+              if subprocess.run(["python3","tests/runner/routine_ci.py","bundle",
+                  "--root",".","--scope",scope,
+                  "--state",str(temp/"routine-state/moeabench/testing"),
+                  "--output",str(temp/"routine-executed")]).returncode:
+                  print("No reusable receipt for",scope)
+          if failed:
+              with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+                  out.write("\n**INVESTIGATE:** failed basic scopes: "+", ".join(failed)+
+                            ". No expensive certification was launched.\n")
+              raise SystemExit(1)
+          PY
+      - name: Preserve actual execution receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: routine-executed
+          path: ${{ runner.temp }}/routine-executed/
+          if-no-files-found: ignore
+          retention-days: 90

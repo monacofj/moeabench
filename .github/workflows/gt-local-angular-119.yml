@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Local spherical GT angular covering audit (issue 119)
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-local-angular-119.yml"
-      - "scripts/audit/gt_local_angular_issue119.py"
-      - "tests/unit/test_gt_local_angular_issue119.py"
   workflow_dispatch:
 
 permissions:

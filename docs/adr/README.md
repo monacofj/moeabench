@@ -73,6 +73,8 @@ This directory contains records of the key architectural decisions made during t
 | [0058](0058-scalar-absolute-hv-certified-reference.md) | Scalar Absolute HV: Certified or Sampled Reference | Accepted and implemented (#89, PR #170) | 2026-11-23 |
 | [0059](0059-gt-quality-measurement-and-acceptance.md) | Measurable GT Quality and Independent Acceptance | Accepted; initial API/report implemented, further MOP oracles pending | 2026-11-23 |
 
+| [0060](0060-evidence-driven-distributed-verification.md) | Evidence-driven distributed verification | Accepted; implementation and deployment qualification pending | 2026-12-04 |
+
 ### Quick component lookup (check lineage and final dated addenda)
 
 This list is a navigation shortcut, **not a replacement** for reading each
@@ -89,6 +91,8 @@ applicable ADR and its later supersessions. Accepted-in-principle ADRs govern di
 | FAIR historical research | accepted API lineage where still applicable | proposed 0051–0055; FAIR not a core GT dependency |
 
 ## Decision Lineage
+
+[ADR 0060](0060-evidence-driven-distributed-verification.md) governs adaptive CI, explicit remote execution and independent pre-merge verification without changing scientific acceptance criteria.
 
 The status column records whether a historical ADR remains wholly normative or has been superseded in a specific part. Superseded ADRs are retained as historical records rather than rewritten to match later behavior.
 

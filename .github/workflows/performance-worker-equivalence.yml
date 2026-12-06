@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Performance worker equivalence (#226)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Compare all six actual performance cases
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/performance-workers"
+          podman build --iidfile "$RUNNER_TEMP/image-id" -f tests/runner/Containerfile .
+          podman run --rm --network=none --pull=never --userns=keep-id --user "$(id -u):$(id -g)" \
+            --volume "$PWD:/workspace:Z" --volume "$RUNNER_TEMP/performance-workers:/evidence:Z" \
+            --workdir /workspace --env HOME=/tmp --env PYTHONPATH=/workspace \
+            "$(cat "$RUNNER_TEMP/image-id")" python tests/runner/qualify_performance_workers.py --jobs 4 --output /evidence/qualification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-worker-equivalence
+          path: ${{ runner.temp }}/performance-workers/
+          if-no-files-found: warn

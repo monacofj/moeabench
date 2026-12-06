@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="380" viewBox="0 0 840 380" role="img" aria-labelledby="title desc">
+<title id="title">Hosted scaling benchmark: eight independent jobs</title><desc id="desc">Median batch times: 7.160, 3.614 and 2.794 seconds for one, two and four workers. Speedups 1.00, 1.98 and 2.56.</desc>
+<rect width="840" height="380" fill="white"/>
+<g font-family="sans-serif" fill="#233447"><text x="32" y="37" font-size="23" font-weight="bold">Hosted reference workload — issue 226</text><text x="32" y="64" font-size="14">Median of three batches · eight fixed-seed jobs per batch</text>
+<text x="32" y="114" font-size="16">1 worker</text><text x="32" y="183" font-size="16">2 workers</text><text x="32" y="252" font-size="16">4 workers</text>
+<g fill="#e8eef4"><rect x="145" y="91" width="480" height="35" rx="4"/><rect x="145" y="160" width="480" height="35" rx="4"/><rect x="145" y="229" width="480" height="35" rx="4"/></g>
+<g fill="#267ca2"><rect x="145" y="91" width="480" height="35" rx="4"/><rect x="145" y="160" width="242.28" height="35" rx="4"/><rect x="145" y="229" width="187.31" height="35" rx="4"/></g>
+<g font-size="15" font-weight="bold"><text x="641" y="114">7.160 s · 1.00×</text><text x="403" y="183">3.614 s · 1.98×</text><text x="348" y="252">2.794 s · 2.56×</text></g>
+<line x1="145" y1="281" x2="625" y2="281" stroke="#a5b4c4"/>
+<g font-size="12" fill="#536577"><text x="145" y="301">0</text><text x="275" y="301">2</text><text x="409" y="301">4</text><text x="543" y="301">6</text><text x="605" y="301">7.16 s</text></g>
+<text x="32" y="342" font-size="14">All 72 measured executions matched reference output signatures.</text><text x="32" y="363" font-size="12" fill="#536577">GitHub Actions run 47664539491 · diagnostic workload, not release certification</text></g></svg>

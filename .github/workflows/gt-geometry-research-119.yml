@@ -2,11 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: GT geometry research matrix (issue 119)
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-geometry-research-119.yml"
-      - "scripts/audit/gt_fps_preimage_study.py"
   workflow_dispatch:
 
 permissions:

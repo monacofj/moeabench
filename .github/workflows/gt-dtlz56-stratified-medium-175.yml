@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 DTLZ6 bounded stratified source-ray audit (issue 175)
 
-# Historical research experiment: run explicitly against the intended source revision.
+# Scientific research is explicitly requested (ADR 0060).
 on:
   workflow_dispatch:
 

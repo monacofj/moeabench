@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Explicit reference execution
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Complete execution scope
+        required: true
+        type: choice
+        options:
+          - basic
+          - unit
+          - integration
+          - numeric
+          - certify-numeric
+          - certify-performance
+          - gt
+      revision:
+        description: Exact commit expected at dispatch ref
+        required: true
+        type: string
+      numeric_run:
+        description: Successful explicit numeric workflow run ID (performance only)
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  execute:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      PUBLISH: '0'
+      REQUESTED_SCOPE: ${{ inputs.scope }}
+      REQUESTED_REVISION: ${{ inputs.revision }}
+      NUMERIC_RUN_ID: ${{ inputs.numeric_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate exact request
+        run: |
+          set -euo pipefail
+          [[ "$REQUESTED_REVISION" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$(git rev-parse HEAD)" == "$REQUESTED_REVISION" ]]
+          case "$REQUESTED_SCOPE" in
+            basic|unit|integration|numeric|certify-numeric|gt) [[ -z "$NUMERIC_RUN_ID" ]] ;;
+            certify-performance) [[ "$NUMERIC_RUN_ID" =~ ^[0-9]+$ ]] ;;
+            *) exit 2 ;;
+          esac
+      - name: Check separate numeric workflow provenance
+        if: inputs.scope == 'certify-performance'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$NUMERIC_RUN_ID" > "$RUNNER_TEMP/numeric-run.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          r = json.loads((Path(os.environ["RUNNER_TEMP"])/"numeric-run.json").read_text())
+          assert r["conclusion"] == "success" and r["event"] == "workflow_dispatch"
+          assert r["path"].split("@")[0] == ".github/workflows/reference-execution.yml"
+          assert r["head_sha"] == os.environ["REQUESTED_REVISION"]
+          assert r["head_repository"]["full_name"] == os.environ["GITHUB_REPOSITORY"]
+          PY
+      - name: Download separate numeric execution evidence
+        if: inputs.scope == 'certify-performance'
+        uses: actions/download-artifact@v4
+        with:
+          name: reference-certify-numeric
+          run-id: ${{ inputs.numeric_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/numeric-evidence
+      - name: Execute requested complete scope
+        run: |
+          set -euo pipefail
+          export XDG_STATE_HOME="$RUNNER_TEMP/reference-state"
+          podman info
+          case "$REQUESTED_SCOPE" in
+            basic) make test ;;
+            unit) make test-unit ;;
+            integration) make test-integration ;;
+            numeric) make test-numeric ;;
+            certify-numeric) make certify-numeric ;;
+            gt) make certify-gt ;;
+            certify-performance)
+              mapfile -t candidates < <(find "$RUNNER_TEMP/numeric-evidence" -type d -name artifacts)
+              [[ "${#candidates[@]}" == 1 ]]
+              make certify-performance NUMERIC_RUN="${candidates[0]}"
+              ;;
+          esac
+      - name: Collect reusable ordinary receipt
+        if: success() && contains(fromJSON('["basic","unit","integration","numeric"]'), inputs.scope)
+        run: |
+          if ! python3 tests/runner/routine_ci.py bundle --root . --scope "$REQUESTED_SCOPE" \
+            --state "$RUNNER_TEMP/reference-state/moeabench/testing" \
+            --output "$RUNNER_TEMP/routine-executed"; then
+            echo "No reusable receipt; ordinary result retained."
+          fi
+      - name: Preserve actual ordinary receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: routine-executed
+          path: ${{ runner.temp }}/routine-executed/
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Preserve execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-${{ inputs.scope }}
+          path: |
+            ${{ runner.temp }}/reference-state/moeabench/testing/
+          if-no-files-found: warn
+          retention-days: 90

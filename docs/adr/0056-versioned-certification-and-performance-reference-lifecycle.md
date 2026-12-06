@@ -488,3 +488,43 @@ The immutable reference rule of this ADR remains fully applicable
 **after** accepting this inaugural DPF5 calibration. This amendment has
 no effect on automatic `mop.calibrate()` budget policy, FAIR research,
 or other MOPs.
+
+
+## Maintainer-authorized content identity amendment — 2026-12-04
+
+For newly issued numerical and performance certificates, the authoritative
+source binding is the versioned content identity, independent of Git or
+any external hosting service. The existing revision fields remain optional
+provenance (the legacy unavailable sentinel is not a valid identity).
+Historical certificates and the approved historical performance reference
+retain their original interpretation and bytes; legacy revision checks
+must fail closed when Git revision information is unavailable.
+
+The scheme moeabench-content-v1 contains two SHA-256 digests:
+source_sha256 identifies the package tree and build configuration;
+verification_sha256 identifies the test tree, independent audit scripts,
+test orchestrator and test configuration. Each digest hashes the canonical
+ASCII JSON map of relative POSIX paths to SHA-256 file digests, with sorted
+keys and compact separators. Include all regular file types, excluding
+explicit generated caches and bytecode. Reject symbolic links and special
+files in included inputs. The complete source tree is required.
+
+Documentation examples, documentation, external CI configuration and the
+operational tests/runner tree do not define scientific software identity.
+The latter is execution provenance and must not be treated as a substitute
+for the scientific verification identity. Tests must not depend on examples/.
+The generated certified_environment.json and historical certification
+registry are excluded to avoid self-reference; the environment, numerical
+fixtures and approved performance baseline are separately verified by the
+existing protocol. No numerical or statistical acceptance criteria change.
+
+A new certificate requires both content digests to match before it can
+authorize performance measurement or reuse a numerical certification slot.
+An unknown or malformed content identity must not fall back to Git.
+The versioned historical registry and immutable reference policy remain
+unchanged. Existing legacy regression tests remain in place.
+
+This amendment authorizes the content-identity migration, not any change
+to numerical tolerances, statistical protocol, reference data, or release
+approval. Implementation and independent validation are separate from
+this decision record.

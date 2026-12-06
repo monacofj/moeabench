@@ -2,6 +2,7 @@ name: Unit contract regression checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
       - hotfix/0.17.0-contract-recovery
@@ -9,6 +10,8 @@ on:
 
 jobs:
   unit:
+    # Draft PRs to main use the routine adaptive workflow.
+    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref != 'main' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -26,29 +29,12 @@ jobs:
         run: python -m pytest tests/integration/test_gt_empirical_search_contract.py -q
       - name: Check portable numerical smoke baselines
         run: python test.py --numeric-stability --smoke
-      - name: Generate integration example archives
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import moeabench as mb
-          for algorithm, filename in (
-              (mb.moeas.NSGA2, "example_full_exp1.zip"),
-              (mb.moeas.NSGA3, "example_full_exp2.zip"),
-          ):
-              path = Path("examples") / filename
-              if path.exists():
-                  continue
-              exp = mb.experiment(
-                  mop=mb.mops.DTLZ2(M=3),
-                  moea=algorithm(population=32, generations=8, seed=17),
-              )
-              exp.run(repeat=3, silent=True)
-              exp.save(str(path))
-          PY
       - name: Execute full integration suite
         run: python test.py --integration --basic
 
   reference-numeric-stability:
+    # Draft PRs to main use the routine adaptive workflow.
+    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref != 'main' || !github.event.pull_request.draft
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     # Issue #92: numeric baselines require a fixed ufunc/BLAS CPU profile.

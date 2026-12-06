@@ -2,10 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: GT high-dimensional geometric study (issue 119)
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-high-dimensional-research-119.yml"
   workflow_dispatch:
 
 permissions:

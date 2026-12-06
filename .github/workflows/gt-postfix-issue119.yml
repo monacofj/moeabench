@@ -2,19 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Issue 119 post-fix quantitative GT audit
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-postfix-issue119.yml"
-      - "scripts/audit/gt_postfix_quantitative_issue119.py"
-      - "scripts/audit/gt_independent_probes_issue119.py"
-      - "scripts/audit/gt_reference_sensitivity_issue119.py"
-      - "scripts/audit/gt_independent_geometry_issue119.py"
-      - "tests/unit/test_gt_postfix_quantitative_issue119.py"
-      - "tests/unit/test_gt_independent_probes_issue119.py"
-      - "tests/unit/test_gt_reference_sensitivity_issue119.py"
-      - "tests/unit/test_gt_independent_geometry_issue119.py"
-      - "docs/research/gt-issue119/**"
   workflow_dispatch:
 
 permissions:

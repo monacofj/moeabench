@@ -16,6 +16,10 @@ from pathlib import Path
 import platform
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
+
+from .source_identity import source_identity
 
 import numpy as np
 from scipy import stats
@@ -74,6 +78,14 @@ def _revision():
         ).strip()
     except (OSError, subprocess.CalledProcessError):
         return "unavailable"
+
+
+def _matches_source(record):
+    """Legacy certificates require Git; new records fail closed on either hash."""
+    if "source_identity" in record:
+        return record["source_identity"] == source_identity()
+    revision = _revision()
+    return revision != "unavailable" and record.get("source_revision") == revision
 
 
 def _reference_runtime():
@@ -324,7 +336,7 @@ def require_current_numeric_certificate(root=None):
     record = json.loads(path.read_text(encoding="utf-8"))
     if (record.get("schema") != "moeabench-numeric-certificate"
             or record.get("version") != current_version
-            or record.get("source_revision") != _revision()):
+            or not _matches_source(record)):
         raise RuntimeError("Numerical certificate does not identify the current source revision")
     counts = record.get("counts")
     if not isinstance(counts, dict) or counts.get("status") != "PASSED" or counts.get("suite") != "basic":
@@ -350,40 +362,68 @@ def require_current_numeric_certificate(root=None):
     return record
 
 
-def certify_performance(reference_path, output_path):
-    """Compare with a frozen approved historical reference; never change it."""
-    reference = load_performance_reference(reference_path)
-    from .system import version
-    if version(show=False) == reference["source_version"]:
-        raise ValueError("Performance certification requires a candidate version distinct from the historical baseline")
-    require_current_numeric_certificate()
-    current_environment = _reference_runtime()
-    output = Path(output_path)
-    if output.exists():
-        raise FileExistsError("Performance certificate already exists")
+def _measurement_task(task):
+    case, seed, front = task
+    return _measure(case, seed, front)
+
+
+def _measure_batch(case, seeds, front, pool=None):
+    """Preserve seed order and the original per-observation computation."""
+    tasks = [(case, seed, front) for seed in seeds]
+    if pool is None:
+        return [_measurement_task(task) for task in tasks]
+    return list(pool.map(_measurement_task, tasks))
+
+
+def _performance_reports(reference, pool=None):
+    """Complete pilot before selecting the confirmatory sample, per case."""
     reports = []
     for case in reference["cases"]:
         front = np.asarray(reference["reference_fronts"][case["reference_id"]]["points"], dtype=float)
         baseline = [o["igdplus"] for o in case["observations"]]
-        pilot = [_measure(case, seed, front)["igdplus"] for seed in case["seeds"][:PILOT_SEEDS]]
+        pilot = [o["igdplus"] for o in _measure_batch(case, case["seeds"][:PILOT_SEEDS], front, pool)]
         margin = max(NUMERIC_FLOOR, MARGIN_FRACTION * float(np.mean(baseline)))
         sd = float(np.std(np.asarray(pilot) - np.asarray(baseline[:PILOT_SEEDS]), ddof=1))
         required = _required_confirmatory(sd, margin, len(CASES))
         confirmatory = []
         if required is not None:
-            confirmatory = [
-                _measure(case, seed, front)["igdplus"]
-                for seed in case["seeds"][PILOT_SEEDS:PILOT_SEEDS + required]
-            ]
+            confirmatory = [o["igdplus"] for o in _measure_batch(
+                case, case["seeds"][PILOT_SEEDS:PILOT_SEEDS + required], front, pool)]
         report = assess_paired(case, pilot, confirmatory, baseline)
         report["pilot_scores"] = pilot
         report["confirmatory_scores"] = confirmatory
         reports.append(report)
         print("CERTIFICATION", case["id"], report["decision"], report["reason"], flush=True)
+    return reports
+
+
+def certify_performance(reference_path, output_path, *, workers=1):
+    """Compare with a frozen approved historical reference; never change it."""
+    reference = load_performance_reference(reference_path)
+    from .system import version
+    if version(show=False) == reference["source_version"]:
+        raise ValueError("Performance certification requires a candidate version distinct from the historical baseline")
+    numeric = require_current_numeric_certificate()
+    identity = source_identity()
+    current_environment = _reference_runtime()
+    output = Path(output_path)
+    if output.exists():
+        raise FileExistsError("Performance certificate already exists")
+    if not isinstance(workers, int) or isinstance(workers, bool) or workers < 1:
+        raise ValueError("workers must be a positive integer")
+    if workers == 1:
+        reports = _performance_reports(reference)
+    else:
+        # Spawn fresh interpreters; never fork a live numerical runtime.
+        with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn")) as pool:
+            reports = _performance_reports(reference, pool)
     status = ("CERTIFIED" if all(r["decision"] == "CERTIFIED" for r in reports)
               else "NOT_CERTIFIED")
+    if source_identity() != identity:
+        raise RuntimeError("Certification inputs changed during performance measurement")
     result = {
         "schema": "moeabench-performance-certificate",
+        "source_identity": identity,
         "status": status,
         "baseline_sha256": _hash_file(reference_path),
         "baseline_source_revision": reference["source_revision"],
@@ -391,6 +431,7 @@ def certify_performance(reference_path, output_path):
         "candidate_environment": current_environment,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "cases": reports,
+        "execution_workers": workers,
     }
     return _write_once(output, result), result
 
@@ -406,7 +447,7 @@ def ensure_numeric_certification_slot(root=None):
     path = target / version(show=False) / "numeric-certificate.json"
     if path.exists():
         record = json.loads(path.read_text(encoding="utf-8"))
-        if record.get("source_revision") != _revision():
+        if not _matches_source(record):
             raise RuntimeError(
                 "Version already certified for a different source revision; "
                 "advance package version before recertification"
@@ -439,6 +480,7 @@ def register_numeric_history(root=None, *, evidence_url=None, counts=None):
         raise RuntimeError("Existing numeric certificate differs from current reference fixtures/environment")
     document = {
         "schema": "moeabench-numeric-certificate",
+        "source_identity": source_identity(),
         "version": version(show=False),
         "source_revision": _revision(),
         "environment": snapshot(),
@@ -476,10 +518,12 @@ def certification_history(root=None):
                 "status": performance["status"],
                 "baseline_source_revision": performance["baseline_source_revision"],
                 "candidate_source_revision": performance["candidate_source_revision"],
+                "source_identity": performance.get("source_identity"),
                 "file": performance_path.name,
             })
         results.append({
             "version": record["version"], "source_revision": record["source_revision"],
+            "source_identity": record.get("source_identity"),
             "environment": record["environment"],
             "numerical_fixtures_sha256": record["numerical_fixtures_sha256"],
             "evidence_url": record.get("evidence_url"), "numeric_certified": True,

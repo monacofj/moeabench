@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Continuous multidimensional PF covering bounds (issue 119)
 
+# Scientific research and calibration are explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-certified-net-119.yml"
-      - "scripts/audit/gt_certified_net_issue119.py"
-      - "tests/unit/test_gt_certified_net_issue119.py"
   workflow_dispatch:
 
 permissions:

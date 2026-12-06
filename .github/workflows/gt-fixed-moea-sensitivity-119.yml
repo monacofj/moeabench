@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: GT indicator sensitivity on fixed MOEAs (issue 119)
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-fixed-moea-sensitivity-119.yml"
-      - "scripts/audit/gt_metric_sensitivity_issue119.py"
-      - "tests/unit/test_gt_metric_sensitivity_issue119.py"
   workflow_dispatch:
 
 permissions:

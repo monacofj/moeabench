@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Exact optimal M2 grid controls (issue 119)
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-exact-grids-119.yml"
-      - "scripts/audit/gt_exact_grids_issue119.py"
-      - "tests/unit/test_gt_exact_grids_issue119.py"
   workflow_dispatch:
 
 permissions:
