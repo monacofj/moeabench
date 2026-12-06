@@ -1,0 +1,61 @@
+name: DTLZ56 original M4 selected GT exact classification
+# Historical research experiment: run explicitly against the intended source revision.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  classify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - run: |
+          for problem in DTLZ5 DTLZ6; do
+            python -m scripts.audit.dtlz56_final_selected_small_gt --problem "$problem" --m 4 --k 1 --points 16 --bundle "$problem-paired.npz" --report "$problem-original.json"
+          done
+      - run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          import numpy as np
+          from scripts.audit.dtlz56_m4_exact_pf import classify_m4_decision, replay_m4_decision
+          for problem in ("DTLZ5","DTLZ6"):
+              path=Path(f"{problem}-paired.npz")
+              with np.load(path,allow_pickle=False) as data:
+                  assert str(data["problem"].item())==problem
+                  assert int(data["M"])==4 and int(data["K"])==1
+                  decisions=data["decisions"].copy()
+              assert decisions.shape==(16,4)
+              rows=[]
+              for i,x in enumerate(decisions):
+                  cert=classify_m4_decision(x,problem=problem,k=1)
+                  if cert["conclusion"]!="unverified":
+                      assert replay_m4_decision(x,cert,problem=problem,k=1)
+                  rows.append({"index":i,"certificate":cert})
+              counts={s:sum(r["certificate"]["conclusion"]==s for r in rows)
+                      for s in ("globally_pf","dominated","unverified")}
+              known=[10] if problem=="DTLZ5" else [7,11]
+              assert all(rows[i]["certificate"]["conclusion"]=="dominated" for i in known)
+              report={"problem":problem,"source_sha":os.environ["GITHUB_SHA"],
+                      "bundle_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
+                      "counts":counts,"rows":rows,"scientific_certification":"unverified"}
+              Path(f"{problem}-exact-classification.json").write_text(json.dumps(report,indent=2))
+              print(problem,counts)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-m4-exact-classification
+          path: |
+            *-paired.npz
+            *-original.json
+            *-exact-classification.json

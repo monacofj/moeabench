@@ -265,16 +265,21 @@ def decision_vector(candidate, *, M, K, problem):
 
 
 def sample_original_dtlz56_ps(mop, n_points, *, scalar_tol=1e-7):
-    """Deterministically sample the original complete-front components.
+    """Dispatch to the constructive M4 or provisional higher-M sampler."""
+    if not isinstance(n_points, (int, np.integer)) or n_points < 1:
+        raise ValueError("n_points must be a positive integer")
+    if mop.M == 4:
+        from ._dtlz56_m4 import sample_m4_ps
+        return sample_m4_ps(mop, n_points)
+    return _sample_scalarized_dtlz56_ps(mop, n_points, scalar_tol=scalar_tol)
 
-    n_points is exact. The positive-weight scalarization parameterizes every
-    strictly positive Pareto objective vector; explicit g=0 anchors preserve
-    the degenerate part and both endpoints. The objective-space maximin
-    selection spreads a finite sample across the resulting mixed-dimensional
-    geometry. Returns *decision vectors* (original evaluation is unchanged).
 
-    Every scalarization is globally bounded to scalar_tol. This does not
-    imply exact uniformity or a zero-distance Hausdorff certificate.
+def _sample_scalarized_dtlz56_ps(mop, n_points, *, scalar_tol=1e-7):
+    """Provisional higher-M sampler; historical M4 replay only.
+
+    The M4 branch is retained for explicit research replay of historical
+    defective references. The public sampler never dispatches M4 here.
+    A bounded scalarization gap does not prove exact Pareto membership.
     """
     from scipy.stats import qmc
 

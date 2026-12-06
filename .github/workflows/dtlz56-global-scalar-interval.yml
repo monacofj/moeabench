@@ -1,0 +1,13 @@
+name: DTLZ56 global scalar dominance interval
+# Standalone replay; the same checks run in dtlz56-scalar-adaptive.yml.
+on:
+  workflow_dispatch:
+jobs:
+  scalar-oracle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest scripts.audit.test_dtlz56_global_scalar_interval -v

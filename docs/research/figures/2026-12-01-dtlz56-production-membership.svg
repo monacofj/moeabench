@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320">
+<rect width="760" height="320" fill="white"/>
+<g font-family="sans-serif" font-size="15" fill="#202124">
+<text x="20" y="30" font-size="19">Actual production GT membership audit</text>
+<text x="20" y="53" font-size="13">K=1; eight decisions per configuration; after refinement</text>
+<text x="20" y="98">DTLZ5 M=5</text>
+<rect x="160" y="80" width="480" height="26" fill="#287b56"/>
+<text x="400" y="98" text-anchor="middle" fill="white">8</text>
+<text x="20" y="141">DTLZ5 M=6</text>
+<rect x="160" y="123" width="420" height="26" fill="#287b56"/>
+<text x="370" y="141" text-anchor="middle" fill="white">7</text>
+<rect x="580" y="123" width="60" height="26" fill="#dfac31"/>
+<text x="610" y="141" text-anchor="middle" fill="white">1</text>
+<text x="20" y="184">DTLZ6 M=5</text>
+<rect x="160" y="166" width="480" height="26" fill="#287b56"/>
+<text x="400" y="184" text-anchor="middle" fill="white">8</text>
+<text x="20" y="227">DTLZ6 M=6</text>
+<rect x="160" y="209" width="480" height="26" fill="#287b56"/>
+<text x="400" y="227" text-anchor="middle" fill="white">8</text>
+<text x="20" y="278">Green: globally PF; red: dominated; amber: unverified</text>
+<text x="20" y="300" font-size="12">Membership only; no coverage certification. Source: CI 46706785025.</text>
+</g></svg>

@@ -41,7 +41,7 @@ def collect(attempt):
                     kind = exception.group(1)
                     diagnostics.append(dict(exception=kind))
                     lines.append(f"Exception: {kind}")
-                task = re.fullmatch(r"((?:DTLZ[56]-M(?:10|20|40)|pilot-[0-3])): (?:exit=(-?\d+), elapsed=([0-9.]+)s|(verified checkpoint reused))", line)
+                task = re.fullmatch(r"((?:(?:(?:diversification|selection)-)?DTLZ[56]-M(?:10|20|40)|pilot-[0-3])): (?:exit=(-?\d+), elapsed=([0-9.]+)s|(verified checkpoint reused))", line)
                 if task:
                     name, status, seconds, reused = task.groups()
                     tasks.append(dict(task=name, exit_code=int(status) if status is not None else 0,
