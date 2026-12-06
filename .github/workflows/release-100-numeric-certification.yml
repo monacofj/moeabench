@@ -3,19 +3,6 @@
 name: Issue 119 release candidate numeric certification
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "pyproject.toml"
-      - "moeabench/system.py"
-      - ".github/workflows/release-100-numeric-certification.yml"
-  pull_request:
-    paths:
-      - "pyproject.toml"
-      - "moeabench/system.py"
-      - "tests/unit/test_release_version_consistency_issue119.py"
-      - ".github/workflows/release-100-numeric-certification.yml"
-      - "docs/research/gt-issue119/release-100-certification-candidate.md"
   workflow_dispatch:
   issue_comment:
     types: [created]
@@ -119,7 +106,7 @@ jobs:
             moeabench/resources/certifications/1.0.0/numeric-certificate.json
             moeabench/resources/certified_environment.json
       - name: Record verified main numerical certificate on issue 119
-        if: github.event_name == 'push' || github.event_name == 'issue_comment'
+        if: github.event_name == 'issue_comment' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

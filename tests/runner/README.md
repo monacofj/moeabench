@@ -26,13 +26,20 @@ The optional local signing and offline qualification commands remain for
 reproducibility of the earlier experiments; no production approval registry,
 custom status issuer is deployed. The routine pilot uses the already
 qualified maintainer public key from the base checkout (only its signer and
-revocation fields, not the legacy per-identity registry). Set ATTESTATION_KEY
-to the existing local signing key when requesting reusable local basic
-results. Unsigned local results remain available for review but are not
+revocation fields, not the legacy per-identity registry). The Makefile uses the existing ~/.ssh/moeabench-attestation signing key
+when present. ATTESTATION_KEY overrides that path; an explicitly empty
+value disables signing. Unsigned local results remain available for review but are not
 reused. Successful hosted reference runs publish a compact receipt artifact.
 The routine pilot checks exact scientific content, environment, runner
 contract and complete receipts; missing/malformed evidence means execution.
-Existing ordinary checks remain authoritative until this pilot is qualified.
+During qualification the existing ordinary checks remain authoritative.
+For ordinary use, keep the PR in draft while developing: routine CI reuses
+valid receipts and runs missing basic scopes. Mark ready for review only
+when ready to integrate: CI runs a fresh full Podman basic suite plus the
+existing native regression workflows, regardless of prior receipts. Further
+updates to a ready PR repeat those final checks; convert to draft to resume
+development. Explicit -ci commands always execute their requested scope.
+The historical release numeric workflow is now explicit-only.
 Scientific review signals never start a certification; use the explicit
 local commands by default. A signal is not a scientific acceptance decision. The published reference image is
 retained as historical evidence; the ordinary executor builds from the

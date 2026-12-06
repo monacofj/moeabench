@@ -1,10 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Routine scheduling only. No scientific certificate is issued or accepted here."""
 import argparse
-import base64
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -58,7 +56,7 @@ def signed(root, verifier, folder):
     # Reuse the already qualified maintainer public key, read from the base.
     # Legacy pilot inventory, image and contract registries are not consulted.
     trust = a.load(verifier / "tests/runner/trust-policy.candidate.json")
-    a.require( trust["schema"] == a.NAMESPACE and bool(trust["allowed_signers"]),
+    a.require(trust["schema"] == a.NAMESPACE and bool(trust["allowed_signers"]),
               "No trusted issuer")
     a.require(datetime.fromisoformat(item["issued_at"]) >=
               datetime.fromisoformat(trust["not_before"]), "Revoked evidence")
@@ -85,6 +83,9 @@ def hosted(root, verifier, output, pending):
     repo = transport.REPO
     for workflow in WORKFLOWS:
         trusted = verifier / ".github/workflows" / workflow
+        if not trusted.is_file() and not (verifier / "tests/runner/routine_ci.py").is_file():
+            # First deployment pilot only; legacy checks remain authoritative.
+            trusted = root / ".github/workflows" / workflow
         if not trusted.is_file():
             continue
         try:
@@ -140,6 +141,13 @@ def plan(root, verifier, revision, allow_reuse):
     if allow_reuse:
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
+            # Prefer actual completed hosted receipts, then local signed attempts.
+            hosted_dir = tmp / "hosted"
+            hosted_dir.mkdir()
+            for item, origin in hosted(root, verifier, hosted_dir, pending):
+                cover(item, pending, reuse, origin)
+            if not pending:
+                return {"execute": pending, "reuse": reuse}
             evidence = tmp / "local"
             try:
                 transport.discover(revision, evidence)
@@ -153,11 +161,6 @@ def plan(root, verifier, revision, allow_reuse):
                         continue
                     if not pending:
                         break
-            if pending:
-                hosted_dir = tmp / "hosted"
-                hosted_dir.mkdir()
-                for item, origin in hosted(root, verifier, hosted_dir, pending):
-                    cover(item, pending, reuse, origin)
     return {"execute": pending, "reuse": reuse}
 
 

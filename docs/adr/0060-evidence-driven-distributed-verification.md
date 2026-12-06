@@ -28,8 +28,12 @@ Ordinary development CI is adaptive for unit, integration and numerical
 basic scopes: reuse complete matching trusted execution evidence and run
 only missing scopes. No evidence or any verification/transport uncertainty
 means execute. Explicit local and remote requests always execute their scope.
-Retain existing automatic checks until the adaptive workflow is qualified;
-then consolidate scheduling without removing existing assertions. Use conventional GitHub checks and branch
+Draft PRs use adaptive scheduling. Marking a PR ready for review, and
+subsequent updates while ready, execute the fresh full basic suite in
+Podman and the existing conventional native regression workflows. The
+native checks retain their assertions and explicit dispatch; they do not
+repeat automatically on draft PRs to main. No required check is retired
+before qualification. Other branch targets retain their original policy. Use conventional GitHub checks and branch
 protection rather than a dedicated GitHub App, privileged
 pull_request_target workflow, custom status issuer or per-identity
 administrative approval registry. Before integrating a candidate,
