@@ -118,6 +118,11 @@ class BaseMop(Reportable, ABC):
             **kwargs,
         )
 
+    def calibrate_adaptive(self, **kwargs):
+        """Explicit quality-driven, checkpointed finite reference calibration."""
+        from .adaptive_calibration import calibrate_adaptive
+        return calibrate_adaptive(self, **kwargs)
+
     @property
     def calibrated_gt(self) -> np.ndarray:
         """Return a copy of this MOP's calibrated objective-space truth."""
