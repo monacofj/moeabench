@@ -1,0 +1,39 @@
+name: DTLZ56 M4 coverage bracket
+# Historical research experiment: run explicitly against the intended source revision.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bracket:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.audit.dtlz56_m4_constructive_sampler import sample_m4
+          from scripts.audit.dtlz56_m4_coverage_interval import certify_witness_lower,certify_adaptive_upper,sqrt_bounds
+          reports=[]
+          for problem,res in (("DTLZ5",16),("DTLZ6",12)):
+              xs=sample_m4(problem,1,16,grid=res)["decisions"]
+              ws=sample_m4(problem,1,64,grid=8)["decisions"] + sample_m4(problem,1,128,grid=12)["decisions"]
+              lower=certify_witness_lower(xs,ws,problem=problem,k=1)
+              upper=certify_adaptive_upper(xs,problem=problem,k=1,splits=512)
+              l,u=lower["lower_squared"],upper["upper_squared"]
+              assert 0<l<=u
+              lo,hi=sqrt_bounds(l)[0],sqrt_bounds(u)[1]
+              report=dict(problem=problem,lower=float(lo),upper=float(hi),lower_dyadic=str(lo),upper_dyadic=str(hi),witness_index=lower["witness_index"],witness_decision=[str(x) for x in lower["witness_decision"]],lower_squared_numerator_hex=hex(l.numerator),lower_squared_denominator_hex=hex(l.denominator),upper_squared_numerator_hex=hex(u.numerator),upper_squared_denominator_hex=hex(u.denominator))
+              reports.append(report)
+              print({k:v for k,v in report.items() if not k.endswith("_hex")},flush=True)
+          Path("coverage-bracket.json").write_text(json.dumps(reports,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-bracket
+          path: coverage-bracket.json

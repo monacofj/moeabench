@@ -285,7 +285,7 @@ tested profiles, not proof of numerical portability on all hosts.
 
 ### Effective runtime policy and verification
 
-Only the two `reference-numeric-stability` CI jobs use these pinned
+The canonical unit-contract `reference-numeric-stability` job runs automatically; the duplicate stability-separation job is available on manual dispatch for independent reproduction. Both use these pinned
 Linux/x86_64 numerical environment variables:
 
 ```bash

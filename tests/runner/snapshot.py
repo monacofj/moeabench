@@ -11,14 +11,14 @@ from report import collect
 root, attempt = map(Path, sys.argv[1:])
 out = attempt / "artifacts"
 out.mkdir(exist_ok=False)
-pattern = re.compile(r"gt175-dimensional-full-(DTLZ5|DTLZ6)-M(10|20|40)(?:-[A-Za-z0-9-]+)?\.(json|npz)")
+pattern = re.compile(r"gt175-(?:dimensional-full|diversification|selection|qualification)-(DTLZ5|DTLZ6)-M(5|6|10|20|40)(?:-[A-Za-z0-9-]+)?\.(json|npz)")
 task_root = root / "evidence" / "tasks"
 manifest = {}
 total = 0
 for directory in sorted(task_root.glob("*")):
     if directory.is_symlink() or not directory.is_dir():
         continue
-    if not re.fullmatch(r"(DTLZ5|DTLZ6)-M(10|20|40)|pilot-[0-3]", directory.name):
+    if not re.fullmatch(r"(?:(?:diversification|selection|qualification)-)?(DTLZ5|DTLZ6)-M(5|6|10|20|40)|pilot-[0-3]", directory.name):
         continue
     for source in sorted(directory.iterdir()):
         if source.is_symlink() or not source.is_file():

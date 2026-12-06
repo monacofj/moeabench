@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 Monaco F. J.
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: DTLZ56 balanced two-surface proved-only n16 study (issue 213)
+
+# Historical research experiment: run explicitly against the intended source revision.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research-two-surface-balanced-coverage:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e . pytest
+      - name: Prove individual eligibility and replay all continuous-subset certificates
+        run: python -m pytest tests/unit/test_gt_dtlz56_geometry_balanced_proof_gated_issue213.py -q
+      - name: Archive original, maximin and two-surface-balanced rigorous bounds
+        run: |
+          python -m scripts.audit.dtlz56_geometry_balanced_proof_gated_selection \
+            --report dtlz56-original-vs-maximin-vs-balanced-proved.json
+          python - <<'PY'
+          import json
+          from fractions import Fraction
+          from pathlib import Path
+          r=json.loads(Path(
+              "dtlz56-original-vs-maximin-vs-balanced-proved.json"
+          ).read_text())
+          assert r["scientific_certification"]=="unverified"
+          assert r["complete_original_pf_coverage"]=="unverified"
+          for problem in ("DTLZ5","DTLZ6"):
+              entry=r[problem]
+              assert entry["balanced_all_points_individually_pf_proved"]
+              assert entry["original_anchors_preserved"]
+              assert len(entry["balanced_selection"]["selected_proved_source_indices"])==12
+              for key in ("original_proof_bounds","maximin_proof_bounds",
+                          "balanced_proof_bounds"):
+                  bound=entry[key]["union_rigorous_raw_l2_upper"]
+                  val=Fraction(int(bound["numerator_hex"],16),
+                               int(bound["denominator_hex"],16))
+                  assert val>=0
+                  print(problem,key,"certified subset-only upper",float(val))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dtlz56-original-maximin-balanced-two-surfaces
+          path: dtlz56-original-vs-maximin-vs-balanced-proved.json
+          if-no-files-found: warn

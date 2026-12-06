@@ -87,17 +87,22 @@ def main():
     parser.add_argument("--identity", required=True, help="Source and image identity")
     parser.add_argument("--jobs", required=True)
     parser.add_argument("--plan", choices=("pilot", "gt"), required=True)
+    parser.add_argument("--gt-plan", choices=("dimensional", "diversification", "selection", "qualification"), default="dimensional")
     args = parser.parse_args()
+    if args.plan != "gt" and args.gt_plan != "dimensional":
+        parser.error("GT plan requires --plan gt")
     if args.jobs != "auto" and (not args.jobs.isdecimal() or int(args.jobs) < 1):
         parser.error("jobs must be positive or auto")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     if args.plan == "gt":
-        if not Path("/workspace/scripts/audit/dtlz56_dimensional_full.py").is_file():
+        module = {"dimensional": "dtlz56_dimensional_full", "diversification": "dtlz56_diversification", "selection": "dtlz56_selection", "qualification": "dtlz56_qualification"}[args.gt_plan]
+        prefix = "" if args.gt_plan == "dimensional" else args.gt_plan + "-"
+        if not Path(f"/workspace/scripts/audit/{module}.py").is_file():
             parser.error("GT audit implementation is absent on this source revision")
-        tasks = [(f"{p}-M{m}", [sys.executable, "-m", "scripts.audit.dtlz56_dimensional_full",
+        tasks = [(f"{prefix}{p}-M{m}", [sys.executable, "-m", f"scripts.audit.{module}",
                                 "--problem", p, "--m", str(m)])
-                 for p in ("DTLZ5", "DTLZ6") for m in (10, 20, 40)]
+                 for p in ("DTLZ5", "DTLZ6") for m in ((5, 6, 10, 20, 40) if args.gt_plan == "qualification" else (10, 20, 40))]
     else:
         tasks = [(f"pilot-{i}", [sys.executable, "-c",
                  f"from pathlib import Path; Path('result.txt').write_text(str({i}**2))"])

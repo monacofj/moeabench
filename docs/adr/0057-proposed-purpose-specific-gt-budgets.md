@@ -153,3 +153,28 @@ mathematical derivations, negative experiments, selection tradeoffs
 and migration proposals. Previous dated decisions formerly embedded
 in this ADR are preserved in
 `docs/research/gt-issue119/adr-0057-historical-decisions.md`.
+
+## Higher-M DTLZ5/6 provisional integration (2026-12-06)
+
+For M>4, use the constructive sufficient-condition proposal pool and
+raw-distance maximin policy qualified in the 2026-12-06 research reports.
+DTLZ6 M=10 also uses the qualified bounded steering refinement when enough
+certified targets are available. Numerical proposal filtering is not itself
+an exact certificate. Complete component support remains unverified; the
+maintainer authorizes provisional use with explicit quality diagnostics,
+not full scientific acceptance. M4 and historical replay remain unchanged.
+
+## Explicit adaptive calibration (2026-12-06, #229)
+
+The additive `mop.calibrate_adaptive(targets=..., checkpoint=...,
+source_baseline=...)` interface preserves the fixed defaults and legacy
+calibration contract. Targets are upper limits on empirical finite probe
+or nearest-neighbor measurements; they are not continuous certificates.
+Completed rounds are atomically checkpointed with configuration and source
+identity, point digest and history. Subsequent rounds merge a larger sample
+with the retained sample and retain it only when the worst target ratio
+improves. Round limits are optional; cost warnings require explicit consent
+(via callback or advance authorization). Stagnation and unsupported targets
+are explicit outcomes. Existing destination references are protected unless
+force is supplied. This basic implementation resumes at round boundaries,
+not inside a single sampler call, and does not guarantee arbitrary targets.

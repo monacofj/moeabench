@@ -29,7 +29,7 @@ case "$TEST_SCOPE" in
   pilot|gt)
     # Qualify the actual execution environment against unchanged numeric references.
     python test.py --numeric-stability --basic
-    exec python tests/runner/schedule.py --plan "$TEST_SCOPE" --jobs "$JOBS" --identity "$RUN_IDENTITY" --output /evidence/tasks
+    exec python tests/runner/schedule.py --plan "$TEST_SCOPE" --gt-plan "${GT_PLAN:-dimensional}" --jobs "$JOBS" --identity "$RUN_IDENTITY" --output /evidence/tasks
     ;;
   basic) exec python test.py --basic ;;
   unit) exec python test.py --unit ;;

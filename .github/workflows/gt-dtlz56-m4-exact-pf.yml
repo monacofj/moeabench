@@ -1,0 +1,35 @@
+name: DTLZ56 M4 exact PF research validation
+# Standalone replay; the same checks run in dtlz56-scalar-adaptive.yml.
+on:
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python - <<'PY'
+          from fractions import Fraction as F
+          from scripts.audit.dtlz56_m4_exact_pf import classify_m4_decision, replay_m4_decision
+          from scripts.audit.dtlz5_row10_exact_dominance import SOURCE_ROW_10
+          for problem, zero in [('DTLZ5', F(1,2)), ('DTLZ6', F(0))]:
+              cases = [
+                  ((F(1,2),0,0,zero), 'globally_pf'),
+                  ((0,1,1,1), 'globally_pf'),
+                  ((0,1,0,1), 'globally_pf'),
+                  ((0,0,1,1), 'dominated'),
+                  ((0,1,F(1,2),1), 'dominated'),
+                  ((1,1,1,1), 'dominated'),
+                  ((F(1,4),1,1,1), 'globally_pf'),
+              ]
+              for decision, expected in cases:
+                  record = classify_m4_decision(decision, problem=problem, k=1)
+                  assert record['conclusion'] == expected, (problem, decision, record['conclusion'])
+                  assert replay_m4_decision(decision, record, problem=problem, k=1)
+                  forged = dict(record, conclusion='unverified')
+                  assert not replay_m4_decision(decision, forged, problem=problem, k=1)
+          assert classify_m4_decision(SOURCE_ROW_10, problem='DTLZ5', k=1)['conclusion'] == 'dominated'
+          PY

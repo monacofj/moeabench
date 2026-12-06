@@ -18,6 +18,9 @@ sha="$(git rev-parse HEAD)"
 root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
 mkdir -p "$root"
 JOBS="${JOBS:-auto}"
+GT_PLAN="${GT_PLAN:-dimensional}"
+[[ "$GT_PLAN" == dimensional || "$GT_PLAN" == diversification || "$GT_PLAN" == selection || "$GT_PLAN" == qualification ]] || { echo "Invalid GT_PLAN" >&2; exit 2; }
+[[ "$scope" == gt || "$GT_PLAN" == dimensional ]] || { echo "GT_PLAN applies only to gt" >&2; exit 2; }
 [[ "$JOBS" == auto || "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive or auto" >&2; exit 2; }
 if [[ "$scope" == certify-performance ]]; then
   [[ -n "${NUMERIC_RUN:-}" ]] || { echo "Specify NUMERIC_RUN=/path/to/successful/numeric/attempt/artifacts" >&2; exit 2; }
@@ -30,6 +33,11 @@ if [[ -n "${2:-}" ]]; then
   run="$(realpath "$2")"
   [[ "$(dirname "$run")" == "$(realpath "$root")" && "$(basename "$run")" == "$scope-${sha:0:12}-"* ]] || exit 2
   [[ "$(cat "$run/source-sha.txt")" == "$sha" ]] || { echo "Source mismatch" >&2; exit 2; }
+  if [[ "$scope" == gt ]]; then
+    saved_plan=dimensional
+    if [[ -f "$run/gt-plan.txt" ]]; then saved_plan="$(cat "$run/gt-plan.txt")"; fi
+    [[ "$saved_plan" == "$GT_PLAN" ]] || { echo "GT plan mismatch" >&2; exit 2; }
+  fi
   image="$(cat "$run/image-id.txt")"
   [[ "$image" =~ ^(sha256:)?[a-f0-9]{64}$ ]] || exit 2
   podman image exists "$image" || { echo "Original image unavailable; cannot resume" >&2; exit 2; }
@@ -37,6 +45,7 @@ else
   run="$(mktemp -d "$root/$scope-${sha:0:12}-XXXXXXXX")"
   mkdir "$run/evidence"
   printf '%s\n' "$sha" > "$run/source-sha.txt"
+  if [[ "$scope" == gt ]]; then printf '%s\n' "$GT_PLAN" > "$run/gt-plan.txt"; fi
 fi
 if [[ "$scope" == certify-performance ]]; then
   python3 tests/runner/stage_numeric.py "$NUMERIC_RUN" "$run/evidence/"
@@ -85,7 +94,7 @@ set +e
 podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
   --volume "$source_dir:/workspace:Z" --workdir /workspace \
   --volume "$run/evidence:/evidence:Z" \
-  --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" \
+  --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" --env "GT_PLAN=$GT_PLAN" \
   --env "RUN_IDENTITY=$sha:$(cat "$run/image-id.txt")" \
   "$image" bash tests/runner/inside.sh 2>&1 | tee "$attempt/test.log"
 rc=${PIPESTATUS[0]}

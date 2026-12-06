@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Read-only finite reference view; quality is not a continuum certificate."""
+from functools import cached_property
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+from .gt_assessment import GTProperty, assess_gt
+
+
+class ReferenceFront:
+    """Snapshot of the calibrated objective-space reference and diagnostics."""
+
+    def __init__(self, mop):
+        self._mop = mop
+        self._points = mop.calibrated_gt
+        self._provenance = getattr(mop, "_gt_provenance", None)
+
+    @property
+    def points(self):
+        return self._points.copy()
+
+    @property
+    def provenance(self):
+        return self._provenance
+
+    @cached_property
+    def _quality(self):
+        return assess_gt(self._mop, reference=self._points)
+
+    @property
+    def membership(self):
+        return self._quality.validity
+
+    @property
+    def coverage(self):
+        return self._quality.coverage
+
+    @property
+    def components(self):
+        return self._quality.components
+
+    @cached_property
+    def density(self):
+        points = np.unique(self._points, axis=0)
+        if len(points) < 2:
+            return GTProperty("not_applicable", basis="Fewer than two unique points")
+        distances = cKDTree(points).query(points, k=2)[0][:, 1]
+        return GTProperty("unverified", value={
+            "minimum": float(distances.min()),
+            "mean": float(distances.mean()),
+            "median": float(np.median(distances)),
+            "maximum": float(distances.max()),
+            "cv": float(distances.std()/distances.mean()) if distances.mean() > 0 else None,
+        }, basis="Observed raw Euclidean nearest-neighbor distances; no acceptance threshold",
+            unit="objective distance")
+
+    @property
+    def regularity(self):
+        return self._quality.regularity
+
+    def report(self):
+        return self._quality.summary() + "\nDensity: " + str(self.density.to_dict())
