@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "kind": "operational-test-result",
+  "source": "57b9b326cb3ac93adb3c269da8f967fbe6cd1c76",
+  "image": "sha256:c140b29dc19539a90cfca4d670e36e13f250e595e52dac4289fb4db9d7cd7f9c",
+  "exit_code": 0,
+  "batches": [
+    {
+      "suite": "STABILITY (BASIC)",
+      "status": "PASS",
+      "passed": 41,
+      "total": 41,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "duration": "10.22s"
+    },
+    {
+      "suite": "TOTAL",
+      "status": "PASS",
+      "passed": 41,
+      "total": 41,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "duration": "10.22s"
+    }
+  ],
+  "cases": [
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_absolute_hv_uses_calibrated_mop_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_absolute_hv_uses_calibrated_mop_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_seeded_mc_hv_against_analytic_volume",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_seeded_mc_hv_against_analytic_volume",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_rng_backend_signature_python_random",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_rng_backend_signature_numpy_randomstate",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_rng_backend_signature_numpy_default_rng",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_experiment_seed_schedule_signature",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_gt_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_gt_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_front_reproducibility",
+      "status": "PASSED"
+    }
+  ],
+  "diagnostics": [],
+  "tasks": [
+    {
+      "task": "selection-DTLZ5-M10",
+      "exit_code": 0,
+      "seconds": 3.9,
+      "checkpoint_reused": false
+    },
+    {
+      "task": "selection-DTLZ6-M10",
+      "exit_code": 0,
+      "seconds": 4.5,
+      "checkpoint_reused": false
+    },
+    {
+      "task": "selection-DTLZ5-M20",
+      "exit_code": 0,
+      "seconds": 5.0,
+      "checkpoint_reused": false
+    },
+    {
+      "task": "selection-DTLZ6-M20",
+      "exit_code": 0,
+      "seconds": 5.2,
+      "checkpoint_reused": false
+    },
+    {
+      "task": "selection-DTLZ5-M40",
+      "exit_code": 0,
+      "seconds": 6.8,
+      "checkpoint_reused": false
+    },
+    {
+      "task": "selection-DTLZ6-M40",
+      "exit_code": 0,
+      "seconds": 7.7,
+      "checkpoint_reused": false
+    }
+  ],
+  "performance_cases": [],
+  "raw_log_published": false,
+  "certification": false
+}
