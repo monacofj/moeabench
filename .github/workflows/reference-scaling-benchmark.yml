@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Reference workload scaling benchmark (#226)
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/runner/benchmark_scaling.py'
+      - 'tests/runner/benchmark-scaling.sh'
+      - '.github/workflows/reference-scaling-benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Measure independent workload scaling
+        env:
+          BENCH_OUTPUT: ${{ runner.temp }}/scaling
+        run: bash tests/runner/benchmark-scaling.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-scaling
+          path: |
+            ${{ runner.temp }}/scaling/scaling.json
+            ${{ runner.temp }}/scaling/timing.json
+            ${{ runner.temp }}/scaling/telemetry.json
+          if-no-files-found: warn
