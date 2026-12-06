@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Exact M2 continuous GT oracle (issue 119)
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-exact-curve-119.yml"
-      - "scripts/audit/gt_exact_curve_issue119.py"
-      - "tests/unit/test_gt_exact_curve_issue119.py"
   workflow_dispatch:
 
 permissions:

@@ -23,6 +23,10 @@ for the exact pushed revision. Numeric, performance and GT
 certifications remain separate explicit operations. Performance
 requires its applicable successful numeric evidence; numeric success
 never triggers performance, baseline recording or GT calibration.
+Historical long-running scientific research and calibration workflows
+are explicitly dispatched, not triggered by ordinary PR updates.
+Keep existing focused regression checks and independent scientific
+contracts; changing scheduling does not change their assertions.
 
 Ordinary development CI is adaptive for unit, integration and numerical
 basic scopes: reuse complete matching trusted execution evidence and run

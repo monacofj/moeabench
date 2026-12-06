@@ -2,13 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Issue 119 fixed MOEA reference sensitivity
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-fixed-moea-issue119.yml"
-      - "scripts/audit/gt_fixed_moea_sensitivity_issue119.py"
-      - "tests/unit/test_gt_fixed_moea_sensitivity_issue119.py"
-      - "docs/research/gt-issue119/**"
   workflow_dispatch:
 
 permissions:

@@ -2,14 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 DTLZ6 final selected sixteen-point source GT audit (issue 175)
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-dtlz56-final-small-selected-175.yml"
-      - "scripts/audit/dtlz56_final_selected_small_gt.py"
-      - "scripts/audit/dtlz56_tight_sine_global_pf.py"
-      - "moeabench/mops/_dtlz56_front.py"
-      - "tests/unit/test_gt_dtlz56_final_selected_small_issue175.py"
   workflow_dispatch:
 
 permissions:

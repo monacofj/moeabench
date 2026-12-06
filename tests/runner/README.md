@@ -39,11 +39,40 @@ when ready to integrate: CI runs a fresh full Podman basic suite plus the
 existing native regression workflows, regardless of prior receipts. Further
 updates to a ready PR repeat those final checks; convert to draft to resume
 development. Explicit -ci commands always execute their requested scope.
-The historical release numeric workflow is now explicit-only.
+The historical release numeric workflow and 20 historical GT research or
+calibration workflows are now explicit-only; their experiments and
+assertions remain available unchanged via workflow_dispatch. Focused
+DTLZ5/6 original-front regression and other existing ordinary checks
+remain available under their original triggers. This applies to main's
+workflows; the separate scientific PR #212 is deliberately untouched.
 Scientific review signals never start a certification; use the explicit
 local commands by default. A signal is not a scientific acceptance decision. The published reference image is
 retained as historical evidence; the ordinary executor builds from the
 pinned base and wheel lock.
+
+### Routine adaptive CI operational qualification — 2026-12-06
+
+- [Run 47591102997](https://github.com/monacofj/moeabench/actions/runs/47591102997):
+  all three ordinary scopes reused a previously published signed local
+  basic attempt (e43ae222dc13). No scope executed.
+- [Run 47591554434](https://github.com/monacofj/moeabench/actions/runs/47591554434):
+  ready PR, forced fresh full basic execution, six infrastructure checks
+  passed, no reuse. Actual execution receipt artifact 15962229414
+  (ZIP SHA-256 4d903c144082a0949fecfda934abbdb068e243a014c80e34526875d95cd717d7).
+  The independent native regression workflows and Podman qualification
+  also passed for head 64504a0.
+- [Run 47660146385](https://github.com/monacofj/moeabench/actions/runs/47660146385):
+  same PR converted to draft; all three scopes reused the actual hosted
+  receipt from run 47591554434, with no recomputation.
+- Scientific identities, environment and registry were unchanged relative
+  to base in these infrastructure-only pilots. The new planner's review
+  signal is conservative and does not constitute automatic scientific
+  applicability determination or certificate acceptance. Synthetic
+  checks exercise changed identities, invalid evidence and fallback.
+
+No certification, baseline change, dedicated App, or administrative
+per-identity policy was involved. The maintained trust model and final
+fresh verification are specified in revised ADR 0060.
 
 ## Requirements
 

@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Refined GT covering net bounds (issue 119)
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-refined-net-119.yml"
-      - "scripts/audit/gt_refined_net_issue119.py"
-      - "tests/unit/test_gt_refined_net_issue119.py"
   workflow_dispatch:
 
 permissions:
