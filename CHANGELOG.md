@@ -15,6 +15,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Reference-front quality and adaptive calibration (#175, #176, #214, #229; PR #212; ADRs 0057/0059)**:
+  - Added the read-only `mop.rf` view of an explicitly calibrated finite
+    objective-space reference, including defensive point copies, provenance,
+    membership, coverage, components, density and regularity diagnostics.
+    Retained `calibrated_gt` and `assess_gt()` for compatibility.
+  - Added opt-in `mop.calibrate_adaptive()` with user-defined empirical
+    quality targets, progressively larger samples, atomic round checkpoints,
+    source/configuration identity, cost advisories and explicit authorization,
+    optional round limits and stagnation/unsupported-target outcomes.
+    Resume occurs between completed rounds; arbitrary target attainment is
+    not guaranteed. Existing calibration defaults and frozen references
+    are preserved.
+  - Added independent geometry, feasibility, finite-probe coverage and
+    spacing diagnostics, and explicit unverified outcomes rather than
+    treating finite samples as proofs of continuous coverage.
+- **Distributed reference verification (#216; PRs #217, #225; ADR 0060)**:
+  - Added a common rootless Podman reference executor for local and hosted
+    tests, with digest-pinned base, hash-pinned dependencies and numerical
+    runtime verification; symmetric local/CI Make targets for basic scopes
+    and separately requested scientific certification.
+  - Added per-attempt artifacts, signed local evidence, independent receipt
+    verification, publication retry and checkpoint/resume of scheduled
+    scientific audit tasks. Draft CI reuses applicable trusted ordinary
+    receipts and executes missing scopes; ready-for-review CI runs fresh
+    complete basic checks and conventional regressions.
+  - Scientific certification remains explicit and source-bound. Ordinary
+    CI success is not a release certificate.
+- **Resource-aware reference execution (#226; PR #227)**:
+  - Added adaptive worker allocation, parallel independent scientific tasks
+    and performance batches, explicit worker overrides, host-resource
+    telemetry and advisory bottleneck reports. Archived local/hosted scaling
+    and worker-equivalence evidence; expensive research workflows are opt-in.
+
 - **Regression and Verification Contracts (#95, #97; PRs #90, #99)**:
   - Consolidated independent unit-test oracles for conventional multiobjective
     indicators, GT calibration, float64 behavior and persistence.
@@ -49,7 +82,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     remains independent of both certification commands.
 
 
+### Changed
+- **Geometry-aware analytical references (#119, #175, #176; ADR 0057)**:
+  - Explicit PS/PF budgets are requested counts; generation remains
+    MOP-owned and does not implicitly persist or recalibrate references.
+    Default calibration remains 2,000 DTLZ and 10,000 DPF points.
+  - Improved deterministic reference sampling and independent verification
+    of geometry, distinct points, component occupancy and numerical replay.
+    No universal distribution or coverage threshold is assumed for mixed
+    intrinsic dimensions.
+- **Absolute Hypervolume (#89; ADR 0058)**:
+  - Preserve scalar `raw`, `rel` and `abs` semantics and the explicit
+    MOP-owned calibration prerequisite. Use an exact continuous-front
+    denominator only for eligible original DTLZ1–4 and the proven
+    DPF1(M=3,D=2) geometry with matching analytical provenance, true
+    normalization bounds and canonical reference point.
+  - Otherwise retain the sampled-reference denominator, which can produce
+    ratios above one. Expose denominator, sample count and
+    `hv_abs_reference_basis` diagnostics; no clipping or hidden recalibration.
+- **Verification deployment (ADR 0060)**:
+  - Superseded the experimental protected GitHub App/custom issuer gate
+    with conventional CI checks, adaptive draft scheduling and fresh final
+    checks. Historical qualification evidence remains available.
+
 ### Fixed
+- **Original benchmark geometry and references (#65, #119; ADR 0057)**:
+  - Corrected DPF3/DPF4 local projection ordering and stable trigonometric
+    evaluation, DPF3 angular sampling and DPF5 published P/D equations,
+    branch boundary ownership and component-aware reference sampling.
+  - Improved DTLZ1/DPF1 simplex landmarks, DTLZ7/DPF2 record-region
+    sampling, DTLZ8 constrained line/patch construction and DTLZ9 true
+    Pareto arc sampling.
+- **Original DTLZ5/6 positive-radius fronts (#175, #209, #213; PR #212)**:
+  - Corrected the reference generators beyond three objectives, retaining
+    original problem equations. M=4 uses direct geometric construction;
+    M>4 uses deterministic sufficient-condition proposals and maximin
+    selection, with the qualified bounded steering refinement for DTLZ6
+    M=10 when enough certified steering targets are available.
+  - Archived exact rational/interval dominance and membership proofs,
+    independent equation checks, finite coverage experiments and negative
+    findings from prior samplers. Higher-M candidate qualification audited
+    22,560 point occurrences per run over 30 configurations
+    (M=5,6,10,20,40; K=1 at 2,000 points, K=5/10 at 128 points).
+    All audited rows were globally Pareto-optimal in two local runs with
+    identical matrix digests. Complete component coverage, untested
+    configurations (including M=100) and universal acceptance remain
+    unverified; this is provisional integration, not full certification.
+
 - **DPF5 dimensional consistency (#65)**:
   - Default `N` now includes the `x_M` variable required by the DPF5
     distance function: `max(D + K - 1, M)`.
@@ -81,6 +160,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     reference, test assertion or certified manifest was changed.
 
 ### Documentation
+- **Reference research and operational documentation**:
+  - Consolidated mathematical derivations, independent audits, experiments,
+    data and figures under `docs/gt.md` and `docs/research/`; documented
+    reference-generation, absolute-HV and quality contracts in ADRs
+    0057–0059 and distributed verification in ADR 0060.
+  - PR #212 final ready-for-review checks passed; its draft complete basic
+    suite recorded 2,102 unit, 16 integration and 41 numerical-stability
+    successes. No new release certificate is implied.
+  - Remaining RF/RS nomenclature and API migration (#214), advanced MaOP
+    generation research (#215), complete scientific adequacy (#175/#176)
+    and downstream indicator sensitivity (#228) remain separate work.
+    `mop.rs` is not yet implemented. User-facing RF/adaptive API
+    documentation still requires completion.
+
 - **Verification and Architectural Traceability (#102)**:
   - Rewrote `docs/test.md` as the canonical detailed scope/level,
     deterministic numerical and opt-in statistical testing manual.
