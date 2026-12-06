@@ -227,3 +227,16 @@ pressure, 5% substantial stalls, 80% peak CPU and 2 GiB headroom per
 additional worker) are heuristics, not measured causal thresholds.
 No mid-run worker adjustment. Eight-worker full-protocol qualification
 remains outstanding; no release certificate is issued here.
+
+### Avoid repeated qualification
+
+The maintainer requested reuse of the completed scientific equivalence
+experiments. The scaling benchmark and full performance equivalence
+workflow are now explicit dispatch only. Ordinary PR changes to resource
+allocation and reporting trigger short independent policy checks; the
+existing ordinary regression and final verification workflows are unchanged.
+The already-qualified execution mechanism is unchanged by host allocation
+and reporting edits. The actual full-protocol evidence covers two and
+four workers; the eight-worker simple benchmark is not full-protocol
+evidence. Review that limitation before any certification using a new
+worker count. No scientific certificate or regression assertion is changed.
