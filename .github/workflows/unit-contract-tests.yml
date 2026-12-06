@@ -2,6 +2,7 @@ name: Unit contract regression checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
       - hotfix/0.17.0-contract-recovery
@@ -9,6 +10,8 @@ on:
 
 jobs:
   unit:
+    # Draft PRs to main use the routine adaptive workflow.
+    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref != 'main' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,6 +33,8 @@ jobs:
         run: python test.py --integration --basic
 
   reference-numeric-stability:
+    # Draft PRs to main use the routine adaptive workflow.
+    if: github.event_name != 'pull_request' || github.event.pull_request.base.ref != 'main' || !github.event.pull_request.draft
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     # Issue #92: numeric baselines require a fixed ufunc/BLAS CPU profile.

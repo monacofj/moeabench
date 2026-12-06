@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Adaptive angular spherical GT audit (issue 119)
 
+# Scientific research and calibration are explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-angular-cover-119.yml"
-      - "scripts/audit/gt_angular_cover_issue119.py"
-      - "tests/unit/test_gt_angular_cover_issue119.py"
   workflow_dispatch:
 
 permissions:

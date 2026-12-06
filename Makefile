@@ -4,6 +4,9 @@
 PUBLISH ?= 1
 JOBS ?= auto
 export PUBLISH JOBS RUN
+# Use the existing local evidence signer when present; no CI secret is needed.
+ATTESTATION_KEY ?= $(wildcard $(HOME)/.ssh/moeabench-attestation)
+export ATTESTATION_KEY
 
 test-env:
 	bash tests/runner/run.sh build

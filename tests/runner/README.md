@@ -1,6 +1,78 @@
-# Podman reference testing (candidate, issue #216)
+# Podman reference testing (issue #216)
 
 The infrastructure runs the existing test.py contracts on a committed source snapshot. It does not regenerate historical references, issue release certificates, or replace ADR 0050, 0056 or 0059 gates. A passing container is evidence for its tested source and runtime, not a blanket scientific certificate.
+
+## Current operating procedure — 2026-12-05
+
+ADR 0060 was revised to retain distributed execution and conventional CI,
+with routine adaptive scheduling and without the dedicated pre-merge App. The sections
+below record historical qualification; references to candidate status,
+pending protected deployment and PR #217 being unmerged describe their
+original dates, not current instructions. PR #217 is merged; PR #218 is
+closed without merge. The protected diagnostics remain historical evidence
+(run [47573855737](https://github.com/monacofj/moeabench/actions/runs/47573855737)).
+
+Local commands use the committed checkout and publish bounded evidence by
+default; use PUBLISH=0 to keep it local. For the same scopes on GitHub Actions,
+use make test-ci, test-unit-ci, test-integration-ci, test-numeric-ci,
+certify-numeric-ci, certify-performance-ci NUMERIC_CI_RUN=<run-id>, or
+certify-gt-ci. Push the exact revision first. A scientific audit requires
+its implementation to be present on that branch. The explicit hosted
+workflow preserves artifacts; it does not depend on a dedicated App or
+repository policy variables. Existing ordinary regression CI remains active.
+Review scientific evidence under ADRs 0050, 0056 and 0059 before integration.
+
+The optional local signing and offline qualification commands remain for
+reproducibility of the earlier experiments; no production approval registry,
+custom status issuer is deployed. The routine pilot uses the already
+qualified maintainer public key from the base checkout (only its signer and
+revocation fields, not the legacy per-identity registry). The Makefile uses the existing ~/.ssh/moeabench-attestation signing key
+when present. ATTESTATION_KEY overrides that path; an explicitly empty
+value disables signing. Unsigned local results remain available for review but are not
+reused. Successful hosted reference runs publish a compact receipt artifact.
+The routine pilot checks exact scientific content, environment, runner
+contract and complete receipts; missing/malformed evidence means execution.
+During qualification the existing ordinary checks remain authoritative.
+For ordinary use, keep the PR in draft while developing: routine CI reuses
+valid receipts and runs missing basic scopes. Mark ready for review only
+when ready to integrate: CI runs a fresh full Podman basic suite plus the
+existing native regression workflows, regardless of prior receipts. Further
+updates to a ready PR repeat those final checks; convert to draft to resume
+development. Explicit -ci commands always execute their requested scope.
+The historical release numeric workflow and 20 historical GT research or
+calibration workflows are now explicit-only; their experiments and
+assertions remain available unchanged via workflow_dispatch. Focused
+DTLZ5/6 original-front regression and other existing ordinary checks
+remain available under their original triggers. This applies to main's
+workflows; the separate scientific PR #212 is deliberately untouched.
+Scientific review signals never start a certification; use the explicit
+local commands by default. A signal is not a scientific acceptance decision. The published reference image is
+retained as historical evidence; the ordinary executor builds from the
+pinned base and wheel lock.
+
+### Routine adaptive CI operational qualification — 2026-12-06
+
+- [Run 47591102997](https://github.com/monacofj/moeabench/actions/runs/47591102997):
+  all three ordinary scopes reused a previously published signed local
+  basic attempt (e43ae222dc13). No scope executed.
+- [Run 47591554434](https://github.com/monacofj/moeabench/actions/runs/47591554434):
+  ready PR, forced fresh full basic execution, six infrastructure checks
+  passed, no reuse. Actual execution receipt artifact 15962229414
+  (ZIP SHA-256 4d903c144082a0949fecfda934abbdb068e243a014c80e34526875d95cd717d7).
+  The independent native regression workflows and Podman qualification
+  also passed for head 64504a0.
+- [Run 47660146385](https://github.com/monacofj/moeabench/actions/runs/47660146385):
+  same PR converted to draft; all three scopes reused the actual hosted
+  receipt from run 47591554434, with no recomputation.
+- Scientific identities, environment and registry were unchanged relative
+  to base in these infrastructure-only pilots. The new planner's review
+  signal is conservative and does not constitute automatic scientific
+  applicability determination or certificate acceptance. Synthetic
+  checks exercise changed identities, invalid evidence and fallback.
+
+No certification, baseline change, dedicated App, or administrative
+per-identity policy was involved. The maintained trust model and final
+fresh verification are specified in revised ADR 0060.
 
 ## Requirements
 
@@ -95,7 +167,7 @@ process arguments or machine identifiers are collected. Sampling adds some
 observer overhead; compare the same revision, workload and instrumentation.
 
 
-## Adaptive execution qualification (ADR 0060)
+## Historical adaptive execution qualification (original ADR 0060)
 
 The development implementation is deliberately not yet enabled as a required
 CI check. Existing workflows remain authoritative until qualification and
@@ -171,7 +243,7 @@ and signing but failed identity comparison against the working tree; the
 
 Hosted run [47468326170](https://github.com/monacofj/moeabench/actions/runs/47468326170) passed all steps at 58a5014, with matching scientific identities, contract and inventory, and hosted image ae51e33418f81697e7265c6fd60c9a79c4674296ae2c1eeb8d7e2104e0861b9f. Disposable issuer only. The maintainer's subsequently published signed basic attempt at e43ae22 passed 1858/1858 in 60.2 s; see [issue evidence](https://github.com/monacofj/moeabench/issues/216#issuecomment-7430506084).
 
-### Protected deployment bootstrap
+### Historical protected deployment bootstrap (retired)
 
 The Reference policy shadow workflow checks out the base SHA as verifier and the actual PR merge SHA as candidate data. Before the verifier is present in the protected base, it reports bootstrap and authorizes no reuse. Repository administrators may stage independent JSON policies in Settings > Secrets and variables > Actions > Variables (MOEABENCH_EXECUTION_POLICY and MOEABENCH_SCIENTIFIC_POLICY). The checked-in candidate policy is a review aid, never an authority. Empty or missing policy does not authorize reuse or scientific acceptance. Do not set the shadow status as a required acceptance check: its diagnostic success is not a merge verdict. Required workflow provenance and branch protection must be qualified separately; keep all existing checks. The explicit dispatch workflow is only registered after default-branch deployment. No signing private key belongs in these variables or a candidate job.
 

@@ -90,6 +90,22 @@ jobs:
               make certify-performance NUMERIC_RUN="${candidates[0]}"
               ;;
           esac
+      - name: Collect reusable ordinary receipt
+        if: success() && contains(fromJSON('["basic","unit","integration","numeric"]'), inputs.scope)
+        run: |
+          if ! python3 tests/runner/routine_ci.py bundle --root . --scope "$REQUESTED_SCOPE" \
+            --state "$RUNNER_TEMP/reference-state/moeabench/testing" \
+            --output "$RUNNER_TEMP/routine-executed"; then
+            echo "No reusable receipt; ordinary result retained."
+          fi
+      - name: Preserve actual ordinary receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: routine-executed
+          path: ${{ runner.temp }}/routine-executed/
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Preserve execution evidence
         if: always()
         uses: actions/upload-artifact@v4

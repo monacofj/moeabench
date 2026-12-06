@@ -2,14 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DTLZ5 DTLZ6 source-bound four-ray pilot (issue 175)
 
+# Scientific research is explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/gt-dtlz56-small-pilot-175.yml"
-      - "scripts/audit/dtlz56_small_scalarization_pilot.py"
-      - "tests/unit/test_gt_dtlz56_small_scalarization_pilot_issue175.py"
-      - "scripts/audit/dtlz56_paired_symbolic_audit.py"
-      - "moeabench/mops/_dtlz56_front.py"
   workflow_dispatch:
 
 permissions:

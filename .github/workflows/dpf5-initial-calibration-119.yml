@@ -2,12 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: DPF5 inaugural numerical GT calibration (issue 119)
 
+# Scientific research and calibration are explicitly requested (ADR 0060).
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/dpf5-initial-calibration-119.yml"
-      - "scripts/audit/record_dpf5_initial_calibration_issue119.py"
-      - "moeabench/mops/DPF5.py"
   workflow_dispatch:
 
 permissions:
