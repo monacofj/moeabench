@@ -25,12 +25,17 @@ jobs:
           ref: ${{ github.sha }}
           path: candidate
           persist-credentials: false
+          fetch-depth: 0
       - name: Validate routine planner and evidence handling
         working-directory: candidate
-        run: python3 tests/runner/check_routine_ci.py
+        run: |
+          python3 tests/runner/check_routine_ci.py
+          if [[ -f tests/runner/check_documentation_only.py ]]; then python3 tests/runner/check_documentation_only.py; fi
       - name: Plan routine execution and report certification review
         env:
           GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
           ADAPTIVE: ${{ github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           set -euo pipefail
@@ -38,7 +43,12 @@ jobs:
           # Initial PR is a qualification only; legacy checks stay active.
           if [[ ! -f "$planner" ]]; then planner=candidate/tests/runner/routine_ci.py; fi
           args=()
-          if [[ "$ADAPTIVE" == true ]]; then args+=(--allow-reuse); fi
+          documentation_only=false
+          if [[ "$SAME_REPO" == true && -f verifier/tests/runner/documentation_only.py ]]; then
+            documentation_only=$(python3 verifier/tests/runner/documentation_only.py --root candidate --base "$BASE" --candidate "$GITHUB_SHA") || documentation_only=false
+          fi
+          if [[ "$ADAPTIVE" == true || "$documentation_only" == true ]]; then args+=(--allow-reuse); fi
+          echo "Documentation-only merge candidate: $documentation_only" >> "$GITHUB_STEP_SUMMARY"
           if ! python3 "$planner" plan --root candidate --verifier verifier \
               --revision "$GITHUB_SHA" "${args[@]}" --output "$RUNNER_TEMP/routine-plan.json"; then
             echo '{"execute":["unit","integration","numeric"],"reuse":{},"scientific_review":"REVIEW: planner unavailable; investigate."}' > "$RUNNER_TEMP/routine-plan.json"

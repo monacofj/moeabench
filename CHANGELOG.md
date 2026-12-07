@@ -104,6 +104,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Superseded the experimental protected GitHub App/custom issuer gate
     with conventional CI checks, adaptive draft scheduling and fresh final
     checks. Historical qualification evidence remains available.
+  - Strictly documentation-only same-repository merge candidates may reuse
+    independently verified applicable basic receipts, with missing scopes
+    executed and redundant native regression jobs omitted (PR #231).
+    Explicit test dispatches and executable changes retain full validation.
 
 ### Fixed
 - **Original benchmark geometry and references (#65, #119; ADR 0057)**:
