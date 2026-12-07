@@ -31,7 +31,7 @@ def test_absolute_hv_can_exceed_one_without_exceeding_true_pareto_front(tmp_path
     assert np.allclose(MIDPOINT.sum(axis=1), 0.5)
 
     mop = mb.mops.DTLZ1(M=2)
-    mop.calibrate(source_gt=FINITE_GT, source_baseline=tmp_path / "gt.json")
+    mop.calibrate(source_rf=FINITE_GT, source_baseline=tmp_path / "gt.json")
 
     class MopOwnedFront(np.ndarray):
         pass
