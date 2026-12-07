@@ -74,7 +74,7 @@ class BaseMop(Reportable, ABC):
 
     def pf(self, n_points: int = 100) -> np.ndarray:
         """
-        Samples the true Pareto Front (objectives).
+        Samples a finite objective-space reference front (RF).
         By default, evaluates the analytical Pareto Set samples (ps).
         """
         ps_samples = self.ps(n_points)
@@ -83,7 +83,8 @@ class BaseMop(Reportable, ABC):
 
     def ps(self, n_points: int = 100) -> np.ndarray:
         """
-        Samples the true Pareto Set (decision variables).
+        Samples a finite decision-space reference set (RS).
+        Optional but strongly recommended for paired RF/RS generation.
         
         The analytical Pareto-set sample can be used to construct reference fronts.
         
@@ -92,7 +93,9 @@ class BaseMop(Reportable, ABC):
                             For M=2, usually a 1D linear space.
                             For M=3, usually a 2D grid/triangulation.
         """
-        raise NotImplementedError(f"ps() sampling (analytical) not implemented for {self.__class__.__name__}")
+        raise NotImplementedError(f"{self.__class__.__name__} does not implement ps(). "
+                                  "A decision-space reference set (RS) cannot be generated. "
+                                  "Implementing ps() is strongly recommended.")
 
     def calibrate(
         self,
@@ -134,6 +137,16 @@ class BaseMop(Reportable, ABC):
         """Read-only view of the explicitly calibrated finite reference."""
         from .reference_front import ReferenceFront
         return ReferenceFront(self)
+
+    @property
+    def rs(self):
+        """Read-only decision-space reference; points are None when unavailable."""
+        from .reference_set import ReferenceSet
+        return ReferenceSet(self)
+
+    def assess_rf(self, *args, **kwargs):
+        """Assess a finite reference without implicit calibration."""
+        return self.assess_gt(*args, **kwargs)
 
     def assess_gt(self, reference=None, *, n_points=None, probes=128,
                   seed=0, tolerance=1e-9, dominance_margin=None,

@@ -1,0 +1,39 @@
+# ADR 0061: Finite reference fronts and sets
+
+## Status
+
+Accepted direction by maintainer, 2026-12-06 (#214).
+
+## Contract
+
+Ground Truth (GT) denotes mathematical truth. PF and PS denote the
+mathematical Pareto front and set. RF and RS denote finite objective and
+decision references, respectively. A sample need not completely represent
+the mathematical object. Quality diagnostics are not certificates.
+
+Only evaluation is mandatory for a custom MOP. Implementing ps() is
+strongly recommended, not required. The inherited pf() evaluates ps();
+a custom objective-only pf() remains supported. Missing ps() raises
+NotImplementedError with an explanatory message. Neither method persists
+or calibrates a reference.
+
+Calibration retains actual aligned decision rows when using the inherited
+pf() contract or its native DPF3 delegation. Independent pf overrides
+remain objective-only rather than attempting to match separately generated
+samples. External objective-only references remain valid; explicit
+source_rs requires source_rf (or its legacy source_gt alias) and verified
+row-wise evaluation agreement. Empirical search retains available aligned
+variables. No inversion of objective points is implied.
+
+mop.rf and mop.rs are defensive snapshots of a calibrated reference;
+mop.rs.available is false and points is None if witnesses are absent.
+assess_rf is the preferred spelling; existing assess_gt and calibrated_gt
+remain compatibility aliases pending broader migration. Existing sidecar
+fields retain their meanings; optional rs_reference stores aligned rows.
+Adaptive checkpoints preserve aligned rows and digests (v2; v1
+checkpoints are not resumed across the implementation change). Experiment
+configuration serialization retains calibrated reference attributes.
+
+The numerical and mathematical generators, fixed budgets, frozen
+evidence, scientific acceptance rules and metric contracts are unchanged.
+No new scientific certificate is conferred.

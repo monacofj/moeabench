@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Read-only finite reference view; quality is not a continuum certificate."""
 from functools import cached_property
+from copy import copy
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -12,9 +13,13 @@ class ReferenceFront:
     """Snapshot of the calibrated objective-space reference and diagnostics."""
 
     def __init__(self, mop):
-        self._mop = mop
+        self._mop = copy(mop)
         self._points = mop.calibrated_gt
         self._provenance = getattr(mop, "_gt_provenance", None)
+        self._mop._gt_reference = self._points
+        self._mop._gt_provenance = self._provenance
+        decisions = getattr(mop, "_rs_reference", None)
+        self._decisions = None if decisions is None else decisions.copy()
 
     @property
     def points(self):
@@ -26,7 +31,15 @@ class ReferenceFront:
 
     @cached_property
     def _quality(self):
-        return assess_gt(self._mop, reference=self._points)
+        return assess_gt(self._mop, decision_reference=self._decisions)
+
+    @property
+    def feasibility(self):
+        return self._quality.feasibility
+
+    @property
+    def assessment(self):
+        return self._quality
 
     @property
     def membership(self):
