@@ -65,3 +65,54 @@ def admission_batches(pool, items, submit, workers, *, floor=None, sample=effect
                 yield []
         elif remaining is not None:
             time.sleep(0.5)
+
+
+def supervise(floor, command):
+    """Abort only this execution's process group on sustained critical pressure."""
+    import signal
+    import subprocess
+    if not floor:
+        os.execvp(command[0], command)
+    # The admission floor is advisory; the emergency threshold is half of it.
+    critical = floor // 2
+    proc = subprocess.Popen(command, start_new_session=True)
+    low_since = None
+    def terminate():
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            pass
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.wait()
+    try:
+        while proc.poll() is None:
+            headroom = effective_available_bytes()
+            now = time.monotonic()
+            if headroom < critical:
+                if low_since is None:
+                    low_since = now
+                if now - low_since >= 1:
+                    print(f"MEMORY_GUARD: emergency abort; available={headroom}, threshold={critical}", flush=True)
+                    terminate()
+                    return 75
+            else:
+                low_since = None
+            time.sleep(0.25)
+        return proc.returncode if proc.returncode >= 0 else 128 - proc.returncode
+    finally:
+        if proc.poll() is None:
+            terminate()
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) < 2:
+        raise SystemExit("Expected command to supervise")
+    raise SystemExit(supervise(floor_bytes(os.environ.get("MEM_FLOOR", "2G")), sys.argv[1:]))
