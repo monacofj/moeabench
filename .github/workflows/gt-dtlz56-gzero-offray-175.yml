@@ -22,8 +22,8 @@ jobs:
       - name: Exact source independent offray curve dominator verification
         run: |
           python -m pytest \
-            tests/unit/test_gt_dtlz56_gzero_offray_dominance_issue175.py \
-            tests/unit/test_gt_dtlz56_original_ps_gzero_offray_issue175.py -q
+            tests/scientific/test_gt_dtlz56_gzero_offray_dominance_issue175.py \
+            tests/scientific/test_gt_dtlz56_original_ps_gzero_offray_issue175.py -q
       - name: Confirm exact squared-coordinate dominance and ABSTENTION
         run: |
           python - <<'PY'
