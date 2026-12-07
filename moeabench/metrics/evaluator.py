@@ -958,7 +958,8 @@ def hypervolume(exp, ref=None, mode='auto', scale='raw', n_samples=100000,
                 "run or population with calibrated Reference Front."
             )
         # ADR 0035: the MOP, not the geometry reference, owns the GT.
-        abs_gt = evaluation_mop.rf.points if hasattr(evaluation_mop, "rf") else None
+        rf = getattr(evaluation_mop, "rf", None)
+        abs_gt = None if rf is None else rf.points
         if abs_gt is None:
             raise ValueError(
                 "Absolute Hypervolume requires the MOP's calibrated RF; "
