@@ -31,7 +31,7 @@ def _manual_g0_endpoint(m):
 def test_public_api_and_report_expose_same_read_only_radius_audit(klass, tmp_path):
     mop = klass(M=4)
     y = np.array([_manual_g0_endpoint(4)])
-    outcome = mop.assess_gt(
+    outcome = mop.assess_rf(
         reference=y, probes=16, dominance_g_gap=.01,
         dominance_g_max_intervals=8)
     assert outcome.validity.status == "unverified"  # original full M>=4 PF
@@ -53,11 +53,11 @@ def test_public_api_and_report_expose_same_read_only_radius_audit(klass, tmp_pat
 
 def test_bounded_global_check_never_claims_exact_membership():
     y = _manual_g0_endpoint(4)
-    out = DTLZ5(M=4).assess_gt(reference=y[None, :], probes=16)
+    out = DTLZ5(M=4).assess_rf(reference=y[None, :], probes=16)
     assert out.global_dominance.status == "not_applicable"
     with pytest.raises(ValueError, match="only original DTLZ5/6"):
         from moeabench.mops import DTLZ2
-        DTLZ2(M=4).assess_gt(
+        DTLZ2(M=4).assess_rf(
             reference=y[None, :], probes=16, dominance_g_gap=.01)
 
 
