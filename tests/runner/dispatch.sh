@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 scope="${1:?scope required}"
 case "$scope" in
-  basic|unit|integration|numeric|scientific|certify-numeric|gt)
+  basic|unit|integration|numeric|scientific|examples|certify-numeric|gt)
     [[ -z "${NUMERIC_CI_RUN:-}" ]] || { echo "NUMERIC_CI_RUN is only for performance" >&2; exit 2; } ;;
   certify-performance)
     [[ "${NUMERIC_CI_RUN:-}" =~ ^[0-9]+$ ]] || { echo "Specify NUMERIC_CI_RUN=<successful numeric workflow run ID>" >&2; exit 2; } ;;
