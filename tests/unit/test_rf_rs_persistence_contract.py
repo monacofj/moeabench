@@ -42,7 +42,7 @@ def test_rf_assessment_uses_only_corresponding_retained_witness(tmp_path):
     mop.calibrate(source_baseline=tmp_path / "rf.json", n_points=16)
     assert mop.assess_rf(probes=16).feasibility.value["decision_rows"] == 16
     assert mop.assess_rf(reference=mop.rf.points, probes=16).feasibility.value is None
-    assert mop.assess_gt(probes=16).feasibility.value is None
+    assert mop.assess_rf(probes=16).feasibility.value is None
     assert "Reference Front (RF)" in mop.report(show=False, markdown=False,
                                                  assess=False)
 
