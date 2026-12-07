@@ -35,7 +35,7 @@ def test_original_decision_witness_matches_declared_objectives(klass, monkeypatc
     def forbidden(*args, **kwargs):
         pytest.fail("independent witness check called production evaluator")
     monkeypatch.setattr(klass, "evaluation", forbidden)
-    observed = mop.assess_gt(
+    observed = mop.assess_rf(
         reference=f, decision_reference=x, probes=16)
     assert observed.feasibility.status == "pass", observed.feasibility.to_dict()
     assert observed.feasibility.value["violations"] == 0
@@ -51,7 +51,7 @@ def test_uncertified_objectives_without_witness_remain_unverified(klass):
     mop = klass(M=4)
     x = _published_witness(klass)
     f = mop.evaluation(x)["F"]
-    result = mop.assess_gt(reference=f, probes=16)
+    result = mop.assess_rf(reference=f, probes=16)
     assert result.feasibility.status == "unverified"
 
 
