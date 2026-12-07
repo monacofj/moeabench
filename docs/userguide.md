@@ -311,7 +311,7 @@ hv_b = mb.metrics.hv(expB, ref=R, scale='rel')
 hv_abs = mb.metrics.hv(expA, ref=exp_truth, scale='abs')
 
 # Scenario D: Absolute consistency (Global Standard)
-# Compare A and B, but keep the scale fixed to the "True Front" (exp_truth)
+# Compare A and B, but keep the scale fixed to the "Reference Front" (exp_truth)
 # Useful so that HV values don't change if you add/remove algorithms later.
 hv_a = mb.metrics.hv(expA, ref=exp_truth)
 hv_b = mb.metrics.hv(expB, ref=exp_truth)
@@ -583,7 +583,7 @@ In the canonical API, topography is no longer a standalone namespace. Instead, i
 
 ```python
 # The "Research Standard" View
-mb.view.topology(exp.front(), show_gt=True, gt=exp.optimal_front())
+mb.view.topology(exp.front(), show_rf=True, rf=exp.optimal_front())
 
 # Analyzing Search Reliability (50% and 90% bands)
 mb.view.bands(exp, levels=[0.5, 0.9])
@@ -616,7 +616,7 @@ This keeps the same architectural pattern used throughout the library: compute a
 
 > [!TIP]
 > For many-objective cases (`M > 3`), explicitly project the axes when plotting fronts and RF together:
-> `mb.view.topology(exp1, exp2, show_gt=True, gt=mop.pf(n_points=3000))`.
+> `mb.view.topology(exp1, exp2, show_rf=True, rf=mop.pf(n_points=3000))`.
 
 
 ![Reliability Bands](images/topo_bands.png)
@@ -1193,8 +1193,7 @@ Use `source_rf=F` for an external objective reference, optionally
 for an empirical nondominated reference. Alignment is checked against
 evaluation; it does not establish global Pareto membership. When no
 decision witnesses exist, RS is explicitly unavailable. The original
-`source_gt`, `calibrated_gt`, and `assess_gt()` remain compatibility interfaces
-for the existing sidecar and regression contracts. Ordinary `assess_rf()` uses
+Use `source_rf`, `mop.rf.points`, and `assess_rf()` (ADR 0061).
 stored aligned RS rows; explicit references and opt-in local-descent protocols
 never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
 completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields
