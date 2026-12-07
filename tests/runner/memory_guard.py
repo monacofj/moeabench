@@ -18,7 +18,21 @@ def available_bytes():
             return int(line.split()[1]) * 1024
     raise RuntimeError("MemAvailable unavailable")
 
-def admission_batches(pool, items, submit, workers, *, floor=None, sample=available_bytes):
+def effective_available_bytes():
+    """Host headroom constrained by the visible container cgroup."""
+    host = available_bytes()
+    base = Path("/sys/fs/cgroup")
+    try:
+        limit = (base / "memory.max").read_text().strip()
+        current = int((base / "memory.current").read_text())
+        if limit != "max":
+            return min(host, max(0, int(limit) - current))
+    except (OSError, ValueError):
+        pass
+    return host
+
+
+def admission_batches(pool, items, submit, workers, *, floor=None, sample=effective_available_bytes):
     """Bound outstanding futures and stagger launches so allocation is observable."""
     floor = floor_bytes(os.environ.get("MEM_FLOOR", "2G")) if floor is None else floor
     queue = iter(items)
@@ -26,6 +40,7 @@ def admission_batches(pool, items, submit, workers, *, floor=None, sample=availa
     active = {}
     blocked_since = None
     next_launch = 0.0
+    last_progress = time.monotonic()
     while remaining is not None or active:
         now = time.monotonic()
         allowed = not floor or sample() >= floor
@@ -43,6 +58,10 @@ def admission_batches(pool, items, submit, workers, *, floor=None, sample=availa
         if active:
             finished, _ = wait(active, timeout=0.5, return_when=FIRST_COMPLETED)
             if finished:
+                last_progress = time.monotonic()
                 yield [(future, active.pop(future)) for future in finished]
+            elif time.monotonic() - last_progress >= 15:
+                last_progress = time.monotonic()
+                yield []
         elif remaining is not None:
             time.sleep(0.5)
