@@ -263,8 +263,9 @@ notebook code cells against the exact committed candidate. This optional
 smoke scope is outside BASIC, SCIENTIFIC, certification and ordinary receipt
 reuse; no automatic PR, push, or merge event runs examples. The documentation
 examples remain excluded from every other test scope. Each example runs in
-its own disposable source copy and process. Notebook code cells run in
-IPython in order, using the existing locked dependencies, without a Jupyter
+its own private working directory and process, sharing the installed candidate source. Notebook code cells run in
+IPython in order, using the separate examples image with nbformat 5.10.4
+and the locked reference packages constrained to their installed versions, without a Jupyter
 frontend or browser-rendering verification. The exact upstream installation
 bootstrap is skipped to avoid replacing the candidate under test. Failures
 and per-file timeouts fail the scope, with individual logs retained in
