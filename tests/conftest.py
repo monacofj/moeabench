@@ -43,6 +43,8 @@ TEST_RANDOM_SEED = 20260316
 
 
 def _resolve_scope(rel_path: str) -> str:
+    if rel_path.startswith("tests/scientific/"):
+        return "scientific"
     if rel_path.startswith("tests/unit/") or rel_path in BASIC_UNIT_ROOT_FILES:
         return "unit"
     if rel_path.startswith("tests/integration/"):

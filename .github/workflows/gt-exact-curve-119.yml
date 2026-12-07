@@ -27,7 +27,7 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: "1"
           OMP_NUM_THREADS: "1"
-        run: python -m pytest tests/unit/test_gt_exact_curve_issue119.py -q
+        run: python -m pytest tests/scientific/test_gt_exact_curve_issue119.py -q
       - name: Evaluate actual MOP samples and exact continuous curve error
         env:
           OPENBLAS_NUM_THREADS: "1"

@@ -693,3 +693,8 @@ For complete implementation-level details, see
 [performance certification](performance-stability.md),
 [ADR 0050](adr/0050-certified-environment-verification-and-provenance.md)
 and [ADR 0056](adr/0056-versioned-certification-and-performance-reference-lifecycle.md).
+
+
+## Explicit scientific conformity tests
+
+UNIT checks software contracts; SCIENTIFIC independently checks whether the implemented model, reference generators, and scientific validation mechanisms satisfy established properties. A passing SCIENTIFIC suite is evidence, not a new certification. Ordinary BASIC and ready-for-review CI exclude SCIENTIFIC. Use `python test.py --scientific`, `make test-scientific` (local Podman), or `make test-scientific-ci` (explicit hosted execution). Execute when affected scientific claims require verification; prefer local execution. The existing scheduled GT, numerical and performance certification operations retain their separate semantics and acceptance rules. Historical investigative replays are retained under `docs/research/replay/` and can be reproduced explicitly with pytest; they are not routine regression requirements.

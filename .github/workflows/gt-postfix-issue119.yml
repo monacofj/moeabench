@@ -26,10 +26,10 @@ jobs:
         run: python -m pip install -e . pytest
       - name: Independently verify report invariants
         run: |
-          python -m pytest -q tests/unit/test_gt_postfix_quantitative_issue119.py \
-            tests/unit/test_gt_independent_probes_issue119.py \
-            tests/unit/test_gt_reference_sensitivity_issue119.py \
-            tests/unit/test_gt_independent_geometry_issue119.py
+          python -m pytest -q tests/scientific/test_gt_postfix_quantitative_issue119.py \
+            tests/scientific/test_gt_independent_probes_issue119.py \
+            docs/research/replay/test_gt_reference_sensitivity_issue119.py \
+            tests/scientific/test_gt_independent_geometry_issue119.py
       - name: Collect all 12 MOPs at 128, 512 and historical GT budgets
         run: |
           python -m scripts.audit.gt_postfix_quantitative_issue119 \

@@ -27,7 +27,7 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: "1"
           OMP_NUM_THREADS: "1"
-        run: python -m pytest tests/unit/test_gt_exact_grids_issue119.py -q
+        run: python -m pytest tests/scientific/test_gt_exact_grids_issue119.py -q
       - name: Compare real MOP outputs to analytic closed-form grids
         env:
           OPENBLAS_NUM_THREADS: "1"

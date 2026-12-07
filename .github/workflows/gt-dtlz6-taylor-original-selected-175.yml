@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Verify new proof without original generation
-        run: python -m pytest tests/unit/test_gt_dtlz6_tight_irrational_pf_issue175.py -q
+        run: python -m pytest tests/scientific/test_gt_dtlz6_tight_irrational_pf_issue175.py -q
       - name: Regenerate actual original DTLZ6 n16 paired source PS/F
         run: |
           python -m scripts.audit.dtlz56_final_selected_small_gt \

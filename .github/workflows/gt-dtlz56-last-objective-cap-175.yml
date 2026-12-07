@@ -22,8 +22,8 @@ jobs:
       - name: Independently verify exact last objective necessary condition and original PS screen
         run: |
           python -m pytest \
-            tests/unit/test_gt_dtlz56_last_objective_cap_exclusion_issue175.py \
-            tests/unit/test_gt_dtlz56_original_ps_last_objective_cap_issue175.py -q
+            tests/scientific/test_gt_dtlz56_last_objective_cap_exclusion_issue175.py \
+            tests/scientific/test_gt_dtlz56_original_ps_last_objective_cap_issue175.py -q
       - name: Verify both original problems and boundary abstention
         run: |
           python - <<'PY'

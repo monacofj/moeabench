@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Check exact decision classifier without expensive sampler
-        run: python -m pytest tests/unit/test_gt_dtlz5_pool_proof_reach_issue175.py tests/unit/test_gt_dtlz5_proof_only_maximin_comparison_issue175.py tests/unit/test_gt_dtlz5_stratified_proof_only_maximin_issue175.py -q
+        run: python -m pytest tests/scientific/test_gt_dtlz5_pool_proof_reach_issue175.py docs/research/replay/test_gt_dtlz5_proof_only_maximin_comparison_issue175.py docs/research/replay/test_gt_dtlz5_stratified_proof_only_maximin_issue175.py -q
       - name: Run one unchanged original 448-source PS and independently classify
         run: |
           python -m scripts.audit.dtlz5_pool_proof_reach \

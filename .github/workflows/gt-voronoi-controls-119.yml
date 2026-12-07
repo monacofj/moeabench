@@ -28,7 +28,7 @@ jobs:
           python -m pip install -e .
           python -m pip install pytest
       - name: Verify new independent unit tests
-        run: python -m pytest tests/unit/test_gt_voronoi_controls_issue119.py -q
+        run: python -m pytest docs/research/replay/test_gt_voronoi_controls_issue119.py -q
       - name: Compare unchanged actual MOPs to anchored and Voronoi alternatives
         env:
           OPENBLAS_NUM_THREADS: "1"

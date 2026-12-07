@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Validate exact positive-g patch membership and covering
-        run: python -m pytest tests/unit/test_gt_dtlz6_positive_g_patch_cover_issue175.py -q
+        run: python -m pytest tests/scientific/test_gt_dtlz6_positive_g_patch_cover_issue175.py -q
       - name: Independent full exact patch replay
         run: |
           python - <<'PY'

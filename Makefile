@@ -72,3 +72,10 @@ certify-gt-ci:
 .PHONY: qualify-runner
 qualify-runner:
 	bash tests/runner/qualify.sh
+
+.PHONY: test-scientific test-scientific-ci
+test-scientific:
+	bash tests/runner/run.sh scientific
+
+test-scientific-ci:
+	bash tests/runner/dispatch.sh scientific

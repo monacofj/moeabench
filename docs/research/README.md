@@ -29,3 +29,8 @@ has not been recovered, mark that fact explicitly.
 
 The notebook is an evolving index, not a claim that historical evidence
 recovery or publication-ready reproducibility is complete.
+
+
+## Historical investigative replays
+
+See [replay/README.md](replay/README.md) for reproducible historical experiments formerly collected as unit tests. Current independent scientific conformity checks are in [tests/scientific](../../tests/scientific/README.md).

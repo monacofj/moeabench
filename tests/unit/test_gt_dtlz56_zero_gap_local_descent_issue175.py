@@ -21,53 +21,6 @@ def _decision(problem, u=(.25,.7,0.), g=.2, k=10):
     return x
 
 
-@pytest.mark.parametrize("problem,klass", [("DTLZ5",DTLZ5),("DTLZ6",DTLZ6)])
-def test_strict_first_order_direction_constructs_real_positive_g_dominator(
-        problem,klass,monkeypatch):
-    x=_decision(problem)
-    candidate=klass(M=4).evaluation(x)["F"][0]
-    outcome=audit_local_dtlz56_descent(x,problem=problem,m=4)
-    assert outcome.status=="witness",outcome.to_dict()
-    assert outcome.derivative_margin>0
-    assert outcome.witness_g<.2
-    witness=np.array(outcome.witness_objectives)
-    assert np.all(witness<candidate-1e-10)
-    assert outcome.min_objective_improvement>1e-10
-    w=np.array(outcome.witness_decision)
-    assert np.all((0<=w)&(w<=1))
-    assert len(w)==len(x)
-    json.dumps(outcome.to_dict(),allow_nan=False)
-
-    def forbidden(*args,**kwargs):
-        pytest.fail("production evaluator reused inside independent local oracle")
-    monkeypatch.setattr(klass,"evaluation",forbidden)
-    second=audit_local_dtlz56_descent(x,problem=problem,m=4)
-    assert second.status=="witness"
-    np.testing.assert_array_less(witness,candidate)
-    f=outcome.to_dict()
-    assert f["status"]=="witness"
-
-
-@pytest.mark.parametrize("problem", ["DTLZ5","DTLZ6"])
-def test_derivative_prediction_matches_one_sided_finite_difference(problem):
-    x=_decision(problem,u=(.31,.7,.2),g=.2)
-    g=.2
-    u=x[:3]
-    f,b,a=_objective_and_derivative(u,g)
-    v=np.array([.02,-.03,.05])
-    eps=1e-6
-    lower,_,_=_objective_and_derivative(u-eps*v,g-eps)
-    np.testing.assert_allclose((f-lower)/eps,b+a@v,atol=2e-5,rtol=2e-5)
-
-
-@pytest.mark.parametrize("problem", ["DTLZ5","DTLZ6"])
-def test_boundary_direction_without_strict_margin_is_not_falsely_certified(problem):
-    x=_decision(problem,u=(.25,1.,0.),g=.2)
-    out=audit_local_dtlz56_descent(x,problem=problem,m=4)
-    assert out.status in ("unverified","witness")
-    # 'unverified' from first-order search cannot be called global optimality.
-
-
 def test_opt_in_assessment_and_report_remain_read_only(tmp_path):
     mop=DTLZ5(M=4)
     x=_decision("DTLZ5")
@@ -127,3 +80,4 @@ def test_forged_objective_reference_never_inherits_local_descent_witness():
     assert out.feasibility.status=="fail"
     assert out.local_descent.value["witness_count"]==0
     assert out.local_descent.value["unresolved"]==1
+
