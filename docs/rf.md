@@ -39,8 +39,7 @@ Use `source_rf=F` for an external objective reference, optionally
 `source_rs=X` for explicitly aligned decisions, or `source_search=moea`
 for an empirical nondominated reference. Alignment is checked against
 evaluation; it does not establish global Pareto membership. When no
-decision witnesses exist, RS is explicitly unavailable. The original
-Use `source_rf`, `mop.rf.points`, and `assess_rf()` (ADR 0061).
+decision witnesses exist, RS is explicitly unavailable. Ordinary `assess_rf()` uses
 stored aligned RS rows; explicit references and opt-in local-descent protocols
 never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
 completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields
