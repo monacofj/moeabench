@@ -54,7 +54,7 @@ def test_topology_accepts_explicit_gt_for_attainment_surface(paired_experiments,
 
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        plot = mb.view.topology(att, gt=canonical_gt, mode="static", show=False)
+        plot = mb.view.topology(att, rf=canonical_gt, mode="static", show=False)
 
     assert plot is not None
     assert not any("GT could not be inferred" in msg for msg in _runtime_warnings(caught))
@@ -72,6 +72,6 @@ def test_topology_allows_replot_after_renaming_experiment(paired_experiments):
 
 
 def test_topology_normalizes_single_point_vectors_for_3d_plotting():
-    plot = mb.view.topology([0.2, 0.8], objectives=[0, 1, 2], show_gt=False, mode="static", show=False)
+    plot = mb.view.topology([0.2, 0.8], objectives=[0, 1, 2], show_rf=False, mode="static", show=False)
 
     assert plot is not None
