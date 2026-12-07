@@ -27,7 +27,7 @@ def test_last_axis_g0_is_feasible_and_individually_pareto(cls, kind, m):
     assert result["strictly_radially_dominated"] == 0
     assert result["certified_g0"] == 1
     assert result["unverified_positive_g"] == 0
-    audit = mop.assess_gt(reference=endpoint, probes=16)
+    audit = mop.assess_rf(reference=endpoint, probes=16)
     # A valid individual point is not a certificate of complete M>=4 PF.
     assert audit.validity.status == (
         "pass" if m <= 3 else "unverified")
@@ -48,7 +48,7 @@ def test_positive_g_last_axis_is_feasible_but_radially_dominated(
     assert result["outside_feasible_image"] == 0
     assert result["strictly_radially_dominated"] == 1
     assert result["certified_g0"] == 0
-    assert mop.assess_gt(reference=endpoint, probes=16).validity.status == "fail"
+    assert mop.assess_rf(reference=endpoint, probes=16).validity.status == "fail"
 
 
 @pytest.mark.parametrize("cls,kind", [(DTLZ5, "DTLZ5"), (DTLZ6, "DTLZ6")])
@@ -60,6 +60,6 @@ def test_true_angular_infeasibility_is_not_hidden_by_singularity_fix(cls, kind):
     result = inspect_dtlz56_geometry(
         impossible, m=4, k=mop.K, problem=kind)
     assert result["outside_feasible_image"] == 1
-    assert mop.assess_gt(reference=impossible, probes=16).validity.status == "fail"
+    assert mop.assess_rf(reference=impossible, probes=16).validity.status == "fail"
 
 
