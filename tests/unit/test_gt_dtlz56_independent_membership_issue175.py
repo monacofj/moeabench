@@ -11,7 +11,7 @@ from moeabench.mops._dtlz56_independent_audit import inspect_dtlz56_geometry
 def test_custom_subclass_never_inherits_original_dtlz56_oracle():
     class CustomDTLZ5(DTLZ5):
         pass
-    outcome = CustomDTLZ5(M=4).assess_gt(reference=np.ones((2,4)), probes=16)
+    outcome = CustomDTLZ5(M=4).assess_rf(reference=np.ones((2,4)), probes=16)
     assert outcome.validity.status == "unverified"
 
 
