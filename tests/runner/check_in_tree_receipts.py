@@ -35,6 +35,17 @@ class InTreeChecks(check_routine_ci.RoutineChecks):
         with self.assertRaisesRegex(ValueError, "Changed scientific inputs"):
             export_receipt.export(self.root, self.folder)
 
+    def test_local_receipt_precedes_hosted_lookup(self):
+        slot = export_receipt.export(self.root, self.folder)
+        with patch.object(c, "hosted", side_effect=AssertionError("local coverage is complete")):
+            plan = c.plan(self.root, self.root, self.fixture.source, True)
+        self.assertEqual(plan["execute"], [])
+        self.assertEqual(plan["reuse"], {scope: "evidence/receipts/basic" for scope in c.SCOPES})
+        (slot / "artifacts/results.json").write_text("{}")
+        with patch.object(c, "hosted", return_value=iter((({"scope": "basic"}, "hosted fallback"),))):
+            plan = c.plan(self.root, self.root, self.fixture.source, True)
+        self.assertEqual(plan["reuse"], {scope: "hosted fallback" for scope in c.SCOPES})
+
     def test_export_and_reuse(self):
         before = a.identity(self.root)
         slot = export_receipt.export(self.root, self.folder)

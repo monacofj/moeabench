@@ -141,13 +141,6 @@ def plan(root, verifier, revision, allow_reuse):
     if allow_reuse:
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            # Prefer actual completed hosted receipts, then local signed attempts.
-            hosted_dir = tmp / "hosted"
-            hosted_dir.mkdir()
-            for item, origin in hosted(root, verifier, hosted_dir, pending):
-                cover(item, pending, reuse, origin)
-            if not pending:
-                return {"execute": pending, "reuse": reuse}
             # Candidate-tree data only. The trusted base supplies this verifier.
             evidence = root / "evidence" / "receipts"
             if not (evidence.parent.is_symlink() or evidence.is_symlink()):
@@ -161,6 +154,14 @@ def plan(root, verifier, revision, allow_reuse):
                         cover(item, pending, reuse, f"evidence/receipts/{scope}")
                     except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError):
                         continue
+                    if not pending:
+                        break
+            # Only search hosted evidence for scopes not covered locally.
+            if pending:
+                hosted_dir = tmp / "hosted"
+                hosted_dir.mkdir()
+                for item, origin in hosted(root, verifier, hosted_dir, pending):
+                    cover(item, pending, reuse, origin)
                     if not pending:
                         break
     return {"execute": pending, "reuse": reuse}
