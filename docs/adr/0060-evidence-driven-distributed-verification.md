@@ -42,8 +42,8 @@ integration scopes for the applicable content:
 If all three scopes are covered, none needs recomputation. If no valid
 evidence exists, CI executes the complete basic suite. Unavailable,
 incomplete, failed, invalid or untrusted evidence cannot justify skipping.
-Reuse applies to same-repository draft PRs to main; fork PRs run the full
-basic suite. Existing focused checks and infrastructure checks can also
+Reuse applies to same-repository draft PRs to main and strictly documentation-only
+ready PRs; fork PRs run the full basic suite. Existing focused checks and infrastructure checks can also
 run according to their own triggers.
 
 ```text
@@ -169,8 +169,11 @@ Basic results and scientific review signals
 
 When development is finished, mark the PR ready for review. CI runs a
 fresh complete basic suite in Podman, irrespective of previous receipts,
-plus the preserved conventional native regression workflows. Subsequent
-updates to a ready PR repeat these checks. Return the PR to draft to
+plus the preserved conventional native regression workflows, except for
+strictly documentation-only same-repository candidates. Those candidates
+reuse independently validated applicable receipts and execute missing
+basic scopes; conventional native jobs are omitted. Subsequent updates
+are reclassified from the exact merge-candidate tree. Return the PR to draft to
 resume adaptive development.
 
 Before merging, the maintainer confirms that the checks apply to the
@@ -186,14 +189,15 @@ maintainer applies these checks explicitly.
 | Routine draft PR CI | GitHub | Yes, when valid |
 | Explicit local execution | Developer's computer | No |
 | Explicit hosted execution | GitHub | No |
-| Final ready-for-review checks | GitHub | No |
+| Final ready-for-review checks (executable changes) | GitHub | No |
+| Final ready-for-review checks (documentation only) | GitHub | Yes, when valid |
 | Scientific certification | Local preferred; remote on request | Prior certificates reviewed for applicability |
 
 In a typical session, the developer commits a change, CI reuses or
 executes the basic scopes, and the results are reviewed. If an expensive
 scientific study is genuinely needed, the developer requests it explicitly,
 publishes and reviews its evidence, then continues development. Final
-fresh CI checks and scientific review precede integration.
+applicable final CI checks and scientific review precede integration.
 
 The following decision and evidence requirements specify the normative details. See also [the testing tutorial](../test.md).
 
@@ -223,7 +227,16 @@ only missing scopes. No evidence or any verification/transport uncertainty
 means execute. Explicit local and remote requests always execute their scope.
 Draft PRs use adaptive scheduling. Marking a PR ready for review, and
 subsequent updates while ready, execute the fresh full basic suite in
-Podman and the existing conventional native regression workflows. The
+Podman and the existing conventional native regression workflows, except
+for strictly documentation-only same-repository candidates. For that
+exception, compare the exact base and merge-candidate trees using the
+base-owned classifier. Only regular non-executable Markdown files in
+explicit documentation locations (root README/CHANGELOG and docs/) qualify.
+Unknown classification, missing classifier, other paths, executable modes,
+symlinks, fork PRs and explicit test dispatches do not qualify. Reuse requires
+complete applicable independently verified ordinary receipts, with execution
+of missing scopes. The native regression jobs may be omitted only for this
+strict documentation exception. The
 native checks retain their assertions and explicit dispatch; they do not
 repeat automatically on draft PRs to main. No required check is retired
 before qualification. Other branch targets retain their original policy. Use conventional GitHub checks and branch
@@ -231,7 +244,8 @@ protection rather than a dedicated GitHub App, privileged
 pull_request_target workflow, custom status issuer or per-identity
 administrative approval registry. Before integrating a candidate,
 the maintainer must confirm a fresh complete basic CI execution
-for the current merge candidate and review all applicable
+for the current merge candidate (or validated applicable receipts plus
+execution of missing scopes for the strict documentation exception) and review all applicable
 scientific certification evidence under ADRs 0050, 0056 and 0059.
 Unknown applicability, missing, stale, failed or untrusted mandatory
 evidence blocks maintainer approval. Expensive certification is not
@@ -263,7 +277,8 @@ trusted issuer asserts the observed image and complete inventory; compare
 the candidate runner contract to the base, both scientific digests and the
 reference environment. No per-source administrative inventory is required.
 This cooperative maintainer trust model is not adversarial verification.
-No ordinary result substitutes for fresh final CI or promotes a certificate. Kernel and CPU variation remain possible.
+No ordinary result substitutes for fresh final CI outside the strict
+documentation-only exception or promotes a certificate. Kernel and CPU variation remain possible.
 
 ## Compatibility
 
