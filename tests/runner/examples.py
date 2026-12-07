@@ -8,7 +8,7 @@ The exact upstream installation bootstrap is replaced by the installed
 candidate; no other cell is skipped.
 """
 import argparse
-from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+from concurrent.futures import ThreadPoolExecutor
 from schedule import resource_sample
 from worker_budget import effective_workers
 from memory_guard import admission_batches
@@ -34,7 +34,8 @@ def notebook(path):
         if cell["cell_type"] != "code":
             continue
         source = "".join(cell["source"])
-        if [line.strip() for line in source.splitlines()\n            if line.strip() and not line.lstrip().startswith("#")] == [BOOTSTRAP]:
+        if [line.strip() for line in source.splitlines()
+            if line.strip() and not line.lstrip().startswith("#")] == [BOOTSTRAP]:
             print(f"Cell {i}: using installed candidate instead of upstream bootstrap", flush=True)
             continue
         print(f"Cell {i}", flush=True)
