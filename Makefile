@@ -3,6 +3,8 @@
 .PHONY: test-env test test-unit test-integration test-numeric
 PUBLISH ?= 1
 JOBS ?= auto
+MEM_FLOOR ?= 2G
+export MEM_FLOOR
 GT_PLAN ?= dimensional
 export PUBLISH JOBS RUN GT_PLAN
 # Use the existing local evidence signer when present; no CI secret is needed.
