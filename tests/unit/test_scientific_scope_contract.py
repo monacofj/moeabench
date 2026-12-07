@@ -20,13 +20,16 @@ def test_scientific_scope_is_explicit_and_excluded_from_basic():
 
 def test_explicit_workflow_test_paths_resolve():
     pattern = re.compile(
-        r"(?:tests/(?:unit|scientific)|docs/research/replay)/test_[A-Za-z0-9_]+\\.py"
+        r"(?:tests/(?:unit|scientific)|docs/research/replay)/test_[A-Za-z0-9_]+[.]py"
     )
     missing = []
+    checked = 0
     for workflow in (ROOT / ".github/workflows").glob("*.yml"):
         for path in pattern.findall(workflow.read_text(encoding="utf-8")):
+            checked += 1
             if not (ROOT / path).is_file():
                 missing.append((workflow.name, path))
+    assert checked > 0
     assert not missing, missing
 
 
@@ -38,3 +41,8 @@ def test_scientific_and_unit_module_names_do_not_collide():
     assert not unit & scientific
     assert not unit & research
     assert not scientific & research
+
+
+def test_archived_replay_sources_are_syntactically_valid():
+    for path in (ROOT / "docs/research/replay").glob("*.py"):
+        compile(path.read_text(encoding="utf-8"), str(path), "exec")
