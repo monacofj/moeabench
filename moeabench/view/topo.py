@@ -21,8 +21,8 @@ def topology(
     labels=None,
     show=True,
     markers=False,
-    show_gt=True,
-    gt=None,
+    show_rf=True,
+    rf=None,
     gray_gt=True,
     **kwargs
 ):
@@ -95,7 +95,7 @@ def topology(
 
         if not experiments:
             warnings.warn(
-                "view.topology(show_gt=True): no GT-bearing input found; GT could not be inferred.",
+                "view.topology(show_rf=True): no RF-bearing input found; RF could not be inferred.",
                 RuntimeWarning,
             )
             return None
@@ -116,13 +116,13 @@ def topology(
 
         if len(set(mop_ids)) > 1:
             warnings.warn(
-                f"view.topology(show_gt=True): experiments with different GT sources detected {sorted(set(mop_ids))}; using the first inferred GT.",
+                f"view.topology(show_rf=True): experiments with different RF sources detected {sorted(set(mop_ids))}; using the first inferred RF.",
                 RuntimeWarning,
             )
 
         if not gt_candidates:
             warnings.warn(
-                "view.topology(show_gt=True): GT inference failed for provided experiments.",
+                "view.topology(show_rf=True): RF inference failed for provided experiments.",
                 RuntimeWarning,
             )
             return None
@@ -131,19 +131,19 @@ def topology(
 
     resolved_gt = None
     inferred_gt_idx = None
-    if show_gt:
-        if gt is not None:
-            resolved_gt = np.asarray(gt)
+    if show_rf:
+        if rf is not None:
+            resolved_gt = np.asarray(rf)
         else:
             resolved_gt = _infer_gt_from_inputs(args)
 
     local_labels = list(labels) if labels is not None else None
     new_args = list(args)
-    if show_gt and resolved_gt is not None:
+    if show_rf and resolved_gt is not None:
         inferred_gt_idx = len(new_args)
         new_args.append(resolved_gt)
         if local_labels is not None:
-            local_labels.append("True Front (GT)")
+            local_labels.append("Reference Front (RF)")
 
     for i, arg in enumerate(new_args):
         val = arg
@@ -154,7 +154,7 @@ def topology(
         if local_labels and i < len(local_labels):
             name = local_labels[i]
         elif inferred_gt_idx is not None and i == inferred_gt_idx:
-            name = "True Front (GT)"
+            name = "Reference Front (RF)"
 
         # 2. Unwrap standard moeabench objects
         if isinstance(arg, AttainmentSurface):
@@ -249,7 +249,7 @@ def topology(
 
     # Draw GT/reference first so analytical surfaces stay in the background
     # instead of visually masking the empirical cloud in interactive 3D plots.
-    if show_gt and processed_args:
+    if show_rf and processed_args:
         gt_positions = [idx for idx, is_gt in enumerate(gt_flags) if is_gt]
         if gt_positions:
             gt_idx = gt_positions[0]
