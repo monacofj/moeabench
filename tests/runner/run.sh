@@ -66,8 +66,13 @@ if [[ "$scope" != examples ]]; then
 fi
 if [[ -z "${2:-}" ]]; then
   image="localhost/moeabench-test:$sha"
+  build_target=default
+  if [[ "$scope" == examples ]]; then
+    image="localhost/moeabench-examples:$sha"
+    build_target=examples
+  fi
   set +e
-  podman build --iidfile "$run/image-id.txt" --file "$source_dir/tests/runner/Containerfile" --tag "$image" "$source_dir" 2>&1 | tee "$run/build.log"
+  podman build --target "$build_target" --iidfile "$run/image-id.txt" --file "$source_dir/tests/runner/Containerfile" --tag "$image" "$source_dir" 2>&1 | tee "$run/build.log"
   rc=${PIPESTATUS[0]}
   set -e
   if (( rc != 0 )); then
