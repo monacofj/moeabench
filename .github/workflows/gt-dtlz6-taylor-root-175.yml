@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Independently verify sharper Taylor exact irrational root proofs
-        run: python -m pytest tests/unit/test_gt_dtlz6_tight_irrational_pf_issue175.py -q
+        run: python -m pytest tests/scientific/test_gt_dtlz6_tight_irrational_pf_issue175.py -q
       - name: Assert precise positive result and incomplete global acceptance
         run: |
           python - <<'PY'

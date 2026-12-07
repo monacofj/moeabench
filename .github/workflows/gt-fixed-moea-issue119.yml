@@ -25,7 +25,7 @@ jobs:
       - name: Install MoeaBench and test dependencies
         run: python -m pip install -e . pytest
       - name: Verify independent scientific controls
-        run: python -m pytest -q tests/unit/test_gt_fixed_moea_sensitivity_issue119.py
+        run: python -m pytest -q docs/research/replay/test_gt_fixed_moea_sensitivity_issue119.py
       - name: Run 16 real fixed algorithm/problem/seed populations
         run: |
           python -m scripts.audit.gt_fixed_moea_sensitivity_issue119 \
