@@ -11,6 +11,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from schedule import resource_sample
 from worker_budget import effective_workers
+from memory_guard import admission_batches
 import json
 import os
 from pathlib import Path
@@ -92,12 +93,8 @@ def main():
     previous = resource_sample()
     sampled = started
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(run_example, path): path for path in paths}
-        pending = set(futures)
-        while pending:
-            finished, pending = wait(pending, timeout=15, return_when=FIRST_COMPLETED)
-            for future in finished:
-                path = futures[future]
+        for finished in admission_batches(pool, paths, lambda p, item: p.submit(run_example, item), workers):
+            for future, path in finished:
                 try:
                     row = future.result()
                 except Exception as exc:
