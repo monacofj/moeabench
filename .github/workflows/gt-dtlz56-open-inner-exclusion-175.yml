@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Replay exact positive-g open-inner exclusion theorem
-        run: python -m pytest tests/unit/test_gt_dtlz56_open_inner_angle_exclusion_issue175.py -q
+        run: python -m pytest tests/scientific/test_gt_dtlz56_open_inner_angle_exclusion_issue175.py -q
       - name: Demonstrate strict same-ray construction and noncertification of boundary
         run: |
           python - <<'PY'

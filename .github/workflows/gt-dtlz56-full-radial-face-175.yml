@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Replay full-radial strict support theorem and attack tests
-        run: python -m pytest tests/unit/test_gt_dtlz56_full_radial_support_face_issue175.py -q
+        run: python -m pytest tests/scientific/test_gt_dtlz56_full_radial_support_face_issue175.py -q
       - name: Independently replay both original exact continuous faces
         run: |
           python - <<'PY'

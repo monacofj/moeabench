@@ -56,7 +56,7 @@ def collect(attempt):
                 batch = BATCH.fullmatch(line)
                 if batch:
                     name, status, passed, total, failed, errors, skipped, warnings, duration = batch.groups()
-                    if re.fullmatch(r"(?:UNIT|INTEGRATION|STABILITY|NUMERIC(?:AL)? STABILITY|TOTAL)(?: \((?:BASIC|SMOKE|DEEP)\))?", name) and re.fullmatch(r"[0-9.hms ]+", duration):
+                    if re.fullmatch(r"(?:UNIT|SCIENTIFIC|INTEGRATION|STABILITY|NUMERIC(?:AL)? STABILITY|TOTAL)(?: \((?:BASIC|SMOKE|DEEP)\))?", name) and re.fullmatch(r"[0-9.hms ]+", duration):
                         batches.append(dict(suite=name, status=status, passed=int(passed),
                             total=int(total), failed=int(failed), errors=int(errors),
                             skipped=int(skipped), warnings=int(warnings), duration=duration))

@@ -33,6 +33,7 @@ case "$TEST_SCOPE" in
     ;;
   basic) exec python test.py --basic ;;
   unit) exec python test.py --unit ;;
+  scientific) exec python test.py --scientific ;;
   integration) exec python test.py --integration --basic ;;
   numeric) exec python test.py --numeric-stability --basic ;;
   certify-numeric)

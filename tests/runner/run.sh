@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-scope="${1:?select build/basic/unit/integration/numeric/pilot/gt/certify-numeric/certify-performance}"
+scope="${1:?select build/basic/unit/integration/numeric/scientific/pilot/gt/certify-numeric/certify-performance}"
 command -v podman >/dev/null || { echo "Install Podman first." >&2; exit 2; }
-case "$scope" in build|basic|unit|integration|numeric|pilot|gt|certify-numeric|certify-performance) ;; *) exit 2;; esac
+case "$scope" in build|basic|unit|integration|numeric|scientific|pilot|gt|certify-numeric|certify-performance) ;; *) exit 2;; esac
 # Clean source snapshot; never send host credentials or arbitrary untracked files.
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Commit tracked changes before running reference tests." >&2; exit 2

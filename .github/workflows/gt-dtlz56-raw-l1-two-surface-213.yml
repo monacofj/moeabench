@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Validate raw L1 source selection and independent rigorous bounds
-        run: python -m pytest tests/unit/test_gt_dtlz56_raw_l1_minimax_proof_gated_issue213.py -q
+        run: python -m pytest docs/research/replay/test_gt_dtlz56_raw_l1_minimax_proof_gated_issue213.py -q
       - name: Reproduce full source and archive rigorous continuous comparisons
         run: |
           python -m scripts.audit.dtlz56_raw_l1_minimax_proof_gated \

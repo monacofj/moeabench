@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Prove individual eligibility and replay all continuous-subset certificates
-        run: python -m pytest tests/unit/test_gt_dtlz56_geometry_balanced_proof_gated_issue213.py -q
+        run: python -m pytest docs/research/replay/test_gt_dtlz56_geometry_balanced_proof_gated_issue213.py -q
       - name: Archive original, maximin and two-surface-balanced rigorous bounds
         run: |
           python -m scripts.audit.dtlz56_geometry_balanced_proof_gated_selection \

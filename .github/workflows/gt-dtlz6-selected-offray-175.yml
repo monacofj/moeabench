@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Require mathematical dominance proof independent of optimizer
-        run: python -m pytest tests/unit/test_gt_dtlz6_exact_offray_witness_issue175.py -q
+        run: python -m pytest tests/scientific/test_gt_dtlz6_exact_offray_witness_issue175.py -q
       - name: Regenerate original selected DTLZ6 M4K1 PS/F
         run: |
           python -m scripts.audit.dtlz56_final_selected_small_gt \

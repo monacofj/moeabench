@@ -27,7 +27,7 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: "1"
           OMP_NUM_THREADS: "1"
-        run: python -m pytest tests/unit/test_gt_metric_sensitivity_issue119.py -q
+        run: python -m pytest docs/research/replay/test_gt_metric_sensitivity_issue119.py -q
       - name: Run real NSGA-II once per seed, vary GT discretization only
         env:
           OPENBLAS_NUM_THREADS: "1"

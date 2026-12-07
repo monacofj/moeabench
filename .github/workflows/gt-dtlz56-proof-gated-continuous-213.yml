@@ -26,7 +26,7 @@ jobs:
       - name: Independent exact rational continuous-support bounds (both original GTs)
         run: |
           python -m pytest \
-            tests/unit/test_gt_dtlz56_proof_gated_continuous_coverage_issue213.py -q
+            docs/research/replay/test_gt_dtlz56_proof_gated_continuous_coverage_issue213.py -q
       - name: Preserve full source and independently recomputed before/after bounds
         run: |
           python -m scripts.audit.dtlz56_proof_gated_continuous_coverage \

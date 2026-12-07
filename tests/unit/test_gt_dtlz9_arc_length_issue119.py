@@ -34,32 +34,6 @@ def test_dtlz9_new_ps_exact_pareto_curve_and_replay(m, budget):
     assert np.isclose(f[-1, -1], 1, atol=1e-15)
 
 
-@pytest.mark.parametrize("m,budget", [(2, 128), (3, 128), (5, 512), (10, 2000)])
-def test_dtlz9_arcs_equal_by_independent_quadrature(m, budget):
-    f = dtlz9_equal_arc_objectives(m, budget)
-    theta = np.arctan2(f[:, -1], f[:, 0])
-    # This verifies the defining arc-length integral, independently
-    # of the helper's elliptic Newton iteration.
-    knots = np.linspace(0, budget-1, min(9, budget), dtype=int)
-    lengths = [
-        quad(lambda t: np.sqrt((m-1)*np.sin(t)**2 + np.cos(t)**2),
-             0, float(theta[k]), epsabs=1e-12, epsrel=1e-12)[0]
-        for k in knots
-    ]
-    total = lengths[-1]
-    np.testing.assert_allclose(lengths,
-                               total * knots/(budget-1),
-                               atol=3e-12, rtol=0)
-    if m > 2:
-        original_theta = np.arcsin(np.linspace(0, 1, budget))
-        old_segments = np.diff(
-            ellipeinc(original_theta, 2-m))
-        new_segments = np.diff(
-            ellipeinc(theta, 2-m))
-        assert np.std(new_segments) < 1e-10 * np.mean(new_segments)
-        assert np.std(old_segments) > 0.01 * np.mean(old_segments)
-
-
 def test_dtlz9_equal_arc_angles_small_budget_and_validation():
     np.testing.assert_array_equal(dtlz9_equal_arc_angles(3, 1), [0.0])
     with pytest.raises(ValueError, match="positive integer"):
@@ -78,3 +52,4 @@ def test_dtlz9_preserves_nonmultiple_N_tail_behavior():
     assert np.all(decision[:, -1] == 0)
     f = mop.evaluation(decision)["F"]
     np.testing.assert_allclose(f[:, 0], f[:, 1], atol=1e-14, rtol=0)
+

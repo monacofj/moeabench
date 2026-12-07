@@ -26,7 +26,7 @@ jobs:
       - name: Prove selection comparison preserves exact research scope
         run: |
           python -m pytest \
-            tests/unit/test_gt_dtlz56_paired_proof_gated_replacement_issue213.py -q
+            docs/research/replay/test_gt_dtlz56_paired_proof_gated_replacement_issue213.py -q
       - name: Independently regenerate original 448 pools and review alternatives
         run: |
           python -m scripts.audit.dtlz56_paired_proof_gated_replacement \

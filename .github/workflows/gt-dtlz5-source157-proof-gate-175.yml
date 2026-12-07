@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Verify reject/accept/abstain contract without actual solver
-        run: python -m pytest tests/unit/test_gt_dtlz5_source157_proof_gated_refinement_issue175.py -q
+        run: python -m pytest tests/scientific/test_gt_dtlz5_source157_proof_gated_refinement_issue175.py -q
       - name: Run original candidate-157 only with independent proof gate
         run: |
           python -m scripts.audit.dtlz5_source157_proof_gated_refinement \
