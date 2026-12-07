@@ -439,7 +439,7 @@ def _component_labels(kind, points, mop):
     return None
 
 
-def assess_gt(mop, reference=None, *, n_points=None, probes=128,
+def _assess_rf(mop, reference=None, *, n_points=None, probes=128,
               seed=0, tolerance=1e-9, dominance_margin=None,
               dominance_max_intervals=4096, dominance_g_gap=None,
               dominance_g_max_intervals=8192, decision_reference=None,
@@ -493,7 +493,8 @@ def assess_gt(mop, reference=None, *, n_points=None, probes=128,
         points = reference
         provenance = "external_argument"
     else:
-        points = mop.calibrated_gt
+        from .calibration import _calibrated_rf_points
+        points = _calibrated_rf_points(mop)
         provenance = getattr(mop, "_gt_provenance", None)
 
     points = np.asarray(points, dtype=float)
