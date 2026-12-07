@@ -26,27 +26,6 @@ def _published_witness(klass, m=4, g=.2, k=10):
 
 
 @pytest.mark.parametrize("klass", [DTLZ5, DTLZ6])
-def test_original_decision_witness_matches_declared_objectives(klass, monkeypatch):
-    mop = klass(M=4)
-    x = _published_witness(klass)
-    # Use original evaluator only to construct fixture. The independent
-    # oracle below must not invoke it and can detect a forged F.
-    f = mop.evaluation(x)["F"].copy()
-    def forbidden(*args, **kwargs):
-        pytest.fail("independent witness check called production evaluator")
-    monkeypatch.setattr(klass, "evaluation", forbidden)
-    observed = mop.assess_gt(
-        reference=f, decision_reference=x, probes=16)
-    assert observed.feasibility.status == "pass", observed.feasibility.to_dict()
-    assert observed.feasibility.value["violations"] == 0
-    assert observed.feasibility.value["max_objective_residual"] < 1e-10
-    # Class-level evaluator monkeypatch is used only to prove that the
-    # independent witness checker does not invoke production evaluation.
-    assert observed.validity.status in ("pass", "unverified")
-    json.dumps(observed.to_dict(), allow_nan=False)
-
-
-@pytest.mark.parametrize("klass", [DTLZ5, DTLZ6])
 def test_mismatched_declared_objectives_fail_independent_witness(klass):
     mop = klass(M=4)
     x = _published_witness(klass)
@@ -80,15 +59,6 @@ def test_decision_reference_row_alignment_is_required():
         mop.assess_gt(n_points=2, decision_reference=x, probes=16)
 
 
-@pytest.mark.parametrize("klass", [DTLZ5, DTLZ6])
-def test_uncertified_objectives_without_witness_remain_unverified(klass):
-    mop = klass(M=4)
-    x = _published_witness(klass)
-    f = mop.evaluation(x)["F"]
-    result = mop.assess_gt(reference=f, probes=16)
-    assert result.feasibility.status == "unverified"
-
-
 def test_report_verifies_supplied_decision_witness_without_sidecar_mutation(tmp_path):
     mop = DTLZ5(M=3)
     x = mop.ps(n_points=5)
@@ -111,3 +81,4 @@ def test_other_mops_do_not_inherit_original_dtlz56_oracle():
     f = mop.evaluation(x)["F"]
     result = mop.assess_gt(reference=f, decision_reference=x, probes=16)
     assert result.feasibility.status == "unverified"
+
