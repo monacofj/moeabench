@@ -47,10 +47,10 @@ def main():
         exp2.save(str(exp2_zip))
 
     ##
-    ## 0) Topology: two fronts + inferred GT
+    ## 0) Topology: two fronts + inferred RF
     ##
-    mb.view.topology(exp1, exp2)                # Front clouds + inferred GT.
-    # Observe overlap with GT (convergence) and cloud spread (diversity).
+    mb.view.topology(exp1, exp2)                # Front clouds + inferred RF.
+    # Observe overlap with RF (convergence) and cloud spread (diversity).
 
     ##
     ## 1) Metrics -> report + history/spread/density

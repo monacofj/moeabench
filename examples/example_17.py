@@ -38,12 +38,12 @@ def main():
     # 3. Calculating the Portfolio
     # We calculate multiple metrics for the same run to see their agreement
     
-    # Distance to GT: Convergence & Proximity
+    # Distance to RF: Convergence & Proximity
     res_igd = mb.metrics.igd(exp)
     res_gd = mb.metrics.gd(exp)
     
     # Distribution matching: Topological Integrity
-    # EMD measures how the "mass" of the population is distributed compared to the GT.
+    # EMD measures how the "mass" of the population is distributed compared to the RF.
     res_emd = mb.metrics.emd(exp)
 
     # 4. Metric Contrast Analysis (Public API)
