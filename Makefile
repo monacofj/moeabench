@@ -79,3 +79,10 @@ test-scientific:
 
 test-scientific-ci:
 	bash tests/runner/dispatch.sh scientific
+
+.PHONY: test-examples test-examples-ci
+test-examples:
+	bash tests/runner/run.sh examples
+
+test-examples-ci:
+	bash tests/runner/dispatch.sh examples
