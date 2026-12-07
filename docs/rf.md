@@ -40,8 +40,11 @@ Use `source_rf=F` for an external objective reference, optionally
 for an empirical nondominated reference. Alignment is checked against
 evaluation; it does not establish global Pareto membership. When no
 decision witnesses exist, RS is explicitly unavailable. The original
-`source_gt`, `calibrated_gt`, and `assess_gt()` spellings remain
-compatibility interfaces. The JSON sidecar retains its original fields
+`source_gt`, `calibrated_gt`, and `assess_gt()` remain compatibility interfaces
+for the existing sidecar and regression contracts. Ordinary `assess_rf()` uses
+stored aligned RS rows; explicit references and opt-in local-descent protocols
+never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
+completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields
 and optionally includes `rs_reference`. Calibration is explicit.
 
 ```python

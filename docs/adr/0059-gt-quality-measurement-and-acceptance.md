@@ -102,7 +102,7 @@ feasible-image constraints, mathematically necessary minimum radial
 the feasible-image or minimum-radius conditions is `fail`.
 For the **original M=2/3** problems, the mathematical Pareto front
 is exactly the complete `g=0` curve: an independent zero-gap
-constructive proof in [docs/gt.md, Section 3.6.12](../gt.md)
+constructive proof in [docs/rf.md, Section 3.6.12](../rf.md)
 establishes that every feasible positive-`g` point is strictly
 dominated by a feasible `g=0` point, including open-endpoint and
 angular-boundary cases. The standalone independent research
@@ -128,7 +128,7 @@ the original admissible interval (the midpoint `pi/4`)
 rather than rejecting the original last-axis Pareto
 endpoint `(0,...,0,1)`. This implements the proven
 minimum-angular-distortion construction documented
-in [`docs/gt.md`](../gt.md), Section 3.6.2.
+in [`docs/rf.md`](../rf.md), Section 3.6.2.
 Positive-`g` points on the identical singular ray
 remain radially dominated; truly determined forbidden
 angles must continue to fail. Dedicated new
@@ -189,7 +189,7 @@ for original DTLZ5/6 through
 local_descent=True)` or the corresponding report call.
 
 The exact mathematical theorem (Section 3.6.11 in
-[`docs/gt.md`](../gt.md)) states that if a feasible
+[`docs/rf.md`](../rf.md)) states that if a feasible
 one-sided decision-position path `u(g)=u0+(g-g0)*v`
 has **strictly positive derivatives in every objective**
 at `g0>0`, then sufficiently small **decreases**
@@ -238,7 +238,7 @@ sidecars, regressions or approved baselines.
 
 For original DTLZ5/6, `GTAssessment.curve_dominance`
 records an independent check against the **complete continuous
-g=0 Pareto curve** (Theorem 6 of [`docs/gt.md`](../gt.md)).
+g=0 Pareto curve** (Theorem 6 of [`docs/rf.md`](../rf.md)).
 The comparison is analytical, not a discrete GT lookup or a
 second call to the production sampler or evaluator.
 Its result distinguishes reconstructed numerical dominance
@@ -483,7 +483,7 @@ regression tests still require prior maintainer authorization
 where applicable. No historical baseline, certificate or
 previously accepted test may be rewritten just to pass this
 assessment. The current implementation contract is specified
-in [`docs/gt.md`](../gt.md); historical experiments belong in
+in [`docs/rf.md`](../rf.md); historical experiments belong in
 [`docs/research/`](../research/gt-issue119/).
 
 ## Explicitly remaining work

@@ -82,7 +82,7 @@ cross-platform NSGA-III reference directions, see
 MoeaBench operates on a **Plugin Architecture**. Its purpose is to provide the infrastructure—metrics, statistics, and plots—so you can focus on the core logic of your algorithm.
 
 ### **Key Features**
-*   **Built-in Benchmark Suite**: Includes state-of-the-art implementations of foundational benchmarks (**DTLZ** and **DPF**), rigorously validated against the original literature and audited as the project's analytical "ground truth".
+*   **Built-in Benchmark Suite**: Includes state-of-the-art implementations of foundational benchmarks (**DTLZ** and **DPF**), with independent mathematical and numerical audits against the original literature; finite reference quality and remaining uncertainty are documented.
 *   **Built-in Algorithms**: Provides built-in implementations of well-known, literature-referenced MOEAs (e.g., **NSGA-III**, **MOEA/D**, **SPEA2**).
 *   **Plugin Architecture**: Seamlessly plug in your own algorithms (MOEAs) and problems (MOPs) without modifying the core library. The framework employs a host-guest plugin architecture where custom extensions integrate seamlessly with the core logic.
 *   **Many-Objective Readiness**: Full support for Many-Objective Optimization (MaOO) with no artificial limits on the number of objectives ($M$) or variables ($N$).
@@ -305,8 +305,8 @@ R = [expA, expB]
 hv_a = mb.metrics.hv(expA, ref=R, scale='rel')
 hv_b = mb.metrics.hv(expB, ref=R, scale='rel')
 
-# Scenario C: Absolute Validation (Proximity to GT)
-# Calibrated MOP GT is required. An exact continuous denominator is used
+# Scenario C: Absolute Validation (Proximity to RF)
+# Calibrated MOP RF is required. An exact continuous denominator is used
 # only for analytically certified built-in MOPs in proven reference geometry.
 hv_abs = mb.metrics.hv(expA, ref=exp_truth, scale='abs')
 
@@ -329,14 +329,14 @@ normalization context:
 
 - **`continuous_exact`**: for the original built-in DTLZ1–DTLZ4 problems
   with any supported objective count, and DPF1 with `M=3,D=2`, when
-  analytical GT provenance and the exact continuous-front ideal/nadir
+  analytical RF provenance and the exact continuous-front ideal/nadir
   bounds are verified, the denominator is the proven continuous-front
   Hypervolume. For exact numerators from feasible fronts, its mathematical
   maximum is 1.
-- **`sampled_gt`**: for any external/empirical GT, user-defined or
+- **`sampled_gt`**: for any external/empirical RF, user-defined or
   unsupported MOP, missing calibration provenance, or a normalization
   geometry that does not match the analytical proof, the denominator
-  remains the Hypervolume of the *finite calibrated GT*. That ratio may
+  remains the Hypervolume of the *finite calibrated RF*. That ratio may
   exceed 1 without implying better-than-optimal solutions. It is
   **not** clipped, and 1 means matching that sampled reference.
 
@@ -349,7 +349,7 @@ print(result.diagnostics["hv_abs_denominator"])
 ```
 
 An explicit `ref` fixes the normalization ideal/nadir; it does **not**
-replace the MOP's calibrated GT or implicitly guarantee exact reference
+replace the MOP's calibrated RF or implicitly guarantee exact reference
 geometry. `scale="raw"` and `scale="rel"` are unchanged; competitive
 `rel` may exceed 1 legitimately (ADR 0047). In `mode="fast"`, Monte
 Carlo still approximates the numerator, so a proved exact denominator
@@ -615,7 +615,7 @@ mb.view.gap(gap)
 This keeps the same architectural pattern used throughout the library: compute a result object first when you want to inspect, store, or reuse the analytical state; call the view directly when you only need the figure.
 
 > [!TIP]
-> For many-objective cases (`M > 3`), explicitly project the axes when plotting fronts and GT together:
+> For many-objective cases (`M > 3`), explicitly project the axes when plotting fronts and RF together:
 > `mb.view.topology(exp1, exp2, show_gt=True, gt=mop.pf(n_points=3000))`.
 
 
@@ -679,7 +679,7 @@ MoeaBench prioritizes mathematical honesty. When evaluating performance against 
     1.  **H_raw**: The physical dominated volume ($Physical$).
     2.  **H_rel**: Competitive efficiency under the selected reference context. Without an explicit `ref`, the denominator is the best final HV among the evaluated runs/data. With an explicit `ref`, the denominator is the greatest final HV among the individual reference fronts evaluated under the same common geometry. Relative HV is not clipped: `1.0` matches the chosen denominator, and values above `1.0` are possible when evaluated data outperform an external reference.
     3.  **H_abs**: Theoretical optimality (Normalized to $Ground\_Truth$).
-*   **Performance Saturation (H_abs > 100%)**: `H_abs > 1` means that the evaluated front has a larger measured HV than the discrete or calibrated GT denominator under the common geometry. This can arise from GT discretization, sampling density, or reference geometry and must not be interpreted automatically as the solver having exceeded the mathematical optimum. Inspect the Hypervolume diagnostics before drawing a causal interpretation.
+*   **Performance Saturation (H_abs > 100%)**: `H_abs > 1` means that the evaluated front has a larger measured HV than the discrete or calibrated RF denominator under the common geometry. This can arise from RF discretization, sampling density, or reference geometry and must not be interpreted automatically as the solver having exceeded the mathematical optimum. Inspect the Hypervolume diagnostics before drawing a causal interpretation.
 *   **The EMD Diagnostic**: Proximity metrics like IGD can be deceptive on degenerate fronts (e.g., DPF family). We use **Earth Mover's Distance (EMD)** as our primary indicator of **Topological Integrity**. A high EMD signal takes precedence over IGD, as it identifies clumping and loss of manifold extents that distance-based metrics might overlook.
 
 ```python
@@ -812,7 +812,7 @@ Raw OHV/OBox = OHV_raw / total ordinal box volume
 
 The diagnostics retain both the level counts and actual sorted levels, so the
 exact ruler can be audited. `scale="abs"` is unsupported because defining an
-absolute Ground Truth OHV requires a separate decision about how sampling
+absolute OHV relative to an RF requires a separate decision about how sampling
 constructs the ordinal lattice. OHV does not use the conventional HV nbox,
 
 You do not need a separate tutorial example for each one because the usage contract is the same:
@@ -1193,8 +1193,11 @@ Use `source_rf=F` for an external objective reference, optionally
 for an empirical nondominated reference. Alignment is checked against
 evaluation; it does not establish global Pareto membership. When no
 decision witnesses exist, RS is explicitly unavailable. The original
-`source_gt`, `calibrated_gt`, and `assess_gt()` spellings remain
-compatibility interfaces. The JSON sidecar retains its original fields
+`source_gt`, `calibrated_gt`, and `assess_gt()` remain compatibility interfaces
+for the existing sidecar and regression contracts. Ordinary `assess_rf()` uses
+stored aligned RS rows; explicit references and opt-in local-descent protocols
+never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
+completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields
 and optionally includes `rs_reference`. Calibration is explicit.
 
 ```python

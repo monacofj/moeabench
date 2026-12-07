@@ -58,7 +58,7 @@ Implementing DPF was significantly more complex than DTLZ. The core logic involv
 > **Mathematical Restoration (v0.4.1 - v0.7.6)**: 
 > We identified and fixed a critical discrepancy in the DPF implementations. The chaotic weights are now **static and unsorted**, restoring the characteristic "stepped" geometry. 
 > 
-> Furthermore, in **v0.7.6**, we transitioned from random Monte Carlo sampling to **Structured Analytical Sampling** in `ps()`. Instead of "clouds" of points, moeabench now generates perfectly geometric reference fronts. For instance, in DPF2, the ground truth is now a precise spherical curve, allowing for surgical precision in IGD and distribution audits.
+> Furthermore, in **v0.7.6**, we transitioned from random Monte Carlo sampling to **Structured Analytical Sampling** in `ps()`. This provides structured finite samples of the model geometry, rather than treating a numerical point cloud as mathematical truth. Coverage and membership remain separate properties; consult the RF diagnostics and the independent scientific evidence.
 
 We implemented this logic in `moeabench/mops/base_dpf.py`, ensuring that even these complex projections are vectorized for performance.
 
@@ -112,8 +112,11 @@ Use `source_rf=F` for an external objective reference, optionally
 for an empirical nondominated reference. Alignment is checked against
 evaluation; it does not establish global Pareto membership. When no
 decision witnesses exist, RS is explicitly unavailable. The original
-`source_gt`, `calibrated_gt`, and `assess_gt()` spellings remain
-compatibility interfaces. The JSON sidecar retains its original fields
+`source_gt`, `calibrated_gt`, and `assess_gt()` remain compatibility interfaces
+for the existing sidecar and regression contracts. Ordinary `assess_rf()` uses
+stored aligned RS rows; explicit references and opt-in local-descent protocols
+never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
+completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields
 and optionally includes `rs_reference`. Calibration is explicit.
 
 ```python

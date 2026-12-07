@@ -119,7 +119,7 @@ FAIR methodology remains deferred, not a production dependency.
 The precise **current technical specification** of GT provenance,
 sampling responsibilities and how a certified continuous denominator
 differs from a sampled GT is maintained in
-[`docs/gt.md`](../gt.md), Sections 3.4 and 9.1–9.3.
+[`docs/rf.md`](../rf.md), Sections 3.4 and 9.1–9.3.
 The implementation of these normative conditions is in
 `moeabench/mops/calibration.py`,
 `moeabench/metrics/_absolute_hv_reference.py` and

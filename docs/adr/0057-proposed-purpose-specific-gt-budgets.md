@@ -142,13 +142,13 @@ calibrated GT remains mandatory, while the denominator is a proven
 continuous-front scalar **only** for the explicitly certified built-in
 problem/normalization cases, with a finite-GT fallback otherwise.
 The current technical specification and applicability matrix are
-in [`docs/gt.md`](../gt.md), Sections 3.4–3.5 and 9.1–9.3.
+in [`docs/rf.md`](../rf.md), Sections 3.4–3.5 and 9.1–9.3.
 This cross-reference introduces **no new sampler, automatic budget,
 sidecar schema migration or implicit calibration behavior**.
 
 ## Evidence and history
 
-See `docs/gt.md` and `docs/research/gt-issue119/` for
+See `docs/rf.md` and `docs/research/gt-issue119/` for
 mathematical derivations, negative experiments, selection tradeoffs
 and migration proposals. Previous dated decisions formerly embedded
 in this ADR are preserved in
