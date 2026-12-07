@@ -330,3 +330,21 @@ to established model equations. Changes affecting a scientific claim require
 review of the applicable evidence and explicit verification as needed.
 Relocation changes the verification identity: never reuse incompatible
 ordinary receipts or infer new scientific certification from classification.
+
+
+## On-demand example validation
+
+`make test-examples` (local Podman) and `make test-examples-ci`
+(explicit workflow dispatch) validate the distributed example scripts and
+notebook code cells against the exact committed candidate. This optional
+smoke scope is outside BASIC, SCIENTIFIC, certification and ordinary receipt
+reuse; no automatic PR, push, or merge event runs examples. The documentation
+examples remain excluded from every other test scope. Each example runs in
+its own disposable source copy and process. Notebook code cells run in
+IPython in order, using the existing locked dependencies, without a Jupyter
+frontend or browser-rendering verification. The exact upstream installation
+bootstrap is skipped to avoid replacing the candidate under test. Failures
+and per-file timeouts fail the scope, with individual logs retained in
+`evidence/examples/` and a bounded structured verdict summary published
+through the ordinary operational evidence transport. Original examples,
+frozen references and certification inputs are not modified.
