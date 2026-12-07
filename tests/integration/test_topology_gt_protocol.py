@@ -21,7 +21,7 @@ def test_topology_infers_gt_for_experiment_like_inputs(paired_experiments):
         plot = mb.view.topology(exp1, exp2, mode="static", show=False)
 
     assert plot is not None
-    assert not any("GT could not be inferred" in msg for msg in _runtime_warnings(caught))
+    assert not any("RF could not be inferred" in msg for msg in _runtime_warnings(caught))
 
 
 def test_topology_infers_gt_for_sourced_attainment_surface(paired_experiments):
@@ -33,7 +33,7 @@ def test_topology_infers_gt_for_sourced_attainment_surface(paired_experiments):
         plot = mb.view.topology(att, mode="static", show=False)
 
     assert plot is not None
-    assert not any("GT could not be inferred" in msg for msg in _runtime_warnings(caught))
+    assert not any("RF could not be inferred" in msg for msg in _runtime_warnings(caught))
 
 
 def test_topology_warns_when_gt_cannot_be_inferred_from_detached_attainment_surface(paired_experiments):
@@ -45,7 +45,7 @@ def test_topology_warns_when_gt_cannot_be_inferred_from_detached_attainment_surf
         plot = mb.view.topology(detached, mode="static", show=False)
 
     assert plot is not None
-    assert any("GT could not be inferred" in msg for msg in _runtime_warnings(caught))
+    assert any("RF could not be inferred" in msg for msg in _runtime_warnings(caught))
 
 
 def test_topology_accepts_explicit_gt_for_attainment_surface(paired_experiments, canonical_gt):
@@ -57,7 +57,7 @@ def test_topology_accepts_explicit_gt_for_attainment_surface(paired_experiments,
         plot = mb.view.topology(att, rf=canonical_gt, mode="static", show=False)
 
     assert plot is not None
-    assert not any("GT could not be inferred" in msg for msg in _runtime_warnings(caught))
+    assert not any("RF could not be inferred" in msg for msg in _runtime_warnings(caught))
 
 
 def test_topology_allows_replot_after_renaming_experiment(paired_experiments):
