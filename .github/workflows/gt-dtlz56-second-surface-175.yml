@@ -23,8 +23,8 @@ jobs:
         run: |
           python -m pytest \
             tests/unit/test_gt_dtlz56_second_support_full_radial_surface_issue175.py \
-            tests/unit/test_gt_dtlz56_second_support_surface_actual_source_issue175.py \
-            tests/unit/test_gt_dtlz56_two_surface_union_cover_issue175.py -q
+            tests/scientific/test_gt_dtlz56_second_support_surface_actual_source_issue175.py \
+            tests/scientific/test_gt_dtlz56_two_surface_union_cover_issue175.py -q
       - name: Verify exact global PF uniform margin and incomplete status
         run: |
           python - <<'PY'
