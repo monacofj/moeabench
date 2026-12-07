@@ -330,3 +330,40 @@ to established model equations. Changes affecting a scientific claim require
 review of the applicable evidence and explicit verification as needed.
 Relocation changes the verification identity: never reuse incompatible
 ordinary receipts or infer new scientific certification from classification.
+
+
+## On-demand example validation
+
+`make test-examples` (local Podman) and `make test-examples-ci`
+(explicit workflow dispatch) validate the distributed example scripts and
+notebook code cells against the exact committed candidate. This optional
+smoke scope is outside BASIC, SCIENTIFIC, certification and ordinary receipt
+reuse; no automatic PR, push, or merge event runs examples. The documentation
+examples remain excluded from every other test scope. Each example runs in
+its own private working directory and process, sharing candidate source. Notebook code cells run in
+IPython in order, using a separate examples image with nbformat, without a Jupyter
+frontend or browser-rendering verification. The exact upstream installation
+bootstrap is skipped to avoid replacing the candidate under test. Failures
+and per-file timeouts fail the scope, with individual logs retained in
+`evidence/examples/` and a bounded structured verdict summary published
+through the ordinary operational evidence transport. Original examples,
+frozen references and certification inputs are not modified.
+
+
+## Addendum — dynamic memory protection (2026-12-07)
+
+Maintainer-authorized revision: JOBS remains the CPU concurrency ceiling.
+MEM_FLOOR defaults to 2G (GiB); zero disables dynamic protection. Independent
+runner tasks (examples and scheduled audits) admit work only above the floor
+of host MemAvailable and visible cgroup headroom, with staggered launches.
+Running tasks may finish; admission resumes when headroom recovers. This
+supersedes the earlier policy of host-memory observation only, without adding
+a fixed host allocation per worker. The existing explicit cgroup worker
+budget is retained. All reference container executions, including performance
+certification, have an emergency supervisor: sustained headroom below half
+the floor for one second aborts the execution process group, with exit 75.
+This is best-effort protection, not a hard guarantee against OOM or external
+allocations. Completed checkpoints remain intact; an aborted execution cannot
+issue a successful receipt or certificate. Performance certification retains
+its existing fixed pool and is protected by the emergency supervisor, not
+by dynamic admission. Scientific claims and test assertions are unchanged.

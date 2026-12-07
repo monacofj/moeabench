@@ -36,6 +36,16 @@ for directory in sorted(task_root.glob("*")):
         shutil.copyfile(source, target)
         with target.open("rb") as stream:
             manifest[str(relative)] = {"bytes": size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+# On-demand examples: publish only the bounded structured verdicts, not raw logs.
+source = root / "evidence" / "examples" / "examples-results.json"
+if source.exists():
+    if source.is_symlink() or not source.is_file() or source.stat().st_size > 1024**2:
+        raise RuntimeError("Unsafe examples summary")
+    data = source.read_bytes()
+    name = "examples-results.json"
+    (out / name).write_bytes(data)
+    total += len(data)
+    manifest[name] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 # Formal certification artifacts are distinct from operational reports.
 for name in ("numeric-certificate.json", "certified_environment.json", "performance-vs-0.18.0.json"):
     source = root / "evidence" / name

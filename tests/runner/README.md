@@ -253,3 +253,33 @@ Maintainer authorized the staged bootstrap on 2026-12-05, conditional on success
 ## Explicit scientific conformity tests
 
 UNIT checks software contracts; SCIENTIFIC independently checks whether the implemented model, reference generators, and scientific validation mechanisms satisfy established properties. A passing SCIENTIFIC suite is evidence, not a new certification. Ordinary BASIC and ready-for-review CI exclude SCIENTIFIC. Use `python test.py --scientific`, `make test-scientific` (local Podman), or `make test-scientific-ci` (explicit hosted execution). Execute when affected scientific claims require verification; prefer local execution. The existing scheduled GT, numerical and performance certification operations retain their separate semantics and acceptance rules. Historical investigative replays are retained under `docs/research/replay/` and can be reproduced explicitly with pytest; they are not routine regression requirements.
+
+
+## On-demand example validation
+
+`make test-examples` (local Podman) and `make test-examples-ci`
+(explicit workflow dispatch) validate the distributed example scripts and
+notebook code cells against the exact committed candidate. This optional
+smoke scope is outside BASIC, SCIENTIFIC, certification and ordinary receipt
+reuse; no automatic PR, push, or merge event runs examples. The documentation
+examples remain excluded from every other test scope. Each example runs in
+its own private working directory and process, sharing the installed candidate source. Notebook code cells run in
+IPython in order, using the separate examples image with nbformat 5.10.4
+and the locked reference packages constrained to their installed versions, without a Jupyter
+frontend or browser-rendering verification. The exact upstream installation
+bootstrap is skipped to avoid replacing the candidate under test. Failures
+and per-file timeouts fail the scope, with individual logs retained in
+`evidence/examples/` and a bounded structured verdict summary published
+through the ordinary operational evidence transport. Original examples,
+frozen references and certification inputs are not modified.
+
+
+## Dynamic memory protection
+
+MEM_FLOOR=2G is the default headroom threshold, configurable in bytes or
+with K/M/G binary suffixes. MEM_FLOOR=0 disables both admission and emergency
+protection. JOBS remains the CPU ceiling. Examples and scheduled audit tasks
+pause new admissions below the floor and resume as memory recovers. All
+reference container execution scopes have an emergency abort at sustained
+headroom below half the floor (exit 75); this is best effort, not an OOM
+guarantee. A performance certificate retains its existing fixed process pool.

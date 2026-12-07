@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 for script in tests/runner/*.sh; do bash -n "$script"; done
 command -v ssh-keygen >/dev/null
-for check in check_attestation check_adaptive check_merge_gate check_report check_publication check_scheduler; do
+for check in check_attestation check_adaptive check_merge_gate check_report check_publication check_scheduler check_memory_guard; do
   python3 "tests/runner/$check.py"
 done
 if [[ "${1:-}" == --host-only ]]; then exit 0; fi
