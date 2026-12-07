@@ -18,6 +18,8 @@ sha="$(git rev-parse HEAD)"
 root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
 mkdir -p "$root"
 JOBS="${JOBS:-auto}"
+MEM_FLOOR="${MEM_FLOOR:-2G}"
+[[ "$MEM_FLOOR" =~ ^[0-9]+[KMGkmg]?$ ]] || { echo "Invalid MEM_FLOOR" >&2; exit 2; }
 GT_PLAN="${GT_PLAN:-dimensional}"
 [[ "$GT_PLAN" == dimensional || "$GT_PLAN" == diversification || "$GT_PLAN" == selection || "$GT_PLAN" == qualification ]] || { echo "Invalid GT_PLAN" >&2; exit 2; }
 [[ "$scope" == gt || "$GT_PLAN" == dimensional ]] || { echo "GT_PLAN applies only to gt" >&2; exit 2; }
@@ -101,7 +103,7 @@ set +e
 podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
   --volume "$source_dir:/workspace:Z" --workdir /workspace \
   --volume "$run/evidence:/evidence:Z" \
-  --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" --env "GT_PLAN=$GT_PLAN" \
+  --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" --env "MEM_FLOOR=$MEM_FLOOR" --env "GT_PLAN=$GT_PLAN" \
   --env "RUN_IDENTITY=$sha:$(cat "$run/image-id.txt")" \
   "$image" bash tests/runner/inside.sh 2>&1 | tee "$attempt/test.log"
 rc=${PIPESTATUS[0]}
