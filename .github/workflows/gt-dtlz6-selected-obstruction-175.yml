@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e . pytest
       - name: Test diagnostic abstention and faithful historical classification
-        run: python -m pytest tests/unit/test_gt_dtlz6_selected_support_obstruction_issue175.py -q
+        run: python -m pytest tests/scientific/test_gt_dtlz6_selected_support_obstruction_issue175.py -q
       - name: Regenerate unchanged original DTLZ6 sixteen-point PS/F
         run: |
           python -m scripts.audit.dtlz56_final_selected_small_gt \
