@@ -19,13 +19,13 @@ def test_topology_places_gt_trace_before_experiment_trace():
     plot = mb.view.topology(exp, show=False, mode="interactive")
     names = [trace.name for trace in plot.figure.data]
 
-    assert names[0] == "True Front (GT)"
+    assert names[0] == "Reference Front (RF)"
     assert "NSGA-II" in names[1]
 
 
 def test_gt_trace_does_not_consume_first_palette_color():
     plot = Scatter3D(
-        ["True Front (GT)", "NSGA-II"],
+        ["Reference Front (RF)", "NSGA-II"],
         [np.array([[0.0, 0.0, 1.0]]), np.array([[0.1, 0.2, 0.9]])],
         [0, 1, 2],
         mode="interactive",
@@ -47,7 +47,7 @@ def test_experiment_name_containing_true_front_does_not_hide_empirical_trace():
     names = [trace.name for trace in plot.figure.data]
     colors = [trace.marker.color for trace in plot.figure.data]
 
-    assert names[0] == "True Front (GT)"
+    assert names[0] == "Reference Front (RF)"
     assert names[1] == "True Front Candidate"
     assert colors[0] == GT_COLOR
     assert colors[1] == MOEABENCH_PALETTE[0]
