@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-scope="${1:?select build/basic/unit/integration/numeric/scientific/pilot/gt/certify-numeric/certify-performance}"
+scope="${1:?select build/basic/unit/integration/numeric/scientific/examples/pilot/gt/certify-numeric/certify-performance}"
 command -v podman >/dev/null || { echo "Install Podman first." >&2; exit 2; }
-case "$scope" in build|basic|unit|integration|numeric|scientific|pilot|gt|certify-numeric|certify-performance) ;; *) exit 2;; esac
+case "$scope" in build|basic|unit|integration|numeric|scientific|examples|pilot|gt|certify-numeric|certify-performance) ;; *) exit 2;; esac
 # Clean source snapshot; never send host credentials or arbitrary untracked files.
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Commit tracked changes before running reference tests." >&2; exit 2
@@ -58,10 +58,12 @@ printf "%s\n" "$sha" > "$attempt/source-sha.txt"
 # Fresh source for every invocation: do not trust generated or edited prior copies.
 source_dir="$(mktemp -d "$run/source-XXXXXXXX")"
 git archive "$sha" | tar -xf - -C "$source_dir"
-# Documentation examples must not be prerequisites of any test scope.
+# Documentation examples are inputs only to the explicit examples scope.
 # Remove only the disposable extracted copy, never the maintainer checkout.
-rm -rf -- "$source_dir/examples"
-[[ ! -e "$source_dir/examples" && ! -L "$source_dir/examples" ]]
+if [[ "$scope" != examples ]]; then
+  rm -rf -- "$source_dir/examples"
+  [[ ! -e "$source_dir/examples" && ! -L "$source_dir/examples" ]]
+fi
 if [[ -z "${2:-}" ]]; then
   image="localhost/moeabench-test:$sha"
   set +e
