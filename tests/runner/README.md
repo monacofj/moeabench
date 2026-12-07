@@ -272,3 +272,14 @@ and per-file timeouts fail the scope, with individual logs retained in
 `evidence/examples/` and a bounded structured verdict summary published
 through the ordinary operational evidence transport. Original examples,
 frozen references and certification inputs are not modified.
+
+
+## Dynamic memory protection
+
+MEM_FLOOR=2G is the default headroom threshold, configurable in bytes or
+with K/M/G binary suffixes. MEM_FLOOR=0 disables both admission and emergency
+protection. JOBS remains the CPU ceiling. Examples and scheduled audit tasks
+pause new admissions below the floor and resume as memory recovers. All
+reference container execution scopes have an emergency abort at sustained
+headroom below half the floor (exit 75); this is best effort, not an OOM
+guarantee. A performance certificate retains its existing fixed process pool.
