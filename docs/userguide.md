@@ -169,7 +169,7 @@ Typical output:
 ![Pareto Set](images/hello_decision.png)
 *Figure 2: Decision-space perspective: the same experiment projected in variable coordinates through `mb.view.topology(exp.set())`.*
 
-**Ground Truth**: In the figure above, MoeaBench automatically overlays the Ground Truth (GT) of the benchmark problem. This GT is a high-density reference sampling of the optimal Pareto front, obtained analytically when the problem admits a reliable closed-form construction for supported built-in problems. The resulting reference is treated as a scientific artifact: it is generated with high numerical precision, checked against the problem definition and literature expectations, and then reused consistently across visualization and performance metrics that compare the solver output against the true Pareto front.
+**Reference Front (RF)**: In the figure above, MoeaBench overlays a finite reference sampling of the Pareto front, obtained analytically for supported built-in problems. The resulting reference is treated as a scientific artifact: it is generated with high numerical precision, checked against the problem definition and literature expectations, and then reused consistently across visualization and performance metrics that compare the solver output against the true Pareto front.
 
 #### **Performance: Convergence trajectories**
 
@@ -673,7 +673,7 @@ In the canonical API, this domain is mainly expressed through:
 *   **`mb.view.density`**: Shows the "Stochastic Distribution Analysis"—the probability distribution of metric values, identifying if an algorithm is stable or outlier-prone.
 
 #### **Metric Rigor and Interpretation**
-MoeaBench prioritizes mathematical honesty. When evaluating performance against a **Ground Truth (GT)**, the following protocols apply:
+MoeaBench prioritizes mathematical honesty. When evaluating performance against a finite **Reference Front (RF)**, the following protocols apply:
 
 *   **Triple-Mode Hypervolume Reporting**: Starting with v0.11, Hypervolume is reported using three standardized measures:
     1.  **H_raw**: The physical dominated volume ($Physical$).
@@ -1160,3 +1160,64 @@ MoeaBench is built on a set of core engineering values designed to balance scien
 *   **Reproducibility**: We enforce **Determinism by Design** through strict seed management, ensuring every run can be reconstructed exactly. Additionally, our **Mirror Parity** policy ensures that every production script in `examples/` has a corresponding interactive Notebook (`.ipynb`), making research both deployable and explorable.
 
 *   **Usability & Aesthetics**: Visualization is a first-class citizen. Features like **Visual Micro-Jitter (ADR 004)** illustrate our commitment to clarity—by applying minute gaussian noise to plots, we ensure that overlapping algorithms remain visually distinguishable ("Comparative Isomorphism") without compromising the numerical exactness of the underlying statistical tests.
+
+
+## Current RF/RS contract (ADR 0061)
+
+GT denotes mathematical truth; PF and PS are the mathematical Pareto front
+and set. RF and RS are finite objective and decision references, respectively.
+A finite reference may be incomplete or empirical. Older research passages
+below retain investigation-time terminology and identifiers for traceability.
+
+Only `evaluation(X)` is mandatory for custom MOPs. Implementing `ps(n_points)`
+is optional but strongly recommended. The default `pf(n_points)` evaluates
+that sample. A custom objective-only `pf()` is supported; calling an
+unimplemented `ps()` raises an explanatory NotImplementedError.
+
+```python
+import moeabench as mb
+
+mop = mb.mops.DTLZ2(M=3)
+mop.calibrate(source_baseline="reference.json", n_points=128)
+F = mop.rf.points
+X = mop.rs.points                 # None if no decision witnesses exist
+if mop.rs.available:
+    import numpy as np
+    np.testing.assert_allclose(mop.evaluation(X)["F"], F)
+print(mop.rf.report())
+audit = mop.assess_rf()
+```
+
+Use `source_rf=F` for an external objective reference, optionally
+`source_rs=X` for explicitly aligned decisions, or `source_search=moea`
+for an empirical nondominated reference. Alignment is checked against
+evaluation; it does not establish global Pareto membership. When no
+decision witnesses exist, RS is explicitly unavailable. The original
+`source_gt`, `calibrated_gt`, and `assess_gt()` spellings remain
+compatibility interfaces. The JSON sidecar retains its original fields
+and optionally includes `rs_reference`. Calibration is explicit.
+
+```python
+result = mop.calibrate_adaptive(
+    targets={"mean_nearest_neighbor": 0.05},
+    checkpoint="ref-progress.json",
+    source_baseline="ref-adaptive.json",
+    initial_points=128,
+    max_rounds=3,
+)
+print(result["status"])
+```
+
+Repeat the call with identical checkpoint configuration to resume completed
+rounds; max_rounds limits each invocation. The target is illustrative, not
+a scientific acceptance threshold. Supported targets are max_probe_gap,
+mean_probe_gap, mean_nearest_neighbor and cv_nearest_neighbor, where the
+independent oracle supplies the requested measure. Cost estimates can
+request authorization (allow_expensive=True or confirm callback).
+Status can be targets_met, round_limit, stagnation, unsupported_target,
+authorization_required or interrupted. Only targets_met installs the
+reference. Checkpoint v2 retains decision rows and their digest;
+earlier implementation-bound checkpoints must be restarted.
+RF diagnostics distinguish membership, feasibility, components, coverage,
+density and regularity; finite-probe coverage is not a continuous guarantee.
+

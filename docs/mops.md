@@ -77,3 +77,66 @@ We consolidated everything into a clean, object-oriented structure:
 3.  **Independence & Seeds**: We ensured that every run is mathematically unique by tying the problem's random states to the Experiment's seed logic.
 
 This documentation serves not just as a manual, but as a record of our commitment to technical rigor and high-performance analysis.
+
+
+## Custom MOP reference-generation contract
+
+## Current RF/RS contract (ADR 0061)
+
+GT denotes mathematical truth; PF and PS are the mathematical Pareto front
+and set. RF and RS are finite objective and decision references, respectively.
+A finite reference may be incomplete or empirical. Older research passages
+below retain investigation-time terminology and identifiers for traceability.
+
+Only `evaluation(X)` is mandatory for custom MOPs. Implementing `ps(n_points)`
+is optional but strongly recommended. The default `pf(n_points)` evaluates
+that sample. A custom objective-only `pf()` is supported; calling an
+unimplemented `ps()` raises an explanatory NotImplementedError.
+
+```python
+import moeabench as mb
+
+mop = mb.mops.DTLZ2(M=3)
+mop.calibrate(source_baseline="reference.json", n_points=128)
+F = mop.rf.points
+X = mop.rs.points                 # None if no decision witnesses exist
+if mop.rs.available:
+    import numpy as np
+    np.testing.assert_allclose(mop.evaluation(X)["F"], F)
+print(mop.rf.report())
+audit = mop.assess_rf()
+```
+
+Use `source_rf=F` for an external objective reference, optionally
+`source_rs=X` for explicitly aligned decisions, or `source_search=moea`
+for an empirical nondominated reference. Alignment is checked against
+evaluation; it does not establish global Pareto membership. When no
+decision witnesses exist, RS is explicitly unavailable. The original
+`source_gt`, `calibrated_gt`, and `assess_gt()` spellings remain
+compatibility interfaces. The JSON sidecar retains its original fields
+and optionally includes `rs_reference`. Calibration is explicit.
+
+```python
+result = mop.calibrate_adaptive(
+    targets={"mean_nearest_neighbor": 0.05},
+    checkpoint="ref-progress.json",
+    source_baseline="ref-adaptive.json",
+    initial_points=128,
+    max_rounds=3,
+)
+print(result["status"])
+```
+
+Repeat the call with identical checkpoint configuration to resume completed
+rounds; max_rounds limits each invocation. The target is illustrative, not
+a scientific acceptance threshold. Supported targets are max_probe_gap,
+mean_probe_gap, mean_nearest_neighbor and cv_nearest_neighbor, where the
+independent oracle supplies the requested measure. Cost estimates can
+request authorization (allow_expensive=True or confirm callback).
+Status can be targets_met, round_limit, stagnation, unsupported_target,
+authorization_required or interrupted. Only targets_met installs the
+reference. Checkpoint v2 retains decision rows and their digest;
+earlier implementation-bound checkpoints must be restarted.
+RF diagnostics distinguish membership, feasibility, components, coverage,
+density and regularity; finite-probe coverage is not a continuous guarantee.
+

@@ -35,7 +35,9 @@ This document provides the exhaustive technical specification for the MoeaBench 
 | :--- | :--- | :--- |
 | **MOP** | Multi-objective Optimization Problem | The benchmark or real-world problem being solved. |
 | **MOEA** | Multi-objective Evolutionary Algorithm | The solver or stochastic search engine. |
-| **GT** | Ground Truth | The analytical or high-density discrete Pareto optimal set/front. |
+| **GT** | Ground Truth | Mathematical truth about the problem. |
+| **RF** | Reference Front | Finite objective-space reference. |
+| **RS** | Reference Set | Finite decision-space reference, aligned with RF when available. |
 | **PF** | Pareto Front | The image of non-dominated solutions in **Objective Space**. |
 | **PS** | Pareto Set | The values of decision variables in **Decision Space**. |
 | **H** | Hypervolume | The volume of the objective space dominated by a solution set. |
@@ -406,24 +408,85 @@ prob = mb.mops.DTLZ2(M=3)
 prob_many = mb.mops.DTLZ2(M=10, K=20)
 ```
 
-### **Ground Truth assessment and MOP report**
+### **Reference assessment and MOP report**
+
+## Current RF/RS contract (ADR 0061)
+
+GT denotes mathematical truth; PF and PS are the mathematical Pareto front
+and set. RF and RS are finite objective and decision references, respectively.
+A finite reference may be incomplete or empirical. Older research passages
+below retain investigation-time terminology and identifiers for traceability.
+
+Only `evaluation(X)` is mandatory for custom MOPs. Implementing `ps(n_points)`
+is optional but strongly recommended. The default `pf(n_points)` evaluates
+that sample. A custom objective-only `pf()` is supported; calling an
+unimplemented `ps()` raises an explanatory NotImplementedError.
+
+```python
+import moeabench as mb
+
+mop = mb.mops.DTLZ2(M=3)
+mop.calibrate(source_baseline="reference.json", n_points=128)
+F = mop.rf.points
+X = mop.rs.points                 # None if no decision witnesses exist
+if mop.rs.available:
+    import numpy as np
+    np.testing.assert_allclose(mop.evaluation(X)["F"], F)
+print(mop.rf.report())
+audit = mop.assess_rf()
+```
+
+Use `source_rf=F` for an external objective reference, optionally
+`source_rs=X` for explicitly aligned decisions, or `source_search=moea`
+for an empirical nondominated reference. Alignment is checked against
+evaluation; it does not establish global Pareto membership. When no
+decision witnesses exist, RS is explicitly unavailable. The original
+`source_gt`, `calibrated_gt`, and `assess_gt()` spellings remain
+compatibility interfaces. The JSON sidecar retains its original fields
+and optionally includes `rs_reference`. Calibration is explicit.
+
+```python
+result = mop.calibrate_adaptive(
+    targets={"mean_nearest_neighbor": 0.05},
+    checkpoint="ref-progress.json",
+    source_baseline="ref-adaptive.json",
+    initial_points=128,
+    max_rounds=3,
+)
+print(result["status"])
+```
+
+Repeat the call with identical checkpoint configuration to resume completed
+rounds; max_rounds limits each invocation. The target is illustrative, not
+a scientific acceptance threshold. Supported targets are max_probe_gap,
+mean_probe_gap, mean_nearest_neighbor and cv_nearest_neighbor, where the
+independent oracle supplies the requested measure. Cost estimates can
+request authorization (allow_expensive=True or confirm callback).
+Status can be targets_met, round_limit, stagnation, unsupported_target,
+authorization_required or interrupted. Only targets_met installs the
+reference. Checkpoint v2 retains decision rows and their digest;
+earlier implementation-bound checkpoints must be restarted.
+RF diagnostics distinguish membership, feasibility, components, coverage,
+density and regularity; finite-probe coverage is not a continuous guarantee.
+
+
 
 Every `BaseMop` provides a **read-only** diagnostic API:
 
 ```python
 mop = mb.mops.DTLZ2(M=3)
-candidate = mop.assess_gt(n_points=128, probes=128, seed=42)
+candidate = mop.assess_rf(n_points=128, probes=128, seed=42)
 print(candidate.validity.status)   # 'pass' for proved unit sphere
 print(candidate.coverage.value)    # observed finite-probe distance, not a bound
 
 mop.calibrate(source_baseline="dtlz2-gt.json", n_points=2000)
-audit = mop.assess_gt()            # actual calibrated in-memory GT
+audit = mop.assess_rf()            # actual calibrated in-memory GT
 print(audit.to_dict())
 mop.report()                       # includes the same assessment
 mop.report(assess=False)           # MOP and calibration state only
 ```
 
-`assess_gt(reference=None, *, n_points=None, probes=128, seed=0,
+`assess_rf(reference=None, *, n_points=None, probes=128, seed=0,
 tolerance=1e-9, dominance_margin=None,
 dominance_max_intervals=4096, dominance_g_gap=None,
 dominance_g_max_intervals=8192, decision_reference=None,
@@ -476,7 +539,7 @@ calibrated GT, without regenerating or writing reference files.
 
 An optional aligned `decision_reference` matrix provides
 **decision-to-objective witnesses** for original DTLZ5/6.
-`mop.assess_gt(reference=F, decision_reference=X)` independently
+`mop.assess_rf(reference=F, decision_reference=X)` independently
 reconstructs the original distance function, angular equations
 and all objectives from each decision row, without calling the
 production evaluator. It returns `feasibility=pass`
@@ -511,7 +574,7 @@ position-variable directions with strictly positive
 derivatives of **all** objectives as `g` increases.
 Such a direction implies a strictly dominating
 feasible point at an arbitrarily small **reduction**
-of `g` (Theorem 8, [GT specification](gt.md)).
+of `g` (Theorem 8, [GT specification](rf.md)).
 The independent audit constructs a numerical
 decision-and-objective witness with smaller `g`;
 its `local_descent` property records witness
@@ -540,7 +603,7 @@ rather than receiving a false full-front certificate.
 Custom MOPs without a proved oracle retain structural measurements.
 The `mop.report(show=False, markdown=True)` output follows the
 standard report convention. See [ADR 0059](adr/0059-gt-quality-measurement-and-acceptance.md)
-and [GT specification](gt.md#94-read-only-gt-quality-assessment-adr-0059).
+and [GT specification](rf.md#94-read-only-gt-quality-assessment-adr-0059).
 
 ### **DPF Family**
 `DPF1` - `DPF5` (Degenerate Pareto Fronts).

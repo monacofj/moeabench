@@ -75,6 +75,8 @@ This directory contains records of the key architectural decisions made during t
 
 | [0060](0060-evidence-driven-distributed-verification.md) | Evidence-driven distributed verification | Accepted; implementation and deployment qualification pending | 2026-12-04 |
 
+| [0061](0061-finite-reference-fronts-and-sets.md) | Finite reference fronts and sets | Accepted direction (#214) | 2026-12-06 |
+
 ### Quick component lookup (check lineage and final dated addenda)
 
 This list is a navigation shortcut, **not a replacement** for reading each
@@ -86,7 +88,7 @@ applicable ADR and its later supersessions. Accepted-in-principle ADRs govern di
 | GT calibration and point budgets | 0017, **0018 (current 2,000/10,000 defaults)**, **0057** | Automatic adaptive budget remains unimplemented; 0059 proposed diagnostics; #54 empirical GT independent |
 | View and topology | 0014, 0040; follow API lineage 0039 → 0048 | #119 only for GT source/visual decimation considerations |
 | Save/load, provenance | 0011, 0032, 0050 | proposed GT archive integration, undecided |
-| Conventional Hypervolume | 0019 → 0035 → **0047** (`rel`) and **0058** (`abs`), plus 0020, 0042–0043 | [GT specification](../gt.md#92-current-scalar-absolute-hv-reference-specification-adr-0058); [#89 research memorial](../research/hv-issue89-research-memorial.md) |
+| Conventional Hypervolume | 0019 → 0035 → **0047** (`rel`) and **0058** (`abs`), plus 0020, 0042–0043 | [GT specification](../rf.md#92-current-scalar-absolute-hv-reference-specification-adr-0058); [#89 research memorial](../research/hv-issue89-research-memorial.md) |
 | Numerical and stochastic certification | **0050 and 0056 (read through final addenda)** | #63 completed; source-bound certification still required for future changes |
 | FAIR historical research | accepted API lineage where still applicable | proposed 0051–0055; FAIR not a core GT dependency |
 
@@ -101,7 +103,7 @@ The status column records whether a historical ADR remains wholly normative or h
 - **Current MOP-owned GT source and calibration requirements:**
   [ADR 0057](0057-proposed-purpose-specific-gt-budgets.md),
   implemented analytical samplers and the
-  [GT specification](../gt.md).
+  [GT specification](../rf.md).
   #119 and #65 are closed/completed. The automatic, geometry-aware
   calibration **budget** remains an accepted direction without a
   deployed universal selection algorithm (ADR 0018 defaults remain).
@@ -120,7 +122,7 @@ The status column records whether a historical ADR remains wholly normative or h
 
 - Nomenclature and reporting: [0019](0019-tripartite-hypervolume-metrics-nomenclature.md) → [0035](0035-triple-mode-hypervolume-reporting.md) → [0047](0047-conventional-hypervolume-relative-scaling.md) for `rel`; [0058](0058-scalar-absolute-hv-certified-reference.md) governs `abs` denominator provenance and certification.
 - Conventional geometry and computation: [0020](0020-standardized-reference-point-strategy-for-normalization.md) → [0042](0042-hypervolume-bbox-diagnostics.md) / [0043](0043-hypervolume-engine-selection.md), with current relative scaling in [0047](0047-conventional-hypervolume-relative-scaling.md).
-- Absolute-GT reference policy: [0058](0058-scalar-absolute-hv-certified-reference.md) is normative; [the GT specification](../gt.md) defines the current operational behavior; [the issue #89 research memorial](../research/hv-issue89-research-memorial.md) preserves historical experiments and rejected alternatives.
+- Absolute-GT reference policy: [0058](0058-scalar-absolute-hv-certified-reference.md) is normative; [the GT specification](../rf.md) defines the current operational behavior; [the issue #89 research memorial](../research/hv-issue89-research-memorial.md) preserves historical experiments and rejected alternatives.
 - Ordinal branch: [0044](0044-ordinal-hypervolume.md) → [0046](0046-relative-ordinal-hypervolume.md).
 
 ### Environment, numerical stability and regression validation

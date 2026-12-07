@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Paired reference API (#214; ADR 0061)**: Added `mop.rs`, `assess_rf()`, external `source_rf`/`source_rs`, aligned decision persistence and adaptive checkpoints. Custom `ps()` remains optional but strongly recommended. Canonical guide moved to `docs/rf.md`; existing objective-only references remain supported.
 - **Reference-front quality and adaptive calibration (#175, #176, #214, #229; PR #212; ADRs 0057/0059)**:
   - Added the read-only `mop.rf` view of an explicitly calibrated finite
     objective-space reference, including defensive point copies, provenance,
@@ -166,7 +167,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 - **Reference research and operational documentation**:
   - Consolidated mathematical derivations, independent audits, experiments,
-    data and figures under `docs/gt.md` and `docs/research/`; documented
+    data and figures under `docs/rf.md` and `docs/research/`; documented
     reference-generation, absolute-HV and quality contracts in ADRs
     0057–0059 and distributed verification in ADR 0060.
   - PR #212 final ready-for-review checks passed; its draft complete basic
@@ -175,8 +176,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Remaining RF/RS nomenclature and API migration (#214), advanced MaOP
     generation research (#215), complete scientific adequacy (#175/#176)
     and downstream indicator sensitivity (#228) remain separate work.
-    `mop.rs` is not yet implemented. User-facing RF/adaptive API
-    documentation still requires completion.
+    RF/RS terminology and paired persistence are addressed by PR #232.
 
 - **Verification and Architectural Traceability (#102)**:
   - Rewrote `docs/test.md` as the canonical detailed scope/level,
