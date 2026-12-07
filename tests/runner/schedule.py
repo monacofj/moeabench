@@ -11,6 +11,7 @@ import sys
 import time
 import uuid
 from worker_budget import effective_workers
+from memory_guard import admission_batches
 
 def digest(path):
     with path.open("rb") as stream:
@@ -114,14 +115,11 @@ def main():
     started = time.monotonic()
     failures = 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(run_task, task, output, args.identity) for task in tasks]
-        pending = set(futures)
         done = 0
         previous = resource_sample()
         sampled = time.monotonic()
-        while pending:
-            finished, pending = wait(pending, timeout=15, return_when=FIRST_COMPLETED)
-            for future in finished:
+        for finished in admission_batches(pool, tasks, lambda p, item: p.submit(run_task, item, output, args.identity), workers):
+            for future, _ in finished:
                 done += 1
                 try:
                     _, rc = future.result()
