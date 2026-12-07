@@ -2,7 +2,7 @@
 # Candidate reference image; qualification is separate from construction.
 # Immutable candidate base captured in CI run 47157130034.
 ARG BASE_IMAGE=docker.io/library/python@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
-FROM ${BASE_IMAGE}
+FROM ${BASE_IMAGE} AS reference
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     NPY_DISABLE_CPU_FEATURES=X86_V4 OPENBLAS_CORETYPE=HASWELL \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
@@ -13,3 +13,11 @@ COPY tests/runner/requirements-hashed.lock ./requirements.lock
 RUN python -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.lock \
     && python -m pip check
 WORKDIR /workspace
+
+# Optional notebook smoke image; never used by certification or BASIC.
+FROM reference AS examples
+RUN python -m pip freeze > /tmp/reference-constraints.txt \
+    && python -m pip install --no-cache-dir --only-binary=:all: \
+        --constraint /tmp/reference-constraints.txt nbformat==5.10.4 \
+    && python -m pip check
+FROM reference AS default
