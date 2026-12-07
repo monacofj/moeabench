@@ -46,8 +46,8 @@ integration scopes for the applicable content:
 If all three scopes are covered, none needs recomputation. If no valid
 evidence exists, CI executes the complete basic suite. Unavailable,
 incomplete, failed, invalid or untrusted evidence cannot justify skipping.
-Reuse applies to same-repository draft PRs to main; fork PRs run the full
-basic suite. Existing focused checks and infrastructure checks can also
+Reuse applies to same-repository draft PRs to main and strictly documentation-only
+ready PRs; fork PRs run the full basic suite. Existing focused checks and infrastructure checks can also
 run according to their own triggers.
 
 ```text
@@ -173,8 +173,11 @@ Basic results and scientific review signals
 
 When development is finished, mark the PR ready for review. CI runs a
 fresh complete basic suite in Podman, irrespective of previous receipts,
-plus the preserved conventional native regression workflows. Subsequent
-updates to a ready PR repeat these checks. Return the PR to draft to
+plus the preserved conventional native regression workflows, except for
+strictly documentation-only same-repository candidates. Those candidates
+reuse independently validated applicable receipts and execute missing
+basic scopes; conventional native jobs are omitted. Subsequent updates
+are reclassified from the exact merge-candidate tree. Return the PR to draft to
 resume adaptive development.
 
 Before merging, the maintainer confirms that the checks apply to the
@@ -190,14 +193,15 @@ maintainer applies these checks explicitly.
 | Routine draft PR CI | GitHub | Yes, when valid |
 | Explicit local execution | Developer's computer | No |
 | Explicit hosted execution | GitHub | No |
-| Final ready-for-review checks | GitHub | No |
+| Final ready-for-review checks (executable changes) | GitHub | No |
+| Final ready-for-review checks (documentation only) | GitHub | Yes, when valid |
 | Scientific certification | Local preferred; remote on request | Prior certificates reviewed for applicability |
 
 In a typical session, the developer commits a change, CI reuses or
 executes the basic scopes, and the results are reviewed. If an expensive
 scientific study is genuinely needed, the developer requests it explicitly,
 publishes and reviews its evidence, then continues development. Final
-fresh CI checks and scientific review precede integration.
+applicable final CI checks and scientific review precede integration.
 
 The architectural decision is recorded in [ADR 0060](adr/0060-evidence-driven-distributed-verification.md). The following original tutorial explains the four kinds of tests, their direct Python commands and their scientific protocols in detail.
 
