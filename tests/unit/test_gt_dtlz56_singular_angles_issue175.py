@@ -15,7 +15,6 @@ from moeabench.mops._dtlz56_independent_audit import (
 
 
 @pytest.mark.parametrize("cls,kind", [(DTLZ5, "DTLZ5"), (DTLZ6, "DTLZ6")])
-@pytest.mark.parametrize("cls,kind", [(DTLZ5, "DTLZ5"), (DTLZ6, "DTLZ6")])
 def test_original_evaluator_generates_singular_last_axis_independently(cls, kind):
     mop = cls(M=5)
     decision = np.empty((1, mop.N), dtype=float)

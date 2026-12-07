@@ -88,3 +88,4 @@ def test_independent_positive_g_boundary_is_audited_without_fake_pass(problem):
         assert np.all(z <= candidate + 1e-10)
         assert np.linalg.norm(z) < np.linalg.norm(candidate)-.015
     json.dumps(finding.to_dict(), allow_nan=False)
+
