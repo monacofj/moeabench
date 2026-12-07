@@ -4,6 +4,8 @@ import argparse
 from pathlib import Path
 import shutil
 import tempfile
+import subprocess
+import tarfile
 
 import attestation as a
 import routine_ci as ci
@@ -12,7 +14,19 @@ import routine_ci as ci
 def export(root, attempt):
     root = root.resolve()
     attempt = attempt.resolve()
-    item = ci.signed(root, root, attempt)
+    # Verify the same committed tree used by the executor and signer.
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        archive = tmp / "source.tar"
+        with archive.open("wb") as stream:
+            subprocess.run(["git", "-C", str(root), "archive", "HEAD"], stdout=stream, check=True)
+        with tarfile.open(archive) as tar:
+            tar.extractall(tmp / "tree", filter="data")
+        return export_verified(root, tmp / "tree", attempt)
+
+
+def export_verified(root, committed, attempt):
+    item = ci.signed(committed, committed, attempt)
     scope = item["scope"]
     parent = root / "evidence"
     slots = parent / "receipts"
@@ -34,7 +48,7 @@ def export(root, attempt):
             source = attempt / "artifacts" / name
             a.require(source.stat().st_size <= a.LIMIT, "Oversized receipt artifact")
             shutil.copyfile(source, artifacts / name)
-        ci.signed(root, root, stage)
+        ci.signed(committed, committed, stage)
         old = Path(tmp) / "old"
         if target.exists():
             target.rename(old)
