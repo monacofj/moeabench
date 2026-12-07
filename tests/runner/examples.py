@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """On-demand smoke execution of distributed scripts and notebook code cells.
 
-Each example receives a fresh disposable repository copy and process.
+Each example receives a private working directory and process.
+Package source and read-only inputs are shared through the installed candidate.
 Notebook cells run in order in IPython, not a browser or Jupyter frontend.
 The exact upstream installation bootstrap is replaced by the installed
 candidate; no other cell is skipped.
@@ -65,12 +66,17 @@ def main():
         start = time.monotonic()
         print(f"START {path.name}", flush=True)
         with tempfile.TemporaryDirectory(prefix="moeabench-example-") as tmp:
-            workspace = Path(tmp) / "workspace"
-            shutil.copytree(root, workspace, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
-            target = workspace / "examples" / path.name
+            workspace = Path(tmp)
+            target = workspace / path.name
+            shutil.copyfile(path, target)
+            helper = examples / "mb_path.py"
+            if helper.is_file():
+                shutil.copyfile(helper, workspace / helper.name)
             command = [sys.executable, str(target)] if path.suffix == ".py" else [
-                sys.executable, str(workspace / "tests/runner/examples.py"), "--notebook", str(target)]
-            env = dict(os.environ, PYTHONPATH=str(workspace), MPLBACKEND="Agg")
+                sys.executable, str(root / "tests/runner/examples.py"), "--notebook", str(target)]
+            env = dict(os.environ, PYTHONPATH=str(root), MPLBACKEND="Agg",
+                       IPYTHONDIR=str(workspace / ".ipython"),
+                       MPLCONFIGDIR=str(workspace / ".matplotlib"))
             with (args.output / (path.name + ".log")).open("w", encoding="utf-8") as log:
                 try:
                     rc = subprocess.run(command, cwd=target.parent, env=env, stdin=subprocess.DEVNULL,
