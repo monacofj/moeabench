@@ -33,7 +33,7 @@ def notebook(path):
         if cell["cell_type"] != "code":
             continue
         source = "".join(cell["source"])
-        if source.strip() == BOOTSTRAP:
+        if [line.strip() for line in source.splitlines()\n            if line.strip() and not line.lstrip().startswith("#")] == [BOOTSTRAP]:
             print(f"Cell {i}: using installed candidate instead of upstream bootstrap", flush=True)
             continue
         print(f"Cell {i}", flush=True)
