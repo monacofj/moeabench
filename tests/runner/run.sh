@@ -105,7 +105,7 @@ podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
   --volume "$run/evidence:/evidence:Z" \
   --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" --env "MEM_FLOOR=$MEM_FLOOR" --env "GT_PLAN=$GT_PLAN" \
   --env "RUN_IDENTITY=$sha:$(cat "$run/image-id.txt")" \
-  "$image" bash tests/runner/inside.sh 2>&1 | tee "$attempt/test.log"
+  "$image" python tests/runner/memory_guard.py bash tests/runner/inside.sh 2>&1 | tee "$attempt/test.log"
 rc=${PIPESTATUS[0]}
 set -e
 stop_monitor
