@@ -30,6 +30,7 @@ jobs:
         working-directory: candidate
         run: |
           python3 tests/runner/check_routine_ci.py
+          python3 tests/runner/check_in_tree_receipts.py
           if [[ -f tests/runner/check_documentation_only.py ]]; then python3 tests/runner/check_documentation_only.py; fi
       - name: Plan routine execution and report certification review
         env:

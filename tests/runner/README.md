@@ -1,5 +1,8 @@
 # Podman reference testing (issue #216)
 
+> **Current transport (2026-12-07):** local execution does not publish to GitHub or create evidence branches. Run `make test-publish RUN=<attempt-directory>` to export a valid signed ordinary receipt into `evidence/receipts/<scope>/`, then review and commit it normally. `PUBLISH=1` opts into local export after successful signing; the default is `PUBLISH=0`. Certification and research outputs remain in the attempt directory until reviewed and incorporated into their ordinary project locations. Historical remote-publication descriptions below are superseded; no old evidence is deleted by this change.
+
+
 The infrastructure runs the existing test.py contracts on a committed source snapshot. It does not regenerate historical references, issue release certificates, or replace ADR 0050, 0056 or 0059 gates. A passing container is evidence for its tested source and runtime, not a blanket scientific certificate.
 
 ## Current operating procedure — 2026-12-05

@@ -1,5 +1,8 @@
 # ADR 0060: Distributed reference verification
 
+> **Current transport (2026-12-07):** local execution does not publish to GitHub or create evidence branches. Run `make test-publish RUN=<attempt-directory>` to export a valid signed ordinary receipt into `evidence/receipts/<scope>/`, then review and commit it normally. `PUBLISH=1` opts into local export after successful signing; the default is `PUBLISH=0`. Certification and research outputs remain in the attempt directory until reviewed and incorporated into their ordinary project locations. Historical remote-publication descriptions below are superseded; no old evidence is deleted by this change.
+
+
 ## Status
 
 Accepted — original decision 2026-12-04 (issue #216, PR #217); revised
@@ -367,3 +370,10 @@ allocations. Completed checkpoints remain intact; an aborted execution cannot
 issue a successful receipt or certificate. Performance certification retains
 its existing fixed pool and is protected by the emergency supervisor, not
 by dynamic admission. Scientific claims and test assertions are unchanged.
+
+
+## Addendum — in-tree execution receipts (2026-12-07)
+
+Maintainer-authorized revision: supersede per-attempt Git evidence refs and automatic remote publication. Local execution retains immutable attempt directories in the existing local state directory; it requires no GitHub authentication. An explicit export copies a complete signed ordinary receipt into the development checkout under `evidence/receipts/<scope>/`, using a bounded slot for each of basic, unit, integration and numeric. The developer reviews and commits these files with the ordinary development changes. No automatic commit, push, issue comment or evidence branch is created. CI reads candidate-tree receipts as untrusted data and applies the existing base-owned signature, content identity, environment, execution contract, inventory and completeness checks. Missing, stale or invalid receipts cause execution. Hosted receipt reuse and fresh final verification remain unchanged. Receipt paths are outside the existing scientific identity; they must not become executable inputs or change the strict documentation-only classifier.
+
+Accepted certification files and scientifically relevant research results belong in the ordinary versioned project directories, subject to the existing independent acceptance criteria. Routine attempts and raw logs remain local or hosted artifacts; they are not permanent certification records. No new external storage service is required. Historical evidence refs must be inventoried, archived and verified before removal; do not delete the original refs until migration and live qualification are complete. Existing scientific ADRs, regression assertions, baselines and certificate acceptance are unchanged. The new transport requires qualification before reliance; until the base verifier supports in-tree receipts, CI may execute all missing scopes.

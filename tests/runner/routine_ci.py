@@ -148,15 +148,17 @@ def plan(root, verifier, revision, allow_reuse):
                 cover(item, pending, reuse, origin)
             if not pending:
                 return {"execute": pending, "reuse": reuse}
-            evidence = tmp / "local"
-            try:
-                transport.discover(revision, evidence)
-            except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
-                pass
-            if evidence.is_dir():
-                for folder in sorted(evidence.iterdir()):
+            # Candidate-tree data only. The trusted base supplies this verifier.
+            evidence = root / "evidence" / "receipts"
+            if not (evidence.parent.is_symlink() or evidence.is_symlink()):
+                for scope in COMMANDS:
+                    folder = evidence / scope
+                    if not folder.is_dir() or folder.is_symlink():
+                        continue
                     try:
-                        cover(signed(root, verifier, folder), pending, reuse, folder.name)
+                        item = signed(root, verifier, folder)
+                        a.require(item["scope"] == scope, "Wrong receipt slot")
+                        cover(item, pending, reuse, f"evidence/receipts/{scope}")
                     except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError):
                         continue
                     if not pending:
