@@ -228,3 +228,6 @@ docs/pathology/AGENT_IMPETUOSITY_REPORT.md
 # Sidecar Calibration Data (MOP Plugins)
 examples/*.json
 moeabench/mops/*.json
+
+# Signed receipt manifests may include a filtered execution log.
+!evidence/receipts/*/artifacts/execution.log
