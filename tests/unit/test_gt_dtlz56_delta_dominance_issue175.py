@@ -20,7 +20,7 @@ from moeabench.mops._dtlz56_dominance_bounds import (
 def test_requested_audit_is_visible_in_public_assessment(cls):
     mop = cls(M=4)
     y = mop.pf(n_points=2)
-    result = mop.assess_gt(
+    result = mop.assess_rf(
         reference=y, dominance_margin=.05,
         dominance_max_intervals=256, probes=16)
     assert result.validity.status == "unverified"
@@ -35,10 +35,10 @@ def test_no_implicit_margin_audit_and_non_dtlz_does_not_falsely_certify():
     from moeabench.mops import DTLZ2
     mop = DTLZ2(M=3)
     sample = mop.pf(n_points=16)
-    result = mop.assess_gt(reference=sample, probes=16)
+    result = mop.assess_rf(reference=sample, probes=16)
     assert result.dominance.status == "not_applicable"
     with pytest.raises(ValueError, match="only original DTLZ5/6"):
-        mop.assess_gt(reference=sample, probes=16, dominance_margin=.05)
+        mop.assess_rf(reference=sample, probes=16, dominance_margin=.05)
 
 
 def test_bounded_margin_report_is_explicit_and_sidecar_read_only(tmp_path):
