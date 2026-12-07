@@ -41,6 +41,9 @@ The **Core API** is the operational backbone of the library. It covers experimen
 | `exp` | `run(...)` | Executes the protocol | `repeat`, `silent`, `stop`, MOEA kwargs | Populates runs/history |
 | `exp` | `save(path, mode=...)` | Persists experiments | Path, mode | ZIP archive |
 | `exp` | `load(path, mode=...)` | Restores experiments | Path, mode | Rehydrates experiment state |
+| `mop` | `rf`, `rs` | Calibrated objective and decision snapshots | Explicit calibration | RF / RS views |
+| `mop` | `calibrate(...)`, `calibrate_adaptive(...)` | Explicit reference calibration | Sources or quality targets | Persistent reference |
+| `mop` | `assess_rf(...)` | Read-only quality assessment | Reference or budget | Structured diagnostics |
 | `mb.system` | `version(show=True)` | Version inspection | `show` flag | Version string |
 | `mb.system` | `check_dependencies()` | Environment dependency audit | None | Dependency report |
 | `mb.system` | `info(show=True)` | Reproducibility metadata | `show` flag | `dict` |

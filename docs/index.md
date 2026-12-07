@@ -16,15 +16,15 @@ This index explains the purpose of MoeaBench's main documents and suggests where
 | [User Guide](userguide.md) | Installation, first experiments, and MoeaBench workflows | Learning how to use the software |
 | [API Reference](reference.md) | Interfaces, classes, methods, and documented parameters | Checking programming contracts |
 | [API Sheet](api_sheet.md) | Concise map of common operations and workflows | Finding an API entry point quickly |
-| [Ground Truth](gt.md) | PS/PF/GT concepts, MOP-owned reference generation, DPF3/DPF5 mathematics, sampling quality, numerical precision, indicators, and historical references | Understanding how to define and validate a scientific reference |
+| [Reference fronts and sets](rf.md) | PS/PF/GT concepts, MOP-owned reference generation, DPF3/DPF5 mathematics, sampling quality, numerical precision, indicators, and historical references | Understanding how to define and validate a scientific reference |
 | [Contributing](CONTRIBUTING.md) | Development and contribution guidelines | Making or reviewing code contributions |
 | [ADR Index](adr/README.md) | Architectural decisions, accepted/proposed status, and supersession lineage | Checking architectural rules before changing contracts |
 
 The repository's [main README](../README.md) contains an overview, examples, citation guidance, and bibliographical information. This **index.md** organizes technical documentation; it is neither a bibliography nor a replacement for the repository README.
 
-## Ground Truth: From Theory to Reproducible Evidence
+## Reference fronts and sets: from theory to reproducible evidence
 
-The permanent, self-contained technical reference is **[gt.md](gt.md)**. The files below are **specialized reports from [issue #119](https://github.com/monacofj/moeabench/issues/119) and [PR #139](https://github.com/monacofj/moeabench/pull/139)**. They preserve detailed proofs, experimental designs, data, negative results, comparisons against the audited implementation, and traceability. They are grouped under **[research/gt-issue119](research/gt-issue119/README.md)**, rather than scattered at the top level of \`docs/\`.
+The permanent, self-contained technical reference is **[rf.md](rf.md)**. The files below are **specialized reports from [issue #119](https://github.com/monacofj/moeabench/issues/119) and [PR #139](https://github.com/monacofj/moeabench/pull/139)**. They preserve detailed proofs, experimental designs, data, negative results, comparisons against the audited implementation, and traceability. They are grouped under **[research/gt-issue119](research/gt-issue119/README.md)**, rather than scattered at the top level of \`docs/\`.
 
 ### Mathematical Foundations and Proofs
 
@@ -65,7 +65,7 @@ The permanent, self-contained technical reference is **[gt.md](gt.md)**. The fil
 | [DPF3/DPF5 historical regression migration review](research/gt-issue119/gt-correction-test-migration-issue119.md) | Exact pre-existing negative-diagnostic test failures, unchanged DPF5 frozen baseline, and explicit test-approval gates |
 | [PR #139 pre-merge review](research/gt-issue119/gt-dpf-premerge-review-issue119.md) | Research-only scope, safeguards, changed-file inventory, and CI verification |
 
-Earlier reports may contain a historical statement such as "global membership has not yet been established." **The consolidated results are given in [gt.md](gt.md) and the subsequent mathematical proofs.** Preliminary observations must not be mistaken for the final conclusions.
+Earlier reports may contain a historical statement such as "global membership has not yet been established." **The consolidated results are given in [rf.md](rf.md) and the subsequent mathematical proofs.** Preliminary observations must not be mistaken for the final conclusions.
 
 ## Architecture Decision Records Relevant to GT
 
@@ -85,6 +85,6 @@ The [full ADR index](adr/README.md) provides each decision's status, history, an
 
 ## How to Navigate
 
-To **understand** Ground Truth science, read [gt.md](gt.md). To **implement** algorithms or change APIs, inspect the applicable [ADRs](adr/README.md) and [API reference](reference.md). To **verify a proof or reproduce an experiment**, follow the specialized report and its research script/tests in PR #139. To understand **why** an architectural choice was made, consult the ADR's full history and current status, including later amendments.
+To **understand** Ground Truth science, read [rf.md](rf.md). To **implement** algorithms or change APIs, inspect the applicable [ADRs](adr/README.md) and [API reference](reference.md). To **verify a proof or reproduce an experiment**, follow the specialized report and its research script/tests in PR #139. To understand **why** an architectural choice was made, consult the ADR's full history and current status, including later amendments.
 
 This index organizes knowledge; it neither turns an experimental finding into an accepted architectural decision nor turns a historical record into a current runtime contract.

@@ -35,16 +35,18 @@ This document provides the exhaustive technical specification for the MoeaBench 
 | :--- | :--- | :--- |
 | **MOP** | Multi-objective Optimization Problem | The benchmark or real-world problem being solved. |
 | **MOEA** | Multi-objective Evolutionary Algorithm | The solver or stochastic search engine. |
-| **GT** | Ground Truth | The analytical or high-density discrete Pareto optimal set/front. |
+| **GT** | Ground Truth | Mathematical truth about the problem. |
+| **RF** | Reference Front | Finite objective-space reference. |
+| **RS** | Reference Set | Finite decision-space reference, aligned with RF when available. |
 | **PF** | Pareto Front | The image of non-dominated solutions in **Objective Space**. |
 | **PS** | Pareto Set | The values of decision variables in **Decision Space**. |
 | **H** | Hypervolume | The volume of the objective space dominated by a solution set. |
 | **H_raw** | Raw Hypervolume | Dominated volume in the selected self-derived or external-reference normalization context. |
 | **H_rel** | Relative Hypervolume | Normalized by the best final HV in the selected reference context: the best evaluated run under self-reference, or the best individual final reference front under explicit `ref`. Values are not clipped and may exceed `1.0` with an external reference. (Pre-v0.11.2: `H_ratio`). |
-| **H_abs** | Absolute Hypervolume | Requires MOP-owned calibrated GT; uses a proven continuous-front denominator only in certified original MOP geometry, otherwise finite sampled-GT HV. Optional `ref` sets the normalization geometry, not GT ownership. |
+| **H_abs** | Absolute Hypervolume | Requires MOP-owned calibrated RF; uses a proven continuous-front denominator only in certified original MOP geometry, otherwise finite sampled RF HV. Optional `ref` sets the normalization geometry, not RF ownership. |
 | **OHV** | Ordinal Hypervolume | Hypervolume computed in an ordinal objective space whose consecutive distinct reference levels are separated by one unit. |
-| **IGD** | Inverted Generational Distance | Measure of proximity/convergence to the Ground Truth (Average distance from GT to Solution). |
-| **GD** | Generational Distance | Measure of convergence (Average distance from Solution to GT). |
+| **IGD** | Inverted Generational Distance | Mean distance from the finite RF to the approximation. |
+| **GD** | Generational Distance | Mean distance from the approximation to the finite RF. |
 | **SP** | Spacing | Measure of the spread/uniformity of the solution set. |
 | **ND-Ratio** | Front Ratio | Proportion of non-dominated individuals (0.0 to 1.0). See `front_ratio`. |
 | **EMD** | Earth Mover's Distance | Wasserstein metric measuring topological/distributional similarity. |
@@ -282,18 +284,18 @@ All canonical `mb.view.*` functions support `title=None` with a semantic auto-ti
 
 #### **`mb.view.topology(*args, mode='auto', markers=False, show_gt=True, gt=None, ...)`**
 *   **Description**: Visualizes solutions in Objective Space (2D or 3D). 
-    *   **GT Display Contract**:
-        *   `show_gt=True` and `gt=<array>`: uses explicit GT.
-        *   `show_gt=True` and no `gt`: tries GT inference from experiment-like inputs or from sourced result objects such as `AttainmentSurface`.
-        *   `show_gt=False`: does not show GT (and ignores `gt` if provided).
-    *   **GT Density**: For dense GT rendering, explicitly pass `gt`: `mb.view.topology(exp, show_gt=True, gt=exp.optimal_front(n=5000))`.
+    *   **RF display (existing `show_gt` and `gt` argument names)**:
+        *   `show_gt=True` and `gt=<array>`: uses the explicit objective-space RF.
+        *   `show_gt=True` and no `gt`: tries RF inference from experiment-like inputs or from sourced result objects such as `AttainmentSurface`.
+        *   `show_gt=False`: does not show the RF (and ignores `gt` if provided).
+    *   **RF density**: For dense RF rendering, explicitly pass `gt`: `mb.view.topology(exp, show_gt=True, gt=exp.optimal_front(n=5000))`.
     *   **Headless Matplotlib**: On non-interactive backends (for example `Agg`), MoeaBench renders figures off-screen and closes internally-created Matplotlib figures automatically after display to avoid figure accumulation during long walkthroughs.
 *   **Arguments**:
     *   `*args`: One or more `experiment`, `Run`, or `Population` objects.
     *   `mode` (*str*): `'auto'` (detects environment), `'interactive'` (Plotly), or `'static'` (Matplotlib).
     *   `markers` (*bool*): Experimental quality markers are unavailable in this release.
-    *   `show_gt` (*bool*): Controls GT visualization/inference. Defaults to `True`.
-    *   `gt` (*np.ndarray*): Optional explicit GT array used when `show_gt=True`.
+    *   `show_gt` (*bool*): Controls RF visualization/inference (existing argument name). Defaults to `True`.
+    *   `gt` (*np.ndarray*): Optional explicit RF array used when `show_gt=True`.
 *   **Returns**: `Figure` (Plotly or Matplotlib).
 
 #### **`mb.view.bands(*args, levels=[0.1, 0.5, 0.9], ...)`**
@@ -381,7 +383,7 @@ When using `topology` or standard plotters, the following rules apply to maintai
 
 | Marker Type | Purpose | Plotly Size | Matplotlib Size ($s$) |
 | :--- | :--- | :--- | :--- |
-| **Standard / GT / Solid** | Ideal/Healthy Solutions | **6** | **24** |
+| **Standard / RF / Solid** | Ideal/Healthy Solutions | **6** | **24** |
 | **Hollow Circles** | Near-miss pathologies | **10** | **35-40** |
 | **Diamonds** | Critical failure pathologies | **9** | **31-36** |
 
@@ -406,30 +408,94 @@ prob = mb.mops.DTLZ2(M=3)
 prob_many = mb.mops.DTLZ2(M=10, K=20)
 ```
 
-### **Ground Truth assessment and MOP report**
+### **Reference assessment and MOP report**
+
+## Current RF/RS contract (ADR 0061)
+
+GT denotes mathematical truth; PF and PS are the mathematical Pareto front
+and set. RF and RS are finite objective and decision references, respectively.
+A finite reference may be incomplete or empirical. Older research passages
+below retain investigation-time terminology and identifiers for traceability.
+
+Only `evaluation(X)` is mandatory for custom MOPs. Implementing `ps(n_points)`
+is optional but strongly recommended. The default `pf(n_points)` evaluates
+that sample. A custom objective-only `pf()` is supported; calling an
+unimplemented `ps()` raises an explanatory NotImplementedError.
+
+```python
+import moeabench as mb
+
+mop = mb.mops.DTLZ2(M=3)
+mop.calibrate(source_baseline="reference.json", n_points=128)
+F = mop.rf.points
+X = mop.rs.points                 # None if no decision witnesses exist
+if mop.rs.available:
+    import numpy as np
+    np.testing.assert_allclose(mop.evaluation(X)["F"], F)
+print(mop.rf.report())
+audit = mop.assess_rf()
+```
+
+Use `source_rf=F` for an external objective reference, optionally
+`source_rs=X` for explicitly aligned decisions, or `source_search=moea`
+for an empirical nondominated reference. Alignment is checked against
+evaluation; it does not establish global Pareto membership. When no
+decision witnesses exist, RS is explicitly unavailable. The original
+`source_gt`, `calibrated_gt`, and `assess_gt()` remain compatibility interfaces
+for the existing sidecar and regression contracts. Ordinary `assess_rf()` uses
+stored aligned RS rows; explicit references and opt-in local-descent protocols
+never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
+completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields
+and optionally includes `rs_reference`. Calibration is explicit.
+
+```python
+result = mop.calibrate_adaptive(
+    targets={"mean_nearest_neighbor": 0.05},
+    checkpoint="ref-progress.json",
+    source_baseline="ref-adaptive.json",
+    initial_points=128,
+    max_rounds=3,
+)
+print(result["status"])
+```
+
+Repeat the call with identical checkpoint configuration to resume completed
+rounds; max_rounds limits each invocation. The target is illustrative, not
+a scientific acceptance threshold. Supported targets are max_probe_gap,
+mean_probe_gap, mean_nearest_neighbor and cv_nearest_neighbor, where the
+independent oracle supplies the requested measure. Cost estimates can
+request authorization (allow_expensive=True or confirm callback).
+Status can be targets_met, round_limit, stagnation, unsupported_target,
+authorization_required or interrupted. Only targets_met installs the
+reference. Checkpoint v2 retains decision rows and their digest;
+earlier implementation-bound checkpoints must be restarted.
+RF diagnostics distinguish membership, feasibility, components, coverage,
+density and regularity; finite-probe coverage is not a continuous guarantee.
+
+
 
 Every `BaseMop` provides a **read-only** diagnostic API:
 
 ```python
 mop = mb.mops.DTLZ2(M=3)
-candidate = mop.assess_gt(n_points=128, probes=128, seed=42)
+candidate = mop.assess_rf(n_points=128, probes=128, seed=42)
 print(candidate.validity.status)   # 'pass' for proved unit sphere
 print(candidate.coverage.value)    # observed finite-probe distance, not a bound
 
 mop.calibrate(source_baseline="dtlz2-gt.json", n_points=2000)
-audit = mop.assess_gt()            # actual calibrated in-memory GT
+audit = mop.assess_rf()            # actual calibrated in-memory RF
 print(audit.to_dict())
 mop.report()                       # includes the same assessment
 mop.report(assess=False)           # MOP and calibration state only
 ```
 
-`assess_gt(reference=None, *, n_points=None, probes=128, seed=0,
+`assess_rf(reference=None, *, n_points=None, probes=128, seed=0,
 tolerance=1e-9, dominance_margin=None,
 dominance_max_intervals=4096, dominance_g_gap=None,
 dominance_g_max_intervals=8192, decision_reference=None,
 local_descent=False, objective_only_local_descent=False)` accepts either an explicit objective
 matrix or an on-demand analytical sample budget, but not both. By default, it
-inspects the calibrated GT already held by the MOP instance; it does
+inspects the calibrated RF already held by the MOP instance; it does
 not create calibration or sidecar files. `GTAssessment` provides
 `validity`, `feasibility`, `components`, `coverage`,
 `regularity`, `cardinality`, `uniqueness`, `replay`,
@@ -443,7 +509,7 @@ It remains `unverified` as a scientific pass/fail judgment:
 finite-margin exclusion is not exact Pareto optimality and floating-
 point outward slack is not directed-rounded formal interval proof.
 `mop.report(dominance_margin=0.01)` runs this optional diagnostic
-on the calibrated GT without modifying it; routine `report()`
+on the calibrated RF without modifying it; routine `report()`
 avoids the cost.
 
 A second, separate **global radial** diagnostic is available for
@@ -472,11 +538,11 @@ scientific-certification level**: numerical dominance witnesses
 are provisional; no found witness does not establish global
 Pareto membership. This mode is off by default and works in
 `mop.report(objective_only_local_descent=True)` for an existing
-calibrated GT, without regenerating or writing reference files.
+calibrated RF, without regenerating or writing reference files.
 
 An optional aligned `decision_reference` matrix provides
 **decision-to-objective witnesses** for original DTLZ5/6.
-`mop.assess_gt(reference=F, decision_reference=X)` independently
+`mop.assess_rf(reference=F, decision_reference=X)` independently
 reconstructs the original distance function, angular equations
 and all objectives from each decision row, without calling the
 production evaluator. It returns `feasibility=pass`
@@ -485,7 +551,7 @@ and match the corresponding objective rows within tolerance.
 This does **not** certify global Pareto membership. The
 same optional witness can be supplied to
 `mop.report(decision_reference=X)` for an already
-calibrated GT. A witness cannot be combined with
+calibrated RF. A witness cannot be combined with
 `n_points`, because the method will not silently
 invent PS/PF row correspondence. Other built-in/custom
 MOPs without an independent equation oracle retain
@@ -511,7 +577,7 @@ position-variable directions with strictly positive
 derivatives of **all** objectives as `g` increases.
 Such a direction implies a strictly dominating
 feasible point at an arbitrarily small **reduction**
-of `g` (Theorem 8, [GT specification](gt.md)).
+of `g` (Theorem 8, [RF specification](rf.md)).
 The independent audit constructs a numerical
 decision-and-objective witness with smaller `g`;
 its `local_descent` property records witness
@@ -525,7 +591,7 @@ theorem by itself is exact.
 
 `mop.report(local_descent=True, decision_reference=X)`
 provides the same read-only opt-in audit for a
-calibrated GT. Routine reports do not run
+calibrated RF. Routine reports do not run
 additional LP calculations.
 
 Individual property results have `status`, `value`, `basis`,
@@ -540,7 +606,7 @@ rather than receiving a false full-front certificate.
 Custom MOPs without a proved oracle retain structural measurements.
 The `mop.report(show=False, markdown=True)` output follows the
 standard report convention. See [ADR 0059](adr/0059-gt-quality-measurement-and-acceptance.md)
-and [GT specification](gt.md#94-read-only-gt-quality-assessment-adr-0059).
+and [RF specification](rf.md#94-read-only-gt-quality-assessment-adr-0059).
 
 ### **DPF Family**
 `DPF1` - `DPF5` (Degenerate Pareto Fronts).
@@ -642,7 +708,7 @@ Calculates Hypervolume for an experiment, run, or population. Across the metric 
 *   `scale` (str): Narrative perspective for normalization:
     *   `'raw'` (Default): Returns dominated volume in the selected normalization context. Without `ref`, it is self-referenced and not directly comparable with separately normalized experiments. With `ref`, it is comparable to results using that same fixed reference.
     *   `'rel'`: Divides the complete trajectory by one fixed best-final denominator. Without explicit `ref`, the candidates are the evaluated runs and the denominator is their greatest final HV. With explicit `ref`, each individual final reference front is evaluated under bounds derived only from that common reference context and the greatest of those HVs is used. The denominator is not the HV of the pooled union, values are not clipped, `1.0` means equality with the chosen denominator, and values above `1.0` are possible when evaluated data outperform an external reference.
-    *   `'abs'`: Requires the MOP's own calibrated GT (`mop.calibrate()`). Uses a proven continuous-front denominator only for certified original built-in MOP geometry, analytical GT provenance and matching axis bounds; otherwise uses the calibrated finite-GT denominator. Optional `ref` selects normalization bounds only. Neither variant clips the scalar ratio.
+    *   `'abs'`: Requires the MOP's own calibrated RF (`mop.calibrate()`). Uses a proven continuous-front denominator only for certified original built-in MOP geometry, analytical RF provenance and matching axis bounds; otherwise uses the calibrated finite-RF denominator. Optional `ref` selects normalization bounds only. Neither variant clips the scalar ratio.
 *   `gens` (optional): Slice or integer to limit the generation scope.
 *   `progress` (bool): Displays calculation progress, updated after each generation.
 
@@ -653,7 +719,7 @@ The `scale="abs"` result records `hv_abs_reference_basis`
 `hv_abs_gt_points` in `MetricMatrix.diagnostics`. A value of 1.0
 means a theoretical upper bound **only** for a proven continuous
 denominator and an exact numerator from a feasible population; the
-finite-GT ratio may exceed one because of discretization. The
+finite-RF ratio may exceed one because of discretization. The
 `fast` Monte Carlo backend still approximates the numerator.
 See [ADR 0058](adr/0058-scalar-absolute-hv-certified-reference.md).
 

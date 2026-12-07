@@ -62,7 +62,7 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
     including the best completed reference even when interrupted or stopped.
     Existing calibration files are not overwritten without explicit force.
     """
-    from .calibration import _reference_array
+    from .calibration import _reference_array, analytical_pair, _decision_array, install_reference
     allowed = {"max_probe_gap", "mean_probe_gap",
                "mean_nearest_neighbor", "cv_nearest_neighbor"}
     if not targets or not set(targets) <= allowed:
@@ -105,14 +105,20 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
                   destination=str(dest.resolve()), numpy=np.__version__)
     import scipy
     config["scipy"] = scipy.__version__
-    state = dict(schema="rf_adaptive_v1", config=config, history=[],
-                 points=[], digest=None, next_n=initial_points)
+    state = dict(schema="rf_adaptive_v2", config=config, history=[],
+                 points=[], decisions=None, digest=None, decision_digest=None, next_n=initial_points)
     if path.exists():
         state = json.loads(path.read_text(encoding="utf-8"))
-        if state.get("schema") != "rf_adaptive_v1" or state.get("config") != config:
+        if state.get("schema") != "rf_adaptive_v2" or state.get("config") != config:
             raise ValueError("Checkpoint configuration or source differs")
         if _digest(state["points"]) != state["digest"]:
             raise ValueError("Checkpoint point digest mismatch")
+        if (state["decisions"] is None) != (state["decision_digest"] is None):
+            raise ValueError("Checkpoint decision digest mismatch")
+        if state["decisions"] is not None:
+            if _digest(state["decisions"]) != state["decision_digest"]:
+                raise ValueError("Checkpoint decision digest mismatch")
+            _decision_array(state["decisions"], mop, np.asarray(state["points"]))
     def score(values):
         if any(values.get(k) is None for k in targets):
             return float("inf")
@@ -120,7 +126,8 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
     def result(status):
         return dict(status=status, checkpoint=str(path), history=state["history"],
                     count=len(state["points"]), targets=targets,
-                    points=np.asarray(state["points"], dtype=float).reshape(-1,mop.M))
+                    points=np.asarray(state["points"], dtype=float).reshape(-1,mop.M),
+                    decisions=None if state["decisions"] is None else np.asarray(state["decisions"]))
     def finish():
         points = _reference_array(state["points"], mop)
         data = dict(schema="mop_gt_v1", problem_id=mop.name,
@@ -128,10 +135,11 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
                     gt_reference=points.tolist(), adaptive=state["history"])
         if dest.exists() and not force:
             raise FileExistsError("Existing calibrated reference requires force=True")
+        decisions = _decision_array(state["decisions"], mop, points)
+        if decisions is not None:
+            data["rs_reference"] = decisions.tolist()
         _atomic(dest, data)
-        mop._gt_reference = points.copy()
-        mop._gt_source = str(dest)
-        mop._gt_provenance = "analytical"
+        install_reference(mop, points, decisions, "analytical", dest, state["history"])
         return result("targets_met")
     completed = 0
     try:
@@ -149,7 +157,7 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
             estimate = (history[-1]["seconds"]*(n/history[-1]["requested"])**2
                         if history else None)
             # Lower bound only: sampler-specific work arrays can be larger.
-            bytes_est = int(8*(n*(mop.M+max(0,mop.N))+len(state["points"])*mop.M))
+            bytes_est = int(8*(n*(mop.M+max(0,mop.N))+len(state["points"])*(mop.M + (mop.N if state["decisions"] is not None else 0))))
             if bytes_est >= warning_bytes or (estimate is not None and estimate >= warning_seconds):
                 msg = (f"Adaptive RF round n={n}: estimated seconds={estimate}, "
                        f"minimum array bytes={bytes_est}; actual cost may be larger.")
@@ -157,15 +165,18 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
                 if not allow_expensive and not (confirm is not None and confirm(msg)):
                     return result("authorization_required")
             start = time.perf_counter()
-            candidate = _reference_array(mop.pf(n_points=n), mop)
+            candidate, decisions = analytical_pair(mop, n)
             if state["points"]:
-                candidate = np.unique(np.vstack((state["points"],candidate)),axis=0)
+                candidate, indices = np.unique(np.vstack((state["points"],candidate)),axis=0,return_index=True)
+                decisions = (np.vstack((state["decisions"], decisions))[indices]
+                             if state["decisions"] is not None and decisions is not None else None)
             metrics, membership = _metrics(mop,candidate,probes,seed)
             if any(metrics.get(k) is None for k in targets):
                 return result("unsupported_target")
             previous = history[-1]["best_metrics"] if history else None
             if previous is None or score(metrics) < score(previous):
                 state["points"] = candidate.tolist()
+                state["decisions"] = None if decisions is None else decisions.tolist()
                 best = metrics
             else:
                 best = previous
@@ -175,6 +186,7 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
                 coverage="finite probes only"))
             state["next_n"] = n*2
             state["digest"] = _digest(state["points"])
+            state["decision_digest"] = None if state["decisions"] is None else _digest(state["decisions"])
             _atomic(path,state)
             completed += 1
     except KeyboardInterrupt:

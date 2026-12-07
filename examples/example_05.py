@@ -41,7 +41,7 @@ class MyProblem(mb.mops.BaseMop):
         return {'F': np.column_stack([f1, f2, f3])}
 
     def ps(self, n):
-        """Analytical Pareto Set (Decision Variables) used for Ground Truth."""
+        """Analytical Pareto Set (Decision Variables) used to generate a finite RS."""
         # For M=3, the Pareto Set is a 2D manifold (x1, x2 in [0,1], x_others=0.5)
         sqrt_n = int(np.sqrt(n))
         x1, x2 = np.meshgrid(np.linspace(0, 1, sqrt_n), np.linspace(0, 1, sqrt_n))
