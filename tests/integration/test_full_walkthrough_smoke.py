@@ -66,10 +66,10 @@ def test_full_walkthrough_smoke(paired_experiments, canonical_gt):
         style="fill",
         mode="static",
         show=False,
-        show_gt=False,
+        show_rf=False,
     ) is not None
-    assert mb.view.topology(att1, att2, gt=canonical_gt, mode="static", show=False) is not None
-    assert mb.view.gap(gap, mode="static", show=False, show_gt=False) is not None
+    assert mb.view.topology(att1, att2, rf=canonical_gt, mode="static", show=False) is not None
+    assert mb.view.gap(gap, mode="static", show=False, show_rf=False) is not None
 
     ranks = mb.stats.ranks(exp1, exp2)
     strata = mb.stats.strata(exp1, exp2)
