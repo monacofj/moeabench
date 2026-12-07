@@ -52,3 +52,4 @@ def test_dtlz9_preserves_nonmultiple_N_tail_behavior():
     assert np.all(decision[:, -1] == 0)
     f = mop.evaluation(decision)["F"]
     np.testing.assert_allclose(f[:, 0], f[:, 1], atol=1e-14, rtol=0)
+

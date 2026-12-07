@@ -18,3 +18,4 @@ def test_m3_d2_interior_control_agrees():
     row=audit(3,2,48,12,101)
     assert row["gt_max_component_change"] < 1e-11
     assert row["population_max_component_change_at_fixed_X"] < 1e-11
+
