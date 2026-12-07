@@ -9,11 +9,6 @@ case "$scope" in build|basic|unit|integration|numeric|scientific|examples|pilot|
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Commit tracked changes before running reference tests." >&2; exit 2
 fi
-if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
-  if ! bash tests/runner/publish.sh auth; then
-    echo "GitHub authentication unavailable; continuing locally. Publication will be retried after testing." >&2
-  fi
-fi
 sha="$(git rev-parse HEAD)"
 root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
 mkdir -p "$root"
@@ -83,9 +78,6 @@ if [[ -z "${2:-}" ]]; then
     if [[ "$scope" != build ]]; then
       python3 tests/runner/snapshot.py "$run" "$attempt" || echo "Diagnostic snapshot failed" >&2
     fi
-    if [[ "$scope" != build && "${PUBLISH:-1}" == 1 ]]; then
-      bash tests/runner/publish.sh "$attempt" || echo "Publication failed; retry with make test-publish RUN=$attempt" >&2
-    fi
     exit "$rc"
   fi
   image="$(cat "$run/image-id.txt")"
@@ -132,10 +124,9 @@ if (( rc == 0 )) && [[ -n "${ATTESTATION_KEY:-}" ]]; then
       fi ;;
   esac
 fi
-if [[ "${PUBLISH:-1}" == 1 ]]; then
-  if ! bash tests/runner/publish.sh "$attempt"; then
-    echo "Publication failed; retry with make test-publish RUN=$attempt" >&2
-    if (( rc == 0 )); then exit 3; fi
-  fi
+echo "Attempt directory: $attempt"
+if [[ "${PUBLISH:-0}" == 1 && -f "$attempt/attestation.json.sig" ]]; then
+  python3 tests/runner/export_receipt.py --root "$PWD" --attempt "$attempt" ||
+    echo "Receipt export failed; retry with make test-publish RUN=$attempt" >&2
 fi
 exit "$rc"
