@@ -305,3 +305,28 @@ Remove the dedicated App, its credentials and special Actions policy,
 and obsolete repository policy variables. No new custom security
 infrastructure is needed. Further scientific qualification takes place
 on the scientific branch under the applicable ADRs.
+
+
+## Addendum — explicit scientific conformity scope (2026-12-06)
+
+Routine BASIC retains UNIT, INTEGRATION and numerical STABILITY. An additive
+SCIENTIFIC scope physically separates independent mathematical/geometry
+oracles, certificate replay and scientific conformity checks from ordinary
+software contracts. Execute it explicitly with `python test.py --scientific`,
+`make test-scientific` (local reference executor), or `make test-scientific-ci`
+(explicit hosted reference executor). It is not an ordinary receipt scope or
+an automatic PR workflow. A successful run is verification evidence, not a
+new scientific certificate. The existing certification procedures, proof
+obligations, baselines, tolerances, and acceptance criteria are unchanged.
+
+Historical exploratory experiments remain reproducible under
+`docs/research/replay/` with their independent audit scripts and reports.
+Their archived assertions are excluded from ordinary collection and do not
+become acceptance gates merely because pytest was used to reproduce them.
+Mixed modules must be separated physically; preserve original test bodies,
+parameterizations and fixtures. Keep routine software contracts in UNIT,
+including fail-closed validation, API semantics, determinism, and adherence
+to established model equations. Changes affecting a scientific claim require
+review of the applicable evidence and explicit verification as needed.
+Relocation changes the verification identity: never reuse incompatible
+ordinary receipts or infer new scientific certification from classification.
