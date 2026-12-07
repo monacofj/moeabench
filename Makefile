@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The existing test.py remains the authoritative test runner.
 .PHONY: test-env test test-unit test-integration test-numeric
-PUBLISH ?= 1
+PUBLISH ?= 0
 JOBS ?= auto
 MEM_FLOOR ?= 2G
 export MEM_FLOOR
@@ -28,7 +28,7 @@ test-numeric:
 
 .PHONY: test-publish
 test-publish:
-	bash tests/runner/publish.sh "${RUN}"
+	python3 tests/runner/export_receipt.py --root . --attempt "${RUN}"
 
 .PHONY: test-scheduler certify-gt
 test-scheduler:
