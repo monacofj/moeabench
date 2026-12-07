@@ -113,6 +113,8 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
             raise ValueError("Checkpoint configuration or source differs")
         if _digest(state["points"]) != state["digest"]:
             raise ValueError("Checkpoint point digest mismatch")
+        if (state["decisions"] is None) != (state["decision_digest"] is None):
+            raise ValueError("Checkpoint decision digest mismatch")
         if state["decisions"] is not None:
             if _digest(state["decisions"]) != state["decision_digest"]:
                 raise ValueError("Checkpoint decision digest mismatch")
@@ -155,7 +157,7 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
             estimate = (history[-1]["seconds"]*(n/history[-1]["requested"])**2
                         if history else None)
             # Lower bound only: sampler-specific work arrays can be larger.
-            bytes_est = int(8*(n*(mop.M+max(0,mop.N))+len(state["points"])*mop.M))
+            bytes_est = int(8*(n*(mop.M+max(0,mop.N))+len(state["points"])*(mop.M + (mop.N if state["decisions"] is not None else 0))))
             if bytes_est >= warning_bytes or (estimate is not None and estimate >= warning_seconds):
                 msg = (f"Adaptive RF round n={n}: estimated seconds={estimate}, "
                        f"minimum array bytes={bytes_est}; actual cost may be larger.")

@@ -1,3 +1,7 @@
+<!--
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
 # ADR 0061: Finite reference fronts and sets
 
 ## Status
@@ -27,12 +31,16 @@ variables. No inversion of objective points is implied.
 
 mop.rf and mop.rs are defensive snapshots of a calibrated reference;
 mop.rs.available is false and points is None if witnesses are absent.
-assess_rf is the preferred spelling; existing assess_gt and calibrated_gt
+assess_rf is the preferred spelling and uses retained aligned decisions for
+ordinary assessment of the installed RF. Explicit samples never inherit
+unrelated witnesses, and opt-in local descent retains explicit witness
+requirements. Existing assess_gt and calibrated_gt
 remain compatibility aliases pending broader migration. Existing sidecar
 fields retain their meanings; optional rs_reference stores aligned rows.
 Adaptive checkpoints preserve aligned rows and digests (v2; v1
 checkpoints are not resumed across the implementation change). Experiment
-configuration serialization retains calibrated reference attributes.
+configuration serialization retains calibrated reference attributes. RF.history
+exposes defensive copies of completed adaptive rounds when available.
 
 The numerical and mathematical generators, fixed budgets, frozen
 evidence, scientific acceptance rules and metric contracts are unchanged.

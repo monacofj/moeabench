@@ -144,9 +144,18 @@ class BaseMop(Reportable, ABC):
         from .reference_set import ReferenceSet
         return ReferenceSet(self)
 
-    def assess_rf(self, *args, **kwargs):
-        """Assess a finite reference without implicit calibration."""
-        return self.assess_gt(*args, **kwargs)
+    def assess_rf(self, reference=None, **kwargs):
+        """Assess a finite RF, using stored aligned RS rows when applicable.
+
+        Explicit references and new samples never inherit stored witnesses.
+        Local-descent protocols retain their explicit witness requirements.
+        """
+        if (reference is None and kwargs.get("n_points") is None
+                and "decision_reference" not in kwargs
+                and not kwargs.get("local_descent")
+                and not kwargs.get("objective_only_local_descent")):
+            kwargs["decision_reference"] = getattr(self, "_rs_reference", None)
+        return self.assess_gt(reference=reference, **kwargs)
 
     def assess_gt(self, reference=None, *, n_points=None, probes=128,
                   seed=0, tolerance=1e-9, dominance_margin=None,
@@ -192,15 +201,18 @@ class BaseMop(Reportable, ABC):
             f"Decision variables (N): {self.N}",
             f"Constraints: {self.get_n_ieq_constr()} inequalities",
             "",
-            "### Ground Truth",
+            "### Reference Front (RF) and Reference Set (RS)",
         ]
         gt = getattr(self, "_gt_reference", None)
         if gt is None:
             lines.append("Not calibrated on this MOP instance. "
                          "Call mop.calibrate() explicitly.")
         elif not assess:
-            lines.append("Calibrated GT present; assessment not requested.")
+            lines.append("Calibrated RF present; assessment not requested.")
         else:
+            if (decision_reference is None and not local_descent
+                    and not objective_only_local_descent):
+                decision_reference = getattr(self, "_rs_reference", None)
             assessment = self.assess_gt(
                 probes=probes, seed=seed,
                 dominance_margin=dominance_margin,
@@ -212,5 +224,7 @@ class BaseMop(Reportable, ABC):
                 objective_only_local_descent=objective_only_local_descent)
             lines.append("Quality diagnostics (not a proof of full coverage):")
             lines.append(self._report_block(assessment.summary()))
+        if gt is not None:
+            lines.append(self.rs.report())
         lines.append("")
         return self._render_report("\n".join(lines), show=show, **kwargs)

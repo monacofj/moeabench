@@ -27,13 +27,13 @@ def _reference_array(raw, mop):
     return gt
 
 
-def _decision_array(raw, mop, objectives):
+def _decision_array(raw, mop, objectives, *, evaluated=None):
     if raw is None:
         return None
     decisions = np.asarray(raw, dtype=float)
     if decisions.shape != (len(objectives), mop.N) or not np.all(np.isfinite(decisions)):
         raise ValueError("RS must contain finite decision rows aligned with RF")
-    evaluated = np.asarray(mop.evaluation(decisions)["F"], dtype=float)
+    evaluated = np.asarray(mop.evaluation(decisions)["F"] if evaluated is None else evaluated, dtype=float)
     if evaluated.shape != objectives.shape or not np.allclose(
             evaluated, objectives, rtol=1e-10, atol=1e-12):
         raise ValueError("RS evaluation does not match the supplied RF")
@@ -47,9 +47,9 @@ def analytical_pair(mop, n_points):
     from .DPF3 import DPF3
     pf = getattr(mop.pf, "__func__", None)
     if pf in (BaseMop.pf, DPF3.pf):
-        decisions = mop.ps(n_points=n_points)
+        decisions = mop.ps(n_points)
         objectives = _reference_array(mop.evaluation(decisions)["F"], mop)
-        return objectives, _decision_array(decisions, mop, objectives)
+        return objectives, _decision_array(decisions, mop, objectives, evaluated=objectives)
     return _reference_array(mop.pf(n_points=n_points), mop), None
 
 
@@ -142,7 +142,7 @@ def calibrate_mop(
         provenance = "empirical_search"
     elif source_gt is not None:
         if isinstance(source_gt, (str, Path)):
-            gt = np.loadtxt(source_gt, delimiter=",")
+            gt = np.loadtxt(source_gt, delimiter=",", ndmin=2)
         else:
             gt = source_gt
         decisions = (np.loadtxt(source_rs, delimiter=",", ndmin=2)
@@ -158,7 +158,8 @@ def calibrate_mop(
         provenance = "analytical"
 
     gt = _reference_array(gt, mop)
-    decisions = _decision_array(decisions, mop, gt)
+    if provenance != "analytical":
+        decisions = _decision_array(decisions, mop, gt)
     # Write before updating in-memory state: a failed write must not claim
     # successful calibration. Do not overwrite the frozen FAIR payload unless
     # force=True was explicitly requested.
