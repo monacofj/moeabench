@@ -7,6 +7,9 @@ The exact upstream installation bootstrap is replaced by the installed
 candidate; no other cell is skipped.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+from schedule import resource_sample
+from worker_budget import effective_workers
 import json
 import os
 from pathlib import Path
@@ -40,6 +43,7 @@ def notebook(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--notebook", type=Path)
+    parser.add_argument("--jobs", default=os.environ.get("JOBS", "auto"))
     parser.add_argument("--output", type=Path, default=Path("/evidence/examples"))
     parser.add_argument("--timeout", type=int, default=3600)
     args = parser.parse_args()
@@ -54,10 +58,12 @@ def main():
     if not paths or not {p.suffix for p in paths} == {".py", ".ipynb"}:
         raise RuntimeError("Expected both scripts and notebooks")
     args.output.mkdir(parents=True, exist_ok=False)
-    rows = []
-    for index, path in enumerate(paths, 1):
+    workers = effective_workers(args.jobs, len(paths), resource_sample())
+    print(f"Scheduling {len(paths)} examples with {workers} workers", flush=True)
+
+    def run_example(path):
         start = time.monotonic()
-        print(f"[{index}/{len(paths)}] {path.name}", flush=True)
+        print(f"START {path.name}", flush=True)
         with tempfile.TemporaryDirectory(prefix="moeabench-example-") as tmp:
             workspace = Path(tmp) / "workspace"
             shutil.copytree(root, workspace, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
@@ -72,10 +78,44 @@ def main():
                     status = "PASS" if rc == 0 else "FAIL"
                 except subprocess.TimeoutExpired:
                     rc, status = None, "TIMEOUT"
-            rows.append(dict(name=path.name, status=status, exit_code=rc,
-                             seconds=round(time.monotonic() - start, 3)))
-        print(f"EXAMPLE {status} {path.name}", flush=True)
-        (args.output / "examples-results.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+        return dict(name=path.name, status=status, exit_code=rc,
+                    seconds=round(time.monotonic() - start, 3))
+
+    rows = []
+    started = time.monotonic()
+    previous = resource_sample()
+    sampled = started
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(run_example, path): path for path in paths}
+        pending = set(futures)
+        while pending:
+            finished, pending = wait(pending, timeout=15, return_when=FIRST_COMPLETED)
+            for future in finished:
+                path = futures[future]
+                try:
+                    row = future.result()
+                except Exception as exc:
+                    with (args.output / (path.name + ".log")).open("a", encoding="utf-8") as log:
+                        print(repr(exc), file=log)
+                    row = dict(name=path.name, status="ERROR", exit_code=None, seconds=None)
+                rows.append(row)
+                print(f"EXAMPLE {row['status']} {row['name']}", flush=True)
+            if finished:
+                rows.sort(key=lambda row: row["name"])
+                target = args.output / "examples-results.json"
+                temporary = target.with_suffix(".tmp")
+                temporary.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+                temporary.replace(target)
+            current = resource_sample()
+            now = time.monotonic()
+            cpu = None
+            if previous["cpu_usage_usec"] is not None and current["cpu_usage_usec"] is not None and now > sampled:
+                cpu = round((current["cpu_usage_usec"] - previous["cpu_usage_usec"]) / ((now-sampled)*1e6), 2)
+            failures = sum(row["status"] != "PASS" for row in rows)
+            print(f"Progress: {len(rows)}/{len(paths)} finished, {failures} failed, "
+                  f"elapsed={now-started:.1f}s, cpu_cores={cpu}, "
+                  f"memory_bytes={current['memory_bytes']}, memory_limit={current['memory_limit_bytes']}", flush=True)
+            previous, sampled = current, now
     passed = sum(r["status"] == "PASS" for r in rows)
     print(f"EXAMPLES: {passed}/{len(rows)} PASS", flush=True)
     return int(passed != len(rows))
