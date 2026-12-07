@@ -26,7 +26,7 @@ def test_attainment_pipeline(paired_experiments, canonical_gt):
 
     assert mb.view.bands(
         att1, band1_lo, band1_hi, att2, band2_lo, band2_hi,
-        mode="static", show=False, show_gt=False
+        mode="static", show=False, show_rf=False
     ) is not None
 
     with warnings.catch_warnings(record=True) as caught:
@@ -34,7 +34,7 @@ def test_attainment_pipeline(paired_experiments, canonical_gt):
         assert mb.view.topology(att1, att2, mode="static", show=False) is not None
         assert not any("GT could not be inferred" in str(w.message) for w in caught)
 
-    assert mb.view.topology(att1, att2, gt=canonical_gt, mode="static", show=False) is not None
+    assert mb.view.topology(att1, att2, rf=canonical_gt, mode="static", show=False) is not None
 
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
