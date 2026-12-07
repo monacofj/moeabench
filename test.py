@@ -24,7 +24,8 @@ ANSI_GREEN = "\033[32m"
 ANSI_RED = "\033[31m"
 ANSI_YELLOW = "\033[33m"
 
-SCOPES = ("unit", "integration", "stability")
+BASIC_SCOPES = ("unit", "integration", "stability")
+SCOPES = BASIC_SCOPES + ("scientific",)
 LEVELS = ("smoke", "basic", "deep")
 
 # Selected existing regressions are reused *without changing them*.
@@ -70,13 +71,13 @@ def _level_markers(level: str) -> list[str]:
 
 def _scope_batches(scope: str | None) -> list[str]:
     if scope is None:
-        return list(SCOPES)
+        return list(BASIC_SCOPES)
     return [scope]
 
 
 def _marker_expr(scope: str, level: str) -> str:
-    if scope == "unit":
-        return "scope_unit"
+    if scope in ("unit", "scientific"):
+        return f"scope_{scope}"
     levels = " or ".join(_level_markers(level))
     return f"scope_{scope} and ({levels})"
 
@@ -252,7 +253,7 @@ def _list_tests(scope: str | None, level: str | None):
 
 
 def _selected_scope(args) -> str | None:
-    for scope in ("unit", "integration", "numeric-stability"):
+    for scope in ("unit", "integration", "numeric-stability", "scientific"):
         if getattr(args, scope.replace("-", "_")):
             return scope
     return None
@@ -317,6 +318,7 @@ def main():
     parser.add_argument("--output", metavar="JSON", help="Immutable reference/certificate output path")
     scope_group = parser.add_mutually_exclusive_group()
     scope_group.add_argument("--unit", action="store_true", help="Run or list the unit scope")
+    scope_group.add_argument("--scientific", action="store_true", help="Run or list explicit scientific conformity checks (not certification)")
     scope_group.add_argument("--integration", action="store_true", help="Run or list through the integration scope")
     scope_group.add_argument("--numeric-stability", action="store_true", help="Check fixed numerical references and seeded solver fronts")
     level_group = parser.add_mutually_exclusive_group()
@@ -327,7 +329,7 @@ def main():
     args = parser.parse_args()
     new_actions = (args.certify_numeric, args.record_performance_baseline, args.certify_performance)
     if any(new_actions):
-        if (args.list or args.unit or args.integration or
+        if (args.list or args.unit or args.integration or args.scientific or
                 args.numeric_stability or args.smoke or args.basic or args.deep or
                 args.dependency_verify):
             parser.error("Certification operations cannot be combined with other test selections")
@@ -386,7 +388,7 @@ def main():
     if args.reference or args.output:
         parser.error("--reference and --output require a new certification operation")
     if args.dependency_verify:
-        if (args.list or args.unit or args.integration or
+        if (args.list or args.unit or args.integration or args.scientific or
                 args.numeric_stability or args.smoke or args.basic or args.deep):
             parser.error("--dependency-verify is a standalone manual battery")
         from moeabench.environment_verification import snapshot, certified_manifest
@@ -434,7 +436,7 @@ def main():
         if batch_scope == "integration" and batch_level == "deep":
             batch_level = "basic"
         marker_expr = _marker_expr(batch_scope, batch_level)
-        display_name = batch_scope.upper() if batch_scope == "unit" else f"{batch_scope.upper()} ({batch_level.upper()})"
+        display_name = batch_scope.upper() if batch_scope in ("unit", "scientific") else f"{batch_scope.upper()} ({batch_level.upper()})"
         ok, summary, elapsed = _run_pytest(display_name, ["tests"], marker_expr)
         rows.append({
             "name": display_name,
