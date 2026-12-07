@@ -66,7 +66,7 @@ def test_frozen_absolute_hv_uses_calibrated_mop_gt(case, tmp_path):
     mop = mb.mops.DTLZ2(M=case["objectives"])
     gt = np.asarray(case["calibrated_gt"], dtype=np.float64)
     mop.calibrate(
-        source_gt=gt,
+        source_rf=gt,
         source_baseline=tmp_path / f"{case['id']}-gt.json",
     )
 
@@ -84,7 +84,7 @@ def test_frozen_absolute_hv_uses_calibrated_mop_gt(case, tmp_path):
         case["expected"]["hv_abs"], abs=ABS_TOL, rel=0
     )
     # A public independent reference sets bounds, not the ground truth.
-    np.testing.assert_allclose(mop.calibrated_gt, gt, atol=0, rtol=0)
+    np.testing.assert_allclose(mop.rf.points, gt, atol=0, rtol=0)
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["id"])
