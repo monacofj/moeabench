@@ -126,7 +126,7 @@ def evaluate_case(name, n, *, check_public=True):
 
         with TemporaryDirectory(prefix="moeabench-hv89-") as work:
             mop.calibrate(source_baseline=Path(work) / "calibration.json",
-                          source_gt=gt)
+                          source_rf=gt)
             front = evaluated.view(OwnedFront)
             front.mop = mop
             actual = mb.metrics.hv(
