@@ -253,3 +253,21 @@ Maintainer authorized the staged bootstrap on 2026-12-05, conditional on success
 ## Explicit scientific conformity tests
 
 UNIT checks software contracts; SCIENTIFIC independently checks whether the implemented model, reference generators, and scientific validation mechanisms satisfy established properties. A passing SCIENTIFIC suite is evidence, not a new certification. Ordinary BASIC and ready-for-review CI exclude SCIENTIFIC. Use `python test.py --scientific`, `make test-scientific` (local Podman), or `make test-scientific-ci` (explicit hosted execution). Execute when affected scientific claims require verification; prefer local execution. The existing scheduled GT, numerical and performance certification operations retain their separate semantics and acceptance rules. Historical investigative replays are retained under `docs/research/replay/` and can be reproduced explicitly with pytest; they are not routine regression requirements.
+
+
+## On-demand example validation
+
+`make test-examples` (local Podman) and `make test-examples-ci`
+(explicit workflow dispatch) validate the distributed example scripts and
+notebook code cells against the exact committed candidate. This optional
+smoke scope is outside BASIC, SCIENTIFIC, certification and ordinary receipt
+reuse; no automatic PR, push, or merge event runs examples. The documentation
+examples remain excluded from every other test scope. Each example runs in
+its own disposable source copy and process. Notebook code cells run in
+IPython in order, using the existing locked dependencies, without a Jupyter
+frontend or browser-rendering verification. The exact upstream installation
+bootstrap is skipped to avoid replacing the candidate under test. Failures
+and per-file timeouts fail the scope, with individual logs retained in
+`evidence/examples/` and a bounded structured verdict summary published
+through the ordinary operational evidence transport. Original examples,
+frozen references and certification inputs are not modified.
