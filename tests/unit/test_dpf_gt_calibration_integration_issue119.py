@@ -29,7 +29,7 @@ def test_native_corrected_gt_calibration_sidecar_reload_and_defensive_copy(cls,m
     # The first explicit request generates/persists a valid analytical GT.
     assert mop.calibrate(source_baseline=str(path),n_points=n) is True
     assert path.is_file()
-    np.testing.assert_array_equal(mop.calibrated_gt,expected)
+    np.testing.assert_array_equal(mop.rf.points,expected)
 
     sidecar=json.loads(path.read_text(encoding="utf-8"))
     assert sidecar["schema"]=="mop_gt_v1"
@@ -41,15 +41,15 @@ def test_native_corrected_gt_calibration_sidecar_reload_and_defensive_copy(cls,m
     np.testing.assert_array_equal(np.asarray(sidecar["gt_reference"],dtype=float),expected)
 
     # Caller mutations must not change the calibrated reference.
-    exported=mop.calibrated_gt
+    exported=mop.rf.points
     exported[0,0]+=17
-    np.testing.assert_array_equal(mop.calibrated_gt,expected)
+    np.testing.assert_array_equal(mop.rf.points,expected)
 
     # A fresh MOP reloads the same data without regenerating or changing it.
     replay=cls(M=m,D=d)
     assert replay.calibrate(source_baseline=str(path)) is False
-    np.testing.assert_array_equal(replay.calibrated_gt,expected)
+    np.testing.assert_array_equal(replay.rf.points,expected)
 
     # Rerun only if explicitly forced; same equations, deterministic result.
     assert replay.calibrate(source_baseline=str(path),n_points=n,force=True) is True
-    np.testing.assert_array_equal(replay.calibrated_gt,expected)
+    np.testing.assert_array_equal(replay.rf.points,expected)

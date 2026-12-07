@@ -955,13 +955,14 @@ def hypervolume(exp, ref=None, mode='auto', scale='raw', n_samples=100000,
         if evaluation_mop is None:
             raise ValueError(
                 "Absolute Hypervolume requires a MOP-associated experiment, "
-                "run or population with calibrated Ground Truth."
+                "run or population with calibrated Reference Front."
             )
         # ADR 0035: the MOP, not the geometry reference, owns the GT.
-        abs_gt = getattr(evaluation_mop, "calibrated_gt", None)
+        rf = getattr(evaluation_mop, "rf", None)
+        abs_gt = None if rf is None else rf.points
         if abs_gt is None:
             raise ValueError(
-                "Absolute Hypervolume requires the MOP's calibrated GT; "
+                "Absolute Hypervolume requires the MOP's calibrated RF; "
                 "call mop.calibrate() first."
             )
     

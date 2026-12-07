@@ -100,22 +100,22 @@ class BaseMop(Reportable, ABC):
     def calibrate(
         self,
         source_baseline: Optional[str] = None,
-        source_gt: Optional[Union[str, np.ndarray]] = None,
+        source_rf: Optional[Union[str, np.ndarray]] = None,
         source_search: Optional[Any] = None,
         force: bool = False,
         **kwargs,
     ) -> bool:
-        """Calibrate this MOP's Ground Truth independently of FAIR.
+        """Calibrate this MOP's Reference Front independently of FAIR.
 
-        Historical arguments for the three GT sources, portable sidecar and
+        Historical arguments for the three RF sources, portable sidecar and
         reload/force behavior are preserved. Experimental ECDF-only parameters
-        are unsupported in the GT-only implementation.
+        are unsupported in the RF-only implementation.
         """
         from .calibration import calibrate_mop
         return calibrate_mop(
             self,
             source_baseline=source_baseline,
-            source_gt=source_gt,
+            source_rf=source_rf,
             source_search=source_search,
             force=force,
             **kwargs,
@@ -125,12 +125,6 @@ class BaseMop(Reportable, ABC):
         """Explicit quality-driven, checkpointed finite reference calibration."""
         from .adaptive_calibration import calibrate_adaptive
         return calibrate_adaptive(self, **kwargs)
-
-    @property
-    def calibrated_gt(self) -> np.ndarray:
-        """Return a copy of this MOP's calibrated objective-space truth."""
-        from .calibration import calibrated_gt
-        return calibrated_gt(self)
 
     @property
     def rf(self):
@@ -155,22 +149,22 @@ class BaseMop(Reportable, ABC):
                 and not kwargs.get("local_descent")
                 and not kwargs.get("objective_only_local_descent")):
             kwargs["decision_reference"] = getattr(self, "_rs_reference", None)
-        return self.assess_gt(reference=reference, **kwargs)
+        return self._assess_rf(reference=reference, **kwargs)
 
-    def assess_gt(self, reference=None, *, n_points=None, probes=128,
+    def _assess_rf(self, reference=None, *, n_points=None, probes=128,
                   seed=0, tolerance=1e-9, dominance_margin=None,
                   dominance_max_intervals=4096,
                   dominance_g_gap=None, dominance_g_max_intervals=8192,
                   decision_reference=None, local_descent=False,
                   objective_only_local_descent=False):
-        """Read-only structured GT assessment (ADR 0059).
+        """Read-only structured RF assessment (ADR 0059).
 
-        Use the calibrated in-memory GT by default, an explicit objective
+        Use the calibrated in-memory RF by default, an explicit objective
         matrix via reference, or an on-demand analytical sample via n_points.
         Never calibrates or writes a reference implicitly.
         """
-        from .gt_assessment import assess_gt
-        return assess_gt(
+        from .gt_assessment import _assess_rf
+        return _assess_rf(
             self, reference=reference, n_points=n_points,
             probes=probes, seed=seed, tolerance=tolerance,
             dominance_margin=dominance_margin,
@@ -188,10 +182,10 @@ class BaseMop(Reportable, ABC):
                decision_reference=None, local_descent=False,
                objective_only_local_descent=False,
                **kwargs) -> str:
-        """MOP definition and the current calibrated GT's quality context.
+        """MOP definition and the current calibrated RF's quality context.
 
         Existing in-memory calibration is assessed read-only; this report
-        never generates a new GT, reads sidecars or runs a hidden
+        never generates a new RF, reads sidecars or runs a hidden
         calibration. Explicitly pass assess=False for a cheap MOP summary.
         """
         lines = [
@@ -213,7 +207,7 @@ class BaseMop(Reportable, ABC):
             if (decision_reference is None and not local_descent
                     and not objective_only_local_descent):
                 decision_reference = getattr(self, "_rs_reference", None)
-            assessment = self.assess_gt(
+            assessment = self.assess_rf(
                 probes=probes, seed=seed,
                 dominance_margin=dominance_margin,
                 dominance_max_intervals=dominance_max_intervals,

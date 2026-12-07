@@ -2,9 +2,12 @@
 """Decision-space snapshot aligned row-for-row with the calibrated RF."""
 
 
+from .calibration import _calibrated_rf_points
+
+
 class ReferenceSet:
     def __init__(self, mop):
-        self._objectives = mop.calibrated_gt
+        self._objectives = _calibrated_rf_points(mop)
         decisions = getattr(mop, "_rs_reference", None)
         self._points = None if decisions is None else decisions.copy()
         self._provenance = getattr(mop, "_gt_provenance", None)

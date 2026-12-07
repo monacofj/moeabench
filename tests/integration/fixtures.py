@@ -53,7 +53,7 @@ def canonical_gt(canonical_mop, paired_experiments, tmp_path):
     gt = canonical_mop.pf(n_points=1000)
     for index, exp in enumerate(paired_experiments):
         exp.mop.calibrate(
-            source_gt=gt,
+            source_rf=gt,
             source_baseline=tmp_path / f"integration-mop-{index}-gt.json",
         )
     return gt

@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
-from .gt_assessment import assess_gt, _original_problem_kind
+from .gt_assessment import _assess_rf, _original_problem_kind
 
 
 def _atomic(path, data):
@@ -37,7 +37,7 @@ def _digest(points):
 
 
 def _metrics(mop, points, probes, seed):
-    a = assess_gt(mop, reference=points, probes=probes, seed=seed)
+    a = _assess_rf(mop, reference=points, probes=probes, seed=seed)
     if a.validity.status == "fail":
         raise ArithmeticError("Independent reference validity check failed")
     v = a.coverage.value or {}

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Monaco F. J. <monaco@usp.br>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Ground-Truth calibration for MOPs, independent of experimental FAIR scores.
+"""Reference Front calibration for MOPs, independent of experimental FAIR scores.
 
 Existing baselines_v4_ecdf sidecars can be read for their gt_reference, but
 their FAIR/ECDF payload is deliberately neither computed nor interpreted.
@@ -20,10 +20,10 @@ def _reference_array(raw, mop):
     gt = np.asarray(raw, dtype=float)
     if gt.ndim != 2 or gt.shape[1] != mop.M or not len(gt):
         raise ValueError(
-            f"Ground Truth for {mop.name!r} must be a nonempty (N, {mop.M}) array."
+            f"Reference Front for {mop.name!r} must be a nonempty (N, {mop.M}) array."
         )
     if not np.all(np.isfinite(gt)):
-        raise ValueError("Ground Truth must contain only finite objective values.")
+        raise ValueError("Reference Front must contain only finite objective values.")
     return gt
 
 
@@ -95,16 +95,15 @@ def _load_sidecar(path, mop):
 def calibrate_mop(
     mop,
     source_baseline=None,
-    source_gt=None,
+    source_rf=None,
     source_search=None,
     force=False,
     *,
     n_points=None,
-    source_rf=None,
     source_rs=None,
     **kwargs,
 ):
-    """Calibrate and retain a MOP-owned objective-space Ground Truth.
+    """Calibrate and retain a MOP-owned objective-space Reference Front.
 
     The historical public arguments and True=fresh/False=loaded return
     convention are preserved. Previously accepted ECDF-only options cannot
@@ -117,13 +116,9 @@ def calibrate_mop(
         unsupported = ", ".join(sorted(kwargs))
         raise NotImplementedError(
             f"FAIR/ECDF calibration options are unavailable: {unsupported}. "
-            "Ground-Truth calibration remains supported."
+            "Reference Front calibration remains supported."
         )
-    if source_rf is not None:
-        if source_gt is not None:
-            raise ValueError("Supply source_rf or source_gt, not both")
-        source_gt = source_rf
-    if source_rs is not None and (source_gt is None or source_search is not None):
+    if source_rs is not None and (source_rf is None or source_search is not None):
         raise ValueError("source_rs requires an explicit objective reference")
     path = _sidecar_path(mop, source_baseline)
     if path.is_file() and not force:
@@ -140,11 +135,11 @@ def calibrate_mop(
         gt = population.objectives
         decisions = getattr(population, "variables", None)
         provenance = "empirical_search"
-    elif source_gt is not None:
-        if isinstance(source_gt, (str, Path)):
-            gt = np.loadtxt(source_gt, delimiter=",", ndmin=2)
+    elif source_rf is not None:
+        if isinstance(source_rf, (str, Path)):
+            gt = np.loadtxt(source_rf, delimiter=",", ndmin=2)
         else:
-            gt = source_gt
+            gt = source_rf
         decisions = (np.loadtxt(source_rs, delimiter=",", ndmin=2)
                      if isinstance(source_rs, (str, Path)) else source_rs)
         provenance = "external"
@@ -179,12 +174,12 @@ def calibrate_mop(
     return True
 
 
-def calibrated_gt(mop):
-    """Return a defensive copy of the calibrated MOP GT, or raise clearly."""
+def _calibrated_rf_points(mop):
+    """Return a defensive copy of the calibrated MOP RF, or raise clearly."""
     gt = getattr(mop, "_gt_reference", None)
     if gt is None:
         raise ValueError(
-            f"MOP {mop.name!r} has no calibrated Ground Truth. "
+            f"MOP {mop.name!r} has no calibrated Reference Front. "
             "Call mop.calibrate() before using scale='abs'."
         )
     return _reference_array(gt, mop).copy()

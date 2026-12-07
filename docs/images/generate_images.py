@@ -63,7 +63,7 @@ def generate():
         mode='static',
         title="Decision-Space Geometry",
         axis_labels="Decision Variable",
-        show_gt=False,
+        show_rf=False,
         show=False,
     )
     save_output(topo_vars, os.path.join(img_dir, "hello_decision.png"))

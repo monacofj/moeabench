@@ -52,7 +52,7 @@ jobs:
           front = np.array([[0.2, 0.8], [0.8, 0.2], [0.45, 0.45]]).view(Front)
           with TemporaryDirectory() as work:
               mop = mb.mops.DTLZ2(M=2)
-              assert mop.calibrate(source_gt=gt, source_baseline=Path(work) / 'gt.json')
+              assert mop.calibrate(source_rf=gt, source_baseline=Path(work) / 'gt.json')
               front.mop = mop
               h = mb.metrics.hv(front, ref=ref, scale='abs', progress=False)
               assert np.isfinite(float(h))

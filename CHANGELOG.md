@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added the read-only `mop.rf` view of an explicitly calibrated finite
     objective-space reference, including defensive point copies, provenance,
     membership, coverage, components, density and regularity diagnostics.
-    Retained `calibrated_gt` and `assess_gt()` for compatibility.
+    Removed legacy public `calibrated_gt`, `assess_gt()`, `source_gt`, `show_gt` and topology `gt` in favor of `rf.points`, `assess_rf()`, `source_rf`, `show_rf` and `rf` (ADR 0061). Historical persistence formats remain readable.
   - Added opt-in `mop.calibrate_adaptive()` with user-defined empirical
     quality targets, progressively larger samples, atomic round checkpoints,
     source/configuration identity, cost advisories and explicit authorization,

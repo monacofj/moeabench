@@ -28,7 +28,7 @@ def test_protocol_b():
     sidecar = "DTLZ1_B.json"
     if os.path.exists(sidecar): os.remove(sidecar)
     
-    success = mop.calibrate(source_gt=csv_file, source_baseline=sidecar, force=True)
+    success = mop.calibrate(source_rf=csv_file, source_baseline=sidecar, force=True)
     assert success
     assert os.path.exists(sidecar)
     

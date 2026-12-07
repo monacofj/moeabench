@@ -6,7 +6,10 @@ from copy import copy, deepcopy
 import numpy as np
 from scipy.spatial import cKDTree
 
-from .gt_assessment import GTProperty, assess_gt
+from .gt_assessment import GTProperty, _assess_rf
+
+
+from .calibration import _calibrated_rf_points
 
 
 class ReferenceFront:
@@ -14,7 +17,7 @@ class ReferenceFront:
 
     def __init__(self, mop):
         self._mop = copy(mop)
-        self._points = mop.calibrated_gt
+        self._points = _calibrated_rf_points(mop)
         self._provenance = getattr(mop, "_gt_provenance", None)
         self._mop._gt_reference = self._points
         self._mop._gt_provenance = self._provenance
@@ -37,7 +40,7 @@ class ReferenceFront:
 
     @cached_property
     def _quality(self):
-        return assess_gt(self._mop, decision_reference=self._decisions)
+        return _assess_rf(self._mop, decision_reference=self._decisions)
 
     @property
     def feasibility(self):

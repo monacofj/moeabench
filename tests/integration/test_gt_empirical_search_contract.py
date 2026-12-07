@@ -16,7 +16,7 @@ def test_empirical_gt_search_with_real_moea(tmp_path):
 
     assert mop.calibrate(source_search=moea, source_baseline=sidecar) is True
 
-    gt = mop.calibrated_gt
+    gt = mop.rf.points
     assert gt.ndim == 2 and gt.shape[1] == 2
     assert len(gt) > 0
     assert np.isfinite(gt).all()
@@ -27,4 +27,4 @@ def test_empirical_gt_search_with_real_moea(tmp_path):
 
     reopened = mb.mops.DTLZ2(M=2)
     assert reopened.calibrate(source_baseline=sidecar) is False
-    np.testing.assert_array_equal(reopened.calibrated_gt, gt)
+    np.testing.assert_array_equal(reopened.rf.points, gt)

@@ -57,8 +57,8 @@ def main():
     ##
     # Hypervolume: compute, test, and plot with reused stats.
 
-    hv1 = mb.metrics.hv(exp1, scale="raw")  # Falls back to raw if absolute is unavailable.
-    hv2 = mb.metrics.hv(exp2, scale="abs")  # Falls back to raw if absolute is unavailable.
+    hv1 = mb.metrics.hv(exp1, scale="raw")  # Raw hypervolume.
+    hv2 = mb.metrics.hv(exp2, scale="raw")  # Compare both experiments on the same scale.
     hv1.report()                                 # exp1 HV summary.
     hv2.report()                                 # exp2 HV summary.
     mb.view.history(hv1, hv2)                    # Convergence.

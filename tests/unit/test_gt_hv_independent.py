@@ -30,7 +30,7 @@ def _raw(front, ref=None):
 @pytest.mark.parametrize("ref", [None, REF, [REF, GT]])
 def test_absolute_hv_uses_calibrated_mop_gt_not_geometry_ref(tmp_path, ref):
     mop = mb.mops.DTLZ2(M=2)
-    mop.calibrate(source_baseline=tmp_path / "mop-gt.json", source_gt=GT)
+    mop.calibrate(source_baseline=tmp_path / "mop-gt.json", source_rf=GT)
     run = _run(mop)
     actual = mb.metrics.hv(run, ref=ref, scale="abs",
                            mode="exact", progress=False)

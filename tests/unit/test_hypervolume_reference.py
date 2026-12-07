@@ -29,7 +29,7 @@ def _hv(front, **kwargs):
 def _calibrated_front(tmp_path, gt=GT_REFERENCE):
     """Preserve the historical MOP/GT fixture without the removed FAIR registry."""
     mop = DTLZ2(M=2)
-    mop.calibrate(source_gt=gt, source_baseline=tmp_path / "mop-gt.json")
+    mop.calibrate(source_rf=gt, source_baseline=tmp_path / "mop-gt.json")
 
     class Front(np.ndarray):
         pass

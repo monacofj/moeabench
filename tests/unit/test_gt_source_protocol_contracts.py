@@ -25,8 +25,8 @@ def test_gt_from_csv_is_persisted_and_reloadable(tmp_path):
     np.savetxt(source, gt, delimiter=",", fmt="%.17g")
 
     mop = mb.mops.DTLZ2(M=2)
-    assert mop.calibrate(source_gt=source, source_baseline=sidecar) is True
-    np.testing.assert_array_equal(mop.calibrated_gt, gt)
+    assert mop.calibrate(source_rf=source, source_baseline=sidecar) is True
+    np.testing.assert_array_equal(mop.rf.points, gt)
 
     saved = json.loads(sidecar.read_text(encoding="utf-8"))
     assert saved["schema"] == "mop_gt_v1"
@@ -35,7 +35,7 @@ def test_gt_from_csv_is_persisted_and_reloadable(tmp_path):
 
     reloaded = mb.mops.DTLZ2(M=2)
     assert reloaded.calibrate(source_baseline=sidecar) is False
-    np.testing.assert_array_equal(reloaded.calibrated_gt, gt)
+    np.testing.assert_array_equal(reloaded.rf.points, gt)
 
 
 def test_source_search_uses_empirical_nondominated_objectives(monkeypatch, tmp_path):
@@ -65,7 +65,7 @@ def test_source_search_uses_empirical_nondominated_objectives(monkeypatch, tmp_p
     assert observed == {
         "mop": mop, "moea": search, "run": True, "non_dominated": True,
     }
-    np.testing.assert_array_equal(mop.calibrated_gt, gt)
+    np.testing.assert_array_equal(mop.rf.points, gt)
     saved = json.loads(sidecar.read_text(encoding="utf-8"))
     assert saved["gt_source"] == "empirical_search"
     np.testing.assert_array_equal(saved["gt_reference"], gt)
@@ -77,16 +77,16 @@ def test_failed_sidecar_write_preserves_existing_calibrated_gt(tmp_path):
     replacement = np.array([[0.2, 0.8], [0.8, 0.2]])
 
     assert mop.calibrate(
-        source_baseline=tmp_path / "original.json", source_gt=original
+        source_baseline=tmp_path / "original.json", source_rf=original
     ) is True
     with pytest.raises(OSError):
         mop.calibrate(
             source_baseline=tmp_path / "missing-directory" / "new.json",
-            source_gt=replacement,
+            source_rf=replacement,
             force=True,
         )
 
-    np.testing.assert_array_equal(mop.calibrated_gt, original)
+    np.testing.assert_array_equal(mop.rf.points, original)
 
 
 def test_invalid_sidecar_cannot_be_silently_accepted(tmp_path):

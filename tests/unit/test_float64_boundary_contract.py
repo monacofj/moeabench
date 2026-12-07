@@ -53,8 +53,8 @@ def test_metric_matrix_promotes_single_precision_inputs_to_float64():
 def test_mop_gt_calibration_promotes_external_single_precision(tmp_path):
     mop = mb.mops.DTLZ2(M=2)
     external = np.array([[0.0, 1.0], [1.0, 0.0]], dtype=np.float32)
-    assert mop.calibrate(source_gt=external, source_baseline=tmp_path / "gt.json")
-    assert mop.calibrated_gt.dtype == np.dtype("float64")
+    assert mop.calibrate(source_rf=external, source_baseline=tmp_path / "gt.json")
+    assert mop.rf.points.dtype == np.dtype("float64")
 
 
 def test_pandas_csv_objective_import_preserves_float64_precision():

@@ -22,7 +22,7 @@ def main():
         mop.calibrate(source_baseline=root/"paired.json", source_rf=F, source_rs=X)
         assert mop.rs.available
         mop.calibrate(source_baseline=root/"search.json",
-                      source_search=mb.moeas.NSGA2(population=30, generations=5, seed=7))
+                      source_search=mb.moeas.NSGA2(population=32, generations=5, seed=7))
         print(mop.rf.provenance, mop.rs.available)
         result = mop.calibrate_adaptive(
             targets={"mean_nearest_neighbor": 0.1},

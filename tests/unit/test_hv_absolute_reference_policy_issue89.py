@@ -48,7 +48,7 @@ def test_analytical_calibration_and_true_geometry_use_exact_reference(
     assert mop.calibrate(
         source_baseline=tmp_path / "analytical.json", n_points=64
     )
-    reference = mop.calibrated_gt
+    reference = mop.rf.points
     output = hv(owned(reference, mop), reference)
     expected = expected_true_hv(name, m)
     assert output.diagnostics["hv_abs_reference_basis"] == "continuous_exact"
@@ -61,7 +61,7 @@ def test_analytical_calibration_and_true_geometry_use_exact_reference(
 def test_dpf1_m3_d2_uses_proved_degenerate_continuous_denominator(tmp_path):
     mop = mb.mops.DPF1(M=3, D=2)
     mop.calibrate(source_baseline=tmp_path / "dpf.json", n_points=64)
-    gt = mop.calibrated_gt
+    gt = mop.rf.points
     result = hv(owned(gt, mop), gt)
     expected = (1.1**3 - .1**3)/3 + .1*1.1**2
     assert result.diagnostics["hv_abs_reference_basis"] == "continuous_exact"
@@ -73,7 +73,7 @@ def test_external_custom_gt_preserves_historical_12_over_7_regression(tmp_path):
     gt = np.array([[0., .5], [.5, 0.]])
     evaluated = np.array([[.25, .25]])
     mop = mb.mops.DTLZ1(M=2)
-    mop.calibrate(source_baseline=tmp_path / "custom.json", source_gt=gt)
+    mop.calibrate(source_baseline=tmp_path / "custom.json", source_rf=gt)
     result = hv(owned(evaluated, mop), gt)
     assert result.diagnostics["hv_abs_reference_basis"] == "sampled_gt"
     assert result.diagnostics["hv_abs_denominator"] == pytest.approx(.21)
@@ -89,7 +89,7 @@ def test_calibration_load_restores_analytical_provenance(tmp_path):
     loaded = mb.mops.DTLZ2(M=2)
     assert loaded.calibrate(source_baseline=path) is False
     assert loaded._gt_provenance == "analytical"
-    gt = loaded.calibrated_gt
+    gt = loaded.rf.points
     result = hv(owned(gt, loaded), gt)
     assert result.diagnostics["hv_abs_reference_basis"] == "continuous_exact"
 
@@ -112,7 +112,7 @@ def test_legacy_sidecar_missing_gt_source_uses_sampled_fallback(tmp_path):
 def test_shifted_external_normalization_falls_back_to_sampled_gt(tmp_path):
     mop = mb.mops.DTLZ1(M=2)
     mop.calibrate(source_baseline=tmp_path / "gt.json", n_points=64)
-    gt = mop.calibrated_gt
+    gt = mop.rf.points
     other_bounds = np.vstack([gt, [[-.1, .6]]])
     result = hv(owned(gt, mop), other_bounds)
     assert result.diagnostics["hv_abs_reference_basis"] == "sampled_gt"
@@ -125,7 +125,7 @@ def test_subclass_is_not_assumed_to_have_proved_original_geometry(tmp_path):
 
     mop = AlteredMOP(M=2)
     mop.calibrate(source_baseline=tmp_path / "subclass.json", n_points=64)
-    gt = mop.calibrated_gt
+    gt = mop.rf.points
     result = hv(owned(gt, mop), gt)
     assert result.diagnostics["hv_abs_reference_basis"] == "sampled_gt"
     assert float(result) == pytest.approx(1)
@@ -134,7 +134,7 @@ def test_subclass_is_not_assumed_to_have_proved_original_geometry(tmp_path):
 def test_fast_backend_returns_scalar_and_exact_denominator(tmp_path):
     mop = mb.mops.DTLZ2(M=2)
     mop.calibrate(source_baseline=tmp_path / "gt.json", n_points=64)
-    gt = mop.calibrated_gt
+    gt = mop.rf.points
     result = hv(owned(gt, mop), gt, mode="fast")
     assert result.diagnostics["hv_abs_reference_basis"] == "continuous_exact"
     assert result.diagnostics["hv_abs_denominator"] == pytest.approx(
@@ -163,7 +163,7 @@ def test_instance_overridden_pf_stays_on_finite_reference_contract(tmp_path):
 def test_user_report_identifies_exact_and_sampled_reference_basis(tmp_path):
     gt = np.array([[0., .5], [.5, 0.]])
     sampled_mop = mb.mops.DTLZ1(M=2)
-    sampled_mop.calibrate(source_gt=gt,
+    sampled_mop.calibrate(source_rf=gt,
                           source_baseline=tmp_path / "sampled.json")
     sampled = hv(owned([[.25, .25]], sampled_mop), gt)
     sampled_report = sampled.report(show=False, markdown=True)
@@ -176,7 +176,7 @@ def test_user_report_identifies_exact_and_sampled_reference_basis(tmp_path):
         source_baseline=tmp_path / "certified.json", n_points=32
     )
     exact = hv(owned([[.25, .25]], certified_mop),
-               certified_mop.calibrated_gt)
+               certified_mop.rf.points)
     exact_report = exact.report(show=False, markdown=True)
     assert "Certified Continuous-Front Reference" in exact_report
     assert "continuous_exact" in exact_report

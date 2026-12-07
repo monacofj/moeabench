@@ -31,7 +31,7 @@ def test_mismatched_declared_objectives_fail_independent_witness(klass):
     x = _published_witness(klass)
     f = mop.evaluation(x)["F"].copy()
     f[-1, 2] += .1
-    result = mop.assess_gt(
+    result = mop.assess_rf(
         reference=f, decision_reference=x, probes=16)
     assert result.feasibility.status == "fail"
     assert result.feasibility.value["objective_mismatch"] == 1
@@ -43,7 +43,7 @@ def test_out_of_bounds_decision_is_rejected_without_evaluator(klass):
     x = _published_witness(klass)
     f = mop.evaluation(x)["F"].copy()
     x[0, 0] = 1.25
-    assessment = mop.assess_gt(
+    assessment = mop.assess_rf(
         reference=f, decision_reference=x, probes=16)
     assert assessment.feasibility.status == "fail"
     assert assessment.feasibility.value["invalid_decisions"] == 1
@@ -54,9 +54,9 @@ def test_decision_reference_row_alignment_is_required():
     x = _published_witness(DTLZ5)
     f = mop.evaluation(x)["F"]
     with pytest.raises(ValueError, match="aligned rows"):
-        mop.assess_gt(reference=f, decision_reference=x[:1], probes=16)
+        mop.assess_rf(reference=f, decision_reference=x[:1], probes=16)
     with pytest.raises(ValueError, match="explicit objective reference"):
-        mop.assess_gt(n_points=2, decision_reference=x, probes=16)
+        mop.assess_rf(n_points=2, decision_reference=x, probes=16)
 
 
 def test_report_verifies_supplied_decision_witness_without_sidecar_mutation(tmp_path):
@@ -64,7 +64,7 @@ def test_report_verifies_supplied_decision_witness_without_sidecar_mutation(tmp_
     x = mop.ps(n_points=5)
     f = mop.evaluation(x)["F"]
     source = tmp_path/"gt.json"
-    mop.calibrate(source_gt=f, source_baseline=source)
+    mop.calibrate(source_rf=f, source_baseline=source)
     before = source.read_bytes()
     report = mop.report(
         show=False, markdown=False, decision_reference=x, probes=16)
@@ -79,6 +79,6 @@ def test_other_mops_do_not_inherit_original_dtlz56_oracle():
     mop = DTLZ2(M=3)
     x = mop.ps(n_points=7)
     f = mop.evaluation(x)["F"]
-    result = mop.assess_gt(reference=f, decision_reference=x, probes=16)
+    result = mop.assess_rf(reference=f, decision_reference=x, probes=16)
     assert result.feasibility.status == "unverified"
 

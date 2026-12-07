@@ -11,10 +11,10 @@ def test_reference_front_properties(tmp_path):
         _ = mop.rf
     mop.calibrate(source_baseline=tmp_path / "reference.json", n_points=32)
     rf = mop.rf
-    np.testing.assert_array_equal(rf.points, mop.calibrated_gt)
+    np.testing.assert_array_equal(rf.points, mop.rf.points)
     modified = rf.points
     modified[:] = 0
-    np.testing.assert_array_equal(rf.points, mop.calibrated_gt)
+    np.testing.assert_array_equal(rf.points, mop.rf.points)
     assert rf.provenance == "analytical"
     assert rf.membership.status == "pass"
     assert rf.density.value["mean"] > 0

@@ -27,7 +27,7 @@ def test_gt_calibration_is_independent_and_reloadable(tmp_path):
     mop = _TestMop()
     path = tmp_path / "gt.json"
     assert mop.calibrate(source_baseline=path, n_points=7) is True
-    original = mop.calibrated_gt
+    original = mop.rf.points
     assert original.shape == (5, 2)
     assert mop.requests == [7]
     with path.open(encoding="utf-8") as f:
@@ -38,18 +38,18 @@ def test_gt_calibration_is_independent_and_reloadable(tmp_path):
     assert "problems" not in data
 
     original[0, 0] = 1234
-    assert mop.calibrated_gt[0, 0] != 1234
+    assert mop.rf.points[0, 0] != 1234
     assert mop.calibrate(source_baseline=path) is False
     assert mop.requests == [7]
-    assert np.array_equal(mop.calibrated_gt, np.asarray(data["gt_reference"]))
+    assert np.array_equal(mop.rf.points, np.asarray(data["gt_reference"]))
 
 
 def test_source_gt_and_legacy_sidecar_read(tmp_path):
     mop = _TestMop()
     path = tmp_path / "gt.json"
     truth = np.array([[0.1, 0.9], [0.9, 0.1]])
-    assert mop.calibrate(source_baseline=path, source_gt=truth) is True
-    assert np.array_equal(mop.calibrated_gt, truth)
+    assert mop.calibrate(source_baseline=path, source_rf=truth) is True
+    assert np.array_equal(mop.rf.points, truth)
     legacy = {
         "schema": "baselines_v4_ecdf",
         "problem_id": mop.name,
@@ -59,7 +59,7 @@ def test_source_gt_and_legacy_sidecar_read(tmp_path):
     }
     path.write_text(json.dumps(legacy), encoding="utf-8")
     assert mop.calibrate(source_baseline=path) is False
-    assert np.array_equal(mop.calibrated_gt, truth)
+    assert np.array_equal(mop.rf.points, truth)
 
 
 def test_gt_calibration_rejects_mismatch_and_nonfinite(tmp_path):
@@ -70,7 +70,7 @@ def test_gt_calibration_rejects_mismatch_and_nonfinite(tmp_path):
     with pytest.raises(ValueError, match="different MOP"):
         mop.calibrate(source_baseline=path)
     with pytest.raises(ValueError, match="finite"):
-        mop.calibrate(source_baseline=path, force=True, source_gt=[[np.nan, 0.0]])
+        mop.calibrate(source_baseline=path, force=True, source_rf=[[np.nan, 0.0]])
 
 
 def test_default_gt_density_respects_dtlz_dpf_reference_policy(tmp_path):
@@ -91,4 +91,4 @@ def test_fair_only_calibration_options_do_not_silently_succeed(tmp_path):
 def test_uncalibrated_mop_reports_missing_gt():
     mop = _TestMop()
     with pytest.raises(ValueError, match="Call mop.calibrate"):
-        _ = mop.calibrated_gt
+        _ = mop.rf.points

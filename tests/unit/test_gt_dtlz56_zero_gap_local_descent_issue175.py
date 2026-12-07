@@ -25,18 +25,18 @@ def test_opt_in_assessment_and_report_remain_read_only(tmp_path):
     mop=DTLZ5(M=4)
     x=_decision("DTLZ5")
     f=mop.evaluation(x)["F"]
-    a=mop.assess_gt(reference=f,decision_reference=x[None,:],
+    a=mop.assess_rf(reference=f,decision_reference=x[None,:],
                     local_descent=True,probes=16)
     assert a.local_descent.status=="unverified"
     assert a.local_descent.value["witness_count"]==1
     assert a.local_descent.value["numerical_witnesses"][0]["index"]==0
     assert a.validity.status=="unverified"  # whole-front certificate remains withheld
     json.dumps(a.to_dict(),allow_nan=False)
-    ordinary=mop.assess_gt(reference=f,probes=16)
+    ordinary=mop.assess_rf(reference=f,probes=16)
     assert ordinary.local_descent.status=="not_applicable"
 
     sidecar=tmp_path/"gt.json"
-    mop.calibrate(source_gt=f,source_baseline=sidecar)
+    mop.calibrate(source_rf=f,source_baseline=sidecar)
     before=sidecar.read_bytes()
     output=mop.report(show=False,markdown=False,decision_reference=x[None,:],
                       local_descent=True,probes=16)
@@ -49,11 +49,11 @@ def test_must_explicitly_supply_aligned_decisions():
     mop=DTLZ5(M=4)
     f=mop.evaluation(_decision("DTLZ5"))["F"]
     with pytest.raises(ValueError,match="requires explicit aligned"):
-        mop.assess_gt(reference=f,local_descent=True,probes=16)
+        mop.assess_rf(reference=f,local_descent=True,probes=16)
     with pytest.raises(ValueError,match="only original DTLZ5/6"):
         from moeabench.mops import DTLZ2
         x=DTLZ2(M=4).ps(n_points=3)
-        DTLZ2(M=4).assess_gt(
+        DTLZ2(M=4).assess_rf(
             reference=DTLZ2(M=4).evaluation(x)["F"],
             decision_reference=x,local_descent=True,probes=16)
 
@@ -74,7 +74,7 @@ def test_forged_objective_reference_never_inherits_local_descent_witness():
     x=_decision("DTLZ5")
     f=mop.evaluation(x)["F"].copy()
     f[0,0]+=.2
-    out=mop.assess_gt(
+    out=mop.assess_rf(
         reference=f,decision_reference=x[None,:],
         local_descent=True,probes=16)
     assert out.feasibility.status=="fail"

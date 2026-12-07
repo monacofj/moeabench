@@ -282,20 +282,20 @@ All canonical `mb.view.*` functions support `title=None` with a semantic auto-ti
 
 ### **2.1. Topographic Analysis (`mb.view`)**
 
-#### **`mb.view.topology(*args, mode='auto', markers=False, show_gt=True, gt=None, ...)`**
+#### **`mb.view.topology(*args, mode='auto', markers=False, show_rf=True, rf=None, ...)`**
 *   **Description**: Visualizes solutions in Objective Space (2D or 3D). 
-    *   **RF display (existing `show_gt` and `gt` argument names)**:
-        *   `show_gt=True` and `gt=<array>`: uses the explicit objective-space RF.
-        *   `show_gt=True` and no `gt`: tries RF inference from experiment-like inputs or from sourced result objects such as `AttainmentSurface`.
-        *   `show_gt=False`: does not show the RF (and ignores `gt` if provided).
-    *   **RF density**: For dense RF rendering, explicitly pass `gt`: `mb.view.topology(exp, show_gt=True, gt=exp.optimal_front(n=5000))`.
+    *   **RF display (`show_rf` and `rf` arguments)**:
+        *   `show_rf=True` and `rf=<array>`: uses the explicit objective-space RF.
+        *   `show_rf=True` and no `rf`: tries RF inference from experiment-like inputs or from sourced result objects such as `AttainmentSurface`.
+        *   `show_rf=False`: does not show the RF (and ignores `rf` if provided).
+    *   **RF density**: For dense RF rendering, explicitly pass `rf`: `mb.view.topology(exp, show_rf=True, rf=exp.optimal_front(n=5000))`.
     *   **Headless Matplotlib**: On non-interactive backends (for example `Agg`), MoeaBench renders figures off-screen and closes internally-created Matplotlib figures automatically after display to avoid figure accumulation during long walkthroughs.
 *   **Arguments**:
     *   `*args`: One or more `experiment`, `Run`, or `Population` objects.
     *   `mode` (*str*): `'auto'` (detects environment), `'interactive'` (Plotly), or `'static'` (Matplotlib).
     *   `markers` (*bool*): Experimental quality markers are unavailable in this release.
-    *   `show_gt` (*bool*): Controls RF visualization/inference (existing argument name). Defaults to `True`.
-    *   `gt` (*np.ndarray*): Optional explicit RF array used when `show_gt=True`.
+    *   `show_rf` (*bool*): Controls RF visualization/inference. Defaults to `True`.
+    *   `rf` (*np.ndarray*): Optional explicit RF array used when `show_rf=True`.
 *   **Returns**: `Figure` (Plotly or Matplotlib).
 
 #### **`mb.view.bands(*args, levels=[0.1, 0.5, 0.9], ...)`**
@@ -440,9 +440,7 @@ Use `source_rf=F` for an external objective reference, optionally
 `source_rs=X` for explicitly aligned decisions, or `source_search=moea`
 for an empirical nondominated reference. Alignment is checked against
 evaluation; it does not establish global Pareto membership. When no
-decision witnesses exist, RS is explicitly unavailable. The original
-`source_gt`, `calibrated_gt`, and `assess_gt()` remain compatibility interfaces
-for the existing sidecar and regression contracts. Ordinary `assess_rf()` uses
+decision witnesses exist, RS is explicitly unavailable. Ordinary `assess_rf()` uses
 stored aligned RS rows; explicit references and opt-in local-descent protocols
 never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
 completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields

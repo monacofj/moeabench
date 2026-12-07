@@ -29,7 +29,7 @@ def test_analytic_g0_curve_witness_for_strictly_dominated_positive_g(klass):
     assert result.candidate_g == pytest.approx(.1, abs=1e-13)
 
     mop = klass(M=4)
-    report = mop.assess_gt(reference=np.vstack([z, y]), probes=16)
+    report = mop.assess_rf(reference=np.vstack([z, y]), probes=16)
     assert report.curve_dominance.status == "unverified"
     assert report.curve_dominance.value["witness_count"] == 1
     assert report.curve_dominance.value["numerical_witnesses"][0]["index"] == 1
@@ -44,7 +44,7 @@ def test_g0_curve_exclusion_does_not_claim_global_pareto_validity(klass):
     y = np.array([0.5893373, 0.4183464, 1.0554343, 0.3573078])
     check = audit_g0_curve_dominance(y)
     assert check.status == "no_curve_dominator"
-    report = klass(M=4).assess_gt(reference=y[None, :], probes=16)
+    report = klass(M=4).assess_rf(reference=y[None, :], probes=16)
     assert report.curve_dominance.value["no_curve_dominator"] == 1
     assert report.curve_dominance.status == "unverified"
     assert report.validity.status != "pass"
