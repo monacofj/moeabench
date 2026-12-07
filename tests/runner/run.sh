@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-scope="${1:?select build/basic/unit/integration/numeric/scientific/pilot/gt/certify-numeric/certify-performance}"
+scope="${1:?select build/basic/unit/integration/numeric/scientific/examples/pilot/gt/certify-numeric/certify-performance}"
 command -v podman >/dev/null || { echo "Install Podman first." >&2; exit 2; }
-case "$scope" in build|basic|unit|integration|numeric|scientific|pilot|gt|certify-numeric|certify-performance) ;; *) exit 2;; esac
+case "$scope" in build|basic|unit|integration|numeric|scientific|examples|pilot|gt|certify-numeric|certify-performance) ;; *) exit 2;; esac
 # Clean source snapshot; never send host credentials or arbitrary untracked files.
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Commit tracked changes before running reference tests." >&2; exit 2
@@ -18,6 +18,8 @@ sha="$(git rev-parse HEAD)"
 root="${XDG_STATE_HOME:-$HOME/.local/state}/moeabench/testing"
 mkdir -p "$root"
 JOBS="${JOBS:-auto}"
+MEM_FLOOR="${MEM_FLOOR:-2G}"
+[[ "$MEM_FLOOR" =~ ^[0-9]+[KMGkmg]?$ ]] || { echo "Invalid MEM_FLOOR" >&2; exit 2; }
 GT_PLAN="${GT_PLAN:-dimensional}"
 [[ "$GT_PLAN" == dimensional || "$GT_PLAN" == diversification || "$GT_PLAN" == selection || "$GT_PLAN" == qualification ]] || { echo "Invalid GT_PLAN" >&2; exit 2; }
 [[ "$scope" == gt || "$GT_PLAN" == dimensional ]] || { echo "GT_PLAN applies only to gt" >&2; exit 2; }
@@ -58,14 +60,21 @@ printf "%s\n" "$sha" > "$attempt/source-sha.txt"
 # Fresh source for every invocation: do not trust generated or edited prior copies.
 source_dir="$(mktemp -d "$run/source-XXXXXXXX")"
 git archive "$sha" | tar -xf - -C "$source_dir"
-# Documentation examples must not be prerequisites of any test scope.
+# Documentation examples are inputs only to the explicit examples scope.
 # Remove only the disposable extracted copy, never the maintainer checkout.
-rm -rf -- "$source_dir/examples"
-[[ ! -e "$source_dir/examples" && ! -L "$source_dir/examples" ]]
+if [[ "$scope" != examples ]]; then
+  rm -rf -- "$source_dir/examples"
+  [[ ! -e "$source_dir/examples" && ! -L "$source_dir/examples" ]]
+fi
 if [[ -z "${2:-}" ]]; then
   image="localhost/moeabench-test:$sha"
+  build_target=default
+  if [[ "$scope" == examples ]]; then
+    image="localhost/moeabench-examples:$sha"
+    build_target=examples
+  fi
   set +e
-  podman build --iidfile "$run/image-id.txt" --file "$source_dir/tests/runner/Containerfile" --tag "$image" "$source_dir" 2>&1 | tee "$run/build.log"
+  podman build --target "$build_target" --iidfile "$run/image-id.txt" --file "$source_dir/tests/runner/Containerfile" --tag "$image" "$source_dir" 2>&1 | tee "$run/build.log"
   rc=${PIPESTATUS[0]}
   set -e
   if (( rc != 0 )); then
@@ -94,9 +103,9 @@ set +e
 podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
   --volume "$source_dir:/workspace:Z" --workdir /workspace \
   --volume "$run/evidence:/evidence:Z" \
-  --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" --env "GT_PLAN=$GT_PLAN" \
+  --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" --env "MEM_FLOOR=$MEM_FLOOR" --env "GT_PLAN=$GT_PLAN" \
   --env "RUN_IDENTITY=$sha:$(cat "$run/image-id.txt")" \
-  "$image" bash tests/runner/inside.sh 2>&1 | tee "$attempt/test.log"
+  "$image" python tests/runner/memory_guard.py bash tests/runner/inside.sh 2>&1 | tee "$attempt/test.log"
 rc=${PIPESTATUS[0]}
 set -e
 stop_monitor
