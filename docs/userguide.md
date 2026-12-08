@@ -947,8 +947,25 @@ Native DTLZ8 and DTLZ9 expose inequality constraints. NSGA2deap uses a fixed
 internal penalty; MOEAD uses a violation-proportional penalty rather than
 native constrained decomposition. NSGA3, U_NSGA3, SPEA2 and RVEA forward G
 to pymoo; forwarding alone does not establish support by every engine.
-No algorithm is guaranteed to find feasible solutions. The release
-qualification matrix records tested combinations separately.
+No algorithm is guaranteed to find feasible solutions. The following combinations passed the bounded native adapter qualification
+(M=3, population=40, generations=4, seed=7):
+
+| MOEA | DTLZ8 | DTLZ9 | Constraint handling |
+| --- | --- | --- | --- |
+| NSGA2deap | Passed | Passed | Fixed penalty |
+| NSGA3 | Passed | Passed | Pymoo constraints |
+| U_NSGA3 | Passed | Passed | Pymoo constraints |
+| SPEA2 | Passed | Passed | Pymoo constraints |
+| RVEA | Passed | Passed | Pymoo constraints |
+| MOEAD | Passed | Passed | Violation-proportional penalty |
+
+Evidence: [CI run 48144816901](https://github.com/monacofj/moeabench/actions/runs/48144816901),
+candidate `ddef92f`, 814/814 BASIC checks. All twelve cases verify aligned
+true objectives, feasibility partitions and paired feasible fronts/sets.
+This is adapter qualification, not convergence certification or coverage
+of arbitrary configurations. Other constrained plugins are unqualified;
+stochastic or stateful constrained evaluators are unsupported. Existing
+scientific certificates are not renewed by these checks.
 
 An empty feasible approximation gives undefined (NaN) distance indicators;
 it must not be interpreted as perfect convergence. Hypervolume requires a
