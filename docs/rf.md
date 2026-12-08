@@ -258,12 +258,11 @@ A scientifically defensible GT requires several independent properties:
 
 These requirements are not substitutes for each other. A spherical identity is a necessary mathematical condition for some problems, but by itself does not prove global Pareto membership. Conversely, a proof of the continuous PF does not automatically guarantee an adequate finite sample.
 
-## Current implementation and certification status (2026-12-01)
+## Current implementation and certification status (2026-12-08)
 
-This overview describes the research branch of PR #212, not an accepted
-release or the state of main. Historical experiments later in this document
-refer to their own source revisions; their statements about the then-current
-sampler and acceptance blockers must not be applied to the current sampler.
+The current mainline sampler policies are summarized below. Historical
+experiments refer to their own source revisions, not automatically to
+the current implementation.
 
 | MOP | Current native PS sampling policy | Shared implementation |
 | --- | --- | --- |
@@ -271,7 +270,7 @@ sampler and acceptance blockers must not be applied to the current sampler.
 | DTLZ2 | Positive hypersphere directions, inverted to angles | DTLZ3 and DTLZ4 |
 | DTLZ3 | Inherited DTLZ2 PS | DTLZ2 |
 | DTLZ4 | Hypersphere directions with inverse power-100 transformation | DTLZ2 kernels |
-| DTLZ5/6 | Historical unit-radius sampling for M<=3; constructive geometry for M=4; provisional scalarization for M>4 | Shared DTLZ5/6 front generator |
+| DTLZ5/6 | Historical unit-radius sampling for M<=3; constructive geometry for M=4; provisional sufficient-condition construction for M>4 | Shared DTLZ5/6 front generator |
 | DTLZ7 | Exact disconnected record intervals, stratified parameter sampling | DPF2 |
 | DTLZ8 | Published-geometry construction and decision-block inverse | Dedicated kernel |
 | DTLZ9 | Equal objective-space arc-length discretization | Dedicated kernel |
@@ -281,26 +280,18 @@ sampler and acceptance blockers must not be applied to the current sampler.
 | DPF4 | Inherited parameter sampling and squared projection | BaseDPF |
 | DPF5 | Separate intrinsic angular components, grids, Sobol and coverage-aware allocation | Dedicated policy |
 
-BaseMop supplies the common PF evaluation, calibration and read-only GT
-assessment interfaces. These policies are not equivalent to uniform
-objective-space measures or proof of finite-reference adequacy. Shared
-numerical kernels are desirable when their geometric premises agree;
-a universal sampler is not imposed.
+BaseMop supplies RF/RS generation, calibration and read-only assessment
+under ADR 0061. These policies are not equivalent to uniform objective
+space probability measures or certificates of finite-reference adequacy.
 
-For original DTLZ5/6, the M=4 exact-real decomposition and constructive
-sampler supersede the historical scalarized M=4 experiments described
-below. For M>4, the current generator is still provisional. The general
-radial interval-union criterion, implicit capacity recurrence, outer-angle
-threshold and source-local derivative theorem are documented in the
-[research status and evidence index](research/dtlz56-certification-status.md).
-They do not yet establish a complete constructive M>4 parameterization.
-
-CI at source 2ba5d66ac3014cb4364a9f957dce4ed42c0bf512 confirmed
-31 of 32 actual selected decisions (M=5,6; K=1; n=8 per problem/configuration)
-as globally Pareto-optimal; none was proved dominated. DTLZ5 M=6 row index
-2 remains unverified after adaptive refinement. This is a bounded
-membership experiment, not a coverage or indicator-quality certification.
-ADR 0059 acceptance remains separate and pending.
+PR #212 integrated direct M4 construction and provisional higher-M
+sufficient-condition generation with deterministic maximin selection,
+superseding the historical production scalarization. The exact-real
+M4 geometry and bounded higher-M membership studies are distinct from
+complete finite coverage and indicator fitness. The [single release
+acceptance matrix](release-100-acceptance-matrix.md) records source
+identities, configurations, budgets and limitations under ADR 0059.
+Earlier observations remain in the [research evidence index](research/dtlz56-certification-status.md).
 
 ## 3. MOP Ownership and API Architecture
 
