@@ -48,6 +48,6 @@ def test_convergence_metrics():
     exp.run(repeat=1) # Minimal run to init histories
     res_igd = mb.metrics.igd(exp) 
     # res_igd is a MetricMatrix. To check values, we can look at the last generation
-    last_igd = res_igd.gens(-1)
+    last_igd = res_igd.gen(-1)
     assert np.all(last_igd >= 0)
     assert res_igd.metric_name == "IGD"
