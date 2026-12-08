@@ -11,7 +11,7 @@ H(r_y)=L<H(1)=(1-c²)/4.
 
 If c>=1, the feasible unit last-axis point dominates y.
 Otherwise q>0 for all r>=1. The exact fixed-radius squared-energy
-recurrence in docs/gt.md gives seven necessary and sufficient
+recurrence in docs/rf.md gives seven necessary and sufficient
 inequalities for a feasible vector bounded componentwise by y:
 
 - q beta <= A
