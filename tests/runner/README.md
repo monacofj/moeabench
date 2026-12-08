@@ -307,3 +307,8 @@ guarantee. A performance certificate retains its existing fixed process pool.
 ## Local formal certificate export (#248)
 
 After a successful local numeric or performance attempt, run `make certify-export RUN=<attempt-directory>` on the matching committed candidate. This verifies the snapshot manifest, source identity and certification prerequisites before writing the official versioned registry and, for numeric evidence, the environment manifest. Review and commit normally. Conflicting existing certificates are rejected; identical exports are idempotent. No automatic Git transport or public release occurs. Keep the original attempts and versioned operational reports. For performance use the numeric attempt artifacts directory with NUMERIC_RUN as documented above; an already installed identical numeric certificate is accepted without replacement.
+
+
+## Bounded performance execution (#268)
+
+Local performance certification uses a hard Podman RAM limit computed immediately before execution from host MemAvailable minus at least 2 GiB (or a larger MEM_FLOOR). Container swap is disabled. Unsupported or unenforced cgroup v2 limits fail closed; no unbounded fallback. Worker count is capped by live host/container headroom with a 1 GiB parent allowance and an estimated 2 GiB per worker, in addition to the CPU policy. The existing supervisor remains active. This is a resource safeguard, not a guarantee of completion or protection from unrelated host workloads. An insufficient budget or memory-limited failure is operational, not a scientific performance verdict. Standalone policy check: `python3 tests/runner/check_performance_memory.py`.
