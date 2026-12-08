@@ -105,4 +105,4 @@ Cost observations on the same CI runner: DPF3 M5/D3 generated 2,000 unique objec
 
 A finite-probe maximum alone must never be presented as a mathematical covering certificate. The analytic bounds above allow the finite GT's **ideal geometric support** to be certified where complete grids are retained, but fully certified **implementation output** also requires a bounded numerical error analysis.
 
-For the broader conceptual explanation see [Ground Truth in MoeaBench](../../gt.md). For previous negative evidence and experimental allocation tradeoffs see [DPF5 branch allocation audit](gt-dpf5-branch-allocation-issue119.md) and [published DPF5 Pareto proof](gt-dpf5-global-pareto-proof-issue119.md).
+For the broader conceptual explanation see [Ground Truth in MoeaBench](../../rf.md). For previous negative evidence and experimental allocation tradeoffs see [DPF5 branch allocation audit](gt-dpf5-branch-allocation-issue119.md) and [published DPF5 Pareto proof](gt-dpf5-global-pareto-proof-issue119.md).
