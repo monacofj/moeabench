@@ -45,9 +45,9 @@ class NSGA2deap(BaseMoea):
             creator.create(individual_name, array.array, typecode='d', fitness=FitnessCls)
         IndividualCls = getattr(creator, individual_name)
         
-        if self.get_population() % 4 != 0:
+        if self.population % 4 != 0:
             raise ValueError(
-                f"NSGA2deap error: Population size ({self.get_population()}) must be a multiple of 4 "
+                f"NSGA2deap error: Population size ({self.population}) must be a multiple of 4 "
                 "to satisfy the requirements of the selTournamentDCD operator."
             )
 
@@ -116,7 +116,7 @@ class NSGA2deap(BaseMoea):
                    where each is a list of arrays (one per generation).
         """
         self._setup_deap()
-        pop = self.toolbox.population(n=self.get_population())
+        pop = self.toolbox.population(n=self.population)
         
         # Initial evaluation
         invalid_ind = [ind for ind in pop if not ind.fitness.valid]
@@ -157,7 +157,7 @@ class NSGA2deap(BaseMoea):
         
         pop = self.toolbox.select(pop, len(pop))
         
-        for gen in range(1, self.get_generations() + 1):
+        for gen in range(1, self.generations + 1):
             offspring = self._with_private_deap_rng(tools.selTournamentDCD, pop, len(pop))
             offspring = [self.toolbox.clone(ind) for ind in offspring]
             
