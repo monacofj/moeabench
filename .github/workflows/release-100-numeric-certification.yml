@@ -59,7 +59,7 @@ jobs:
           import json
           from pathlib import Path
           import moeabench as mb
-          import moeabench.certification as cert
+          import scripts.certification as cert
           assert im.version("moeabench") == "1.0.0"
           assert mb.system.version(show=False) == "1.0.0"
           path=Path("moeabench/resources/certifications/0.18.0/performance-reference.json")
@@ -81,7 +81,7 @@ jobs:
           import json
           import os
           from pathlib import Path
-          import moeabench.certification as cert
+          import scripts.certification as cert
           certificate=Path("moeabench/resources/certifications/1.0.0/numeric-certificate.json")
           data=json.loads(certificate.read_text())
           assert data["schema"] == "moeabench-numeric-certificate"
