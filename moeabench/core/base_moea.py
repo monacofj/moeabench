@@ -75,14 +75,6 @@ class BaseMoea(ABC):
     def population(self, value: int) -> None:
         self._population = int(value)
 
-    def get_generations(self) -> int:
-        """Legacy helper for generations."""
-        return self.generations
-     
-    def get_population(self) -> int:
-        """Legacy helper for population."""
-        return self.population
-
     def get_problem(self) -> Any:
         """Returns the benchmark problem instance."""
         # Typically the experiment object passed in __init__ has a .benchmark attribute
