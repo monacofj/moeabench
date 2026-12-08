@@ -163,7 +163,9 @@ def export_variables(data, filename=None):
     """
     from .core.experiment import experiment
     from .core.run import Run, Population
-    
+    import numpy as np
+    import os
+
     if isinstance(data, experiment):
         vars_list = [r.variables() for r in data]
         name = data.name
@@ -183,9 +185,6 @@ def export_variables(data, filename=None):
         )
         return
 
-    import numpy as np
-    import os
-    
     final_vars = np.vstack([v for v in vars_list if v is not None])
     
     if filename is None:
