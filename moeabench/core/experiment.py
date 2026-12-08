@@ -45,6 +45,30 @@ class JoinedPopulation:
     @property
     def vars(self) -> SmartArray: return self.variables
 
+    def _population(self):
+        if not self.pops:
+            return Population(np.empty((0, self.source.M)), np.empty((0, self.source.N)),
+                              source=self.source, label=self.label,
+                              constraints=np.empty((0, self.source.get_n_ieq_constr())))
+        return Population(self.objectives, self.variables, source=self.source,
+                          label=self.label,
+                          constraints=np.vstack([p._constraints for p in self.pops]))
+
+    def feasible(self):
+        return self._population().feasible()
+
+    def infeasible(self):
+        return self._population().infeasible()
+
+    def non_dominated(self):
+        return self._population().non_dominated()
+
+    def dominated(self):
+        return self._population().dominated()
+
+    def stratify(self):
+        return self._population().stratify()
+
     def __len__(self) -> int:
         if not self.pops: return 0
         return sum(len(p) for p in self.pops)
@@ -443,7 +467,8 @@ class experiment(Reportable):
         """Returns the non-dominated decision set considering all runs combined."""
         p = self.pop(gen)
         label = self._fmt_label("Non-dominated", gen)
-        combined = Population(p.objectives, p.variables, source=self, label=label)
+        combined = p._population()
+        combined.label = label
         res = combined.non_dominated().variables
         if hasattr(res, 'name'): res.name = self.name or "Experiment"
         return res
@@ -461,7 +486,9 @@ class experiment(Reportable):
          p = self.pop(gen)
          # Filter global cloud for dominated individuals
          label = self._fmt_label("Dominated", gen)
-         pop = Population(p.objectives, p.variables, source=self, label=label, gen=gen)
+         pop = p._population()
+         pop.label = label
+         pop.gen = gen
          return pop.dominated()
 
     def non_dominated(self, gen: int = -1) -> Population:
@@ -469,7 +496,9 @@ class experiment(Reportable):
          p = self.pop(gen)
          # Filter global cloud for non-dominated individuals
          label = self._fmt_label("Non-dominated", gen)
-         pop = Population(p.objectives, p.variables, source=self, label=label, gen=gen)
+         pop = p._population()
+         pop.label = label
+         pop.gen = gen
          return pop.non_dominated()
 
     def optimal(self, n_points: int = 500) -> Population:
@@ -614,9 +643,12 @@ class experiment(Reportable):
                 run_data, _, component_seeds = self._execute_run(
                     self.moea, self.mop, seed, run_index
                 )
+                constraints = None
+                if self.mop.get_n_ieq_constr():
+                    run_data, constraints = self._scientific_history(run_data, self.mop)
                 new_run = Run(
                     run_data, seed, experiment=self, index=run_index,
-                    component_seeds=component_seeds
+                    component_seeds=component_seeds, constraint_history=constraints
                 )
                 self._runs.append(new_run)
             finally:
@@ -628,6 +660,39 @@ class experiment(Reportable):
 
         if outer_pbar:
             outer_pbar.close()
+
+    @staticmethod
+    def _scientific_history(payload, mop):
+        """Recover true objectives and feasible fronts from constrained decisions.
+
+        Engine fitness and search history remain untouched. Re-evaluation requires
+        a deterministic, row-aligned MOP evaluator, as provided by native MOPs.
+        """
+        f_hist, x_hist, nd_f, nd_x, dom_f, dom_x, g_hist = [], [], [], [], [], [], []
+        count = mop.get_n_ieq_constr()
+        if not payload[1] or len(payload[0]) != len(payload[1]):
+            raise ValueError("Constrained MOEA must provide aligned decision histories")
+        for frame in payload[1]:
+            x = np.asarray(frame, dtype=np.float64)
+            if x.ndim != 2 or x.shape[1] != mop.N:
+                raise ValueError("Invalid constrained decision history")
+            result = mop.evaluation(x, count)
+            f = np.asarray(result["F"], dtype=np.float64)
+            g = np.asarray(result["G"], dtype=np.float64)
+            if f.shape != (len(x), mop.M) or g.shape != (len(x), count):
+                raise ValueError("Constrained evaluation must return aligned F and G")
+            if not np.all(np.isfinite(f)):
+                raise ValueError("Constrained objectives must be finite")
+            pop = Population(f, x, constraints=g)
+            nd, dom = pop.non_dominated(), pop.dominated()
+            f_hist.append(f)
+            x_hist.append(x)
+            g_hist.append(g)
+            nd_f.append(np.asarray(nd.objectives))
+            nd_x.append(np.asarray(nd.variables))
+            dom_f.append(np.asarray(dom.objectives))
+            dom_x.append(np.asarray(dom.variables))
+        return (f_hist, x_hist, f_hist[-1], nd_f, nd_x, dom_f, dom_x), g_hist
 
     def _execute_run(self, moea, mop, seed, index):
         """Internal helper for executing a single MOEA run."""
