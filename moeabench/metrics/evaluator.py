@@ -761,9 +761,6 @@ class MetricMatrix(Reportable):
         """
         return self._data[n, :]
 
-    # Legacy Aliases
-    def runs(self, idx=-1): return self.run(idx)
-    def gens(self, idx=-1): return self.gen(idx)
         
     @property
     def values(self):
