@@ -232,6 +232,31 @@ Represents a single optimization trajectory.
 
 <a name="smartarray-and-population"></a>
 ### **1.3. Population (`mb.core.run.Population`)**
+
+For constrained MOPs, population snapshots retain aligned decision variables,
+true objective values and inequality constraints (`G <= 0`). The following
+independent filters return a Population, including on aggregated snapshots:
+
+| Method | Returned individuals |
+| --- | --- |
+| `feasible()` | All feasible individuals |
+| `infeasible()` | All infeasible individuals |
+| `non_dominated()` | Feasible individuals not Pareto-dominated by another feasible individual |
+| `dominated()` | Feasible individuals Pareto-dominated by another feasible individual |
+
+The full population is retained by `pop()`. For constrained runs,
+`run.front()` and `run.set()` correspond to the objectives and decisions of
+`run.pop().non_dominated()`. Empty feasible fronts retain their matrix
+dimensions. `stratify()` assigns positive Pareto ranks to feasible rows
+and zero to infeasible rows; zero is not a Pareto layer. Rank distributions
+are conditional on feasibility. Objective-only arrays have no constraint
+information and are treated as unconstrained.
+
+The internal constraint history is included in experiment serialization.
+Legacy constrained trajectories without verified constraint history must be
+rerun before scientific analysis. No automatic reinterpretation of historical
+penalized objectives is performed.
+
 A container for a set of solutions.
 
 **Properties:**
