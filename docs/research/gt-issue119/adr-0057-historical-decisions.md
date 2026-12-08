@@ -192,7 +192,7 @@ calibration policy.
 
 **Scientific evidence and staged implementation:** the proofs and
 negative experiments are documented in
-[docs/gt.md](../gt.md) and
+[docs/rf.md](../../rf.md) and
 [research/gt-issue119/](../research/gt-issue119/README.md).
 Draft PR #140 may implement and validate the above corrections, but it
 must not be merged with failing historical stability gates or promote
