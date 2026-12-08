@@ -6,8 +6,6 @@
 import numpy as np
 import plotly.graph_objects as go
 
-# from .analyse import analyse # Legacy removed
-
 class ParallelCoordinate:
 
     def __init__(self, markers=None, label=None, metric=None):
