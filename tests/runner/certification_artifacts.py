@@ -5,6 +5,8 @@ from pathlib import Path
 import shutil
 import sys
 
+# Direct invocation must resolve the development checkout, not site-packages.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts import certification as cert
 from moeabench.system import version
 
