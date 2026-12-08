@@ -265,7 +265,10 @@ UNIT checks software contracts; SCIENTIFIC independently checks whether the impl
 notebook code cells against the exact committed candidate. This optional
 smoke scope is outside BASIC, SCIENTIFIC, certification and ordinary receipt
 reuse; no automatic PR, push, or merge event runs examples. The documentation
-examples remain excluded from every other test scope. Each example runs in
+examples remain excluded from every other test scope. Before scheduling execution,
+the runner checks that every distributed `example*.py` has a matching
+`example*.ipynb` and vice versa. Missing counterparts fail the scope
+with explicit filenames; helper files are excluded. Each example runs in
 its own private working directory and process, sharing the installed candidate source. Notebook code cells run in
 IPython in order, using the separate examples image with nbformat 5.10.4
 and the locked reference packages constrained to their installed versions, without a Jupyter
