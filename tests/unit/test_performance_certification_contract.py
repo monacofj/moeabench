@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from moeabench import certification as cert
+from scripts import certification as cert
 
 
 @pytest.fixture
