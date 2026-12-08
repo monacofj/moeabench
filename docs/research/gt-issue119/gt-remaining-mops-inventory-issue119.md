@@ -18,7 +18,7 @@ default, historical regression test, stored GT or baseline is modified by
 this audit.
 
 The permanent concepts and API responsibilities are explained in
-[docs/gt.md](../../gt.md). This report is an **issue-specific experimental
+[docs/rf.md](../../rf.md). This report is an **issue-specific experimental
 record**, not a substitute for a permanent GT specification.
 
 ## 1. Scope and sources
