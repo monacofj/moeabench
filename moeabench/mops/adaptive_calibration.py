@@ -88,11 +88,10 @@ def calibrate_adaptive(mop, *, targets, checkpoint, source_baseline,
     if dest.exists() and not force:
         raise FileExistsError("Existing calibrated reference requires force=True")
     # Bind the checkpoint to the exact implementation and configuration.
-    from ..source_identity import __file__ as identity_file
     from . import gt_assessment
     import inspect
     source_files = {Path(__file__), Path(gt_assessment.__file__),
-                    Path(identity_file), Path(inspect.getfile(type(mop)))}
+                    Path(inspect.getfile(type(mop)))}
     package_root = Path(__file__).resolve().parents[1]
     source_files.update(package_root.rglob("*.py"))
     h = hashlib.sha256()

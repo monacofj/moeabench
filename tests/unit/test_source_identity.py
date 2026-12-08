@@ -4,7 +4,7 @@ import shutil
 
 import pytest
 
-from moeabench.source_identity import source_identity
+from scripts.source_identity import source_identity
 
 
 @pytest.fixture
@@ -59,7 +59,7 @@ def test_missing_required_input_and_symlink_rejected(tree):
 
 
 def test_certificate_content_identity_precedes_git(monkeypatch):
-    from moeabench import certification as cert
+    from scripts import certification as cert
     identity = {"scheme": "moeabench-content-v1",
                 "source_sha256": "a" * 64, "verification_sha256": "b" * 64}
     monkeypatch.setattr(cert, "source_identity", lambda: identity.copy())

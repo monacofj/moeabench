@@ -336,8 +336,8 @@ def main():
         if args.certify_numeric:
             if args.output or args.reference:
                 parser.error("--certify-numeric does not take --output or --reference")
-            from moeabench.certification import ensure_numeric_certification_slot
-            from moeabench.source_identity import source_identity
+            from scripts.certification import ensure_numeric_certification_slot
+            from scripts.source_identity import source_identity
             try:
                 identity_before = source_identity()
                 ensure_numeric_certification_slot()
@@ -347,7 +347,7 @@ def main():
             subprocess.run([sys.executable, "scripts/check_numerical_reference_runtime.py"], check=True)
             if _certify_environment() != 0:
                 sys.exit(1)
-            from moeabench.certification import register_numeric_history
+            from scripts.certification import register_numeric_history
             try:
                 if source_identity() != identity_before:
                     raise RuntimeError("Certification inputs changed during numerical verification")
@@ -369,7 +369,7 @@ def main():
         if args.record_performance_baseline:
             if args.reference:
                 parser.error("--record-performance-baseline cannot take --reference")
-            from moeabench.certification import create_performance_baseline
+            from scripts.certification import create_performance_baseline
             try:
                 location = create_performance_baseline(args.output)
             except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
@@ -378,7 +378,7 @@ def main():
             sys.exit(0)
         if not args.reference:
             parser.error("--certify-performance requires --reference approved.json")
-        from moeabench.certification import certify_performance
+        from scripts.certification import certify_performance
         try:
             location, result = certify_performance(args.reference, args.output)
         except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:

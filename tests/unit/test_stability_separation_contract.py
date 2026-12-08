@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from moeabench import certification as cert
+from scripts import certification as cert
 
 
 @pytest.fixture

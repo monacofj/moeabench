@@ -2,9 +2,12 @@
 """Explicit runner entry point, preserving numerical certificate gates."""
 import argparse
 from pathlib import Path
+import sys
 from schedule import resource_sample
 from worker_budget import effective_workers
-from moeabench.certification import certify_performance, MAX_SEEDS, PILOT_SEEDS
+# Direct invocation must resolve the development checkout, not site-packages.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.certification import certify_performance, MAX_SEEDS, PILOT_SEEDS
 
 def main():
     p = argparse.ArgumentParser()

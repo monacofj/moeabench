@@ -9,7 +9,9 @@ from multiprocessing import get_context
 from pathlib import Path
 import time
 import numpy as np
-from moeabench.certification import (
+# Direct invocation must resolve the development checkout, not site-packages.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.certification import (
     _measure_batch, _performance_reports, load_performance_reference,
     _canonical, _revision, _hash_file, MAX_SEEDS,
 )

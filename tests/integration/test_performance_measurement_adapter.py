@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Exercise real three-indicator measurement, without recording a baseline."""
 import numpy as np
-from moeabench import certification as cert
+from scripts import certification as cert
 import moeabench as mb
 
 

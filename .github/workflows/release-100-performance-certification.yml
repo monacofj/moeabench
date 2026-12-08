@@ -123,7 +123,7 @@ jobs:
           import os
           import pathlib
           import subprocess
-          import moeabench.certification as cert
+          import scripts.certification as cert
           import moeabench.environment_verification as ev
           import moeabench.system as system
           assert system.version(show=False) == "1.0.0"
