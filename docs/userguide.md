@@ -922,6 +922,57 @@ The semantic aliases below are exact shortcuts:
 - `mb.stats.perf_win(...)` == `perf_compare(..., method='a12')`
 
 ### **7.3. Stratification (Population Structure)**
+
+For constrained problems, use the same population interface:
+
+```python
+p = exp.last_run.pop()
+p.feasible()       # all feasible individuals
+p.infeasible()     # all infeasible individuals
+p.non_dominated()  # feasible Pareto-non-dominated individuals
+p.dominated()      # feasible Pareto-dominated individuals
+```
+
+These are independent filters; no preliminary feasibility call is needed.
+The full snapshot contains true objectives, not engine penalty values.
+The framework reconstructs scientific histories from recorded decisions
+using deterministic MOP evaluation. A constrained plugin must implement
+`get_n_ieq_constr()` and `evaluation(X, n_ieq_constr)`, returning row-aligned
+finite matrices F and G (feasible if every G component is nonpositive).
+For DEAP NSGA-II, also return a row-aligned boolean `feasible` array.
+Stochastic or stateful constrained evaluators are not supported by this
+reconstruction contract.
+
+Native DTLZ8 and DTLZ9 expose inequality constraints. NSGA2deap uses a fixed
+internal penalty; MOEAD uses a violation-proportional penalty rather than
+native constrained decomposition. NSGA3, U_NSGA3, SPEA2 and RVEA forward G
+to pymoo; forwarding alone does not establish support by every engine.
+No algorithm is guaranteed to find feasible solutions. The following combinations passed the bounded native adapter qualification
+(M=3, population=40, generations=4, seed=7):
+
+| MOEA | DTLZ8 | DTLZ9 | Constraint handling |
+| --- | --- | --- | --- |
+| NSGA2deap | Passed | Passed | Fixed penalty |
+| NSGA3 | Passed | Passed | Pymoo constraints |
+| U_NSGA3 | Passed | Passed | Pymoo constraints |
+| SPEA2 | Passed | Passed | Pymoo constraints |
+| RVEA | Passed | Passed | Pymoo constraints |
+| MOEAD | Passed | Passed | Violation-proportional penalty |
+
+Evidence: [CI run 48144816901](https://github.com/monacofj/moeabench/actions/runs/48144816901),
+candidate `ddef92f`, 814/814 BASIC checks. All twelve cases verify aligned
+true objectives, feasibility partitions and paired feasible fronts/sets.
+This is adapter qualification, not convergence certification or coverage
+of arbitrary configurations. Other constrained plugins are unqualified;
+stochastic or stateful constrained evaluators are unsupported. Existing
+scientific certificates are not renewed by these checks.
+
+An empty feasible approximation gives undefined (NaN) distance indicators;
+it must not be interpreted as perfect convergence. Hypervolume requires a
+valid normalization reference. Front Ratio counts feasible non-dominated
+individuals relative to the complete population. Structural Pareto layers
+exclude infeasible individuals.
+
 Stratification is the structural lens of MoeaBench. It examines how the population is internally organized across non-domination layers, how quality is distributed across those layers, and how two methods compete when their populations are merged into a shared rank structure.
 
 This domain became more precise over time and is now canonically framed through the ontology:

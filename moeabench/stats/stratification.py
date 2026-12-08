@@ -281,17 +281,19 @@ def _joint_layer_result(data_a, data_b, gen=-1):
         if isinstance(data, LayerResult):
             if data.objectives is None:
                 raise ValueError("LayerResult without objectives cannot be used in joint layers.")
-            return np.asarray(data.objectives), getattr(data.source, "name", None) or getattr(data, "name", None)
+            return np.asarray(data.objectives)[data.rank_array > 0], getattr(data.source, "name", None) or getattr(data, "name", None)
         if isinstance(data, experiment):
             objs = [run.front(gen) for run in data]
             return np.vstack(objs), getattr(data, "name", "Algorithm")
         if isinstance(data, Run):
             pop = data.pop(gen)
-            return np.asarray(pop.objectives), getattr(data, "name", "Run")
+            return np.asarray(pop.feasible().objectives), getattr(data, "name", "Run")
         if isinstance(data, Population):
-            return np.asarray(data.objectives), getattr(data, "name", "Population")
+            return np.asarray(data.feasible().objectives), getattr(data, "name", "Population")
         if isinstance(data, np.ndarray):
             return np.asarray(data), "Array"
+        if hasattr(data, "feasible"):
+            return np.asarray(data.feasible().objectives), getattr(data, "name", "Data")
         if hasattr(data, "objectives"):
             return np.asarray(data.objectives), getattr(data, "name", "Data")
         raise TypeError(f"Unsupported data type for joint layers: {type(data)}")
@@ -404,6 +406,8 @@ def _layer(data, other=None, gen=-1):
 
 def _calc_rank_hist(ranks):
     """Internal helper to calculate rank frequency distribution."""
+    ranks = np.asarray(ranks)
+    ranks = ranks[ranks > 0]
     if len(ranks) == 0: return {}
     u, counts = np.unique(ranks, return_counts=True)
     total = len(ranks)

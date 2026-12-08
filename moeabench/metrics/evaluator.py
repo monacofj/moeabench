@@ -817,7 +817,8 @@ def _extract_data(data, gens: Optional[Union[int, slice]] = None):
         return [h], [data.front()], data.name, 1
         
     if isinstance(data, Population):
-        return [[data.objectives]], [data.objectives], data.label, 1
+        objectives = data.feasible().objectives
+        return [[objectives]], [objectives], data.label, 1
         
     if isinstance(data, np.ndarray):
         # Treat as a single population
@@ -1713,13 +1714,13 @@ def front_ratio(exp, mode='run', gens=None):
     from ..stats.stratification import _layer
     
     if isinstance(exp, experiment):
-        histories = [r.history('f') for r in exp._runs]
+        histories = [[r.pop(g) for g in range(len(r))] for r in exp._runs]
         name = exp.name
     elif isinstance(exp, Run):
-        histories = [exp.history('f')]
+        histories = [[exp.pop(g) for g in range(len(exp))]]
         name = exp.name
     elif isinstance(exp, Population):
-        histories = [[exp.objectives]]
+        histories = [[exp]]
         name = exp.label
     elif isinstance(exp, np.ndarray):
         histories = [[exp]]
@@ -1749,15 +1750,14 @@ def front_ratio(exp, mode='run', gens=None):
             if not pops_at_g:
                 continue
                 
-            combined_objs = np.vstack(pops_at_g)
-            try:
-                # Calculate non-dominance ratio on the combined cloud
-                s_res = _layer(Population(combined_objs))
-                n_nd = np.sum(s_res.rank_array == 1)
-                mat[g_idx, 0] = n_nd / len(combined_objs)
-            except Exception:
-                mat[g_idx, 0] = 1.0 # Fallback
-                
+            combined_objs = np.vstack([
+                p.feasible().objectives if isinstance(p, Population) else p
+                for p in pops_at_g
+            ])
+            total = sum(len(p) for p in pops_at_g)
+            mat[g_idx, 0] = (len(Population(combined_objs).non_dominated()) / total
+                             if total else 0.0)
+
         label = "Front Ratio (Consensus)"
     else:
         # PER-RUN MODE: (G x R) matrix
@@ -1768,15 +1768,9 @@ def front_ratio(exp, mode='run', gens=None):
                     mat[g_idx, r_idx] = 0.0
                     continue
                 
-                try:
-                    active_pop = Population(pop_data) if isinstance(pop_data, np.ndarray) else pop_data
-                    s_res = _layer(active_pop)
-                    n_nd = np.sum(s_res.rank_array == 1)
-                    n_tot = len(pop_data)
-                    mat[g_idx, r_idx] = n_nd / n_tot
-                except Exception:
-                    mat[g_idx, r_idx] = 1.0
-        
+                active_pop = Population(pop_data) if isinstance(pop_data, np.ndarray) else pop_data
+                mat[g_idx, r_idx] = len(active_pop.non_dominated()) / len(active_pop)
+
         label = "Front Ratio (Run)"
 
     return MetricMatrix(mat, metric_name=label, source_name=name)

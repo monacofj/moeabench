@@ -17,4 +17,4 @@ class GEN_gdplus:
 
     def evaluate(self):
         metric = GDPlus(self.F, zero_to_one=True)
-        return np.array([float(metric.do(_F)) for _F in self.hist_F])
+        return np.array([float(metric.do(_F)) if len(_F) else np.nan for _F in self.hist_F])
