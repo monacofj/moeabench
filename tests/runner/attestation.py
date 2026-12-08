@@ -54,7 +54,7 @@ def identity(root):
     # Import only from the trusted verifier's own checkout; never execute
     # the candidate's source_identity.py.
     import importlib.util
-    trusted = Path(__file__).resolve().parents[2] / "moeabench/source_identity.py"
+    trusted = Path(__file__).resolve().parents[2] / "scripts/source_identity.py"
     spec = importlib.util.spec_from_file_location("_trusted_identity", trusted)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
