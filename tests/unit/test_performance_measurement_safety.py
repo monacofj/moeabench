@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 import moeabench as mb
-from moeabench import certification as cert
+from scripts import certification as cert
 
 
 def test_statistical_assessment_rejects_negative_observations():
