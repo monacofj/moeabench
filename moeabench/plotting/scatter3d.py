@@ -11,9 +11,6 @@ from ..defaults import defaults
 from ..core.display import show_matplotlib
 from ..view.style import MOEABENCH_PALETTE, GT_COLOR
 
-# Remove legacy inheritance
-# from .analyse_pareto import analyse_pareto
-
 try:
     import google.colab
     from google.colab import output
