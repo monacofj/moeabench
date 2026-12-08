@@ -60,6 +60,30 @@ Keep investigations, planned decisions and accepted implementation
 distinct in issue/PR descriptions. Never treat a *Proposed* ADR as an
 effective change of policy.
 
+## Branch lifecycle and task closure
+
+- Reuse an existing task branch when appropriate. Create a new branch only
+  for a distinct task, with a descriptive name and issue number when available.
+  Use `fix/`, `feature/`, `research/`, `infra/`, `docs/`, or
+  `qualification/` according to purpose.
+- Treat branches as temporary development references, not evidence storage.
+  Follow ADR 0060 for execution receipts and historical evidence preservation.
+- After a merge, verify whether the source branch was automatically deleted.
+  If it remains, verify its tip is integrated before requesting deletion.
+- After closing or abandoning an unmerged PR or completing a qualification,
+  inspect unique commits and evidence, preserve needed material, and delete
+  the branch when authorized. Never assume a closed PR is safe to delete.
+- Preserve main, old-fair, active work, and explicitly protected branches.
+  Exceptional historical branches may use `archive/` only with maintainer
+  approval; renaming is not a substitute for cleanup.
+- Before reporting a task complete, inventory the branches created for it,
+  confirm their disposition, and explicitly report any remaining branch and
+  reason. If deletion or renaming is unavailable through the current tools,
+  provide the maintainer with precise commands or UI steps. Do not claim
+  completion of cleanup until verified.
+- Prefer GitHub's native automatic deletion of merged head branches. Do not
+  introduce additional cleanup workflows or automatic destructive scripts.
+
 ## Relevant component entry points
 
 This map is a navigation aid, **not** a substitute for reading the ADRs:
