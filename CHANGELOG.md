@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - Pending release
+
 ### Added
 - **Explicit SCIENTIFIC verification scope (PR #233)**: separate independent scientific conformity checks from ordinary BASIC tests; run via `make test-scientific` or `make test-scientific-ci`. Preserve exploratory replays in `docs/research/replay/`, original assertions and parameters, and all scientific certification requirements.
 - **Paired reference API (#214; ADR 0061)**: Added `mop.rs`, `assess_rf()`, external `source_rf`/`source_rs`, aligned decision persistence and adaptive checkpoints. Custom `ps()` remains optional but strongly recommended. Canonical guide moved to `docs/rf.md`; existing objective-only references remain supported.
