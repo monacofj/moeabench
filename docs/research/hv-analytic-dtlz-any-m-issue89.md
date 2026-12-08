@@ -13,7 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 > continuous-front denominator **only in mathematically certified,
 > provenance-verified normalization contexts**, retaining the original
 > finite sampled-GT scalar otherwise. This study is **not** a normative
-> description of the current API. See the [GT specification](../gt.md)
+> description of the current API. See the [GT specification](../rf.md)
 > and the [consolidated issue #89 memorial](hv-issue89-research-memorial.md)
 > for the current outcome and chronology.
 
