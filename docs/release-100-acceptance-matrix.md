@@ -2,7 +2,7 @@
 
 **RF/RS section (#175), reviewed source:** `1d04b3abc5adb50fa4361b7935d96930cf6b4d5a`, 2026-12-08.
 This is the RF/RS portion of the single release matrix designated by #247.
-Other API contracts are not reviewed here. This record is not a new certificate.
+Sections 5–7 consolidate the remaining public API contracts under #247. This record is not a new certificate.
 
 ## 1. Interpretation and bounded configuration classes
 
@@ -117,8 +117,78 @@ The mandatory release claim is the documented reference/diagnostic
 contract and scoped evidence, not universal certified finite adequacy.
 A stronger claim with any missing ADR 0059 gate remains blocked.
 No compatible study needs rerunning solely for this inventory. Formal
-release environment and distribution verification remain #248; #247
-will complete the single matrix for the other public contracts, without
-duplicating this RF/RS section. Broader mathematical completeness,
+release environment and distribution verification remain #248; the remaining public contracts are consolidated below without duplicating this RF/RS section. Broader mathematical completeness,
 adaptive/reference quality and indicator sensitivity remain #176/#215/#228.
 No new study, tolerance, certificate or baseline is authorized here.
+
+
+## 5. Public API acceptance (#247)
+
+Reviewed main: `e9a4fd1e5bcbc169041fd8b4f7e4bf2670d231df`, 2026-12-08.
+Inventory authority: [API reference](reference.md), [API map](api_sheet.md),
+[user guide](userguide.md), and accepted ADR lineage. Only canonical
+documented behavior is assessed; internal helpers and historical
+experimental endpoints are not new public promises.
+
+Evidence F1 is the actual BASIC execution
+[48144816901](https://github.com/monacofj/moeabench/actions/runs/48144816901)
+on candidate merge tree `5ce9e131` (PR head ddef92f): 757 unit,
+16 integration, 41 stability, 814/814 passed. Logs were inspected for
+individual passing test modules and final totals. Git recursive-tree
+comparison with the reviewed main shows exactly five changed paths:
+README.md, docs/mops.md, docs/rf.md, docs/userguide.md and this matrix.
+All production, tests, runner, dependency and workflow blobs are
+unchanged (118 production paths, 273 test paths). Thus F1 is applicable
+as ordinary functional/numerical-regression evidence by source identity,
+not a new formal numeric, performance or scientific certificate.
+Unless stated otherwise the test files below were observed passing in F1;
+paths are relative to tests/unit or tests/integration respectively.
+Evidence is scoped to executed cases, not universal input/backend support.
+
+| Public contract and governing decisions | Existing evidence (F1 unless noted) | Assured quality / limits | Disposition / minimal missing verification |
+|---|---|---|---|
+| Canonical namespaces, experiment constructor, Run, defaults; ADRs 0001, 0039, 0062 | unit/test_api_surface.py, test_api_breakage_expected.py, test_experiment.py; integration/test_full_walkthrough_smoke.py | A: canonical facade and experiment workflows; L: exercised configurations | Retain; no new universal promise |
+| Experiment run/repeat/append, stop criteria, silent execution, metadata and seeds; 0002, 0012, 0038, 0045 | unit/test_experiment.py, test_nsga2_seed_issue75.py, test_nsga3_seeding.py, test_pymoo_behavioral_oracle_issue63.py, test_pymoo_mutation_policy.py; integration/test_full_walkthrough_smoke.py | A: tested behavior, deterministic component seed allocation; L: stochastic results are not bitwise portable in arbitrary environments | Retain |
+| Native MOP and MOEA selection, configuration and extensibility; 0002, 0006 | unit/test_moead_config.py, test_unsga3.py, test_nsga2_constraints.py, test_pymoo_behavioral_oracle_issue63.py; E1–E10 | A: tested native cases; L: custom plugins depend on their implementation and backend contracts | Retain, scientific RF limits in sections 1–4 |
+| Custom MOP evaluation, optional ps/pf and custom MOEA protocol; 0061, 0002 | unit/test_paired_reference_contract.py, test_gt_source_protocol_contracts.py, test_experiment.py; integration/test_gt_empirical_search_contract.py | A: tested reference-source behavior; no automatic certificate for subclasses or arbitrary plugin solvers | Retain; user-defined plugin validity remains user responsibility |
+| Experiment/Run/Population/SmartArray indexing, history, objectives/variables, cloud delegation and optimal references; 0001, 0012, 0039, 0061 | unit/test_core_population.py, test_experiment.py, test_consistency_regression.py; integration/test_structure_pipeline.py, test_full_walkthrough_smoke.py | A: tested hierarchy and array extraction; finite optimal reference is not mathematical truth | Retain |
+| Feasible/infeasible and ND/dominated filters; rank zero sentinel, aligned history, old constrained archives; #50 | unit/test_constrained_population_issue50.py, test_constrained_adapter_matrix.py; integration/test_structure_pipeline.py | A: 12 native combinations DTLZ8/9 x six MOEAs, M3, population40, generations4, seed7; true F/G reconstruction and persistence. L: deterministic reevaluation assumption, no convergence certification | Retain; historical constrained archives without aligned constraints explicitly restricted |
+| RF/RS calibration, assessment, snapshots, empirical and adaptive references; 0057,0059,0061 | E1–E10; unit/test_gt_calibration_independent.py, test_reference_front_properties.py, test_rf_adaptive_calibration.py, test_rf_rs_persistence_contract.py; integration/test_gt_empirical_search_contract.py | A: tested read-only, provenance and alignment contracts; L/U: membership/coverage/indicator limits above | Retain; no duplicate scientific matrix |
+| Conventional HV raw/rel/abs, reference geometry, exact/MC selection and diagnostics; 0020,0042,0043,0047,0058 | unit/test_independent_metric_oracles.py, test_hypervolume_reference.py, test_mc_hypervolume.py, test_absolute_hv_contract_guard.py, test_hv_absolute_reference_policy_issue89.py; E4 | A: hand-computed geometry, fixed final denominator and conditional exact formula; L: MC and finite RF error, sampled abs can exceed 1 | Retain; no universal upper bound |
+| Ordinal HV raw/rel; 0044,0046 | unit/test_ordinal_hypervolume.py | A: tested ordinal semantics, relative denominator, prefix invariance; abs unsupported | Retain |
+| GD/GD+/IGD/IGD+/EMD/front_ratio; 0022,0034 | unit/test_independent_metric_oracles.py, test_metrics.py, test_dpf3_emd_regression.py, test_constrained_population_issue50.py; integration/test_metrics_pipeline.py | A: tested scalar metric contracts and small independent examples; L: finite RF sensitivity and constrained feasibility conventions | Retain; no general indicator ranking guarantee |
+| MetricMatrix indexing, selectors, reductions, report and views; 0034 | unit/test_metrics.py, test_metric_matrix_report.py, test_report_contract.py; integration/test_metrics_pipeline.py | A: tested result shape, selectors, report behavior | Retain |
+| Performance comparison and semantic aliases; 0010,0039 | unit/test_stats.py, test_compare_aliases.py, test_compare_result_contract.py, test_statistical_nonrejection_issue58.py; integration/test_compare_pipeline.py | A: tested statistical/result contracts; nonrejection is not proof of equivalence; assumptions and sample sizes matter | Retain |
+| Topographic comparison and spatial distributions; 0014,0039 | unit/test_stats.py, test_topo_density.py, test_compare_aliases.py, test_compare_result_contract.py; integration/test_compare_pipeline.py | A: tested distribution comparison and dispatch; L: finite sample and chosen axes/statistical method | Retain |
+| Attainment and attainment gap; 0010,0014 | unit/test_stats.py, test_visual_safety.py; integration/test_attainment_pipeline.py | A: tested surface/result pipeline; L: supported dimensional and rendering cases | Retain; no universal continuous surface claim |
+| Ranks, strata, tiers and structural EMD; 0007–0009,0041, #50 | unit/test_core_population.py, test_stats.py, test_constrained_population_issue50.py; integration/test_structure_pipeline.py | A: tested strict dominance, rank/strata separation and joint competition; infeasible rank zero is not a Pareto layer | Retain |
+| View topology, history, spread, density, bands, gap, ranks, strata, tiers and styles; 0013,0014,0040 | unit/test_view_perf.py, test_topo_density.py, test_style_palette.py, test_visual_safety.py; integration/test_view_dispatch_pipeline.py, test_topology_gt_protocol.py, test_display_cleanup.py | A: tested canonical result inputs and dispatch; L: backend/display-dependent appearance | Retain; no exhaustive browser/notebook rendering guarantee |
+| Reportable rich results, show/Markdown behavior; 0010,0038 | unit/test_report_contract.py, test_metric_matrix_report.py, test_compare_result_contract.py, test_system.py; integration/test_display_cleanup.py | A: tested output and return conventions | Retain |
+| Save/load all/config/data, ZIP, scientific metadata, RF/RS and constrained history; 0011,0032,0050,0061,0062 | unit/test_selective_persistence_contracts.py, test_rf_rs_persistence_contract.py, test_constrained_population_issue50.py; integration/test_persistence_pipeline.py | A: tested selective roundtrip and metadata; L: historical archive compatibility is not universal, no untrusted archive execution guarantee | Retain |
+| system.version/info/output/check_dependencies and read-only verification; 0050,0056 | unit/test_system.py, test_release_version_consistency_issue119.py, test_environment_verification.py, test_certification_lifecycle.py, test_stability_separation_contract.py | A: tested diagnostics, provenance and version; L: MATCH is environment/evidence-specific, not universal verification | Retain; dependency classification #55 and final install #248 remain separate |
+| system.export_objectives/export_variables: Experiment, Run, Population, ndarray CSV | unit/test_system.py (general utilities), integration/test_full_walkthrough_smoke.py; current system.py inspected | L: implemented dispatch and NumPy import before ndarray branch; direct isolated ndarray CSV behavior not established by system tests | Minimal remaining check: installed-wheel smoke in #248, both exports with known 2x2 arrays, read CSV and assert headers/values. No code change here |
+| FAIR/Closeness/Headway and removed pre-release interfaces; 0061,0062, #78/#81 | unit/test_api_breakage_expected.py, test_api_surface.py; [RF historical boundaries](rf.md#105-historical-faircloseness-calibration-boundary-for-100-81) | A: tested absence of experimental interfaces; historical results explicitly unavailable/not certified | Retain boundaries; no restoration or research |
+| Numerical/performance verification lifecycle and evidence integrity; 0050,0056,0060,0063 | unit/test_certification_lifecycle.py, test_performance_certification_contract.py, test_performance_numeric_prerequisite.py, test_performance_numeric_provenance_issue65.py, test_source_identity.py; integration/test_performance_measurement_adapter.py | A: tested workflow contracts; U: final release-specific formal certificates until actual gates pass | #248 mandatory release verification, not undertaken by #247 |
+
+## 6. Remaining checks and scope boundary
+
+No incompatible API or policy change is authorized by this matrix.
+Documentation inconsistencies are corrected only to match existing
+accepted behavior. F1 does not confer a 1.0.0 release certificate.
+The final installed-wheel smoke must include the two CSV exports
+described above, as part of #248, and verify public import/version,
+packaged resources and required certification gates there. The dependency
+classification and its acceptance remain #55. Neither issue is performed
+or closed by this review. No existing regression, baseline, certificate
+or ADR has been modified.
+
+## 7. Review and freeze
+
+This finite matrix consolidates #175 and #247 at the reviewed source.
+The explicit limited and unverified scientific claims remain so.
+No new quantitative tolerances, research experiments, public methods,
+removals or certificate renewals are required for this documentary
+consolidation. Freeze this inventory on merge; reopen only for a
+concrete invalidation (changed relevant source, evidence, mandatory
+claim or an actual failing required verification). Final publication
+remains conditional on #55/#248 and the governing ADRs.
