@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pytest
 
-from moeabench import certification as cert
+from scripts import certification as cert
 
 
 def _synth_case():
