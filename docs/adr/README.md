@@ -76,6 +76,7 @@ This directory contains records of the key architectural decisions made during t
 | [0060](0060-evidence-driven-distributed-verification.md) | Evidence-driven distributed verification | Accepted; implementation and deployment qualification pending | 2026-12-04 |
 
 | [0061](0061-finite-reference-fronts-and-sets.md) | Finite reference fronts and sets | Accepted direction (#214) | 2026-12-06 |
+| [0062](0062-remove-obsolete-pre-release-interfaces.md) | Remove obsolete pre-release persistence and execution interfaces | Accepted (#245) | 2026-12-08 |
 
 ### Quick component lookup (check lineage and final dated addenda)
 

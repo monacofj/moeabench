@@ -118,12 +118,11 @@ seeds allocated to internal stochastic components, when an algorithm has any;
 
 **Methods:**
 
-#### **`.run(repeat=None, append=False, workers=None, diagnose=False, silent=False, **kwargs)`**
+#### **`.run(repeat=None, append=False, diagnose=False, silent=False, **kwargs)`**
 *   **Description**: Executes the optimization process.
 *   **Arguments**:
     *   `repeat` (*int*): Number of independent runs performed by this call. Defaults to `exp.repeat`.
     *   `append` (*bool*): If `False` (default), clears previously stored runs before execution. If `True`, appends new runs and continues the seed schedule after the stored runs.
-    *   `workers` (*int*, optional): Deprecated compatibility parameter. Runs are currently executed serially for stability.
     *   `diagnose` (*bool*): Reserved for research; requesting `True` raises `NotImplementedError` before execution.
     *   `silent` (*bool*): If `True`, suppresses runtime output (`Running {exp.name}` banner, progress bars, and run-triggered diagnostic prints). Defaults to `False`.
     *   `**kwargs`: Runtime overrides for supported MOEA properties (e.g., `population`, `generations`, `seed`). `stop=callback` is accepted here as a per-call stop override; `exp.stop = callback` sets the experiment-level policy. Algorithm-specific constructor keywords may instead be consumed by a MoeaBench wrapper before pymoo is called.
@@ -944,7 +943,6 @@ Utilities for robust non-parametric statistical analysis. Fully supports **Conte
 ### **The Rich Result Interface (`StatsResult`)**
 All statistical functions in MoeaBench return objects inheriting from `StatsResult`. These objects provide:
 *   **`.report()` $\to$ `str`**: Returns a detailed narrative string. By default, it also displays the report appropriately for the environment.
-*   **`.report_show(**kwargs)`**: [DEPRECATED] Use `.report()` instead.
 
 ---
 
@@ -958,7 +956,6 @@ MoeaBench enforces a **Standardized Reporting Interface**. Every analytical obje
     *   **`show=True` (Default)**: Automatically detects the environment (Console vs. Jupyter) and displays the report.
     *   **`show=False`**: Silent mode; only returns the string without printing.
     *   Additional keywords are type-specific. For example, some diagnostic results support `full=True`; `full` is not a universal `Reportable` argument.
-*   **`.report_show(**kwargs)`**: [DEPRECATED] Use `.report()` instead.
 
 ### **Participating Objects**
 1.  **`mb.experiment`**: Summarizes the experimental protocol (MOP, MOEA, Status).
@@ -1110,12 +1107,11 @@ The v2 archive always contains:
 1.  `Moeabench.joblib`: Serialized experiment state used for restoration.
 2.  `metadata.json`: Machine-readable scientific provenance and experiment context.
 3.  `README.md`: Human-readable scientific metadata and configuration summary, including SPDX metadata from the experiment.
-4.  `problem.txt`: Human-readable legacy-compatible MOP/MOEA summary.
 
 When the selected save mode includes execution data and runs are available, it additionally contains:
 
-5.  `result.csv`: Global non-dominated final front (Superfront), when it can be generated.
-6.  `pof.csv`: Sampled analytical/known optimal front, when the MOP exposes a usable `pf()`.
+4.  `result.csv`: Global non-dominated final front (Superfront), when it can be generated.
+5.  `pof.csv`: Sampled analytical/known optimal front, when the MOP exposes a usable `pf()`.
 
 ### **`metadata.json` contract**
 The archive records reproducibility information such as MoeaBench version, Python/platform information, dependency versions when available, UTC execution timestamp, and Its experiment context includes the experiment name, `author`, `license`, `created_at`, year/year override, persistence mode, MOP/MOEA identities, stop policy, repeat setting, and per-run `seed` and `component_seeds` metadata.

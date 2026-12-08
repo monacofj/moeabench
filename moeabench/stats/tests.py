@@ -136,7 +136,7 @@ def _resolve_samples(data1, data2, metric=None, gen=-1, **kwargs):
     def get_v(obj, other=None):
         # 1. If it's a MetricMatrix, extract the generation distribution
         if isinstance(obj, MetricMatrix):
-            return obj.gens(gen)
+            return obj.gen(gen)
             
         # 2. If it's already an array or list, return it
         if isinstance(obj, (np.ndarray, list, tuple)):
@@ -170,7 +170,7 @@ def _resolve_samples(data1, data2, metric=None, gen=-1, **kwargs):
             
             # Extract generation distribution
             if isinstance(res, MetricMatrix):
-                return res.gens(gen)
+                return res.gen(gen)
             return np.array(res)
             
         return np.array(obj)

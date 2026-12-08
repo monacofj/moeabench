@@ -415,15 +415,6 @@ class experiment(Reportable):
         label = self._fmt_label("Population", gen)
         return JoinedPopulation([run.pop(gen) for run in self._runs], source=self, label=label)
 
-    def front(self, gen: int = -1) -> SmartArray:
-         """Returns the non-dominated front (objectives) from the aggregate cloud (all runs)."""
-         # To get the front of a single run, use: exp.last_run.front()
-         return self.superfront(gen)
-
-    def set(self, gen: int = -1) -> SmartArray:
-         """Returns the non-dominated decision set (variables) from the aggregate cloud (all runs)."""
-         return self.superset(gen)
-
     def all_fronts(self, gen: int = -1) -> List[SmartArray]:
         """Returns a list of Pareto fronts from all runs."""
         return [run.front(gen) for run in self._runs]
@@ -438,7 +429,7 @@ class experiment(Reportable):
              return f"{base_label}, Gen {gen}"
         return base_label
 
-    def superfront(self, gen: int = -1) -> SmartArray:
+    def front(self, gen: int = -1) -> SmartArray:
         """Returns the non-dominated front considering all runs combined."""
         fronts = self.all_fronts(gen)
         if not fronts:
@@ -454,8 +445,8 @@ class experiment(Reportable):
         if hasattr(res, 'name'): res.name = self.name or "Experiment"
         return res
 
-    def superset(self, gen: int = -1) -> SmartArray:
-        """[Deprecated] Returns the non-dominated decision set considering all runs combined. Use exp.set() instead."""
+    def set(self, gen: int = -1) -> SmartArray:
+        """Returns the non-dominated decision set considering all runs combined."""
         p = self.pop(gen)
         label = self._fmt_label("Non-dominated", gen)
         combined = Population(p.objectives, p.variables, source=self, label=label)
@@ -548,7 +539,7 @@ class experiment(Reportable):
 
     # Execution
     def run(self, repeat: Optional[int] = None, append: bool = False,
-            workers: Optional[int] = None, diagnose: bool = False, silent: bool = False, **kwargs) -> None:
+            diagnose: bool = False, silent: bool = False, **kwargs) -> None:
         """
         Executes the optimization experiment for one or more runs.
 
@@ -556,12 +547,12 @@ class experiment(Reportable):
             repeat (int): Number of independent runs to perform. Defaults to self.repeat.
             append (bool): If False (default), clears previous runs before execution. 
                            If True, appends new runs to the existing ones.
-            workers (int): [DEPRECATED] Parallel execution is no longer supported. 
-                           All runs are performed serially for stability.
             diagnose (bool): Reserved argument; experimental diagnostics are unavailable in this release.
             silent (bool): If True, suppresses run output (prints and progress bars).
             **kwargs: Parameters to override in the MOEA (e.g., generations, population).
         """
+        if 'workers' in kwargs:
+            raise TypeError("run() does not accept workers; execution is serial")
         if diagnose:
             raise NotImplementedError("Experimental diagnostics are unavailable in this release.")
         # Compare once per runtime environment; no costly tests are implicit.
