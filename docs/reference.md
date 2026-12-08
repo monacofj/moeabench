@@ -23,8 +23,7 @@ This document provides the exhaustive technical specification for the MoeaBench 
 11. **[10. Persistence & Data Format](#persistence)**
 12. **[11. Extensibility](#extensibility)**
 13. **[12. References](#references)**
-14. **[13. Legacy Support](#legacy)**
-15. **[13. API Status](#13-api-status)**
+14. **[13. API Status](#13-api-status)**
 
 ---
 

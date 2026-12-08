@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-include moeabench/requirements.txt
 include README.md
 include COPYING
 include CITATION.cff

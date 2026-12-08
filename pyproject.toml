@@ -50,4 +50,4 @@ where = ["."]
 include = ["moeabench*"]
 
 [tool.setuptools.package-data]
-"moeabench" = ["requirements.txt", "resources/*.json", "resources/certifications/*.json", "resources/certifications/*/*.json"]
+"moeabench" = ["resources/*.json", "resources/certifications/*.json", "resources/certifications/*/*.json"]

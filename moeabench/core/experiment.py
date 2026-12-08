@@ -3,7 +3,6 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# from .I_UserExperiment import I_UserExperiment # Legacy removed
 from .base import Reportable, emit_output
 from .run import Run, SmartArray, Population
 import numpy as np
@@ -354,11 +353,6 @@ class experiment(Reportable):
     @stop.setter
     def stop(self, value: Any) -> None: self._stop = value
     
-    @property
-    def pof(self) -> Any:
-        """Legacy compatibility for save mechanism."""
-        return self._mop
-
     # --- Parameter Delegation to MOEA ---
     @property
     def population(self) -> Optional[int]:
@@ -640,36 +634,19 @@ class experiment(Reportable):
         # Inject context
         moea.problem = mop 
 
-        try:
-            # Execute
-            if hasattr(moea, 'evaluation'):
-                # New-style API
-                evaluation_params = inspect.signature(moea.evaluation).parameters
-                if 'seed' in evaluation_params:
-                    data_payload = moea.evaluation(seed=seed)
-                else:
-                    data_payload = moea.evaluation()
-            else:
-                # Legacy Flow
-                current_result = moea(mop, None, None, seed)
-                raw_result = current_result[0] if isinstance(current_result, tuple) else current_result
-                
-                if hasattr(raw_result, 'edit_DATA_conf'):
-                     moea_instance = raw_result.edit_DATA_conf().get_DATA_MOEA()
-                     if hasattr(moea_instance, 'exec'):
-                          moea_instance.exec()
-                data_payload = raw_result
-        except Exception as e:
-            # Propagate error if needed
-            raise e
+        evaluation_params = inspect.signature(moea.evaluation).parameters
+        if 'seed' in evaluation_params:
+            data_payload = moea.evaluation(seed=seed)
+        else:
+            data_payload = moea.evaluation()
 
         component_seeds = dict(getattr(moea, 'component_seeds', {}) or {})
         return data_payload, seed, component_seeds
 
     # Persistence
     def save(self, path: str, mode: str = 'all') -> str:
-        from .save import save as legacy_save
-        return legacy_save.IPL_save(self, path, mode=mode)
+        from .save import save
+        return save.IPL_save(self, path, mode=mode)
 
     def load(self, path: str, mode: str = 'all') -> None:
         from .loader import loader
