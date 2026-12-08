@@ -99,7 +99,7 @@ This map is a navigation aid, **not** a substitute for reading the ADRs:
   calibration.
 - HV: ADRs 0019 and 0035 establish historical nomenclature; ADR 0047
   governs `rel` and accepted ADR 0058 governs the certified-or-sampled
-  scalar `abs` denominator. Read `docs/gt.md` Sections 3.4 and 9.1–9.3
+  scalar `abs` denominator. Read `docs/rf.md` Sections 3.4 and 9.1–9.3
   for the current specification; `docs/research/hv-issue89-research-memorial.md`
   preserves investigation history, not current normative policy.
 - Numerical/performance certification: ADR 0050 and **ADR 0056 including

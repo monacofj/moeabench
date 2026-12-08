@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Independent complete g=0 Pareto-curve dominance for original DTLZ5/6.
 
-The exact criterion is documented in docs/gt.md, Theorem 6:
+The exact criterion is documented in docs/rf.md, Theorem 6:
 the g=0 curve C(t) weakly dominates nonnegative y iff
 y_j >= a_j * sqrt(1-min(y_M,1)^2) for all j<M.
 The candidate at t=asin(min(y_M,1)) is constructive.

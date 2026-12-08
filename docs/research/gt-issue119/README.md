@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 This directory contains the specialized, reproducible scientific evidence produced by the DPF3/DPF5 Ground Truth investigation, [issue #119](https://github.com/monacofj/moeabench/issues/119), [PR #139](https://github.com/monacofj/moeabench/pull/139).
 
-For the **permanent, self-contained scientific reference**, consult [docs/gt.md](../../gt.md). For an annotated inventory of all reports and architectural decisions, consult [docs/index.md](../../index.md).
+For the **permanent, self-contained scientific reference**, consult [docs/rf.md](../../rf.md). For an annotated inventory of all reports and architectural decisions, consult [docs/index.md](../../index.md).
 
 These reports preserve independent mathematical proofs, numerical experiments, reproducibility artifacts, negative results, dated hypotheses, and migration planning. Early provisional observations are part of the research record, not competing final specifications.
 

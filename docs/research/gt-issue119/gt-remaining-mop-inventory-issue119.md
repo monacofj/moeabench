@@ -526,4 +526,4 @@ ADR or change to a historical regression test.
 
 **Research artifact organization:** this is a specialist report,
 not a laboratory diary inserted into permanent
-[`docs/gt.md`](../../gt.md).
+[`docs/rf.md`](../../rf.md).

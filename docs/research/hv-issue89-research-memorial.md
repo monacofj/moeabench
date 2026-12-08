@@ -9,7 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 solutions, mathematical assumptions, experiments, and decision history
 behind the operational absolute-Hypervolume reference rule. This is
 **historical/research documentation**. The current technical
-specification is [`docs/gt.md`](../gt.md), especially Sections 3.4 and
+specification is [`docs/rf.md`](../rf.md), especially Sections 3.4 and
 9.1–9.3. The normative adopted decision is
 [ADR 0058](../adr/0058-scalar-absolute-hv-certified-reference.md).
 Neither this memorial nor the older exploratory reports supersedes an ADR.
@@ -189,5 +189,5 @@ evidence:
 
 See [issue #89](https://github.com/monacofj/moeabench/issues/89)
 for original acceptance questions and maintainer discussion.
-The [GT specification](../gt.md) and [ADR 0058](../adr/0058-scalar-absolute-hv-certified-reference.md)
+The [GT specification](../rf.md) and [ADR 0058](../adr/0058-scalar-absolute-hv-certified-reference.md)
 take precedence for current behavior and normative requirements.

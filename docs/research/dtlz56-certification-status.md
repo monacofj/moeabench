@@ -1,6 +1,6 @@
 # Original DTLZ5/DTLZ6 GT certification: research status and evidence index
 
-Status: 2026-12-03. PR [#212](https://github.com/monacofj/moeabench/pull/212), issues #65 and #175. This is a research status record, not acceptance under ADR 0059. The permanent explanation of the GT architecture is [gt.md](../gt.md).
+Status: 2026-12-03. PR [#212](https://github.com/monacofj/moeabench/pull/212), issues #65 and #175. This is a research status record, not acceptance under ADR 0059. The permanent explanation of the GT architecture is [rf.md](../rf.md).
 
 ## Current generator and historical context
 

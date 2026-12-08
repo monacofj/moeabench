@@ -66,7 +66,7 @@ First series: globally Pareto-optimal; second: dominated. No unverified rows.
 
 - [Constructive sampling resolution, IGD and IGD+](dtlz56-m4-coverage-resolution.md)
 - [Continuous coverage bounds and runtime](dtlz56-m4-continuous-coverage-results.md)
-- [Mathematical specification and historical evidence](../gt.md)
+- [Mathematical specification and historical evidence](../rf.md)
 
 ## Outstanding recovery
 
@@ -75,7 +75,7 @@ Verify historical sampling metric definitions and source artifacts; recover geom
 
 ## Three-component continuous subset coverage
 
-Source: [GT specification](../gt.md), section "Validated raw-L1 geometry-aware proved-only alternative for BOTH original problems". These are upper bounds for the union of three proved continuous PF subsets, not the entire PF.
+Source: [GT specification](../rf.md), section "Validated raw-L1 geometry-aware proved-only alternative for BOTH original problems". These are upper bounds for the union of three proved continuous PF subsets, not the entire PF.
 
 | Problem | Original | Proof-gated raw-L1 alternative |
 |---|---:|---:|
@@ -96,7 +96,7 @@ First series: original; second: proof-gated raw-L1 selection. The original sets 
 
 ## DPF5 historical evaluator and sampler diagnostics
 
-Source: [GT specification](../gt.md), sections 7.2, 7.3 and 8.1.
+Source: [GT specification](../rf.md), sections 7.2, 7.3 and 8.1.
 
 ```mermaid
 xychart-beta
@@ -146,7 +146,7 @@ Same series and experimental conditions as the preceding chart.
 
 ## DPF3 ordered thresholds and angular-grid coverage
 
-Source: [GT specification](../gt.md), sections 4 and 5.
+Source: [GT specification](../rf.md), sections 4 and 5.
 
 ```mermaid
 xychart-beta
