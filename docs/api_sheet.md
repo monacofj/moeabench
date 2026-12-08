@@ -24,8 +24,7 @@ import moeabench as mb
 3.  **[3. Analysis Domains](#3-analysis-domains)**
 4.  **[4. View Grammar](#4-view-grammar)**
 5.  **[5. Reportable Results](#5-reportable-results)**
-6.  **[6. Advanced Public Methods](#6-advanced-public-methods)**
-7.  **[7. Namespace Roles](#7-namespace-roles)**
+6.  **[6. Namespace Roles](#6-namespace-roles)**
 
 ---
 
@@ -70,7 +69,7 @@ MoeaBench is organized around a data hierarchy. This hierarchy is not just an im
 | 1 -> 3 | Cloud set | `exp.set()` | Non-dominated variables across runs | Decision-space set |
 | 1 -> 3 | Cloud filter | `exp.non_dominated()`, `exp.dominated()` | Aggregate dominance filters | `Population` |
 | 2 -> 3 | Local filter | `run.non_dominated()`, `run.dominated()` | Run-local dominance filters | `Population` |
-| 1 -> 3 | Analytical truth | `exp.optimal()`, `exp.optimal_front()`, `exp.optimal_set()` | Ground-truth reference | `Population` / `SmartArray` |
+| 1 -> 3 | Analytical reference | `exp.optimal()`, `exp.optimal_front()`, `exp.optimal_set()` | Finite reference | `Population` / `SmartArray` |
 
 This hierarchy underlies the library-wide "Smart Argument" behavior:
 
@@ -104,12 +103,13 @@ This is the central analytical table of the API. It correlates **analysis namesp
 | Attainment | `mb.stats.attainment(...)` | `AttainmentSurface` | `view.bands`, `view.topology` |
 | Attainment Gap | `mb.stats.attainment_gap(...)` | `AttainmentDiff` | `view.gap` |
 
-Ordinal Hypervolume uses `scale="raw"` by default and accepts the keyword-only
-`scale="rel"` for division by the best individual final raw OHV in the shared
-reference context. `scale="abs"` is unsupported for ordinal HV. Conventional HV supports `scale="abs"` with exactly one explicit reference front.
 | Stratification | `mb.stats.ranks(...)` | `RankCompareResult` | `view.ranks` |
 | Stratification | `mb.stats.strata(...)` | `StrataCompareResult` | `view.strata` |
 | Stratification | `mb.stats.tiers(...)` | `TierResult` | `view.tiers` |
+
+Ordinal Hypervolume uses `scale="raw"` by default and accepts the keyword-only
+`scale="rel"` for division by the best individual final raw OHV in the shared
+reference context. `scale="abs"` is unsupported for ordinal HV. Conventional HV supports `scale="abs"` with a calibrated MOP-owned RF. The exact continuous denominator is used only under ADR 0058 applicability conditions; otherwise the finite RF denominator is used. The `ref` argument defines the normalization context, not a replacement for the calibrated denominator.
 
 This table defines the canonical workflow pattern:
 
@@ -170,7 +170,7 @@ This result-oriented design is one of the main architectural signatures of MoeaB
 
 ---
 
-## **7. Namespace Roles**
+## **6. Namespace Roles**
 
 The public API is intentionally segmented by namespace role.
 
