@@ -35,13 +35,22 @@ Unlike its siblings, DTLZ8 is a constrained problem where the Pareto optimal sol
 **Reference:**
 *   K. Deb, L. Thiele, M. Laumanns, and E. Zitzler. "[Scalable multi-objective optimization test problems](https://doi.org/10.1109/CEC.2002.1007032)." *Proc. IEEE Congress on Evolutionary Computation (CEC)*, 2002.
 
-### Original DTLZ5/DTLZ6 complete-front reference sampling
+### Original DTLZ5/DTLZ6 reference sampling
 
-For **M >= 4**, the original DTLZ5/DTLZ6 fronts include Pareto-optimal regions with **g > 0**. The former deterministic **g=0-only** sampler was incomplete. The current `ps()/pf()` implementation uses bounded positive-weight Chebyshev scalarization, including globally explored `g>0` regions, while anchoring the exact original `g=0` curve. For strictly positive objective vectors, the full continuum of positive Chebyshev weights parameterizes the original Pareto front; each individual scalarization is globally bounded by one-dimensional interval branch-and-bound over `g` with an exact angular-patch capacity formula.
+For M=2/3 the original Pareto front is the complete g=0 curve.
+For M>=4 it also has positive-g Pareto regions. PR #212 replaced the
+historical scalarization-based production sampler with direct geometric
+construction at M=4 and a sufficient-condition proposal generator with
+deterministic maximin selection at M>4 (including bounded steering for
+DTLZ6 M=10). The original evaluation equations are unchanged.
 
-The output has the requested finite cardinality, deterministic seeds and objective-space maximin selection. Finite sampling is **not** a proof of exact uniformity or zero geometric covering error, and scalarization tolerance bounds numerical approximation. The original `evaluation()` equations remain unchanged. The independent validation protocol and results are tracked in [issue #65](https://github.com/monacofj/moeabench/issues/65).
+The higher-dimensional generator is provisionally integrated; its
+sufficient condition does not characterize the complete front.
+Membership evidence for specific samples is separate from coverage,
+regularity, floating-point portability and indicator suitability.
+See the [release acceptance matrix](release-100-acceptance-matrix.md)
+for configuration/budget limits and evidence identities.
 
----
 
 ## 2. The DPF Family: Conquering Degeneracy
 
