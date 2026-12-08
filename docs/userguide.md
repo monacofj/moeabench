@@ -1185,7 +1185,7 @@ env = mb.system.info(show=False)
 
 Two additional utilities in `mb.system` are worth knowing:
 
-*   **`mb.system.check_dependencies()`**: Prints an environment report of optional dependencies and available MOEA backends.
+*   **`mb.system.check_dependencies()`**: Prints an import-availability report of declared runtime dependencies, including the MOEA engines. This is not numerical certification.
 *   **`mb.system.output(text, markdown=None)`**: Low-level helper for environment-aware text emission. Most users will rarely call it directly, but it is part of the public system namespace and is useful in custom reporting utilities or notebook-aware scripts.
 
 ---
