@@ -1,0 +1,1 @@
+{"complete":true,"exit_code":0,"inventory_sha256":"7d3e82a402c867a9b307de7093ff665b9113625d0b0c9a585f349a984dffe057","marker":"scope_integration and (level_smoke or level_basic)","passed":16,"schema":"moeabench-pytest-receipt-v1","scope":"integration","selected":16}
