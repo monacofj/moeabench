@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import tarfile
 
 def require(ok, message):
     if not ok:
@@ -47,7 +48,19 @@ def export(root, attempt):
     spec = importlib.util.spec_from_file_location("_identity", root / "scripts/source_identity.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    identity = module.source_identity(root)
+    # Match the runner's exact Git archive, not generated or ignored host files.
+    def committed_identity(revision):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            archive = directory / "source.tar"
+            with archive.open("wb") as stream:
+                subprocess.run(["git", "-C", str(root), "archive", revision],
+                               stdout=stream, check=True)
+            with tarfile.open(archive) as tar:
+                tar.extractall(directory / "tree", filter="data")
+            return module.source_identity(directory / "tree")
+    identity = committed_identity("HEAD")
+    require(committed_identity(sha) == identity, "Tested revision differs from candidate identity")
     import tomllib
     version = tomllib.loads(read(root / "pyproject.toml").decode())["project"]["version"]
     require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version), "Unsupported version")
@@ -61,6 +74,9 @@ def export(root, attempt):
     fixtures = ("tests/stability_reference_fronts.json", "tests/stability_reference_gt.json",
                 "tests/stability_gt_geometry_reference.json", "tests/conventional_metric_reference_v1.json")
     def check_numeric(record, environment):
+        require(record.get("source_identity") == identity,
+                "Numeric certificate identity mismatch: recorded=" +
+                str(record.get("source_identity")) + "; committed=" + str(identity))
         require(record.get("schema") == "moeabench-numeric-certificate" and
                 record.get("version") == version and record.get("source_identity") == identity and
                 record.get("counts") == {"status": "PASSED", "suite": "basic"},
