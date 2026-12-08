@@ -3,7 +3,7 @@
   "schema": 1,
   "versions": {
     "deap": "1.4.4",
-    "moeabench": "0.18.0",
+    "moeabench": "1.0.0",
     "moocore": "0.3.2",
     "numpy": "2.5.4",
     "pandas": "3.0.6",
