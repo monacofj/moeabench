@@ -43,6 +43,24 @@ def notebook(path):
         result.raise_error()
 
 
+def example_paths(directory):
+    """Require one notebook per distributed script, and vice versa."""
+    paths = sorted(p for p in directory.glob("example*")
+                   if p.is_file() and p.suffix in (".py", ".ipynb"))
+    scripts = {p.stem for p in paths if p.suffix == ".py"}
+    notebooks = {p.stem for p in paths if p.suffix == ".ipynb"}
+    if not paths:
+        raise RuntimeError("No distributed examples found")
+    missing_notebooks = sorted(scripts - notebooks)
+    missing_scripts = sorted(notebooks - scripts)
+    if missing_notebooks or missing_scripts:
+        raise RuntimeError(
+            f"Example mirror parity failed: missing notebooks={missing_notebooks}; "
+            f"missing scripts={missing_scripts}"
+        )
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--notebook", type=Path)
@@ -57,9 +75,8 @@ def main():
         parser.error("timeout must be positive")
     root = Path(__file__).resolve().parents[2]
     examples = root / "examples"
-    paths = sorted(p for p in examples.glob("example*") if p.is_file() and p.suffix in (".py", ".ipynb"))
-    if not paths or not {p.suffix for p in paths} == {".py", ".ipynb"}:
-        raise RuntimeError("Expected both scripts and notebooks")
+    paths = example_paths(examples)
+    print(f"EXAMPLE MIRROR PARITY: {len(paths) // 2} pairs PASS", flush=True)
     args.output.mkdir(parents=True, exist_ok=False)
     workers = effective_workers(args.jobs, len(paths), resource_sample())
     print(f"Scheduling {len(paths)} examples with {workers} workers", flush=True)
