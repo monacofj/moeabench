@@ -79,6 +79,9 @@ def import_report(root, run_id, scope):
         manifest = a.load(artifacts / "manifest.json")
         a.require({"report.md", "results.json", "execution.log"} <= set(manifest),
                   "Incomplete operational reports")
+        a.require(names == {"attestation.json", "artifacts/manifest.json"} |
+                  {"artifacts/" + name for name in manifest},
+                  "Unmanifested hosted evidence")
         a.require(record["schema"] == a.NAMESPACE and record["scope"] == scope
                   and record["command"] == ["make", ci.COMMANDS[scope]]
                   and record["artifact_manifest_sha256"] == a.manifest(artifacts),
