@@ -262,13 +262,13 @@ def perf_spread(*args, metric=None, gen=-1, title=None, alpha=None, **kwargs):
         try:
             for i, arg in enumerate(args):
                 if isinstance(arg, MetricMatrix):
-                    v = np.asarray(arg.gens(gen))
+                    v = np.asarray(arg.gen(gen))
                 elif isinstance(arg, (np.ndarray, list, tuple)):
                     v = np.asarray(arg)
                 else:
                     res = metric(arg, **metric_kwargs)
                     if isinstance(res, MetricMatrix):
-                        v = np.asarray(res.gens(gen))
+                        v = np.asarray(res.gen(gen))
                     else:
                         v = np.asarray(res)
                 samples.append(v.ravel())
@@ -391,13 +391,13 @@ def perf_density(*args, metric=None, gen=-1, title=None, alpha=None, **kwargs):
         try:
             for i, arg in enumerate(args):
                 if isinstance(arg, MetricMatrix):
-                    v = np.asarray(arg.gens(gen))
+                    v = np.asarray(arg.gen(gen))
                 elif isinstance(arg, (np.ndarray, list, tuple)):
                     v = np.asarray(arg)
                 else:
                     res = metric(arg, **metric_kwargs)
                     if isinstance(res, MetricMatrix):
-                        v = np.asarray(res.gens(gen))
+                        v = np.asarray(res.gen(gen))
                     else:
                         v = np.asarray(res)
                 samples.append(v.ravel())
