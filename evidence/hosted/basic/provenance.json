@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "kind": "hosted-operational-report",
+  "repository": "monacofj/moeabench",
+  "run_id": 48094761866,
+  "artifact_id": 16184460240,
+  "archive_sha256": "sha256:72728ffa0b2318e80e56c81cb46115de9b96568f005208a54f3e78daad83a3b7",
+  "workflow": ".github/workflows/reference-adaptive.yml",
+  "head_sha": "f781ac5b77576f23f00289cfd95a994773c4f1b5",
+  "source_revision": "521988f958735a94f0aa49ad3893491912e6f82d",
+  "scope": "basic",
+  "receipt_reuse": false,
+  "certification": false
+}

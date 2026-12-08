@@ -1,0 +1,3248 @@
+{
+  "schema": 1,
+  "kind": "operational-test-result",
+  "source": "521988f958735a94f0aa49ad3893491912e6f82d",
+  "image": "sha256:6faec073b5e657b7b8a5cd97d81a900abb08184e0f71615d3a5cb889cbe31699",
+  "exit_code": 0,
+  "batches": [
+    {
+      "suite": "UNIT",
+      "status": "PASS",
+      "passed": 740,
+      "total": 740,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "duration": "27.72s"
+    },
+    {
+      "suite": "INTEGRATION (BASIC)",
+      "status": "PASS",
+      "passed": 16,
+      "total": 16,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "duration": "14.90s"
+    },
+    {
+      "suite": "STABILITY (BASIC)",
+      "status": "PASS",
+      "passed": 41,
+      "total": 41,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "duration": "11.12s"
+    },
+    {
+      "suite": "TOTAL",
+      "status": "PASS",
+      "passed": 797,
+      "total": 797,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "warnings": 3,
+      "duration": "53.74s"
+    }
+  ],
+  "cases": [
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_dominance_operator",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_constraints_api",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_light_tier.py::test_mop_sampling_dimensions",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_absolute_hv_contract_guard.py::test_absolute_hv_without_ref_uses_mop_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_absolute_hv_contract_guard.py::test_absolute_hv_ref_only_selects_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_absolute_hv_contract_guard.py::test_absolute_hv_accepts_multiple_normalization_reference_sources",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_api_breakage_expected.py::test_experimental_diagnostics_are_not_public",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_api_breakage_expected.py::test_removed_tier_public_stats_api",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_api_surface.py::test_public_namespaces",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_api_surface.py::test_stats_compare_surface",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_api_surface.py::test_view_surface",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_api_surface.py::test_system_surface",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_certification_lifecycle.py::test_fixed_study_contains_six_cases_sixty_four_seeds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_certification_lifecycle.py::test_comparison_requires_evidence_and_excludes_pilot_from_interval",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_certification_lifecycle.py::test_insufficient_power_does_not_fabricate_acceptance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_certification_lifecycle.py::test_baseline_artifact_is_single_write_and_requires_external_approval",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_certification_lifecycle.py::test_numeric_history_carries_only_hashes_not_copied_fronts",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_certification_suite_integrity.py::test_certification_ignores_external_pytest_filters",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_certification_suite_integrity.py::test_failed_basic_does_not_overwrite_existing_manifest",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_compare_aliases.py::test_perf_aliases_map_to_technical_methods",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_compare_aliases.py::test_topo_aliases_map_to_technical_methods",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_compare_external_gt_issue175.py::test_reference_direction_and_igdplus",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_compare_result_contract.py::test_perf_compare_contract_unified",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_compare_result_contract.py::test_topo_compare_contract_unified",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_consistency_regression.py::test_dpf_unlimited_dimensions",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_consistency_regression.py::test_optimal_synchronization",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_consistency_regression.py::test_dpf_initialization_success",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_consistency_regression.py::test_custom_mop_signature",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_consistency_regression.py::test_deap_population_guard",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_consistency_regression.py::test_dtlz6_numerical_range",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_shared_domination_mask_known_cases",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_shared_domination_mask_known_cases",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_shared_domination_mask_known_cases",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_shared_domination_mask_known_cases",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_shared_domination_mask_matches_brute_force",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_population_creation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_population_algebra_slicing",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_population_algebra_getitem",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_population_algebra_concatenation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_core_population.py::test_population_conversion",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf3_d2_angular_gt_has_requested_unique_objectives",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf3_d2_angular_gt_has_requested_unique_objectives",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf3_d2_angular_gt_has_requested_unique_objectives",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf3_d2_angular_gt_has_requested_unique_objectives",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf3_d2_angular_gt_has_requested_unique_objectives",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf3_higher_d_gt_remains_globally_optimal_and_unique",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf3_higher_d_gt_remains_globally_optimal_and_unique",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf3_higher_d_gt_remains_globally_optimal_and_unique",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf3_d2_angular_coverage_under_exact_arithmetic_bound_with_roundoff",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf5_branchwise_ps_has_unique_objectives_and_both_components",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf5_branchwise_ps_has_unique_objectives_and_both_components",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf5_branchwise_ps_has_unique_objectives_and_both_components",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf5_branchwise_ps_has_unique_objectives_and_both_components",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf5_branchwise_ps_has_unique_objectives_and_both_components",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf5_branchwise_ps_has_unique_objectives_and_both_components",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_dpf5_boundary_is_present_on_degenerate_branch",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_gt_samplers_reject_invalid_budgets",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py::test_gt_samplers_reject_invalid_budgets",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf3_matches_independent_sorted_published_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf3_matches_independent_sorted_published_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf3_matches_independent_sorted_published_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf3_matches_independent_sorted_published_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf3_first_objective_does_not_collapse_at_small_positive_angles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf5_matches_independent_published_formulas_and_radial_norm",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf5_matches_independent_published_formulas_and_radial_norm",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf5_matches_independent_published_formulas_and_radial_norm",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf5_matches_independent_published_formulas_and_radial_norm",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf5_matches_independent_published_formulas_and_radial_norm",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf5_matches_independent_published_formulas_and_radial_norm",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf5_inclusive_boundary_belongs_to_degenerate_branch",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_dpf5_published_equations_issue119.py::test_dpf5_g_zero_decisions_are_globally_nondominated_by_radial_witness",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf3_emd_regression.py::test_dpf3_emd_identical_front_and_known_translation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf4_published_equations_issue119.py::test_dpf4_matches_published_sorted_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf4_published_equations_issue119.py::test_dpf4_matches_published_sorted_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf4_published_equations_issue119.py::test_dpf4_matches_published_sorted_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf4_published_equations_issue119.py::test_dpf4_matches_published_sorted_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf4_published_equations_issue119.py::test_dpf4_small_angle_remains_positive",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf4_published_equations_issue119.py::test_dpf4_does_not_mutate_shared_chaos_pool",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf5_componentwise_cover_issue119.py::test_both_dpf5_branches_retain_complete_two_angle_grid",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf5_componentwise_cover_issue119.py::test_both_dpf5_branches_retain_complete_two_angle_grid",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf5_componentwise_cover_issue119.py::test_both_dpf5_branches_retain_complete_two_angle_grid",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf5_componentwise_cover_issue119.py::test_both_dpf5_branches_retain_complete_two_angle_grid",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf5_componentwise_cover_issue119.py::test_corrected_dpf5_has_deterministic_branch_cardinality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf5_componentwise_cover_issue119.py::test_corrected_dpf5_has_deterministic_branch_cardinality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf5_componentwise_cover_issue119.py::test_corrected_dpf5_has_deterministic_branch_cardinality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf5_componentwise_cover_issue119.py::test_corrected_dpf5_has_deterministic_branch_cardinality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf_gt_calibration_integration_issue119.py::test_native_corrected_gt_calibration_sidecar_reload_and_defensive_copy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf_gt_calibration_integration_issue119.py::test_native_corrected_gt_calibration_sidecar_reload_and_defensive_copy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf_gt_calibration_integration_issue119.py::test_native_corrected_gt_calibration_sidecar_reload_and_defensive_copy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf_gt_calibration_integration_issue119.py::test_native_corrected_gt_calibration_sidecar_reload_and_defensive_copy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dpf_gt_calibration_integration_issue119.py::test_native_corrected_gt_calibration_sidecar_reload_and_defensive_copy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_higher_sampler_contract.py::test_higher_sampler_public_contract",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_higher_sampler_contract.py::test_higher_sampler_public_contract",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_higher_sampler_contract.py::test_higher_sampler_public_contract",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_higher_sampler_contract.py::test_higher_sampler_public_contract",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_higher_sampler_contract.py::test_higher_sampler_public_contract",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_lowdim_curve.py::test_invalid_image_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_lowdim_curve.py::test_invalid_image_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_lowdim_curve.py::test_original_evaluator_not_reused",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_lowdim_curve.py::test_malformed_objectives_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_lowdim_curve.py::test_malformed_objectives_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_lowdim_curve.py::test_malformed_objectives_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_objective_descent.py::test_original_evaluator_and_sampler_are_not_used",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_objective_descent.py::test_original_evaluator_and_sampler_are_not_used",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_objective_descent.py::test_invalid_reference_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_objective_descent.py::test_invalid_reference_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_objective_descent.py::test_invalid_reference_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz56_objective_descent.py::test_invalid_options_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py::test_analytical_intervals_match_independent_published_endpoints",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py::test_mapping_rejects_illegal_inputs_and_does_not_use_global_rng",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py::test_dtlz7_true_pareto_regions_and_every_component_represented",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py::test_dtlz7_true_pareto_regions_and_every_component_represented",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py::test_dtlz7_true_pareto_regions_and_every_component_represented",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py::test_dpf2_true_pareto_regions_preserve_monotone_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py::test_dpf2_true_pareto_regions_preserve_monotone_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py::test_old_unrestricted_generators_were_demonstrably_dominated",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py::test_record_property_global_dominance_against_all_smaller_parameters",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_production_samples_published_pf_exact_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_nonmultiple_n_preserves_constructor_and_mapping",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_nonmultiple_n_preserves_constructor_and_mapping",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_nonmultiple_n_preserves_constructor_and_mapping",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_nonmultiple_n_preserves_constructor_and_mapping",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_nonmultiple_n_preserves_constructor_and_mapping",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_rejects_undercovered_budgets",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_rejects_undercovered_budgets",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_rejects_undercovered_budgets",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_rejects_undercovered_budgets",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz8_published_geometry_issue119.py::test_dtlz8_default_public_sampling_budget_unchanged",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_spherical_dtlz_sampling_is_uniform_and_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_spherical_dtlz_sampling_is_uniform_and_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_spherical_dtlz_sampling_is_uniform_and_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_spherical_dtlz_sampling_is_uniform_and_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_spherical_dtlz_sampling_is_uniform_and_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_spherical_dtlz_sampling_is_uniform_and_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_spherical_dtlz_sampling_is_uniform_and_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_spherical_dtlz_sampling_is_uniform_and_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_spherical_dtlz_sampling_is_uniform_and_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_dtlz2_and_dtlz4_sample_the_same_objective_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_dtlz2_and_dtlz4_sample_the_same_objective_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_dtlz2_and_dtlz4_sample_the_same_objective_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_dtlz_hypersphere_sampling.py::test_dtlz5_preserves_degenerate_curve_and_adds_original_front_components",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_environment_verification.py::test_version_comparison",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_environment_verification.py::test_experiment_provenance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_environment_verification.py::test_stability_cache_invalidation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_environment_verification.py::test_export_load_preserves_execution_provenance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_environment_verification.py::test_report_reads_state_without_rechecking",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_matching_pairs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_matching_pairs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_missing_counterpart",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_missing_counterpart",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_missing_counterpart",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_missing_counterpart",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_default_name_uses_variable_name",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_explicit_name_has_precedence",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_created_at_defaults_to_iso_and_drives_year",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_defaults_to_public_domain_metadata",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_metadata_overrides_are_reported_verbatim",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_year_override_takes_precedence_over_created_at",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_author_is_canonical_and_authors_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_rejects_unknown_public_attributes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_repr_markdown_does_not_trigger_show",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_optimal_sampling",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_run",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_seed_contract",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_append_continues_seed_schedule",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_report_distinguishes_base_and_run_seeds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_experiment_run_silent",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_run_repeat_argument_does_not_persist_between_calls",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_repeat_property_remains_the_persistent_default",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_persistence",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_experiment.py::test_default_metadata_persistence_round_trip",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_float64_boundary_contract.py::test_public_population_promotes_numeric_inputs_to_float64",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_float64_boundary_contract.py::test_run_histories_promote_numeric_inputs_to_float64",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_float64_boundary_contract.py::test_metric_matrix_promotes_single_precision_inputs_to_float64",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_float64_boundary_contract.py::test_mop_gt_calibration_promotes_external_single_precision",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_float64_boundary_contract.py::test_pandas_csv_objective_import_preserves_float64_precision",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_original_analytical_gt_membership_and_observed_quality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_oracle_catches_true_off_front_candidate",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_simplex_oracle_rejects_wrong_total_even_with_positive_coordinates",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_exact_duplicate_is_measured_and_detected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_missing_known_extreme_is_detected_without_fake_coverage_failure",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_custom_problem_does_not_inherit_certified_spherical_oracle",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_external_gt_and_original_reference_are_not_mutated",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_calibrated_gt_report_contains_assessment_without_side_effects",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_uncalibrated_report_never_creates_gt_or_sidecar",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_report_can_skip_assessment",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_invalid_protocol_inputs_are_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_invalid_protocol_inputs_are_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_invalid_protocol_inputs_are_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_invalid_protocol_inputs_are_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_reference_and_analytical_budget_are_mutually_exclusive",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_all_built_in_mops_offer_generic_assessment_without_fake_proof",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_more_published_geometry_oracles_and_probes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_more_published_geometry_oracles_and_probes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_more_published_geometry_oracles_and_probes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_more_published_geometry_oracles_and_probes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_more_published_geometry_oracles_and_probes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_more_published_geometry_oracles_and_probes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_more_published_geometry_oracles_and_probes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_more_published_geometry_oracles_and_probes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_analytic_oracles_detect_corrupt_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_analytic_oracles_detect_corrupt_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_analytic_oracles_detect_corrupt_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_analytic_oracles_detect_corrupt_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_dtlz8_missing_patch_is_visible_and_fails_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_dtlz7_budget_below_number_of_regions_is_unverified_not_failed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_published_geometry_oracles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_published_geometry_oracles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_published_geometry_oracles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_published_geometry_oracles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_published_geometry_oracles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_published_geometry_oracles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_published_geometry_oracles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_published_geometry_oracles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_published_geometry_oracles",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_oracles_reject_off_front_data",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_oracles_reject_off_front_data",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_oracles_reject_off_front_data",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_independent_dpf_oracles_reject_off_front_data",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_dpf5_missing_p_branch_fails_component_check",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_nonfinite_reference_is_reported_as_invalid_not_certified",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_diagnostics_are_read_only_and_serializable",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_unproven_full_pareto_geometry_is_not_falsely_certified",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_unproven_full_pareto_geometry_is_not_falsely_certified",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_componentwise_quality_preserves_region_identity",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_componentwise_quality_preserves_region_identity",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_componentwise_quality_preserves_region_identity",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_componentwise_quality_preserves_region_identity",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_assessment_contract.py::test_missing_component_has_no_fabricated_probe_gap",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_calibration_independent.py::test_gt_calibration_is_independent_and_reloadable",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_calibration_independent.py::test_source_gt_and_legacy_sidecar_read",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_calibration_independent.py::test_gt_calibration_rejects_mismatch_and_nonfinite",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_calibration_independent.py::test_default_gt_density_respects_dtlz_dpf_reference_policy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_calibration_independent.py::test_fair_only_calibration_options_do_not_silently_succeed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_calibration_independent.py::test_uncalibrated_mop_reports_missing_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_region_sampler_occupies_each_component_before_repetition",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_region_sampler_occupies_each_component_before_repetition",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_region_sampler_occupies_each_component_before_repetition",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_region_sampler_occupies_each_component_before_repetition",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_region_sampler_occupies_each_component_before_repetition",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_region_sampler_occupies_each_component_before_repetition",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_region_sampler_occupies_each_component_before_repetition",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_region_sampler_occupies_each_component_before_repetition",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dtlz7_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dtlz7_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dtlz7_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dtlz7_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dtlz7_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dpf2_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dpf2_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dpf2_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dpf2_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_dpf2_exact_disconnected_region_occupancy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_disconnected_region_occupancy_issue119.py::test_old_unstratified_sampler_api_is_still_deterministic",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_active_faces_issue209.py::test_active_angular_faces_survive_inverse_rounding_exactly",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_active_faces_issue209.py::test_active_angular_faces_survive_inverse_rounding_exactly",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_active_faces_issue209.py::test_interior_and_historical_candidate_semantics_preserved",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_active_faces_issue209.py::test_invalid_active_set_metadata_is_never_silently_trusted",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_active_faces_issue209.py::test_invalid_active_set_metadata_is_never_silently_trusted",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_active_faces_issue209.py::test_invalid_active_set_metadata_is_never_silently_trusted",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_active_faces_issue209.py::test_invalid_active_set_metadata_is_never_silently_trusted",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_active_faces_issue209.py::test_real_scalarized_solver_exposes_original_active_set",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_complete_g0_curve_issue175.py::test_curve_oracle_rejects_invalid_inputs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_complete_g0_curve_issue175.py::test_curve_oracle_is_independent_of_production_sampler",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_decision_witness_issue175.py::test_mismatched_declared_objectives_fail_independent_witness",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_decision_witness_issue175.py::test_mismatched_declared_objectives_fail_independent_witness",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_decision_witness_issue175.py::test_out_of_bounds_decision_is_rejected_without_evaluator",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_decision_witness_issue175.py::test_out_of_bounds_decision_is_rejected_without_evaluator",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_decision_witness_issue175.py::test_decision_reference_row_alignment_is_required",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_decision_witness_issue175.py::test_report_verifies_supplied_decision_witness_without_sidecar_mutation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_decision_witness_issue175.py::test_other_mops_do_not_inherit_original_dtlz56_oracle",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_delta_dominance_issue175.py::test_requested_audit_is_visible_in_public_assessment",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_delta_dominance_issue175.py::test_requested_audit_is_visible_in_public_assessment",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_delta_dominance_issue175.py::test_no_implicit_margin_audit_and_non_dtlz_does_not_falsely_certify",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_delta_dominance_issue175.py::test_bounded_margin_report_is_explicit_and_sidecar_read_only",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_delta_dominance_issue175.py::test_invalid_numeric_protocol_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_delta_dominance_issue175.py::test_invalid_numeric_protocol_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_delta_dominance_issue175.py::test_invalid_numeric_protocol_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_global_radius_issue175.py::test_public_api_and_report_expose_same_read_only_radius_audit",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_global_radius_issue175.py::test_public_api_and_report_expose_same_read_only_radius_audit",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_global_radius_issue175.py::test_bounded_global_check_never_claims_exact_membership",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_global_radius_issue175.py::test_unresolved_interval_budget_cannot_falsely_exclude",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_global_radius_issue175.py::test_numerical_protocol_rejects_invalid_parameters",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_global_radius_issue175.py::test_numerical_protocol_rejects_invalid_parameters",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_global_radius_issue175.py::test_numerical_protocol_rejects_invalid_parameters",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_global_radius_issue175.py::test_numerical_protocol_rejects_invalid_parameters",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_global_radius_issue175.py::test_independent_global_oracle_does_not_reuse_production_scalarization",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_independent_membership_issue175.py::test_custom_subclass_never_inherits_original_dtlz56_oracle",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_independent_membership_issue175.py::test_independent_oracle_is_not_importing_or_invoking_production_scalarizer",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_m4_constructive_production.py::test_constructive_default_budget_and_explicit_dimension",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_m4_constructive_production.py::test_constructive_default_budget_and_explicit_dimension",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_singular_angles_issue175.py::test_original_evaluator_generates_singular_last_axis_independently",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_singular_angles_issue175.py::test_original_evaluator_generates_singular_last_axis_independently",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_zero_gap_local_descent_issue175.py::test_opt_in_assessment_and_report_remain_read_only",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_zero_gap_local_descent_issue175.py::test_must_explicitly_supply_aligned_decisions",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_zero_gap_local_descent_issue175.py::test_invalid_local_protocol_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_zero_gap_local_descent_issue175.py::test_invalid_local_protocol_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_zero_gap_local_descent_issue175.py::test_invalid_local_protocol_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz56_zero_gap_local_descent_issue175.py::test_forged_objective_reference_never_inherits_local_descent_witness",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz9_arc_length_issue119.py::test_dtlz9_new_ps_exact_pareto_curve_and_replay",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz9_arc_length_issue119.py::test_dtlz9_new_ps_exact_pareto_curve_and_replay",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz9_arc_length_issue119.py::test_dtlz9_new_ps_exact_pareto_curve_and_replay",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz9_arc_length_issue119.py::test_dtlz9_new_ps_exact_pareto_curve_and_replay",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz9_arc_length_issue119.py::test_dtlz9_new_ps_exact_pareto_curve_and_replay",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz9_arc_length_issue119.py::test_dtlz9_new_ps_exact_pareto_curve_and_replay",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz9_arc_length_issue119.py::test_dtlz9_equal_arc_angles_small_budget_and_validation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_dtlz9_arc_length_issue119.py::test_dtlz9_preserves_nonmultiple_N_tail_behavior",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_evidence_manifest_issue175.py::test_clean_capture_and_integrity_never_certify",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_evidence_manifest_issue175.py::test_artifact_tampering_is_detected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_evidence_manifest_issue175.py::test_manifest_tampering_is_detected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_evidence_manifest_issue175.py::test_identity_mismatch_and_fake_certification_are_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_evidence_manifest_issue175.py::test_required_experiment_provenance_cannot_be_omitted",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_evidence_manifest_issue175.py::test_cli_capture_verify_and_corruption",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_evidence_manifest_issue175.py::test_dirty_git_worktree_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_evidence_manifest_issue175.py::test_capture_refuses_to_overwrite_existing_manifest",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_evidence_manifest_issue175.py::test_capture_refuses_to_overwrite_configuration",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_hv_independent.py::test_absolute_hv_uses_calibrated_mop_gt_not_geometry_ref",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_hv_independent.py::test_absolute_hv_uses_calibrated_mop_gt_not_geometry_ref",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_hv_independent.py::test_absolute_hv_uses_calibrated_mop_gt_not_geometry_ref",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_hv_independent.py::test_absolute_hv_rejects_uncalibrated_mop",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_hv_independent.py::test_absolute_hv_rejects_unowned_front_even_with_geometry_ref",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_objective_only_local_api_issue175.py::test_objective_only_local_witness_in_public_assessment",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_objective_only_local_api_issue175.py::test_objective_only_local_witness_in_public_assessment",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_objective_only_local_api_issue175.py::test_objective_only_local_witness_in_public_assessment",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_objective_only_local_api_issue175.py::test_objective_only_local_witness_in_public_assessment",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_objective_only_local_api_issue175.py::test_default_and_aligned_options_retained",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_objective_only_local_api_issue175.py::test_unverified_not_promoted_when_no_witness",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_objective_only_local_api_issue175.py::test_other_mops_reject_opt_in",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_objective_only_local_api_issue175.py::test_report_uses_same_audit_without_changing_sidecar",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_simplex_decisions_evaluate_to_exact_essential_vertices",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_simplex_decisions_evaluate_to_exact_essential_vertices",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_simplex_decisions_evaluate_to_exact_essential_vertices",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_simplex_decisions_evaluate_to_exact_essential_vertices",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_simplex_decisions_evaluate_to_exact_essential_vertices",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_dtlz1_retains_vertex_coverage_and_unchanged_random_tail",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_dtlz1_retains_vertex_coverage_and_unchanged_random_tail",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_dtlz1_retains_vertex_coverage_and_unchanged_random_tail",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_dtlz1_retains_vertex_coverage_and_unchanged_random_tail",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_dtlz1_retains_vertex_coverage_and_unchanged_random_tail",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_dpf1_preserves_extreme_essential_simplex_under_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_dpf1_preserves_extreme_essential_simplex_under_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_dpf1_preserves_extreme_essential_simplex_under_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_dpf1_preserves_extreme_essential_simplex_under_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_simplex_extrema_issue119.py::test_vertex_anchor_count_does_not_exceed_requested_budget",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_source_protocol_contracts.py::test_gt_from_csv_is_persisted_and_reloadable",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_source_protocol_contracts.py::test_source_search_uses_empirical_nondominated_objectives",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_source_protocol_contracts.py::test_failed_sidecar_write_preserves_existing_calibrated_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_gt_source_protocol_contracts.py::test_invalid_sidecar_cannot_be_silently_accepted",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hotfix_core_guards.py::test_removed_fair_topology_markers_fail_explicitly",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hotfix_core_guards.py::test_removed_fair_density_domain_fails_explicitly",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hotfix_core_guards.py::test_unknown_density_domain_not_silently_reinterpreted",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hotfix_core_guards.py::test_existing_statistics_contracts_remain_public",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hotfix_core_guards.py::test_dtlz2_analytical_gt_density_and_invariants",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hotfix_core_guards.py::test_dpf4_high_density_gt_available_independently_of_fair",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_analytical_calibration_and_true_geometry_use_exact_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_dpf1_m3_d2_uses_proved_degenerate_continuous_denominator",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_external_custom_gt_preserves_historical_12_over_7_regression",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_calibration_load_restores_analytical_provenance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_legacy_sidecar_missing_gt_source_uses_sampled_fallback",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_shifted_external_normalization_falls_back_to_sampled_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_subclass_is_not_assumed_to_have_proved_original_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_fast_backend_returns_scalar_and_exact_denominator",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_instance_overridden_pf_stays_on_finite_reference_contract",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_absolute_reference_policy_issue89.py::test_user_report_identifies_exact_and_sampled_reference_basis",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_finite_reference_issue89.py::test_absolute_hv_can_exceed_one_without_exceeding_true_pareto_front",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hv_finite_reference_issue89.py::test_relative_hv_can_exceed_one_against_a_weaker_external_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_hypervolume_signature_only_exposes_reference_context_api",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_external_reference_rejects_an_unexecuted_experiment",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_auto_backend_selection_matches_supported_exact_range",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_auto_backend_selection_matches_supported_exact_range",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_unknown_hypervolume_mode_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_fast_hypervolume_is_reproducible_and_records_sampling_metadata",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_hypervolume_progress_advances_after_each_generation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_hypervolume_progress_advances_after_each_generation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_hypervolume_without_ref_is_self_referenced",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_hypervolume_ref_exclusively_defines_fixed_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_radially_scaled_fronts_do_not_collapse_with_same_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_multiple_runs_share_one_self_reference_box",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_all_scales_reuse_external_reference_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_absolute_hv_requires_mop_owned_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_absolute_hv_uses_mop_gt_with_supplied_geometry_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_out_of_reference_points_do_not_expand_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_degenerate_reference_bounds_are_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_public_metrics_use_ref_as_external_reference",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_hypervolume_report_identifies_reference_context",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_hypervolume_structured_sections_use_fences_only_in_markdown",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_attainment_ref_point_remains_a_geometric_endpoint",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_external_diagnostics_do_not_change_known_hypervolume",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_dominated_reference_points_without_bound_expansion_do_not_warn",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_dominated_reference_point_expansion_is_diagnosed_not_corrected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_outside_nbox_but_inside_bbox_is_recorded_and_can_contribute",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_all_points_beyond_bbox_emit_floor_saturation_warning",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_partial_bbox_saturation_is_recorded_without_floor_warning",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_better_than_ideal_is_recorded_without_clipping",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_diagnostics_are_scale_independent",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_motivating_pooled_reference_is_diagnosed_without_hv_correction",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_self_referenced_hypervolume_has_reference_diagnostics",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_metric_matrix_slicing_preserves_diagnostics_object",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_near_ceiling_hv_is_reported_without_subjective_warning",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_external_report_uses_compact_reference_diagnostics",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_hypervolume_report_explains_and_aligns_all_displayed_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_monte_carlo_report_explains_sampling_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_reference_names_are_disambiguated_without_deduplication",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_global_local_nd_coverage_uses_local_source_envelopes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_single_source_coverage_ignores_locally_dominated_points",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_reference_expansion_reports_zero_span_without_infinite_maximum",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_many_objectives_are_summarized_in_reference_expansion",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_reference_boundary_report_uses_run_means_and_valid_denominator",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_reference_expansion_uses_last_generation_selected_by_gens",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_uneven_histories_keep_run_aligned_boundary_diagnostics",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_public_hypervolume_avoids_redundant_diagnostic_nds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_public_hypervolume_avoids_redundant_diagnostic_nds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_public_hypervolume_avoids_redundant_diagnostic_nds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_hypervolume_reference.py::test_public_hypervolume_avoids_redundant_diagnostic_nds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_independent_metric_oracles.py::test_metric_values_against_hand_computed_2d_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_independent_metric_oracles.py::test_metric_values_against_hand_computed_2d_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_independent_metric_oracles.py::test_metric_values_against_hand_computed_2d_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_independent_metric_oracles.py::test_metric_values_against_hand_computed_2d_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_independent_metric_oracles.py::test_metric_values_against_hand_computed_2d_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_independent_metric_oracles.py::test_raw_hv_against_rectangle_union_oracle",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_independent_metric_oracles.py::test_relative_hv_uses_best_individual_reference_not_pooled_union",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_independent_metric_oracles.py::test_relative_hv_keeps_one_final_denominator_over_all_generations",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_independent_metric_oracles.py::test_relative_hv_self_reference_uses_best_final_run",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_complete_gt_is_feasible_unique_and_contains_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_complete_gt_is_feasible_unique_and_contains_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_complete_gt_is_feasible_unique_and_contains_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_complete_gt_is_feasible_unique_and_contains_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_complete_gt_is_feasible_unique_and_contains_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_complete_gt_is_feasible_unique_and_contains_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_closed_form_angular_capacity_matches_independent_box_feasibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_scalarization_global_bound_reconstructs_original_problem",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_scalarization_global_bound_reconstructs_original_problem",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_original_three_objective_curve_is_unchanged",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_original_three_objective_curve_is_unchanged",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_ill_conditioned_positive_weights_reconstruct_feasible_original_vector",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_public_sampler_100_points_handles_exact_weight_floor",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_complete_original_front.py::test_public_sampler_100_points_handles_exact_weight_floor",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_continuous_curve_oracle.py::test_g_positive_witness_is_not_dominated_by_any_point_on_g_zero_curve",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_continuous_curve_oracle.py::test_g_positive_witness_is_not_dominated_by_any_point_on_g_zero_curve",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_continuous_curve_oracle.py::test_original_evaluator_and_complete_reference_remain_available",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_continuous_curve_oracle.py::test_original_evaluator_and_complete_reference_remain_available",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_fixed_g_dominance.py::test_exact_fixed_g_oracle_accepts_feasible_original_evaluation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_fixed_g_dominance.py::test_exact_fixed_g_oracle_accepts_feasible_original_evaluation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_fixed_g_dominance.py::test_fixed_g_oracle_rejects_impossible_lower_objective_vector",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_fixed_g_dominance.py::test_fixed_g_oracle_rejects_impossible_lower_objective_vector",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_fixed_g_dominance.py::test_fixed_g_oracle_validates_domain",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_independent_continuous_nondominance.py::test_no_dominator_anywhere_on_continuous_lower_g_interval",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_independent_continuous_nondominance.py::test_no_dominator_anywhere_on_continuous_lower_g_interval",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_independent_continuous_nondominance.py::test_no_dominator_anywhere_on_continuous_lower_g_interval",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_independent_continuous_nondominance.py::test_no_dominator_anywhere_on_continuous_lower_g_interval",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_independent_continuous_nondominance.py::test_no_dominator_anywhere_on_continuous_lower_g_interval",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_independent_continuous_nondominance.py::test_no_dominator_anywhere_on_continuous_lower_g_interval",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_minimal_radius_oracle.py::test_nonminimal_g_is_strictly_dominated_at_fixed_objective_direction",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_minimal_radius_oracle.py::test_nonminimal_g_is_strictly_dominated_at_fixed_objective_direction",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_minimal_radius_oracle.py::test_g_zero_curve_cannot_be_extended_by_nonminimal_radius",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_minimal_radius_oracle.py::test_g_zero_curve_cannot_be_extended_by_nonminimal_radius",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_canonical_full_reference_includes_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_canonical_full_reference_includes_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_canonical_full_reference_includes_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_canonical_full_reference_includes_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_canonical_full_reference_includes_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_canonical_full_reference_includes_nonzero_g",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_valid_legacy_front_has_no_incompleteness_warning",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_valid_legacy_front_has_no_incompleteness_warning",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_valid_legacy_front_has_no_incompleteness_warning",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dtlz56_valid_legacy_front_has_no_incompleteness_warning",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_rejects_explicit_insufficient_dimensions_at_construction",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_rejects_explicit_insufficient_dimensions_at_construction",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_rejects_explicit_insufficient_dimensions_at_construction",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_default_dimensions_include_x_m",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_default_dimensions_include_x_m",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_default_dimensions_include_x_m",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_default_dimensions_include_x_m",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_default_dimensions_include_x_m",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_works_with_explicit_sufficient_decision_variables",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_dpf5_works_with_explicit_sufficient_decision_variables",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_other_dpf_keeps_valid_unlimited_objective_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_reference_safeguards.py::test_other_dtlz_front_sampler_remains_available_for_many_objectives",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_scalarized_front_research.py::test_scalarizer_finds_reproducible_feasible_nonzero_g_candidate",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_scalarized_front_research.py::test_scalarizer_finds_reproducible_feasible_nonzero_g_candidate",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_scalarized_front_research.py::test_interval_relaxation_contains_every_fixed_g_spherical_patch",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_scalarized_front_research.py::test_interval_relaxation_contains_every_fixed_g_spherical_patch",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_issue65_scalarized_front_research.py::test_scalarizer_parameter_validation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_mc_hypervolume.py::test_monte_carlo_is_reproducible_for_the_same_seed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_mc_hypervolume.py::test_monte_carlo_seed_changes_the_sample",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_mc_hypervolume.py::test_monte_carlo_reports_progress_per_front",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_mc_hypervolume.py::test_monte_carlo_agrees_with_known_two_dimensional_volume",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_mc_hypervolume.py::test_monte_carlo_rejects_invalid_sample_counts",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_mc_hypervolume.py::test_monte_carlo_rejects_invalid_sample_counts",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_mc_hypervolume.py::test_monte_carlo_rejects_invalid_sample_counts",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_metric_matrix_report.py::test_single_run_report_does_not_infer_stability",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_metric_matrix_report.py::test_report_requires_two_valid_final_run_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_metric_matrix_report.py::test_multi_run_report_keeps_stability_calculation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_metric_matrix_report.py::test_generic_report_uses_canonical_markdown_and_plain_projection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_metric_matrix_report.py::test_empty_and_all_nan_reports_use_the_canonical_format",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_metrics.py::test_hv_normalization",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_metrics.py::test_convergence_metrics",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moead_config.py::test_config_registry_integrity",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moead_config.py::test_config_fallback",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moead_config.py::test_moead_instantiation_safety",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga2_constraints.py::test_nsga2_feasibility_accepts_unconstrained_individual",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga2_constraints.py::test_nsga2_feasibility_accepts_feasible_individual",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga2_constraints.py::test_nsga2_feasibility_rejects_infeasible_individual",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga2_constraints.py::test_nsga2_dtlz8_final_front_is_feasible_and_history_is_compatible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga2_seed_issue75.py::test_nsga2_same_seed_repeats_full_evolution_despite_global_rng_noise",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga2_seed_issue75.py::test_nsga2_different_seeds_produce_different_evolution",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga2_seed_issue75.py::test_nsga2_private_deap_calls_restore_global_rng_state",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_regression_vectors",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_regression_vectors",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_regression_vectors",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_regression_vectors",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_is_stable_independent_and_component_specific",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_rejects_invalid_inputs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_rejects_invalid_inputs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_rejects_invalid_inputs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_rejects_invalid_inputs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_component_seed_rejects_invalid_inputs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_wrapper_consumes_ref_dirs_seed_without_mutating_kwargs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_wrapper_consumes_ref_dirs_seed_without_mutating_kwargs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_ref_dirs_override_does_not_change_seed_passed_to_minimize",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_ref_dirs_seed_rejects_invalid_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_ref_dirs_seed_rejects_invalid_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_ref_dirs_seed_rejects_invalid_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_ref_dirs_seed_rejects_invalid_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_ref_dirs_seed_rejects_invalid_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_run_component_seeds_are_defensive_and_backward_compatible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_experiment_records_automatic_component_seed_per_run",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_fixed_component_seed_report_and_persistence",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_algorithms_without_components_omit_report_section",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_append_assigns_unique_run_indices",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_short_real_nsga3_run_is_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_nsga3_seeding.py::test_short_real_nsga3_run_is_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_public_signature_and_exact_alias",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_known_two_dimensional_lattice",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_known_two_dimensional_lattice",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_distance_and_strictly_monotone_transform_invariance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_ties_do_not_add_levels_or_change_ohv",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_fixed_scale_and_gens_prefix_use_final_reference_front",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_gens_zero_returns_empty_matrix_and_nan_fraction",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_default_scale_is_explicit_raw_without_numerical_change",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_scale_is_case_insensitive",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_scale_is_case_insensitive",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_invalid_scale_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_invalid_scale_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_invalid_scale_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_relative_single_run_uses_one_fixed_final_denominator",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_relative_multi_run_self_reference_uses_best_final_run",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_external_denominator_is_best_individual_front_not_pooled_union",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_external_experiment_runs_are_individual_denominator_candidates",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_relative_gens_zero_keeps_reference_denominator",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_nonpositive_relative_denominator_is_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_shared_multi_run_and_external_reference_contexts_are_identical",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_external_reference_isolation_and_outside_reference_behavior",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_zero_span_objective_is_valid",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_nonfinite_values_are_rejected_with_context",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_nonfinite_values_are_rejected_with_context",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_backend_selection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_backend_selection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_backend_selection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_exact_ignores_sampling_arguments_but_monte_carlo_validates_them",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_monte_carlo_is_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_relative_monte_carlo_denominator_is_reproducible",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_empty_generation_is_zero_for_both_evaluators",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_progress_advances_once_per_generation_and_closes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_progress_advances_once_per_generation_and_closes",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_relative_denominator_does_not_advance_progress",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_raw_geometry_diagnostics_are_scale_independent",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_report_is_ordinal_and_excludes_conventional_hv_geometry",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_relative_report_explains_scale_without_claiming_a_ceiling",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_public_history_view_accepts_ohv",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_ordinal_hypervolume.py::test_public_history_view_accepts_relative_ohv_with_shared_context",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_paired_reference_contract.py::test_paired_calibration_reload_and_snapshot",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_paired_reference_contract.py::test_external_pair_and_rejection",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_paired_reference_contract.py::test_optional_ps",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_paired_reference_contract.py::test_adaptive_pair",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_certification_contract.py::test_preregistered_family_and_independent_pilot",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_certification_contract.py::test_equal_performance_certified_and_material_regression_blocked",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_certification_contract.py::test_inconclusive_does_not_certify",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_certification_contract.py::test_high_pilot_variability_blocks_without_running_all_seeds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_certification_contract.py::test_simultaneous_inference_is_stricter_than_single_case",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_certification_contract.py::test_input_safety_rejects_missing_mismatched_negative_or_nonfinite",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_certification_contract.py::test_frozen_reference_requires_real_external_approval",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_certification_contract.py::test_frozen_reference_rejects_checksum_mismatch",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_certification_contract.py::test_candidate_cannot_be_certified_against_its_own_release",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_measurement_safety.py::test_statistical_assessment_rejects_negative_observations",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_measurement_safety.py::test_measurement_adapter_rejects_negative_metric",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_numeric_prerequisite.py::test_performance_requires_existing_passed_numeric_certificate",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_numeric_prerequisite.py::test_performance_rejects_mismatching_numeric_provenance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_numeric_prerequisite.py::test_performance_rejects_mismatching_numeric_provenance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_numeric_prerequisite.py::test_performance_rejects_mismatching_numeric_provenance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_numeric_prerequisite.py::test_performance_rejects_mismatching_numeric_provenance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_numeric_prerequisite.py::test_performance_rejects_mismatching_numeric_provenance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_numeric_prerequisite.py::test_performance_blocks_before_measurement_when_numeric_gate_missing",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_numeric_provenance_issue65.py::test_performance_workflow_accepts_both_authorized_numeric_event_types",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_performance_numeric_provenance_issue65.py::test_explicit_numeric_command_still_requires_exact_revision",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_pymoo_behavioral_oracle_issue63.py::test_polynomial_mutation_observed_per_variable_gate",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_pymoo_mismatch_advisory_issue63.py::test_pymoo_version_drift_prompts_manual_behavior_verification",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_pymoo_mismatch_advisory_issue63.py::test_non_pymoo_drift_does_not_offer_unrelated_dependency_battery",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_pymoo_mutation_policy.py::test_standard_polynomial_mutation_preserves_per_variable_rate",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_pymoo_mutation_policy.py::test_pymoo_wrappers_use_shared_mutation_policy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_pymoo_mutation_policy.py::test_pymoo_wrappers_use_shared_mutation_policy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_pymoo_mutation_policy.py::test_pymoo_wrappers_use_shared_mutation_policy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_pymoo_mutation_policy.py::test_pymoo_wrappers_use_shared_mutation_policy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_pymoo_mutation_policy.py::test_pymoo_wrappers_use_shared_mutation_policy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_reference_front_properties.py::test_reference_front_properties",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_release_version_consistency_issue119.py::test_version_identity_matches_public_api_and_installed_metadata",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_render_report_returns_silent_string_in_notebook",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_is_notebook_detects_jupyter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_is_notebook_rejects_terminal_ipython",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_is_notebook_detects_colab_without_importing_it",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_is_notebook_rejects_regular_terminal",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_report_block_preserves_internal_alignment_and_rstrips_end",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_plain_sober_handles_only_canonical_markdown_subset",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_show_false_markdown_contract",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_rich_representations_use_centralized_formats",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_terminal_display_is_plain_even_with_markdown_return_requested",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_report_contract.py::test_notebook_honors_explicit_plain_representation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_rf_adaptive_calibration.py::test_adaptive_resume",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_rf_adaptive_calibration.py::test_adaptive_targets_and_cost",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_rf_rs_persistence_contract.py::test_positional_only_ps_and_single_evaluation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_rf_rs_persistence_contract.py::test_external_single_row_csv",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_rf_rs_persistence_contract.py::test_rf_assessment_uses_only_corresponding_retained_witness",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_rf_rs_persistence_contract.py::test_empirical_pair_and_experiment_configuration_roundtrip",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_rf_rs_persistence_contract.py::test_adaptive_resume_preserves_pair_and_rejects_missing_decisions",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_rf_rs_persistence_contract.py::test_adaptive_history_persisted_and_defensive",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_scientific_scope_contract.py::test_scientific_scope_is_explicit_and_excluded_from_basic",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_scientific_scope_contract.py::test_explicit_workflow_test_paths_resolve",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_scientific_scope_contract.py::test_scientific_and_unit_module_names_do_not_collide",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_scientific_scope_contract.py::test_archived_replay_sources_are_syntactically_valid",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_selective_persistence_contracts.py::test_config_archive_preserves_configuration_but_omits_runs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_selective_persistence_contracts.py::test_data_archive_restores_runs_without_replacing_destination_config",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_source_identity.py::test_relocation_and_documentation_do_not_change_identity",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_source_identity.py::test_change_in_inputs_is_detected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_source_identity.py::test_change_in_inputs_is_detected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_source_identity.py::test_change_in_inputs_is_detected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_source_identity.py::test_change_in_inputs_is_detected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_source_identity.py::test_change_in_inputs_is_detected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_source_identity.py::test_missing_required_input_and_symlink_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_source_identity.py::test_certificate_content_identity_precedes_git",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stability_separation_contract.py::test_numeric_dispatch_never_calls_performance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stability_separation_contract.py::test_old_public_aliases_are_not_silently_accepted",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stability_separation_contract.py::test_deep_without_statistical_reference_fails_closed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stability_separation_contract.py::test_performance_certification_requires_explicit_reference_and_output",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stability_separation_contract.py::test_performance_dispatch_never_runs_numeric_suite",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stability_separation_contract.py::test_statistically_insufficient_evidence_blocks_release",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stability_separation_contract.py::test_baseline_record_does_not_certify_or_overwrite",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stability_separation_contract.py::test_numeric_certification_failure_never_writes_manifest",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stability_separation_contract.py::test_numeric_certification_does_not_record_performance",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_statistical_nonrejection_issue58.py::test_shape_difference_can_disagree_with_rank_test",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_statistical_nonrejection_issue58.py::test_ks_nonrejection_reports_no_equivalence_claim",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_statistical_nonrejection_issue58.py::test_ks_nonrejection_reports_no_equivalence_claim",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stats.py::test_perf_taxonomy",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stats.py::test_topo_attain",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_stats.py::test_topo_dist",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_style_palette.py::test_mb_palette2_reorders_first_four_colors",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_style_palette.py::test_default_public_palette_points_to_mb_palette2",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_system.py::test_version",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_system.py::test_info",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_system.py::test_output",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_system.py::test_mb_object",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_system.py::test_dependency_check",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_topo_density.py::test_topology_places_gt_trace_before_experiment_trace",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_topo_density.py::test_gt_trace_does_not_consume_first_palette_color",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_topo_density.py::test_experiment_name_containing_true_front_does_not_hide_empirical_trace",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_topo_density.py::test_topo_density_uses_shared_axis_domain_for_kde_curves",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_topo_density.py::test_perf_density_uses_shared_axis_domain_for_kde_curves",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_unsga3.py::test_unsga3_supplies_reference_directions_and_consumes_override",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_unsga3.py::test_unsga3_automatically_derives_distinct_reproducible_seed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_unsga3.py::test_unsga3_rejects_invalid_reference_direction_seed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_unsga3.py::test_unsga3_rejects_invalid_reference_direction_seed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_unsga3.py::test_unsga3_rejects_invalid_reference_direction_seed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_unsga3.py::test_unsga3_rejects_invalid_reference_direction_seed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_unsga3.py::test_unsga3_rejects_invalid_reference_direction_seed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_unsga3.py::test_short_real_unsga3_dtlz7_run",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_unsga3.py::test_short_real_unsga3_dtlz7_run",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_view_perf.py::test_plot_metric_matrices_returns_none_after_notebook_show",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_view_perf.py::test_plot_metric_matrices_keeps_figure_when_show_is_false",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_view_perf.py::test_perf_history_slices_precomputed_metric_matrix_by_generation",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_view_perf.py::test_metric_report_markdown_avoids_github_admonition_tokens",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_visual_safety.py::test_visual_safety_scale_audit",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_visual_safety.py::test_visual_jitter_mechanism",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_visual_safety.py::test_scatter2d_pretty_repr_is_silent",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_visual_safety.py::test_scatter3d_pretty_repr_is_silent",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_attainment_pipeline.py::test_attainment_pipeline",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_compare_pipeline.py::test_compare_pipeline",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_display_cleanup.py::test_topology_show_closes_internal_figures_and_explains_headless_mode",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_full_walkthrough_smoke.py::test_full_walkthrough_smoke",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_gt_empirical_search_contract.py::test_empirical_gt_search_with_real_moea",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_metrics_pipeline.py::test_metrics_pipeline",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_performance_measurement_adapter.py::test_explicit_case_measures_one_real_solver_run",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_persistence_pipeline.py::test_persistence_pipeline",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_structure_pipeline.py::test_structure_pipeline",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_topology_gt_protocol.py::test_topology_infers_gt_for_experiment_like_inputs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_topology_gt_protocol.py::test_topology_infers_gt_for_sourced_attainment_surface",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_topology_gt_protocol.py::test_topology_warns_when_gt_cannot_be_inferred_from_detached_attainment_surface",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_topology_gt_protocol.py::test_topology_accepts_explicit_gt_for_attainment_surface",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_topology_gt_protocol.py::test_topology_allows_replot_after_renaming_experiment",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_topology_gt_protocol.py::test_topology_normalizes_single_point_vectors_for_3d_plotting",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/integration/test_view_dispatch_pipeline.py::test_view_dispatch_pipeline",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_gt_reference_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_basic.py::test_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_distance_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_identity_indicator_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_exact_hypervolume_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_absolute_hv_uses_calibrated_mop_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_frozen_absolute_hv_uses_calibrated_mop_gt",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_seeded_mc_hv_against_analytic_volume",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_metrics.py::test_seeded_mc_hv_against_analytic_volume",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_rng_backend_signature_python_random",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_rng_backend_signature_numpy_randomstate",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_rng_backend_signature_numpy_default_rng",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_experiment_seed_schedule_signature",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_gt_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_gt_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_front_reproducibility",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/test_stability_smoke.py::test_smoke_front_reproducibility",
+      "status": "PASSED"
+    }
+  ],
+  "diagnostics": [],
+  "tasks": [],
+  "performance_cases": [],
+  "raw_log_published": false,
+  "certification": false
+}
