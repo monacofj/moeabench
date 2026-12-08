@@ -2,7 +2,7 @@
 
 This directory preserves the scientific investigation behind MoeaBench's
 ground-truth generators. The normative decisions remain in ../adr/ and
-the consolidated mathematical specification in ../gt.md.
+the consolidated mathematical specification in ../rf.md.
 
 ## Reading and evidence
 
