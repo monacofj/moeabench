@@ -5,11 +5,13 @@ on:
     paths:
       - 'tests/runner/**'
       - 'Makefile'
+      - 'pyproject.toml'
+      - 'README.md'
       - '.github/workflows/podman-reference-candidate.yml'
   workflow_dispatch:
 concurrency:
-  group: podman-candidate-${{ github.ref }}
-  cancel-in-progress: true
+  group: podman-candidate-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -20,6 +22,99 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Classify image and benchmark inputs
+        id: benchmark
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          required=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && git fetch --no-tags --depth=1 origin "$BASE"; then
+            if changed=$(git diff --name-only "$BASE" "$GITHUB_SHA"); then
+              if ! grep -Eq '^(pyproject\.toml|README\.md|tests/runner/(Containerfile|requirements[^/]*\.lock|benchmark_pair\.py|collect-lock\.sh)|\.github/workflows/podman-reference-candidate\.yml) and script syntax
+        run: |
+          podman info
+          for script in tests/runner/*.sh; do bash -n "$script"; done
+      - name: Qualify host evidence protocol and scientific gate
+        run: bash tests/runner/qualify.sh --host-only
+      - name: Qualify signed basic execution and fallback on hosted runner
+        run: |
+          set -euo pipefail
+          keydir="$(mktemp -d)"
+          trap 'rm -rf -- "$keydir"' EXIT
+          ssh-keygen -q -t ed25519 -N '' -f "$keydir/key"
+          export XDG_STATE_HOME="$HOME/.local/state"
+          export ATTESTATION_KEY="$keydir/key"
+          make test PUBLISH=0 JOBS=1
+          python3 tests/runner/check_live_receipt.py "$XDG_STATE_HOME/moeabench/testing" "$PWD" "$keydir/key.pub" | tee "$RUNNER_TEMP/hosted-qualification.txt"
+      - name: Verify Makefile and Podman checkpoint resume
+        run: |
+          export XDG_STATE_HOME="$RUNNER_TEMP/podman-resume"
+          make test-scheduler PUBLISH=0 JOBS=1
+          run="$(find "$XDG_STATE_HOME/moeabench/testing" -mindepth 1 -maxdepth 1 -type d -name 'pilot-*')"
+          test -d "$run"
+          make test-scheduler PUBLISH=0 JOBS=4 RUN="$run" | tee "$RUNNER_TEMP/resume.log"
+          test "$(grep -o 'verified checkpoint reused' "$RUNNER_TEMP/resume.log" | wc -l)" -eq 4
+          rm "$run/evidence/tasks/pilot-0/complete.json"
+          make test-scheduler PUBLISH=0 JOBS=2 RUN="$run" | tee "$RUNNER_TEMP/recovery.log"
+          test "$(grep -o 'verified checkpoint reused' "$RUNNER_TEMP/recovery.log" | wc -l)" -eq 3
+          grep -F 'pilot-0: previous incomplete attempt archived' "$RUNNER_TEMP/recovery.log"
+          test "$(cat "$run/evidence/tasks/pilot-0/result.txt")" = 0
+      - uses: actions/setup-python@v5
+        if: steps.benchmark.outputs.required == 'true'
+        with:
+          python-version: '3.14.4'
+      - name: Measure paired native and Podman workload
+        if: steps.benchmark.outputs.required == 'true'
+        run: |
+          python -m venv "$RUNNER_TEMP/benchmark-native"
+          native="$RUNNER_TEMP/benchmark-native/bin/python"
+          "$native" -m pip install --require-hashes --only-binary=:all: -r tests/runner/requirements-hashed.lock
+          "$native" -m pip check
+          image="$(cat "$(find "$HOME/.local/state/moeabench/testing" -maxdepth 2 -path '*/basic-*/image-id.txt' -print -quit)")"
+          python tests/runner/benchmark_pair.py --native-python "$native" --image "$image" --pairs 10 --output "$RUNNER_TEMP/paired-benchmark"
+      - name: Upload paired benchmark evidence
+        if: always() && steps.benchmark.outputs.required == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: podman-paired-benchmark
+          path: ${{ runner.temp }}/paired-benchmark/evidence.json
+          if-no-files-found: warn
+      - name: Collect candidate base and wheel lock
+        if: steps.benchmark.outputs.required == 'true'
+        run: bash tests/runner/collect-lock.sh "$RUNNER_TEMP/moeabench-lock"
+      - name: Upload candidate immutable lock
+        if: steps.benchmark.outputs.required == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: podman-candidate-lock
+          path: ${{ runner.temp }}/moeabench-lock/
+          if-no-files-found: error
+      - name: Preserve candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: podman-reference-candidate
+          path: |
+            ~/.local/state/moeabench/testing/*/*.log
+            ~/.local/state/moeabench/testing/*/*.txt
+            ~/.local/state/moeabench/testing/*/attempt-*/*.log
+            ~/.local/state/moeabench/testing/*/attempt-*/*.txt
+            ~/.local/state/moeabench/testing/*/attempt-*/artifacts/telemetry.json
+            ~/.local/state/moeabench/testing/*/attempt-*/artifacts/report.md
+            ~/.local/state/moeabench/testing/*/attempt-*/artifacts/manifest.json
+            ${{ runner.temp }}/podman-resume/moeabench/testing/**/manifest.json
+            ${{ runner.temp }}/hosted-qualification.txt
+            ${{ runner.temp }}/resume.log
+            ${{ runner.temp }}/recovery.log
+          if-no-files-found: warn
+
+# Qualification requested by maintainer; retain existing required checks.
+ <<< "$changed"; then
+                required=false
+              fi
+            fi
+          fi
+          echo "required=$required" >> "$GITHUB_OUTPUT"
       - name: Verify Podman availability and script syntax
         run: |
           podman info
