@@ -70,7 +70,8 @@ class Run:
     """
     def __init__(self, data_payload: Optional[Tuple] = None, seed: Optional[int] = None,
                  experiment: Any = None, index: Optional[int] = None,
-                 component_seeds: Optional[dict] = None) -> None:
+                 component_seeds: Optional[dict] = None,
+                 constraint_history: Optional[List[np.ndarray]] = None) -> None:
         """
         Initializes a Run object.
 
@@ -85,6 +86,7 @@ class Run:
         self.source = experiment
         self.index = index
         self._component_seeds = dict(component_seeds or {})
+        self._constraint_history = constraint_history
         
         # ADR 0021: numerical trajectories must not retain float32 data.
         # Existing float64 arrays are reused; lower-precision inputs are promoted.
@@ -173,7 +175,11 @@ class Run:
         objs = self._F_history[gen]
         vars = self._X_history[gen]
         
-        return Population(objs, vars, source=self, gen=gen)
+        constraints = getattr(self, '_constraint_history', None)
+        if constraints is None and self.source is not None and self.source.get_n_ieq_constr():
+            raise ValueError('Legacy constrained trajectory has no verified objective/constraint history; rerun the experiment')
+        return Population(objs, vars, source=self, gen=gen,
+                          constraints=None if constraints is None else constraints[gen])
 
     def _fmt_label(self, base_label: str, gen: int = -1) -> str:
         """Helper to append run and generation context."""
@@ -282,7 +288,8 @@ class Population:
     Provides methods for non-dominance filtering and data access.
     """
     def __init__(self, objectives: np.ndarray, variables: Optional[np.ndarray] = None, 
-                 source: Any = None, label: str = "Population", gen: Optional[int] = None) -> None:
+                 source: Any = None, label: str = "Population", gen: Optional[int] = None,
+                 *, constraints: Optional[np.ndarray] = None) -> None:
         """
         Initializes a Population.
 
@@ -302,6 +309,12 @@ class Population:
         else:
             variables = np.asarray(variables, dtype=np.float64)
 
+        self._constraints = (np.empty((len(objectives), 0), dtype=np.float64)
+                             if constraints is None else np.asarray(constraints, dtype=np.float64))
+        if self._constraints.ndim != 2 or len(self._constraints) != len(objectives):
+            raise ValueError('Constraints must be a row-aligned matrix')
+        if not np.all(np.isfinite(self._constraints)):
+            raise ValueError('Constraints must be finite')
         self.objectives = SmartArray(objectives, label=label, axis_label="Objective", source=source, gen=gen)
         self.variables = SmartArray(variables, label=label, axis_label="Variable", source=source, gen=gen)
         self.source = source
@@ -329,7 +342,8 @@ class Population:
             key = slice(key, key+1)
             
         return Population(self.objectives[key], self.variables[key], 
-                          source=self.source, label=self.label, gen=self.gen)
+                          source=self.source, label=self.label, gen=self.gen,
+                          constraints=self._constraints[key])
 
     def __add__(self, other: 'Population') -> 'Population':
         """Supports concatenation: pop3 = pop1 + pop2"""
@@ -345,30 +359,37 @@ class Population:
             max_d = max(self.variables.shape[1], other.variables.shape[1])
             new_vars = np.zeros((new_objs.shape[0], max_d))
             
-        return Population(new_objs, new_vars, source=self.source, label=self.label)
+        if self._constraints.shape[1] != other._constraints.shape[1]:
+            raise ValueError('Cannot concatenate populations with different constraint dimensions')
+        return Population(new_objs, new_vars, source=self.source, label=self.label,
+                          constraints=np.vstack((self._constraints, other._constraints)))
 
+
+    def _feasible_mask(self):
+        return np.all(self._constraints <= 0, axis=1)
+
+    def feasible(self) -> 'Population':
+        """Return all feasible individuals."""
+        return self[self._feasible_mask()]
+
+    def infeasible(self) -> 'Population':
+        """Return all infeasible individuals."""
+        return self[~self._feasible_mask()]
 
     def non_dominated(self) -> 'Population':
-        """Returns a new Population containing only non-dominated solutions."""
-        is_dominated = self._calc_domination()
-        return Population(self.objectives[~is_dominated], self.variables[~is_dominated], 
-                          source=self.source, label=self.label, gen=self.gen)
-    
+        """Return feasible Pareto-non-dominated individuals."""
+        return self[self._feasible_mask() & ~self._calc_domination()]
+
     def dominated(self) -> 'Population':
-        """Returns a new Population containing only dominated solutions."""
-        is_dominated = self._calc_domination()
-        return Population(self.objectives[is_dominated], self.variables[is_dominated], 
-                          source=self.source, label=self.label, gen=self.gen)
+        """Return feasible Pareto-dominated individuals."""
+        return self[self._calc_domination()]
 
     def _calc_domination(self) -> np.ndarray:
-        """
-        Computes dominance status for all individuals (minimization assumed).
-        Uses a chunked broadcasting approach to balance speed and memory usage.
-        
-        Returns:
-            np.ndarray: Boolean mask where True means 'dominated'.
-        """
-        return _calc_domination_mask(self.objectives)
+        """Strict objective dominance among feasible individuals only."""
+        feasible = self._feasible_mask()
+        dominated = np.zeros(len(self), dtype=bool)
+        dominated[feasible] = _calc_domination_mask(self.objectives[feasible])
+        return dominated
 
     def stratify(self) -> np.ndarray:
         """
@@ -388,7 +409,7 @@ class Population:
             return np.zeros(0, dtype=int)
             
         ranks = np.zeros(N, dtype=int)
-        remaining_mask = np.ones(N, dtype=bool)
+        remaining_mask = self._feasible_mask()
         current_rank = 1
         
         full_objs = self.objectives
