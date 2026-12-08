@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from schedule import resource_sample
 from worker_budget import effective_workers
-from moeabench.certification import certify_performance, MAX_SEEDS, PILOT_SEEDS
+from scripts.certification import certify_performance, MAX_SEEDS, PILOT_SEEDS
 
 def main():
     p = argparse.ArgumentParser()
