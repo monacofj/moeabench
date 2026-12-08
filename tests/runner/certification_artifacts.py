@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 import sys
 
-from moeabench import certification as cert
+from scripts import certification as cert
 from moeabench.system import version
 
 operation, directory = sys.argv[1:]
