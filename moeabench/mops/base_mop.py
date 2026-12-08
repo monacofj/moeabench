@@ -58,10 +58,6 @@ class BaseMop(Reportable, ABC):
         """
         pass
 
-    def __call__(self, *args: Any, **kwargs: Any) -> 'BaseMop':
-        """Compatibility with legacy factory call pattern."""
-        return self
-
     def get_M(self) -> int:
         return self.M
 
