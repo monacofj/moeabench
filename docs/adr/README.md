@@ -77,6 +77,7 @@ This directory contains records of the key architectural decisions made during t
 
 | [0061](0061-finite-reference-fronts-and-sets.md) | Finite reference fronts and sets | Accepted direction (#214) | 2026-12-06 |
 | [0062](0062-remove-obsolete-pre-release-interfaces.md) | Remove obsolete pre-release persistence and execution interfaces | Accepted (#245) | 2026-12-08 |
+| [0063](0063-proportional-ci-validation.md) | Proportional CI validation | Accepted; partially supersedes 0060 | 2026-12-08 |
 
 ### Quick component lookup (check lineage and final dated addenda)
 
@@ -127,6 +128,8 @@ The status column records whether a historical ADR remains wholly normative or h
 - Ordinal branch: [0044](0044-ordinal-hypervolume.md) → [0046](0046-relative-ordinal-hypervolume.md).
 
 ### Environment, numerical stability and regression validation
+
+- [0063](0063-proportional-ci-validation.md) supersedes ADR 0060's duplicate native scheduling requirements; fresh final BASIC and scientific gates remain mandatory.
 
 - [0050](0050-certified-environment-verification-and-provenance.md) records the
   numerical/runtime certification contract and the 2026-11-17

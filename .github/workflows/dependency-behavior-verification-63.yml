@@ -5,12 +5,20 @@ name: Issue 63 dependency behavioral verification
 on:
   pull_request:
     paths:
+      - "pyproject.toml"
+      - "moeabench/resources/certified_environment.json"
+      - "scripts/check_numerical_reference_runtime.py"
+      - "tests/test_stability_smoke.py"
       - "test.py"
       - "tests/unit/test_pymoo_behavioral_oracle_issue63.py"
       - "tests/unit/test_pymoo_mutation_policy.py"
       - "moeabench/moeas/_operators_pymoo.py"
       - ".github/workflows/dependency-behavior-verification-63.yml"
   workflow_dispatch:
+
+concurrency:
+  group: dependency-behavior-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

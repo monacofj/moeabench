@@ -1,12 +1,6 @@
 name: Stability verification separation
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches:
-      - main
-      - hotfix/0.17.0-contract-recovery
-      - tests/unit-contract-consolidation
   workflow_dispatch:
 
 jobs:
