@@ -86,7 +86,8 @@ class Run:
         self.source = experiment
         self.index = index
         self._component_seeds = dict(component_seeds or {})
-        self._constraint_history = constraint_history
+        self._constraint_history = (None if constraint_history is None else
+                                    [np.asarray(g, dtype=np.float64) for g in constraint_history])
         
         # ADR 0021: numerical trajectories must not retain float32 data.
         # Existing float64 arrays are reused; lower-precision inputs are promoted.
@@ -139,6 +140,11 @@ class Run:
         """int: Number of generations in this run."""
         return len(self._F_history)
 
+    def _require_scientific_history(self):
+        if (getattr(self, '_constraint_history', None) is None
+                and getattr(self.source, 'get_n_ieq_constr', lambda: 0)()):
+            raise ValueError('Legacy constrained trajectory has no verified objective/constraint history; rerun the experiment')
+
     def history(self, type: str = 'nd') -> List[np.ndarray]:
         """
         Returns a trajectory (list of arrays) of population data over time.
@@ -148,6 +154,8 @@ class Run:
                        'x' (all variables), 'nd_x' (non-dominated variables),
                        'dom' (dominated objectives), 'dom_x' (dominated variables).
         """
+        if type != 'x':
+            self._require_scientific_history()
         if type == 'nd': return self._F_nd_history
         if type == 'f': return self._F_history
         if type == 'x': return self._X_history
@@ -176,8 +184,7 @@ class Run:
         vars = self._X_history[gen]
         
         constraints = getattr(self, '_constraint_history', None)
-        if constraints is None and self.source is not None and self.source.get_n_ieq_constr():
-            raise ValueError('Legacy constrained trajectory has no verified objective/constraint history; rerun the experiment')
+        self._require_scientific_history()
         return Population(objs, vars, source=self, gen=gen,
                           constraints=None if constraints is None else constraints[gen])
 
@@ -204,6 +211,7 @@ class Run:
         Returns:
             SmartArray: The Pareto front as an objective matrix.
         """
+        self._require_scientific_history()
         request_gen = gen
         if gen < 0:
             gen = len(self._F_nd_history) + gen
@@ -221,6 +229,7 @@ class Run:
 
     def set(self, gen: int = -1) -> Union[SmartArray, Any]:
         """Returns the non-dominated decision variables at a generation."""
+        self._require_scientific_history()
         request_gen = gen
         if gen < 0:
             gen = len(self._X_nd_history) + gen
@@ -237,6 +246,7 @@ class Run:
 
     def non_front(self, gen: int = -1) -> Union[SmartArray, Any]:
         """Returns the dominated objectives at a generation."""
+        self._require_scientific_history()
         request_gen = gen
         if gen < 0:
             gen = len(self._F_dom_history) + gen
@@ -253,6 +263,7 @@ class Run:
 
     def non_set(self, gen: int = -1) -> Union[SmartArray, Any]:
         """Returns the dominated decision variables at a generation."""
+        self._require_scientific_history()
         request_gen = gen
         if gen < 0:
             gen = len(self._X_dom_history) + gen
@@ -402,7 +413,7 @@ class Population:
         
         Returns:
             np.ndarray: Integer array where each entry is the rank (1-indexed) 
-                       of the corresponding individual.
+                       of the corresponding individual; zero denotes infeasibility.
         """
         N = len(self)
         if N == 0:
