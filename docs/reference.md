@@ -1056,7 +1056,7 @@ Computes the **Earth Mover's Distance** between two strata profiles.
 The `system` module provides utilities for environmental inspection.
 
 ### **`mb.system.check_dependencies()`**
-Prints a detailed report of installed optional dependencies (`pymoo`, `deap`, etc.).
+Prints a report of the presence of all declared runtime dependencies, including the MOEA engines (`pymoo`, `deap`). This is an import-availability check, not numerical certification.
 
 ### **`mb.system.info(show=True)`**
 Returns a dictionary with environment metadata used for scientific reproducibility and optionally displays it immediately.

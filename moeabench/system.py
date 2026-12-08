@@ -49,8 +49,9 @@ def matching_certified_environments():
 
 
 def check_dependencies():
-    """Prints a report of installed optional dependencies."""
-    deps = ["numpy", "matplotlib", "pandas", "plotly", "IPython", "joblib"]
+    """Prints a report of declared runtime dependencies."""
+    deps = ["numpy", "scipy", "moocore", "matplotlib", "pandas", "plotly",
+            "IPython", "ipywidgets", "joblib", "tqdm"]
     lines = [f"moeabench v{version(show=False)} dependency report"]
     md_lines = [f"### moeabench `v{version(show=False)}` Dependency Report", ""]
     for dep in deps:
@@ -162,7 +163,9 @@ def export_variables(data, filename=None):
     """
     from .core.experiment import experiment
     from .core.run import Run, Population
-    
+    import numpy as np
+    import os
+
     if isinstance(data, experiment):
         vars_list = [r.variables() for r in data]
         name = data.name
@@ -182,9 +185,6 @@ def export_variables(data, filename=None):
         )
         return
 
-    import numpy as np
-    import os
-    
     final_vars = np.vstack([v for v in vars_list if v is not None])
     
     if filename is None:
