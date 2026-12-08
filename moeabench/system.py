@@ -49,8 +49,9 @@ def matching_certified_environments():
 
 
 def check_dependencies():
-    """Prints a report of installed optional dependencies."""
-    deps = ["numpy", "matplotlib", "pandas", "plotly", "IPython", "joblib"]
+    """Prints a report of declared runtime dependencies."""
+    deps = ["numpy", "scipy", "moocore", "matplotlib", "pandas", "plotly",
+            "IPython", "ipywidgets", "joblib", "tqdm"]
     lines = [f"moeabench v{version(show=False)} dependency report"]
     md_lines = [f"### moeabench `v{version(show=False)}` Dependency Report", ""]
     for dep in deps:
