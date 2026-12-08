@@ -340,11 +340,7 @@ class MetricMatrix(Reportable):
             else:
                 stability = f"Moderate ({defaults.cv_tolerance} <= CV={cv:.{prec}f} <= {defaults.cv_moderate})"
 
-        metric_kind = self.diagnostics.get("metric_kind") if self.diagnostics else None
-        if metric_kind is None:
-            # Backward compatibility for MetricMatrix objects created before
-            # explicit metric identification was introduced.
-            metric_kind = "hypervolume" if "Hypervolume" in self.metric_name else "generic"
+        metric_kind = self.diagnostics.get("metric_kind", "generic") if self.diagnostics else "generic"
         is_ordinal_hypervolume = metric_kind == "ordinal_hypervolume"
         is_hypervolume = metric_kind == "hypervolume"
 
