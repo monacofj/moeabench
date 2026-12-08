@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # The mutable environment manifest and historical registry are independently
 # verified by certification. Their contents must not cause a circular digest.
 SOURCE_EXCLUDE = {"moeabench/resources/certified_environment.json",
-                  "moeabench/resources/certifications"}
+                  "moeabench/certifications"}
 VERIFY_EXCLUDE = {"tests/runner"}
 CACHE_DIRS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 REQUIRED_VERIFICATION = ("test.py", "scripts/check_numerical_reference_runtime.py")

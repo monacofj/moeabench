@@ -7,3 +7,5 @@ include COPYING
 include CITATION.cff
 
 recursive-include moeabench/resources *.json
+
+recursive-include moeabench/certifications *.json

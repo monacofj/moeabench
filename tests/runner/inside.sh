@@ -44,7 +44,7 @@ case "$TEST_SCOPE" in
   certify-performance)
     python tests/runner/certification_artifacts.py import-numeric /evidence
     exec python tests/runner/performance_driver.py --jobs "$JOBS" \
-      --reference moeabench/resources/certifications/0.18.0/performance-reference.json \
+      --reference moeabench/certifications/0.18.0/performance-reference.json \
       --output /evidence/performance-vs-0.18.0.json
     ;;
   *) exit 2 ;;

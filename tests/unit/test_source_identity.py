@@ -10,7 +10,7 @@ from scripts.source_identity import source_identity
 @pytest.fixture
 def tree(tmp_path):
     root = tmp_path / "source"
-    for name in ("moeabench/resources/certifications", "tests/runner",
+    for name in ("moeabench/resources", "moeabench/certifications", "tests/runner",
                  "scripts", "examples", "docs"):
         (root / name).mkdir(parents=True)
     for name in ("pyproject.toml", "test.py", "moeabench/core.py",
@@ -24,7 +24,7 @@ def test_relocation_and_documentation_do_not_change_identity(tree, tmp_path):
     original = source_identity(tree)
     for name in ("examples/example.py", "docs/manual.md",
                  "tests/runner/run.sh", "moeabench/resources/certified_environment.json",
-                 "moeabench/resources/certifications/history.json"):
+                 "moeabench/certifications/history.json"):
         (tree / name).write_text("changed")
     (tree / "tests/__pycache__").mkdir()
     (tree / "tests/__pycache__/test_case.pyc").write_bytes(b"generated")

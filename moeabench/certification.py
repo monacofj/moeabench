@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-_RESOURCE_ROOT = Path(__file__).parent / "resources" / "certifications"
+_RESOURCE_ROOT = Path(__file__).parent / "certifications"
 
 
 def certification_history(root=None):

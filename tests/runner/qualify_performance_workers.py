@@ -23,7 +23,7 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--jobs", default="auto")
     args = p.parse_args()
-    path = Path("moeabench/resources/certifications/0.18.0/performance-reference.json")
+    path = Path("moeabench/certifications/0.18.0/performance-reference.json")
     reference = load_performance_reference(path)
     # This is not certification: the candidate version is deliberately newer
     # than the certified historical package. Verify every other dependency
