@@ -2570,6 +2570,55 @@ The investigation identified sensitive references including **\`tests/stability_
 
 Likewise, a **numerical certificate** establishes that a prescribed set of numerical tests and invariants passes in a specified environment; it does not automatically create a new historical reference. A **performance baseline** is an approved, versioned empirical study. Its failure is not permission to overwrite it. ADR 0056 explicitly separates these procedures.
 
+### 10.4. Release disposition of historical FAIR analytical sources (#78)
+
+This bounded review concerns main at `79dd23f0fc18ac6d21cb5e8a522664a0fb3f4fcd`
+(2026-12-08), rather than the historical research branch described above.
+It does not constitute the RF/RS adequacy matrix of #175.
+
+| Source | Current implementation and evidence | Release disposition |
+| --- | --- | --- |
+| DPF2 | `mops/DPF2.py`, `mops/_dtlz7_pareto_regions.py`; merged [PR #79](https://github.com/monacofj/moeabench/pull/79), historical [CI 43079092475](https://github.com/monacofj/moeabench/actions/runs/43079092475); existing `tests/unit/test_dtlz7_dpf2_pareto_sources_issue78.py` | Retain restricted Pareto-record intervals; parameter-uniform, not uniform objective area. Historical unrestricted frozen FAIR reference is not repaired by this sampler. |
+| DTLZ7 | `mops/DTLZ7.py`, same shared kernel, PR and regression evidence | Retain stratified disconnected Pareto-record sampling. Historical unrestricted frozen FAIR reference remains distinct. |
+| DPF3 | `mops/DPF3.py`; [#119](https://github.com/monacofj/moeabench/issues/119), [PR #139](https://github.com/monacofj/moeabench/pull/139), Sections 4–5 and linked proofs; `tests/unit/test_dpf3_dpf5_geometry_samplers_issue119.py` | Retain angular tensor grid and deterministic replenishment. Historical FAIR incompatibility does not invalidate the repaired analytical source; it does not authorize a FAIR calibration either. |
+| DPF5 | `mops/DPF5.py`; #119, PR #139, Sections 6–8 and linked proofs; `tests/unit/test_dpf5_componentwise_cover_issue119.py` | Retain componentwise geometric allocation. Row frequencies are not a universal mixed-dimensional probability law. |
+| DTLZ8 | `mops/DTLZ8.py`, `mops/_dtlz8_gt.py`; #119 and `tests/unit/test_dtlz8_published_geometry_issue119.py` | Retain published-geometry sampling and aligned decision-block inverse. Historical FAIR incompatibility remains unresolved as a calibration claim. |
+
+The current public RF/RS contract follows ADR 0061. The current native
+samplers above are not the historical frozen FAIR sources. Existing
+analytical proofs and independent tests concern specified geometries,
+configurations and tolerances; no general finite-coverage, numerical or
+metric-suitability certification is inferred here. The separate #175
+acceptance scope is unchanged.
+
+The historical [PR #80](https://github.com/monacofj/moeabench/pull/80)
+and ADRs 0053/0055 document a measure ambiguity in the old DPF5 M3/D2
+reference: 67% of the original 100-by-100 decision grid fell on the
+degenerate branch, whereas deduplication retained 67 of 3,367 distinct
+objective rows (approximately 1.99%). Those are historical source counts,
+not current sampler weights. The proposed decision-pushforward and
+distinct-anchor null laws are experimental, not approved release
+calibrations. Neither equal row weights, uniform intrinsic area nor the
+current coverage-aware allocation establishes a normative Closeness law.
+
+Current consumer boundary: `moeabench/__init__.py` exports no experimental
+FAIR/clinical diagnostics module; `experiment.run(diagnose=True)` explicitly
+raises NotImplementedError. Existing
+`tests/unit/test_api_breakage_expected.py` protects removal of the
+experimental diagnostics interface. Ordinary RF/RS calibration remains
+available through `moeabench/mops/calibration.py` and `BaseMop`;
+conventional metrics are not FAIR calibration consumers. Frozen FAIR
+references and the historical research branch are not restored or
+silently unblocked. DPF3 and DTLZ8 historical independent FAIR sources
+remain unsupported; DPF2/DTLZ7 historical dominated references and DPF5
+measure-dependent calibration remain unqualified.
+
+No mathematical generator, runtime behavior, frozen reference, baseline,
+regression test, or historical research branch is changed by this
+disposition. Future FAIR calibration claims and alternative probability
+laws remain outside #78 release scope (#81/#249); no new scientific
+certificate is conferred.
+
 ## 11. What Can Be Proven, Measured, and Claimed
 
 DPF3/DPF5 provide a useful hierarchy of scientific evidence:
