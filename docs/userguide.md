@@ -922,6 +922,40 @@ The semantic aliases below are exact shortcuts:
 - `mb.stats.perf_win(...)` == `perf_compare(..., method='a12')`
 
 ### **7.3. Stratification (Population Structure)**
+
+For constrained problems, use the same population interface:
+
+```python
+p = exp.last_run.pop()
+p.feasible()       # all feasible individuals
+p.infeasible()     # all infeasible individuals
+p.non_dominated()  # feasible Pareto-non-dominated individuals
+p.dominated()      # feasible Pareto-dominated individuals
+```
+
+These are independent filters; no preliminary feasibility call is needed.
+The full snapshot contains true objectives, not engine penalty values.
+The framework reconstructs scientific histories from recorded decisions
+using deterministic MOP evaluation. A constrained plugin must implement
+`get_n_ieq_constr()` and `evaluation(X, n_ieq_constr)`, returning row-aligned
+finite matrices F and G (feasible if every G component is nonpositive).
+For DEAP NSGA-II, also return a row-aligned boolean `feasible` array.
+Stochastic or stateful constrained evaluators are not supported by this
+reconstruction contract.
+
+Native DTLZ8 and DTLZ9 expose inequality constraints. NSGA2deap uses a fixed
+internal penalty; MOEAD uses a violation-proportional penalty rather than
+native constrained decomposition. NSGA3, U_NSGA3, SPEA2 and RVEA forward G
+to pymoo; forwarding alone does not establish support by every engine.
+No algorithm is guaranteed to find feasible solutions. The release
+qualification matrix records tested combinations separately.
+
+An empty feasible approximation gives undefined (NaN) distance indicators;
+it must not be interpreted as perfect convergence. Hypervolume requires a
+valid normalization reference. Front Ratio counts feasible non-dominated
+individuals relative to the complete population. Structural Pareto layers
+exclude infeasible individuals.
+
 Stratification is the structural lens of MoeaBench. It examines how the population is internally organized across non-domination layers, how quality is distributed across those layers, and how two methods compete when their populations are merged into a shared rank structure.
 
 This domain became more precise over time and is now canonically framed through the ontology:
