@@ -10,7 +10,7 @@ The historical M4 scalarized selected references contained rigorously
 dominated decisions. Proof-gated alternatives and geometry-aware
 selection were investigated; bounds for the then-proved subsets did not
 establish complete-front coverage. See the historical experiments in
-[gt.md](../gt.md) and [visual atlas](gt-visual-atlas.md).
+[rf.md](../rf.md) and [visual atlas](gt-visual-atlas.md).
 These negative results concern the corresponding historical revisions.
 
 ## 2026-11-29 to 2026-12-01 — Constructive geometry and implicit verifier
@@ -127,7 +127,7 @@ Consolidated automatic full unit/integration and pinned numerical-reference veri
 
 ## 2026-12-01 — Cross-framework scientific motivation
 
-Added literature and framework reference strategies to gt.md, plus a cross-framework comparison protocol and objective-array comparison utility. No claim of priority or completed external experiment. CI 46746365292 confirmed diversified pool improvement for DTLZ6 M6 (held-out maximum 0.751610 to 0.332397 at n=32); DTLZ6 M5 maximum slightly worsened. All six workflows succeeded.
+Added literature and framework reference strategies to gt.md (historical filename; now rf.md), plus a cross-framework comparison protocol and objective-array comparison utility. No claim of priority or completed external experiment. CI 46746365292 confirmed diversified pool improvement for DTLZ6 M6 (held-out maximum 0.751610 to 0.332397 at n=32); DTLZ6 M5 maximum slightly worsened. All six workflows succeeded.
 
 ## 2026-12-01 — Native pymoo comparison
 
