@@ -3,6 +3,19 @@
 > **Current transport (2026-12-07):** local execution does not publish to GitHub or create evidence branches. Run `make test-publish RUN=<attempt-directory>` to export a valid signed ordinary receipt into `evidence/receipts/<scope>/`, then review and commit it normally. `PUBLISH=1` opts into local export after successful signing; the default is `PUBLISH=0`. Certification and research outputs remain in the attempt directory until reviewed and incorporated into their ordinary project locations. Historical remote-publication descriptions below are superseded; no old evidence is deleted by this change.
 
 
+## Official versioned operational evidence — 2026-12-08 (#244)
+
+Under the authorized amendment to ADR 0060, maintain one reviewed slot per origin and ordinary scope (`basic`, `unit`, `integration`, `numeric`):
+
+| Origin | Canonical path | Update |
+| --- | --- | --- |
+| Local signed | `evidence/receipts/<scope>/artifacts/` | `make test-publish RUN=<attempt-directory>`, or `PUBLISH=1` on a successful signed execution |
+| GitHub Actions | `evidence/hosted/<scope>/artifacts/` | `python3 tests/runner/import_hosted_report.py --run <successful-run-id> --scope <scope>` (authenticated gh) |
+
+Each slot contains the original `report.md`, `results.json`, `execution.log` and manifest, with the receipt metadata one directory above. Hosted import checks the successful same-repository run, archive digest, selected scope, artifact manifest and provenance; it replaces the reviewed slot only after verification. The hosted `provenance.json` identifies the actual tested commit (which may be a PR merge candidate), run and artifact. The import does not sign the hosted result or make the Git copy an adaptive-reuse input. Both update paths require ordinary review and Git commit; no automatic publication, remote branches or additional test run.
+
+The first official local slot preserves the original signed receipt from [PR #241](https://github.com/monacofj/moeabench/pull/241), tested source `7dbcdfc298329fb577af774165cea63dc2318f02`, 791/791 BASIC, previously independently reused by [run 47944682089](https://github.com/monacofj/moeabench/actions/runs/47944682089). It remains a historical operational record; current reuse still requires exact applicable identities and trust. The first official hosted slot preserves [run 48094761866](https://github.com/monacofj/moeabench/actions/runs/48094761866), candidate `521988f958735a94f0aa49ad3893491912e6f82d`, 797/797 BASIC. All nine original file bytes match the downloaded archive and its SHA256. Historical reports are retained by Git history; raw logs, private diagnostics and intermediate attempts remain outside Git. Formal numerical/performance certificates and accepted scientific research stay in their established versioned locations, with their independent acceptance rules. Do not update an official slot solely to reproduce existing evidence or confuse an older report with verification of the current HEAD.
+
 The infrastructure runs the existing test.py contracts on a committed source snapshot. It does not regenerate historical references, issue release certificates, or replace ADR 0050, 0056 or 0059 gates. A passing container is evidence for its tested source and runtime, not a blanket scientific certificate.
 
 ## Current operating procedure — 2026-12-05

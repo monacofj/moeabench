@@ -1,0 +1,47 @@
+{
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "elapsed_seconds": 69.08,
+  "frequency_mhz": {},
+  "governor": null,
+  "logical_cpus": 4,
+  "memory_available_min_bytes": 14620545024,
+  "memory_total_bytes": 16760320000,
+  "pressure_stall_us": {
+    "cpu_full": 0,
+    "cpu_some": 6664301,
+    "io_full": 2046560,
+    "io_some": 2760110,
+    "memory_full": 19,
+    "memory_some": 19
+  },
+  "samples": 69,
+  "schema": 2,
+  "swap_pages": {
+    "pswpin": 0,
+    "pswpout": 0
+  },
+  "swap_used_peak_bytes": 0,
+  "temperature_c": null,
+  "utilization_pct": {
+    "cpu": {
+      "max": 68.32,
+      "mean": 27.73
+    },
+    "cpu0": {
+      "max": 100.0,
+      "mean": 39.92
+    },
+    "cpu1": {
+      "max": 100.0,
+      "mean": 23.69
+    },
+    "cpu2": {
+      "max": 100.0,
+      "mean": 27.09
+    },
+    "cpu3": {
+      "max": 100.0,
+      "mean": 20.01
+    }
+  }
+}

@@ -42,6 +42,8 @@ jobs:
           for script in tests/runner/*.sh; do bash -n "$script"; done
       - name: Qualify host evidence protocol and scientific gate
         run: bash tests/runner/qualify.sh --host-only
+      - name: Check versioned operational reports
+        run: python3 tests/runner/check_official_reports.py
       - name: Qualify signed basic execution and fallback on hosted runner
         run: |
           set -euo pipefail

@@ -231,3 +231,6 @@ moeabench/mops/*.json
 
 # Signed receipt manifests may include a filtered execution log.
 !evidence/receipts/*/artifacts/execution.log
+
+# Reviewed hosted operational reports preserve the filtered log.
+!evidence/hosted/*/artifacts/execution.log

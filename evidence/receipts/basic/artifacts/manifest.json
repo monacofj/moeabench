@@ -1,0 +1,30 @@
+{
+  "execution.log": {
+    "bytes": 81624,
+    "sha256": "06f3a5775b9af27dc157c61f560101e94ba61731d8dd2b815a1e78606a283e33"
+  },
+  "receipt-integration.json": {
+    "bytes": 267,
+    "sha256": "d23bca4d0f209b3637c784cb3bafe65a17d7cfc2a5ef2b6b2a4139307d3fe1dc"
+  },
+  "receipt-numeric.json": {
+    "bytes": 261,
+    "sha256": "184f9031ad6af5d52d19b6c070eb0642b275cd7f49b37f25b2e07da7f154ef35"
+  },
+  "receipt-unit.json": {
+    "bytes": 222,
+    "sha256": "6f757f52d5d12c47a5eeb7bb9e604315c0d136aa12acb8f43d58bd1c7f5bfb68"
+  },
+  "report.md": {
+    "bytes": 817,
+    "sha256": "d1f907e1f71cd9239dd08c70d4e3c9b37841b023151f218b1b14ca1b41f6e16b"
+  },
+  "results.json": {
+    "bytes": 120474,
+    "sha256": "6896415b6ab09b075ecbb2344c490868c966b18fc9505fc1f05ead79c4ef76fc"
+  },
+  "telemetry.json": {
+    "bytes": 2679,
+    "sha256": "5b435ef921a61d039050bc8bc6638e8e1140f558a60d7058e3ff76b7f3026080"
+  }
+}
