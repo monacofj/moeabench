@@ -62,13 +62,13 @@ jobs:
           import scripts.certification as cert
           assert im.version("moeabench") == "1.0.0"
           assert mb.system.version(show=False) == "1.0.0"
-          path=Path("moeabench/resources/certifications/0.18.0/performance-reference.json")
+          path=Path("moeabench/certifications/0.18.0/performance-reference.json")
           old=cert.load_performance_reference(path)
           assert old["status"] == "APPROVED"
           assert old["source_revision"] == "0d3e66804351e23b93fb483ff25e178e06ef6e12"
           assert len(old["cases"]) == 6
           assert sum(len(c["observations"]) for c in old["cases"]) == 384
-          assert not Path("moeabench/resources/certifications/1.0.0/numeric-certificate.json").exists()
+          assert not Path("moeabench/certifications/1.0.0/numeric-certificate.json").exists()
           print("Approved 0.18.0 reference intact; 1.0.0 candidate slot free")
           PY
       - name: Verify the actual reference ufunc/BLAS kernels
@@ -82,7 +82,7 @@ jobs:
           import os
           from pathlib import Path
           import scripts.certification as cert
-          certificate=Path("moeabench/resources/certifications/1.0.0/numeric-certificate.json")
+          certificate=Path("moeabench/certifications/1.0.0/numeric-certificate.json")
           data=json.loads(certificate.read_text())
           assert data["schema"] == "moeabench-numeric-certificate"
           assert data["version"] == "1.0.0"
@@ -91,7 +91,7 @@ jobs:
           assert data["counts"] == {"suite": "basic", "status": "PASSED"}
           assert data["evidence_url"].endswith(os.environ["GITHUB_RUN_ID"])
           reference=cert.load_performance_reference(
-              "moeabench/resources/certifications/0.18.0/performance-reference.json")
+              "moeabench/certifications/0.18.0/performance-reference.json")
           assert reference["status"] == "APPROVED"
           print("CANDIDATE_NUMERIC_CERTIFICATE", data["source_revision"],
                 "fixture_hashes", len(data["numerical_fixtures_sha256"]))
@@ -103,7 +103,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
           path: |
-            moeabench/resources/certifications/1.0.0/numeric-certificate.json
+            moeabench/certifications/1.0.0/numeric-certificate.json
             moeabench/resources/certified_environment.json
       - name: Record verified main numerical certificate on issue 119
         if: github.event_name == 'issue_comment' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')

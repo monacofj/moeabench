@@ -88,3 +88,7 @@ test-examples:
 
 test-examples-ci:
 	bash tests/runner/dispatch.sh examples
+
+.PHONY: certify-export
+certify-export:
+	python3 tests/runner/export_certification.py --root . --attempt "$(RUN)"

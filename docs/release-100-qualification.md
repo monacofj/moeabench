@@ -45,3 +45,10 @@ gh workflow run reference-execution.yml --repo monacofj/moeabench --ref main -f 
 ## Publication plan (not executed)
 
 After gates pass and authorization: confirm tag naming and PyPI project access/availability, create the approved version tag on the qualified final main commit, create GitHub Release with version notes and final wheel/sdist hashes, upload the same qualified artifacts to PyPI project moeabench, then independently verify distributed 1.0.0 and close #248. Proposed tag: v1.0.0 (verify against existing convention). Record actual release URLs and artifact identities; verify automatic deletion of the preparation branch after merge. No publication credentials are requested or stored here.
+
+
+## Local results and authorized registry migration — 2026-12-08
+
+The original candidate `d8331e31dc15d26e1f9516de6b10fda0b82611c4` passed local Podman numeric certification 814/814 (757 unit, 16 integration, 41 stability) and examples 30/30 (15 pairs). Both attempts and manifests are versioned under [evidence/release/1.0.0](../evidence/release/1.0.0/). The original numeric identity is source 8694b8c56b0f3f48c63b1e5cb6f2fb8c90261443614605d93cb49927f1f16b85, verification d7f530021e5019e62944b519b190fa38ff848c88eaf3cfeb1ef7bd10ffc1f588. No changes to those artifacts are authorized.
+
+The maintainer subsequently authorized moving the official registry to moeabench/certifications and adapting the two affected test paths. This changes hashed source and verification inputs; the old numeric certificate is historical for the migrated candidate. Examples are unchanged and their previous execution remains functional evidence; no unrestricted replay requested. The exact new committed candidate must receive fresh local numeric certification and then separate performance certification against the unchanged baseline. Use Makefile targets locally, not the earlier hosted dispatch instructions (superseded by maintainer direction). Export matching results via make certify-export RUN=<attempt-directory>, review and commit. Do not publish or merge the draft during qualification.

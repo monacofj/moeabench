@@ -302,3 +302,8 @@ pause new admissions below the floor and resume as memory recovers. All
 reference container execution scopes have an emergency abort at sustained
 headroom below half the floor (exit 75); this is best effort, not an OOM
 guarantee. A performance certificate retains its existing fixed process pool.
+
+
+## Local formal certificate export (#248)
+
+After a successful local numeric or performance attempt, run `make certify-export RUN=<attempt-directory>` on the matching committed candidate. This verifies the snapshot manifest, source identity and certification prerequisites before writing the official versioned registry and, for numeric evidence, the environment manifest. Review and commit normally. Conflicting existing certificates are rejected; identical exports are idempotent. No automatic Git transport or public release occurs. Keep the original attempts and versioned operational reports. For performance use the numeric attempt artifacts directory with NUMERIC_RUN as documented above; an already installed identical numeric certificate is accepted without replacement.

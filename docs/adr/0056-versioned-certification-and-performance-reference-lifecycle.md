@@ -528,3 +528,10 @@ This amendment authorizes the content-identity migration, not any change
 to numerical tolerances, statistical protocol, reference data, or release
 approval. Implementation and independent validation are separate from
 this decision record.
+
+
+## Maintainer-authorized registry relocation and export — 2026-12-08 (#248)
+
+The canonical registry is `moeabench/certifications/<version>/`, superseding its former location under resources. Historical certificate and baseline files are moved byte for byte. The existing identity exclusion follows the registry; no other identity inputs are excluded. Changes to the reader, build metadata, scripts and tests change the content identities, even if numerical algorithms are unchanged. Preserve earlier evidence at its original identity; no hash rewrite or compatibility exception is allowed. A fresh matching certificate is required for the changed candidate.
+
+Use `make certify-export RUN=<successful-attempt-directory>` to incorporate verified local certification artifacts into the current worktree for review and normal Git commit/push. Reject mismatching identities and conflicting certificates; do not replace historical records. Export does not run tests, dispatch CI, commit, push or authorize publication. The current environment manifest remains at its existing resource path and is updated only from a matching successful numeric certification. Operational evidence remains separate from installed certificates.
