@@ -14,7 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 > Preserve the experimental findings and pending qualifications
 > **as of that checkpoint**, but obtain present-day normative
 > status from [ADR 0057](../../adr/0057-proposed-purpose-specific-gt-budgets.md)
-> and [the GT specification](../../gt.md).
+> and [the GT specification](../../rf.md).
 > [Proposed ADR 0059](../../adr/0059-gt-quality-measurement-and-acceptance.md)
 > separately defines a future quantitative API/test gate, not
 > a retroactive conclusion that every historical measurement passed.
