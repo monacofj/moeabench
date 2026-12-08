@@ -139,13 +139,6 @@ class Reportable:
             text += "\n"
         return text
 
-    def report_show(self, **kwargs):
-        """
-        [DEPRECATED] Displays the report appropriately for the environment.
-        Use .report(show=True) instead.
-        """
-        return self.report(show=True, **kwargs)
-
     def __repr__(self):
         # Concise representation that hints at report availability
         return f"<{self.__class__.__name__} (call .report() for narrative context)>"
