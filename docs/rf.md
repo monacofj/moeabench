@@ -2619,6 +2619,64 @@ disposition. Future FAIR calibration claims and alternative probability
 laws remain outside #78 release scope (#81/#249); no new scientific
 certificate is conferred.
 
+### 10.5. Historical FAIR/Closeness calibration boundary for 1.0.0 (#81)
+
+The release-scope review at main `c2cec81ef0790aaadac49acd32b1aea4063b79bd`
+uses the integrated #78 disposition above. FAIR, Closeness, Q-scores and
+Headway are not supported public analytical endpoints in 1.0.0.
+The historical FAIR implementation, calibration data and reports are
+research provenance, not distributed production calibration.
+
+**Exposure and distribution.** The current package exports conventional
+metrics, statistics, visualization and RF/RS operations.
+`moeabench/__init__.py` and `metrics/__init__.py` do not export FAIR
+diagnostics; `experiment.run(diagnose=True)` rejects the unavailable
+experimental operation. Existing `tests/unit/test_api_breakage_expected.py`
+guards the absence of clinical/diagnostics and ECDF/radar views.
+`pyproject.toml` discovers only `moeabench*` packages and declares JSON
+resources under `moeabench/resources`; `MANIFEST.in` includes those
+resources. The tracked resource inventory contains the environment,
+stability-smoke and versioned numerical/performance records, not FAIR
+baselines or ECDFs. This is a source/package-configuration inspection,
+not an isolated wheel-install qualification (#248).
+
+**Historical migration.** `mops/calibration.py` accepts a supplied legacy
+sidecar containing `gt_reference` for RF migration. It checks problem
+identity, objective count, finite nonempty shape and aligned RS when
+present, and retains recognized origin metadata. It does not compute
+or interpret FAIR/ECDF payloads; unsupported calibration options raise
+NotImplementedError. Loading a legacy RF is not independent proof of
+Pareto membership or a certificate, especially for the historical
+DPF2/DTLZ7 dominated sources discussed in Section 10.4. Use a separately
+chosen output path for new calibration, not a frozen archive with
+`force=True`. Conventional metrics and RF/RS calibration remain distinct
+from FAIR research (ADR 0061).
+
+**Historical evidence and limitations.**
+
+| Topic | Recorded finding and interpretation |
+| --- | --- |
+| Frozen v0.14.0 baseline | `ideal_res=0` was obtained by selecting from the same finite reference; it is not an independent estimate of discretization residue. Missing evidence must not be encoded as a measured zero. Producer version is provenance, not an automatic regeneration trigger. |
+| Candidate revisions | The 528-record (12 MOPs × 44 K) screen was reduced to 396 conditionally reviewable records (9 × 44); DPF2, DTLZ7 and DPF5 held, DPF3 and DTLZ8 unsupported. Neither candidate is certified or installed. See [ADR 0051](adr/0051-fair-conformance-audit.md) and [historical CI 43085834834](https://github.com/monacofj/moeabench/actions/runs/43085834834). |
+| DPF5 ideal reference | Historical decision-pushforward law gives the collapsed component 2/3 probability, unlike the distinct-objective anchor law (67/3367). Proposed laws and finite paired Q sensitivities in [ADR 0053](adr/0053-dpf5-mixed-dimensional-reference-measure.md) and [PR #80](https://github.com/monacofj/moeabench/pull/80) do not authorize a production law. Current coverage allocation is not a probability calibration. |
+| Negative ECDF | Historical geometric blur uses one vote per distinct archived reference row. The corrected outward-only half-normal construction was tested in [PR #84](https://github.com/monacofj/moeabench/pull/84); the proposed dual-reference protocol in [ADR 0055](adr/0055-dpf5-closeness-reference-protocol.md) and [CI 43240515113](https://github.com/monacofj/moeabench/actions/runs/43240515113) separates ideal sampling from the negative anchor law. The controller's 5% target on a calibration draw is not a guarantee on independent draws. Neither that study nor ECDF compression sensitivity establishes certified Q anchors or a new baseline. |
+| Headway | The 985 archived final-only runs lack genuine generation-zero P0, so historical Headway/Q-Headway are unavailable for these runs. No synthetic initial population may substitute for missing provenance. Genuine longitudinal experiments are a separate historical evidence class. |
+
+The historical [baseline](https://github.com/monacofj/moeabench/blob/old-fair/moeabench/diagnostics/resources/baselines_v0.14.0.json)
+and [audit report](https://github.com/monacofj/moeabench/blob/old-fair/calibration/audit_report.html)
+remain available in the preserved `old-fair` history, not current
+certified calibration resources. The historical evidence is cited as
+recorded, not rerun or promoted by this review.
+
+No current FAIR computation or calibration claim was identified in the
+production API or package inventory. Therefore the release disposition is
+explicit unavailability, not repaired historical Q values. New calibration,
+probability laws, independent uncertainty studies, paired experiments and
+versioned data publication belong exclusively to post-release
+[#249](https://github.com/monacofj/moeabench/issues/249).
+No historical source, baseline, report, regression, ADR or scientific
+certificate is modified by this disposition.
+
 ## 11. What Can Be Proven, Measured, and Claimed
 
 DPF3/DPF5 provide a useful hierarchy of scientific evidence:
