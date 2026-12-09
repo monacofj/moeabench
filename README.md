@@ -100,12 +100,32 @@ You can change these parameters as illustrated in [User Guide](docs/userguide.md
 
 ## Documentation
 
-* **[Documentation Index](docs/index.md)**: A navigable catalog of guides, API references, scientific documentation, ADRs, and research reports.
-* **[Reference Fronts and Sets](docs/rf.md)**: Mathematical foundations, reference generation and calibration, quality diagnostics, and the RF/RS public contract.
-* **[User Guide](docs/userguide.md)**: Installation, basic usage, experimental workflows, analysis, visualization, and custom extensions.
-* **[API Reference](docs/reference.md)**: Detailed contracts for the public data model, classes, functions, and results.
-* **[API Map](docs/api_sheet.md)**: A concise map of the canonical API and common workflows.
-* **[Examples](examples/)**: Runnable Python scripts and notebooks covering core and advanced workflows.
+The documentation is organized by task. For a complete catalog of guides, scientific reports, and architectural decisions, see the **[Documentation Index](docs/index.md)**.
+
+### Getting started
+
+* **[User Guide](docs/userguide.md)** — installation, first experiments, experiment configuration, repeated runs, analysis, and visualization.
+* **[Examples](examples/)** — runnable Python scripts and notebooks, from basic usage to more advanced workflows.
+
+### Problems, references, and scientific reliability
+
+* **[Benchmark Problems (MOPs)](docs/mops.md)** — built-in DTLZ and DPF problems, their implementations, and the contract for user-defined problems.
+* **[Reference Fronts and Sets](docs/rf.md)** — mathematical foundations, RF/RS generation and calibration, quality assessment, and limitations of finite references.
+* **[Scientific Reproducibility](docs/reproducibility.md)** — random-number streams, seeds, provenance, environment metadata, and the limits of reproducibility guarantees.
+* **[Environment Verification](docs/environment-verification.md)** — checking runtime identity, selected numerical behavior, and the provenance of executed or restored experiments.
+
+### API
+
+* **[API Map](docs/api_sheet.md)** — a concise guide to the canonical API, data hierarchy, analysis domains, visualization, and reportable results.
+* **[API Reference](docs/reference.md)** — detailed public interfaces, classes, methods, parameters, return values, and programming contracts.
+
+### Development and verification
+
+* **[Design Constitution](docs/design.md)** — normative architectural principles, public API rules, data model, and extension constraints.
+* **[Testing and Verification](docs/test.md)** — test scopes, commands, numerical and performance stability, and scientific certification workflows.
+* **[Performance Stability and Baselines](docs/performance-stability.md)** — historical performance references and the protocol for evaluating performance changes.
+* **[Architecture Decision Records](docs/adr/README.md)** — the rationale, status, and supersession history of architectural decisions.
+* **[Contributing](docs/CONTRIBUTING.md)** — contribution workflow, coding conventions, and verification requirements.
 
 ## Research and Citation
 
