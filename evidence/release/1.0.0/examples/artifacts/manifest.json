@@ -1,0 +1,22 @@
+{
+  "examples-results.json": {
+    "bytes": 3092,
+    "sha256": "57a230d2f4f2f4999511ca9a93deedb52f81cfe5bea4db5da3e71314087ccdb3"
+  },
+  "execution.log": {
+    "bytes": 1,
+    "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  "report.md": {
+    "bytes": 538,
+    "sha256": "d4dc4a87635124d1f8f1a465fd8e2ab8161fd98207a974ccebf51498682e24a9"
+  },
+  "results.json": {
+    "bytes": 366,
+    "sha256": "bc2197ec63c0c871e639d8ca56f3246eb5fed4dcb7fd15d897bd376a32b2d46a"
+  },
+  "telemetry.json": {
+    "bytes": 2728,
+    "sha256": "05d33992c7578647a8ec4c2ef598caf7059d558e8345a90ce5835efce39f78ff"
+  }
+}

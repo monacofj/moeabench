@@ -45,7 +45,7 @@ CASES = (
     ("dpf1-nsga3", "DPF1", {"M": 3, "D": 2}, "NSGA3"),
 )
 _SEEDS = tuple(424242 + 104729 * i for i in range(MAX_SEEDS))
-_RESOURCE_ROOT = Path(__file__).resolve().parents[1] / "moeabench" / "resources" / "certifications"
+_RESOURCE_ROOT = Path(__file__).resolve().parents[1] / "moeabench" / "certifications"
 _NUMERICAL_FILES = (
     "tests/stability_reference_fronts.json",
     "tests/stability_reference_gt.json",

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "kind": "operational-test-result",
+  "source": "d8331e31dc15d26e1f9516de6b10fda0b82611c4",
+  "image": "sha256:b9f4435a752f6f130cd649a118ffbe4a3052e873b9ce25dddb2d03b56edc47ba",
+  "exit_code": 0,
+  "batches": [],
+  "cases": [],
+  "diagnostics": [],
+  "tasks": [],
+  "performance_cases": [],
+  "raw_log_published": false,
+  "certification": false
+}

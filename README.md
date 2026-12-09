@@ -18,7 +18,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Introduction
 
-> **Current development version: 0.18.0** (pre-1.0; not a tagged release)
+> **Version 1.0.0 release candidate** (qualification pending; not a tagged release)
 
 MoeaBench is an **extensible analytical toolkit** for Multi-objective Evolutionary Optimization research that adds a layer of data interpretation and visualization over standard benchmark engines. The framework establishes an intuitive abstraction layer for configuring and executing sophisticated quantitative analysis, transparently handling normalization, numerical reproducibility, and statistical validation. By transforming raw performance metrics into descriptive, narrative-driven results, it facilitates rigorous algorithmic auditing and promotes systematic, reproducible experimental comparisons.
 
@@ -43,6 +43,8 @@ To support this workflow, the package offers high-level facilities for programma
 *   **Comparability & Normalization**: Performance indicators can be evaluated in raw or normalized form against contextual references and analytical ideals.
 
 ## Quick Start
+
+For this unreleased candidate, install a qualified local wheel or sdist with `python -m pip install <artifact>`. Python 3.12 or later is required. A public package installation command will be confirmed at publication.
 
 ```python
 import moeabench as mb                         # Canonical import

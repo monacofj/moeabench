@@ -175,7 +175,9 @@ def scientific_signal(root, base):
         changed.append("reference_environment")
     # A changed certification archive also demands review; never infer approval.
     def registry(tree):
-        directory = tree / "moeabench/resources/certifications"
+        directory = tree / "moeabench/certifications"
+        if not directory.exists():
+            directory = tree / "moeabench/resources/certifications"
         return {p.relative_to(directory).as_posix(): a.file_digest(p)
                 for p in directory.rglob("*") if p.is_file()}
     if registry(root) != registry(base):

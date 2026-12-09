@@ -13,7 +13,8 @@ from moeabench.system import version
 operation, directory = sys.argv[1:]
 root = Path(directory)
 slot = cert._RESOURCE_ROOT / version(show=False) / "numeric-certificate.json"
-environment = cert._RESOURCE_ROOT.parent / "certified_environment.json"
+from moeabench.environment_verification import _MANIFEST_PATH
+environment = _MANIFEST_PATH
 names = {"numeric-certificate.json": slot, "certified_environment.json": environment}
 
 if operation == "export-numeric":
@@ -23,7 +24,7 @@ if operation == "export-numeric":
             out.write(source.read_bytes())
 elif operation == "import-numeric":
     # The supplied pair is staged in a disposable checkout, never the host tree.
-    if slot.exists():
+    if slot.exists() and slot.read_bytes() != (root / "numeric-certificate.json").read_bytes():
         raise FileExistsError("Refusing to replace existing numeric certificate")
     record = json.loads((root / "numeric-certificate.json").read_text())
     manifest = json.loads((root / "certified_environment.json").read_text())
@@ -33,6 +34,8 @@ elif operation == "import-numeric":
         raise RuntimeError("Numeric certificate and environment manifest disagree")
     slot.parent.mkdir(parents=True, exist_ok=True)
     for name, target in names.items():
+        if target == slot and target.exists():
+            continue
         shutil.copyfile(root / name, target)
     cert.require_current_numeric_certificate()
 else:

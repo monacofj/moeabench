@@ -22,13 +22,13 @@ python test.py --certify-numeric
 # One-time, explicitly authorized recording of the inaugural 0.18.0
 # historical reference. The output is CANDIDATE until independently reviewed.
 python test.py --record-performance-baseline \
-  --output moeabench/resources/certifications/0.18.0/performance-reference.json
+  --output moeabench/certifications/0.18.0/performance-reference.json
 
 # On a later candidate version, compare with the approved historical
 # reference. The output is CERTIFIED or NOT_CERTIFIED, and is immutable.
 python test.py --certify-performance \
-  --reference moeabench/resources/certifications/0.18.0/performance-reference.json \
-  --output moeabench/resources/certifications/1.0.0/performance-vs-0.18.0.json
+  --reference moeabench/certifications/0.18.0/performance-reference.json \
+  --output moeabench/certifications/1.0.0/performance-vs-0.18.0.json
 ```
 
 The three operations are independent. **No command automatically renews
@@ -125,7 +125,7 @@ certification evidence. There is **no copied population/front archive
 per version**. The canonical numerical regression tests and their
 original fixtures are preserved.
 
-The versioned directory `moeabench/resources/certifications/<version>/`
+The versioned directory `moeabench/certifications/<version>/`
 contains the compact numerical certificate and, where approved,
 the historical performance reference or a performance comparison
 certificate. `mb.system.certification_history()` lists the records.

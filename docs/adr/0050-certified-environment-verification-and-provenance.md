@@ -423,3 +423,8 @@ specified in ADR 0056. This is a specification decision; the active
 implementation and its tests are reviewed. No regression assertion,
 historical numerical reference or MOP calibration contract is changed
 by this addendum.
+
+
+## Maintainer-authorized registry relocation — 2026-12-08 (#248)
+
+The official versioned certificate registry is now `moeabench/certifications/<version>/`. The environment manifest and stability smoke data retain their existing resource paths. Historical certificate and baseline bytes remain immutable. See ADR 0056 for the strict identity binding and local export procedure.

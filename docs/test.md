@@ -504,8 +504,8 @@ with the approved historical reference. For a *future* 1.0.0 candidate:
 
 ~~~bash
 python test.py --certify-performance \
-  --reference moeabench/resources/certifications/0.18.0/performance-reference.json \
-  --output moeabench/resources/certifications/1.0.0/performance-vs-0.18.0.json
+  --reference moeabench/certifications/0.18.0/performance-reference.json \
+  --output moeabench/certifications/1.0.0/performance-vs-0.18.0.json
 ~~~
 
 The output is a `CERTIFIED` or `NOT_CERTIFIED` verdict with diagnostics.
@@ -644,7 +644,7 @@ dependencies, effective runtime and **hashes of canonical numerical
 fixtures**; it does not duplicate solver populations or recalculate
 GT. Performance references, by contrast, store the actual frozen
 historical experimental sample. These records live in
-`moeabench/resources/certifications/<version>/`.
+`moeabench/certifications/<version>/`.
 
 The word *baseline* is used for two related but distinct things.
 A **numerical regression reference** describes an accepted output

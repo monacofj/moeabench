@@ -1,0 +1,40 @@
+{
+  "counts": {
+    "status": "PASSED",
+    "suite": "basic"
+  },
+  "created_at_utc": "2026-12-08T21:14:24.202354+00:00",
+  "environment": {
+    "deap": "1.4.4",
+    "moeabench": "1.0.0",
+    "moocore": "0.3.2",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "pymoo": "0.6.2",
+    "python": "3.14.4",
+    "scipy": "1.18.1"
+  },
+  "evidence_url": null,
+  "numerical_fixtures_sha256": {
+    "tests/conventional_metric_reference_v1.json": "87ad6b3097aaece07220fa96c967e032859c800feb265e2d5f6fb9e8b321dd70",
+    "tests/stability_gt_geometry_reference.json": "68ecd20060eabbcc5568a19d01b694386f02244d29177188a968296b7a6a9387",
+    "tests/stability_reference_fronts.json": "62bbb74fa85b383096fddb70626c23ea9ea4ce3ba7d5735f300fa20b784ba348",
+    "tests/stability_reference_gt.json": "c8b6c30e28f5f6f9543919d56e35d811c64128534dcd90d63137264e252e055c"
+  },
+  "numerical_profile": {
+    "MKL_NUM_THREADS": "1",
+    "NPY_DISABLE_CPU_FEATURES": "X86_V4",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_CORETYPE": "HASWELL",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+  "schema": "moeabench-numeric-certificate",
+  "source_identity": {
+    "scheme": "moeabench-content-v1",
+    "source_sha256": "8694b8c56b0f3f48c63b1e5cb6f2fb8c90261443614605d93cb49927f1f16b85",
+    "verification_sha256": "d7f530021e5019e62944b519b190fa38ff848c88eaf3cfeb1ef7bd10ffc1f588"
+  },
+  "source_revision": "unavailable",
+  "version": "1.0.0"
+}

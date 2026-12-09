@@ -302,3 +302,27 @@ pause new admissions below the floor and resume as memory recovers. All
 reference container execution scopes have an emergency abort at sustained
 headroom below half the floor (exit 75); this is best effort, not an OOM
 guarantee. A performance certificate retains its existing fixed process pool.
+
+
+## Local formal certificate export (#248)
+
+After a successful local numeric or performance attempt, run `make certify-export RUN=<attempt-directory>` on the matching committed candidate. This verifies the snapshot manifest, source identity and certification prerequisites before writing the official versioned registry and, for numeric evidence, the environment manifest. Review and commit normally. Conflicting existing certificates are rejected; identical exports are idempotent. No automatic Git transport or public release occurs. Keep the original attempts and versioned operational reports. For performance use the numeric attempt artifacts directory with NUMERIC_RUN as documented above; an already installed identical numeric certificate is accepted without replacement.
+
+
+## Bounded performance execution (#268)
+
+Local performance certification uses a hard Podman RAM limit computed immediately before execution from host MemAvailable minus at least 2 GiB (or a larger MEM_FLOOR). Container swap is disabled. Unsupported or unenforced cgroup v2 limits fail closed; no unbounded fallback. Worker count is capped by live host/container headroom with a 1 GiB parent allowance and an estimated 2 GiB per worker, in addition to the CPU policy. The existing supervisor remains active. This is a resource safeguard, not a guarantee of completion or protection from unrelated host workloads. An insufficient budget or memory-limited failure is operational, not a scientific performance verdict. Standalone policy check: `python3 tests/runner/check_performance_memory.py`.
+
+
+## Local release distribution qualification (#270)
+
+`make qualify-release` consumes the existing 1.0.0 wheel and sdist in `dist/` (override with `DIST=/path/to/artifacts`). It does not build either distribution, run experiments, certify, or publish. The existing Podman runner provisions a separate Twine-enabled image, uses the hard memory/swap budget and supervisor, and mounts only copies of the two archives read-only. The wheel is installed without dependency resolution in a separate venv outside the checkout using the reference image's hash-locked dependencies. The sdist is inspected without building it. Package Python/JSON files and required resources are compared byte-for-byte to the committed candidate; metadata, license, Twine, SHA-256, import, dependency consistency and certificate history are checked. The earlier maintainer-reported isolated installation and representative functional evidence remain valid in their original scope; this operation is not a fresh unrestricted dependency-resolution or scientific certification.
+
+Use the printed attempt directory; review its `artifacts/report.md`, `results.json`, `execution.log` and `manifest.json` and commit them together with source/image/exit metadata under `evidence/release/1.0.0/qualify-release/`. No automatic Git transport. Raw logs remain local. This is a distribution check, not a publication authorization.
+
+For release qualification only, the minimum container RAM budget is 1 GiB rather than the performance certification minimum of 3 GiB. The host reserve remains at least 2 GiB, container swap remains disabled, and cgroup enforcement is checked before inspecting or installing packages. The supervisor monitors host headroom independently of the smaller hard container cap. Insufficient memory is an operational refusal (75), not a failed package verdict. Performance certification policy is unchanged.
+
+
+## Export existing release evidence (#272)
+
+Run `make release-export NUMERIC_ATTEMPT=<id> PERFORMANCE_ATTEMPT=<id> DISTRIBUTION_ATTEMPT=<id>` using the exact attempt suffixes printed by the runner. This only reads the existing local state, validates successful exit, provenance, manifest hashes, certificate bytes, candidate identities and distribution input compatibility, and copies reviewed snapshots to `evidence/release/<version>/{certify-numeric-current,certify-performance,qualify-release}/`. The original numeric and examples slots are preserved. Identical exports are idempotent; conflicting slots are refused. Distribution artifact hashes are preserved from the successful report, not recomputed by this exporter; compare them against the retained archives before publication. Review and commit the exported files normally (force-add only the allowlisted execution.log if ignored). No run, build, staging, push or publication. Synthetic transport check: `python3 tests/runner/check_release_export.py`.

@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-scope="${1:?select build/basic/unit/integration/numeric/scientific/examples/pilot/gt/certify-numeric/certify-performance}"
+scope="${1:?select build/basic/unit/integration/numeric/scientific/examples/pilot/gt/certify-numeric/certify-performance/qualify-release}"
 command -v podman >/dev/null || { echo "Install Podman first." >&2; exit 2; }
-case "$scope" in build|basic|unit|integration|numeric|scientific|examples|pilot|gt|certify-numeric|certify-performance) ;; *) exit 2;; esac
+case "$scope" in build|basic|unit|integration|numeric|scientific|examples|pilot|gt|certify-numeric|certify-performance|qualify-release) ;; *) exit 2;; esac
 # Clean source snapshot; never send host credentials or arbitrary untracked files.
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Commit tracked changes before running reference tests." >&2; exit 2
@@ -52,6 +52,15 @@ flock -n 9 || { echo "Run already active" >&2; exit 2; }
 # Each attempt has an immutable publication identity; checkpoints remain in the run.
 attempt="$(mktemp -d "$run/attempt-XXXXXXXX")"
 printf "%s\n" "$sha" > "$attempt/source-sha.txt"
+# Copy only the two explicit, already-built distribution inputs.
+if [[ "$scope" == qualify-release ]]; then
+  mkdir "$run/distribution"
+  for name in moeabench-1.0.0-py3-none-any.whl moeabench-1.0.0.tar.gz; do
+    input="${DIST:-dist}/$name"
+    [[ -f "$input" && ! -L "$input" ]] || { echo "Missing distribution artifact: $name (set DIST to the existing directory)" >&2; exit 2; }
+    cp -- "$input" "$run/distribution/$name"
+  done
+fi
 # Fresh source for every invocation: do not trust generated or edited prior copies.
 source_dir="$(mktemp -d "$run/source-XXXXXXXX")"
 git archive "$sha" | tar -xf - -C "$source_dir"
@@ -67,6 +76,10 @@ if [[ -z "${2:-}" ]]; then
   if [[ "$scope" == examples ]]; then
     image="localhost/moeabench-examples:$sha"
     build_target=examples
+  fi
+  if [[ "$scope" == qualify-release ]]; then
+    image="localhost/moeabench-release-check:$sha"
+    build_target=release-check
   fi
   set +e
   podman build --target "$build_target" --iidfile "$run/image-id.txt" --file "$source_dir/tests/runner/Containerfile" --tag "$image" "$source_dir" 2>&1 | tee "$run/build.log"
@@ -91,8 +104,30 @@ python3 tests/runner/telemetry.py "$attempt/telemetry.json" "$stop" 9>&- &
 monitor=$!
 stop_monitor() { touch "$stop"; wait "$monitor" || echo "Telemetry unavailable" >&2; }
 trap stop_monitor EXIT
+memory_args=()
+distribution_args=()
+if [[ "$scope" == qualify-release ]]; then
+  distribution_args=(--volume "$run/distribution:/distribution:ro,Z" --env "MEMORY_GUARD_HOST_ONLY=1")
+fi
+if [[ "$scope" == certify-performance || "$scope" == qualify-release ]]; then
+  # Fail closed before launching the workload; no unbounded fallback.
+  budget_mode=budget
+  if [[ "$scope" == qualify-release ]]; then budget_mode=release-budget; fi
+  if ! budget="$(python3 tests/runner/performance_memory.py "$budget_mode")"; then
+    echo "Bounded execution refused: insufficient host memory." | tee "$attempt/test.log" >&2
+    printf '75\n' > "$attempt/exit-code.txt"
+    cp "$attempt/exit-code.txt" "$run/exit-code.txt"
+    stop_monitor
+    trap - EXIT
+    python3 tests/runner/snapshot.py "$run" "$attempt" || echo "Diagnostic snapshot failed" >&2
+    echo "Attempt directory: $attempt"
+    exit 75
+  fi
+  echo "PERFORMANCE_MEMORY: hard RAM limit $budget bytes, no container swap" | tee "$attempt/memory-limit.txt"
+  memory_args=(--memory "$budget" --memory-swap "$budget" --env "PERFORMANCE_MEMORY_LIMIT=$budget")
+fi
 set +e
-podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
+podman run "${memory_args[@]}" "${distribution_args[@]}" --rm --userns=keep-id --user "$(id -u):$(id -g)" \
   --volume "$source_dir:/workspace:Z" --workdir /workspace \
   --volume "$run/evidence:/evidence:Z" \
   --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" --env "MEM_FLOOR=$MEM_FLOOR" --env "GT_PLAN=$GT_PLAN" \

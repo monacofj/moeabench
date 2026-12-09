@@ -80,7 +80,7 @@ def test_input_safety_rejects_missing_mismatched_negative_or_nonfinite(case):
 
 
 def test_frozen_reference_requires_real_external_approval(tmp_path):
-    src = Path(__file__).resolve().parents[2] / "moeabench/resources/certifications/0.18.0/performance-reference.json"
+    src = Path(__file__).resolve().parents[2] / "moeabench/certifications/0.18.0/performance-reference.json"
     doc = json.loads(src.read_text())
     path = tmp_path / "baseline.json"
     # Independently construct an unapproved copy of the now-approved reference
@@ -102,7 +102,7 @@ def test_frozen_reference_requires_real_external_approval(tmp_path):
 
 
 def test_frozen_reference_rejects_checksum_mismatch(tmp_path):
-    src = Path(__file__).resolve().parents[2] / "moeabench/resources/certifications/0.18.0/performance-reference.json"
+    src = Path(__file__).resolve().parents[2] / "moeabench/certifications/0.18.0/performance-reference.json"
     doc = json.loads(src.read_text())
     doc["reference_fronts"]["DTLZ2"]["points"][0][0] += 0.1
     p = tmp_path / "changed.json"
