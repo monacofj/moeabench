@@ -71,7 +71,7 @@ Alongside classical benchmarks and performance indicators, MoeaBench provides or
 MoeaBench requires Python 3.12 or later. Until its publication on PyPI, install the latest version directly from the GitHub repository:
 
 ```bash
-python -m pip install "git+https://github.com/monacofj/moeabench.git@main"
+python -m pip install "git+https://github.com/monacofj/moeabench.git
 ```
 
 This command installs MoeaBench and its dependencies directly from the repository. Git must be available on the system.
@@ -80,21 +80,23 @@ For reproducible research, a specific commit can be selected instead of the late
 
 ## Quick Start
 
+A minimalist MoeaBench "Hello World" program.
+
 ```python
-import moeabench as mb
+import moeabench as mb        # Import MoeaBench.
 
-exp = mb.experiment()
-exp.mop = mb.mops.DTLZ2(M=3)
-exp.moea = mb.moeas.NSGA3(seed=42)
-exp.run(repeat=5)
+exp = mb.experiment()         # Create an experiment.
 
-hv = mb.metrics.hv(exp)
-exp.report()
-hv.report()
+exp.mop = mb.mops.DTLZ2()     # Select the benchmark (MOP).
+exp.moea = mb.moeas.NSGA3()   # Select the algorigmh (MOEA).
 
-mb.view.topology(exp, mode="interactive")
-mb.view.history(hv)
+exp.run()                     # Run the experiment.
+
+mb.view.topology(exp)         # Visualize the obtained Pareto front (non dominated objectives).
+mb.view.history(exp)          # Visualize the (hypervolume) convergence along the evolution.
 ```
+Each of the methods in this example uses the default settings (population size, number of generations, random seed, hypervolume etc.).
+You can change these parameters as illustrated in [User Guide](docs/userguide.md) and [API Reference](docs/reference.md).
 
 ## Documentation
 
