@@ -21,26 +21,14 @@ Source: exact SHA above, git archive. Linux x86_64, Python 3.12.16. Independent 
 
 Both: twine check PASS; pip check without broken requirements; import from venv site-packages; module and metadata version 1.0.0; historical expected packaged resources present; NumPy objectives/variables CSV headers and 2x2 values exact; DTLZ2/NSGA3 300-generation experiment and check_dependencies PASS. This is maintainer-relayed functional evidence, not independently reproduced by this reviewer. Full inventories were reported by count, not supplied as files. No artifact was published. No scientific or performance verdict inferred.
 
-## Mandatory gates still open
+## Qualification gates — updated after #269 integration
 
-1. Explicit reference numeric certification for the frozen main SHA (ADRs 0050/0056/0060/0063); capture successful run and new numeric certificate/manifest, validate both content identities and frozen fixture integrity.
-2. Explicit performance certification against approved 0.18.0, using that separate successful numeric run; require CERTIFIED under ADR 0056, never regenerate historical baseline.
-3. Explicit examples execution: 15 pairs, 30 passing runs; capture run and examples-results.json. Notebook code-cell smoke, not browser rendering certification.
-4. Review ADR 0059 mathematical/oracle, environment, and result/provenance applicability for mandatory scientific claims in #247. Preserve limited/unverified claims; identify only concrete missing mandatory evidence. Do not start unrestricted scientific certification.
-5. Review and integrate preparation and valid new certification outputs under the governing ADRs. No overwrite of historical certificates or baselines. Verify content identities after integration; if they change, reassess affected evidence. Main stays unchanged until exact-SHA executions finish.
-6. Finalize version wording and changelog date on authorized publication decision. Build final wheel/sdist from final integrated source, inspect contents including new certificates and license, verify metadata, hashes, twine check and isolated installation/representative smoke. Preliminary artifacts are not release artifacts.
-7. Explicit maintainer authorization before creating a tag/release or uploading to PyPI.
-
-## Execution requests
-
-Use the current reference-execution.yml workflow, not the historical issue-119 trigger.
-
-```sh
-gh workflow run reference-execution.yml --repo monacofj/moeabench --ref main -f scope=certify-numeric -f revision=d8331e31dc15d26e1f9516de6b10fda0b82611c4
-gh workflow run reference-execution.yml --repo monacofj/moeabench --ref main -f scope=examples -f revision=d8331e31dc15d26e1f9516de6b10fda0b82611c4
-# Only after independent successful numeric execution:
-# gh workflow run reference-execution.yml --repo monacofj/moeabench --ref main -f scope=certify-performance -f revision=d8331e31dc15d26e1f9516de6b10fda0b82611c4 -f numeric_run=<numeric-run-id>
-```
+- Numeric: PASS, local migrated candidate 99a9693bf1196eb4233f5edfe77f8e3a3c52ea6e; [registered certificate](../moeabench/certifications/1.0.0/numeric-certificate.json), export validated against committed archives. Original 814/814 remains historical evidence. New local attempt ID attempt-z03W6NeL; successful full BASIC required by issuance and export. Detailed new attempt report not yet versioned.
+- Performance: CERTIFIED, six of six NONINFERIOR, local candidate ca6dc00a06b2e5d2e9042f1d5cf4e57f6cf38f2b, attempt-mxj3GdIU. [Certificate](../moeabench/certifications/1.0.0/performance-vs-0.18.0.json). Both certificates bind identical source and verification digests. Baseline unchanged. One process, 4021288960 byte container RAM limit, exit 0, maintainer-reported execution. #269 CI 48196083012 PASS; merged only into qualification branch at 813718ef68a700729f507cd4ce22b3cccec95e93. Detailed new attempt report not yet versioned.
+- Examples: 30/30, unchanged example sources; reuse bounded functional evidence from original candidate, no browser rendering claim.
+- Scientific claims: preserve the scoped #175/#247 matrix and its ADR 0059 limitations; no new universal RF adequacy claim. Do not promote historical evidence.
+- Packaging: pending local final candidate wheel/sdist build, certificate and license inventory, metadata and twine checks, isolated installation and representative smoke. Earlier packaging evidence predates registry migration. No publication.
+- Publication: requires separate explicit authorization, including merge of #267, date, tag, GitHub release and PyPI. Main unchanged.
 
 ## Publication plan (not executed)
 
@@ -51,4 +39,4 @@ After gates pass and authorization: confirm tag naming and PyPI project access/a
 
 The original candidate `d8331e31dc15d26e1f9516de6b10fda0b82611c4` passed local Podman numeric certification 814/814 (757 unit, 16 integration, 41 stability) and examples 30/30 (15 pairs). Both attempts and manifests are versioned under [evidence/release/1.0.0](../evidence/release/1.0.0/). The original numeric identity is source 8694b8c56b0f3f48c63b1e5cb6f2fb8c90261443614605d93cb49927f1f16b85, verification d7f530021e5019e62944b519b190fa38ff848c88eaf3cfeb1ef7bd10ffc1f588. No changes to those artifacts are authorized.
 
-The maintainer subsequently authorized moving the official registry to moeabench/certifications and adapting the two affected test paths. This changes hashed source and verification inputs; the old numeric certificate is historical for the migrated candidate. Examples are unchanged and their previous execution remains functional evidence; no unrestricted replay requested. The exact new committed candidate must receive fresh local numeric certification and then separate performance certification against the unchanged baseline. Use Makefile targets locally, not the earlier hosted dispatch instructions (superseded by maintainer direction). Export matching results via make certify-export RUN=<attempt-directory>, review and commit. Do not publish or merge the draft during qualification.
+The maintainer subsequently authorized moving the official registry to moeabench/certifications and adapting the two affected test paths. This changes hashed source and verification inputs; the old numeric certificate is historical for the migrated candidate. Examples are unchanged and their previous execution remains functional evidence; no unrestricted replay requested. The fresh local numeric and performance certifications have now passed as recorded above. Use Makefile targets locally, not the earlier hosted dispatch instructions (superseded by maintainer direction). Export matching results via make certify-export RUN=<attempt-directory>, review and commit. Do not publish or merge the draft during qualification.
