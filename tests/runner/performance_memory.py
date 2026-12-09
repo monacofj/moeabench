@@ -8,12 +8,12 @@ from memory_guard import floor_bytes, available_bytes, effective_available_bytes
 GIB = 1024**3
 MIN_BUDGET = 3 * GIB
 
-def host_budget(available, floor):
+def host_budget(available, floor, *, minimum=MIN_BUDGET):
     # Reserve headroom even when the user disables the advisory floor.
     reserve = max(2 * GIB, floor)
     budget = (available - reserve) // (1024**2) * (1024**2)
-    if budget < MIN_BUDGET:
-        raise ValueError("Insufficient host memory for bounded performance certification")
+    if budget < minimum:
+        raise ValueError("Insufficient host memory for bounded execution")
     return budget
 
 def worker_request(request, available, floor):
@@ -31,6 +31,10 @@ def verify_cgroup(expected):
         raise RuntimeError("Performance container memory/swap limit not enforced")
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["budget"]:
-        raise SystemExit("Expected budget")
-    print(host_budget(available_bytes(), floor_bytes(os.environ.get("MEM_FLOOR", "2G"))))
+    if sys.argv[1:] not in (["budget"], ["release-budget"]):
+        raise SystemExit("Expected budget or release-budget")
+    minimum = GIB if sys.argv[1] == "release-budget" else MIN_BUDGET
+    try:
+        print(host_budget(available_bytes(), floor_bytes(os.environ.get("MEM_FLOOR", "2G")), minimum=minimum))
+    except ValueError as exc:
+        raise SystemExit(str(exc))

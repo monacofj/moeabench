@@ -92,3 +92,9 @@ test-examples-ci:
 .PHONY: certify-export
 certify-export:
 	python3 tests/runner/export_certification.py --root . --attempt "$(RUN)"
+
+.PHONY: qualify-release
+DIST ?= dist
+export DIST
+qualify-release:
+	bash tests/runner/run.sh qualify-release
