@@ -15,6 +15,7 @@ def collect(attempt):
     # dumps, exception text and captured streams remain on the local host.
     cases, batches, lines, diagnostics, tasks = [], [], [], [], []
     certifications = []
+    release_checks, release_artifacts = [], []
     log = attempt / "test.log"
     if log.is_file():
         with log.open(errors="replace") as stream:
@@ -53,6 +54,16 @@ def collect(attempt):
                     name, verdict, reason = certification.groups()
                     certifications.append(dict(case=name, verdict=verdict, reason=reason))
                     lines.append(line)
+                release = re.fullmatch(r"RELEASE_CHECK (twine|wheel-contents|sdist-contents|isolated-wheel) PASS", line)
+                if release:
+                    release_checks.append(release.group(1))
+                    lines.append(line)
+                artifact = re.fullmatch(r"RELEASE_ARTIFACT (moeabench-1\.0\.0(?:-py3-none-any\.whl|\.tar\.gz)) ([a-f0-9]{64})", line)
+                if artifact:
+                    release_artifacts.append(dict(name=artifact.group(1), sha256=artifact.group(2)))
+                    lines.append(line)
+                if line == "DISTRIBUTION QUALIFICATION: PASS":
+                    lines.append(line)
                 batch = BATCH.fullmatch(line)
                 if batch:
                     name, status, passed, total, failed, errors, skipped, warnings, duration = batch.groups()
@@ -75,6 +86,9 @@ def collect(attempt):
                   image=image, exit_code=int(code), batches=batches, cases=cases,
                   diagnostics=diagnostics, tasks=tasks, performance_cases=certifications,
                   raw_log_published=False, certification=False)
+    if release_checks or release_artifacts:
+        result["distribution"] = dict(checks=release_checks, artifacts=release_artifacts,
+            status="PASS" if code == "0" and set(release_checks) == {"twine", "wheel-contents", "sdist-contents", "isolated-wheel"} and {a["name"] for a in release_artifacts} == {"moeabench-1.0.0-py3-none-any.whl", "moeabench-1.0.0.tar.gz"} and len(release_artifacts) == 2 else "INCOMPLETE")
     report = ["# Local test execution", "", f"- Source: {source}",
               f"- Image: {image or 'unavailable'}", f"- Exit code: {code}",
               "- This report is operational, not a certification.",
@@ -86,6 +100,10 @@ def collect(attempt):
                       f"{b['warnings']} warnings; {b['duration']}")
     if not batches:
         report.append("No pytest suite summary; see performance or scheduled task results below." if certifications or tasks else "No recognized suite summary (possibly a setup or build failure).")
+    if "distribution" in result:
+        report.extend(["", "## Distribution qualification", "", f"- Status: {result['distribution']['status']}"])
+        report.extend(f"- {name}: PASS" for name in release_checks)
+        report.extend(f"- {a['name']}: SHA-256 {a['sha256']}" for a in release_artifacts)
     if certifications:
         report.extend(["", "## Performance certification cases", ""])
         report.extend(f"- {c['case']}: {c['verdict']} ({c['reason']})" for c in certifications)

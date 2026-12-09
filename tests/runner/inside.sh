@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 cd /workspace
+if [[ "$TEST_SCOPE" == qualify-release ]]; then
+  exec python tests/runner/release_qualification.py
+fi
 # Install only the checked-out candidate, without resolving new dependencies.
 python -m venv --system-site-packages /tmp/moeabench-venv
 source /tmp/moeabench-venv/bin/activate

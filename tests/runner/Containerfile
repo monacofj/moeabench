@@ -20,4 +20,7 @@ RUN python -m pip freeze > /tmp/reference-constraints.txt \
     && python -m pip install --no-cache-dir --only-binary=:all: \
         --constraint /tmp/reference-constraints.txt nbformat==5.10.4 \
     && python -m pip check
+FROM reference AS release-check
+# Distribution validation tools are separate from the scientific reference environment.
+RUN python -m pip install --no-cache-dir --only-binary=:all: twine==6.2.0
 FROM reference AS default
