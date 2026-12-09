@@ -6,6 +6,8 @@ on:
     branches:
       - main
       - hotfix/0.17.0-contract-recovery
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 concurrency:
