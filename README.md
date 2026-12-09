@@ -68,11 +68,15 @@ Alongside classical benchmarks and performance indicators, MoeaBench provides or
 
 ## Installation
 
-MoeaBench requires Python 3.12 or later. Until the official package release, install it from a source checkout:
+MoeaBench requires Python 3.12 or later. Until its publication on PyPI, install the latest version directly from the GitHub repository:
 
 ```bash
-python -m pip install .
+python -m pip install "git+https://github.com/monacofj/moeabench.git@main"
 ```
+
+This command installs MoeaBench and its dependencies directly from the repository. Git must be available on the system.
+
+For reproducible research, a specific commit can be selected instead of the latest version on `main`.
 
 ## Quick Start
 
