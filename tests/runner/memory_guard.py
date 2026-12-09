@@ -93,7 +93,10 @@ def supervise(floor, command):
         proc.wait()
     try:
         while proc.poll() is None:
-            headroom = effective_available_bytes()
+            # Release qualification has a separately enforced hard cgroup cap.
+            # Its smaller budget must not be mistaken for host memory pressure.
+            headroom = (available_bytes() if os.environ.get("MEMORY_GUARD_HOST_ONLY") == "1"
+                        else effective_available_bytes())
             now = time.monotonic()
             if headroom < critical:
                 if low_since is None:

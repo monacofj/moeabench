@@ -107,12 +107,20 @@ trap stop_monitor EXIT
 memory_args=()
 distribution_args=()
 if [[ "$scope" == qualify-release ]]; then
-  distribution_args=(--volume "$run/distribution:/distribution:ro,Z")
+  distribution_args=(--volume "$run/distribution:/distribution:ro,Z" --env "MEMORY_GUARD_HOST_ONLY=1")
 fi
 if [[ "$scope" == certify-performance || "$scope" == qualify-release ]]; then
   # Fail closed before launching the workload; no unbounded fallback.
-  if ! budget="$(python3 tests/runner/performance_memory.py budget)"; then
-    echo "Bounded execution refused: insufficient host memory." >&2
+  budget_mode=budget
+  if [[ "$scope" == qualify-release ]]; then budget_mode=release-budget; fi
+  if ! budget="$(python3 tests/runner/performance_memory.py "$budget_mode")"; then
+    echo "Bounded execution refused: insufficient host memory." | tee "$attempt/test.log" >&2
+    printf '75\n' > "$attempt/exit-code.txt"
+    cp "$attempt/exit-code.txt" "$run/exit-code.txt"
+    stop_monitor
+    trap - EXIT
+    python3 tests/runner/snapshot.py "$run" "$attempt" || echo "Diagnostic snapshot failed" >&2
+    echo "Attempt directory: $attempt"
     exit 75
   fi
   echo "PERFORMANCE_MEMORY: hard RAM limit $budget bytes, no container swap" | tee "$attempt/memory-limit.txt"
