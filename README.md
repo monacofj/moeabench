@@ -13,12 +13,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 > Copyright (c) 2025 Monaco F. J. <monaco@usp.br>  
 > Copyright (c) 2025 Silva F. F. <fernandoferreira.silva42@usp.br>  
 >
->This project is distributed under the GNU General Public License v3.0 or later. See the file COPYING for more information. Some third-party components or specific files may be licensed under different terms. Please, consult the SPDX identifiers in each file's header and the LICENSES/ directory for precise details. 
+>This project is distributed under the GNU General Public License v3.0 or later. See the file COPYING for more information. Some third-party components or specific files may be licensed under different terms. Please consult the SPDX identifiers in each file's header and the LICENSES/ directory for precise details.
 
-
-## Introduction
-
-> **Version 1.0.0 release candidate** (qualification pending; not a tagged release)
+> **Release status:** Version 1.0.0 is in preparation; this repository revision is not a tagged release, and the package has not yet been published.
 
 ## Introduction
 
@@ -26,7 +23,7 @@ Comparative studies of multi-objective evolutionary algorithms (MOEAs) rely on s
 
 When implemented through separate, experiment-specific scripts, these procedures introduce opportunities for programming errors, inconsistent conventions, and undocumented assumptions, hindering reproducibility and independent reanalysis.
 
-**MoeaBench*** is an **extensible analytical toolkit** for MOEA research that provides an experiment-centric abstraction layer over established benchmarking engines, orchestrating their use within a unified experimental workflow. Through intuitive high-level operations, it makes sophisticated quantitative analyses and visualizations readily accessible without requiring researchers to manually implement the underlying procedures, allowing them to concentrate on experimental design and the interpretation of results.
+MoeaBench is an **extensible analytical toolkit** for multi-objective evolutionary optimization research that provides an experiment-centric abstraction layer over established benchmarking engines, orchestrating their use within a unified experimental workflow. Through intuitive high-level operations, it makes sophisticated quantitative analyses and visualizations readily accessible without requiring researchers to manually implement the underlying procedures, allowing them to concentrate on experimental design and the interpretation of results.
 
 MoeaBench complements raw performance metrics with descriptive and interpretative summaries that facilitate the understanding of experimental results. It also supports scientific reproducibility by preserving artifact provenance and addressing numerical variations that may arise across different execution environments.
 
@@ -34,67 +31,88 @@ Alongside classical benchmarks and performance indicators, MoeaBench provides or
 
 ## Key Features
 
-*   **Built-in Benchmark Suite**: Provides native **DTLZ** and **DPF** benchmark implementations, together with documented analytical-reference sampling and scientific audits. For original **DTLZ5/DTLZ6 with M >= 4**, the current reference generators include positive-radius Pareto regions: exact-real constructive geometry for M=4 and a provisionally qualified sufficient-condition construction for M>4 (see [PR #212](https://github.com/monacofj/moeabench/pull/212) and the [release acceptance matrix](docs/release-100-acceptance-matrix.md)). Finite samples do not establish complete component coverage or uniformity; the original `evaluation()` equations are unchanged.
-*   **Built-in Algorithms**: Provides built-in implementations of well-known, literature-referenced MOEAs (e.g., **NSGA-III**, **MOEA/D**, **SPEA2**).
-*   **Plugin Architecture**: Seamlessly plug in your own algorithms (MOEAs) and problems (MOPs) without modifying the core library. Your custom code is the guest, MoeaBench is the host.
-*   **Many-Objective Readiness**: Full support for Many-Objective Optimization (MaOO) with no artificial limits on the number of objectives ($M$) or variables ($N$).
-*   **Performance & Scalability**: Built-in specialized evaluators that automatically switch between exact metrics and efficient approximations (e.g., Monte Carlo) to ensure computability of costly calculations as complexity increases.
-*   **Rigor & Reproducibility**: Transparent handling of numerical verification and statistical validation to ensure robust and reproducible results.
-*   **Replication & Statistical Confidence**: Natively aggregates repeated runs and supports formal comparison through hypothesis tests, effect sizes, and distribution-aware analysis.
-*   **Interpretative Summaries**: Automatically generates interpretative summaries that complement numerical metrics with narrative insights.
-*   **Smart Arguments**: Core functions accept experiments, runs, populations, and compatible result objects directly, handling data extraction and generation slicing for you.
-*   **Cloud-Centric Aggregation**: Multi-run experiments are treated as unified analytical clouds, enabling collective structural and temporal analysis without manual merging.
-*   **Open-Science Metadata**: Experiments carry authorship, licensing, and reproducibility metadata, with **CC0-1.0** fallback when author metadata is unspecified.
-*   **Zero-Config Reporting**: Reporting interfaces use metadata introspection to surface context automatically with minimal user setup.
-*   **Rich Visualizations**: Produces rich spatial (3D fronts), temporal (convergence performance), and stratification (ranking) visualizations.
-*   **Persistence & Portability**: Native `save()` and `load()` support preserves full experiment state and scientific metadata in portable archives.
-*   **Comparability & Normalization**: Performance indicators can be evaluated in raw or normalized form against contextual references and analytical ideals.
+* **Built on Established Scientific Libraries** — Builds on established scientific Python libraries and optimization engines, including **pymoo**, **DEAP**, **moocore**, **NumPy**, **SciPy**, **pandas**, **Plotly**, and **Matplotlib**.
+
+* **Built-in Benchmark Problems and Algorithms** — Includes native implementations of the **DTLZ** and **DPF** benchmark families, together with ready-to-use implementations of established MOEAs (e.g., **NSGA-III**, **MOEA/D**, and **SPEA2**).
+
+* **Extensible Plugin Architecture** — Extends the same execution and analysis workflow to user-defined MOPs and MOEAs through explicit contracts, without modifying the core library (e.g., an objective-only MOP can provide its own `evaluation()` and `pf()` implementations without implementing `ps()`).
+
+* **No Hard-Coded Dimensionality Limits** — Imposes no framework-level fixed caps on the number of objectives (M) or decision variables (N); practical feasibility depends on the selected problem, algorithm, and computational resources (e.g., many-objective DTLZ experiments with M=10).
+
+* **Classical Performance Indicators** — Implements established indicators for assessing convergence and approximation quality (e.g., Hypervolume (HV), GD, GD+, IGD, and IGD+).
+
+* **Scalable Computation for High-Dimensional Problems** — Uses vectorized computations and specialized exact or reproducible Monte Carlo backends to keep computationally costly indicators tractable as objective dimensionality grows (e.g., Monte Carlo Hypervolume estimation for many-objective problems).
+
+* **Consistent Analytical API** — Treats the experiment as the central object, carrying its problem, algorithm, configuration, runs, seeds, and provenance throughout execution and analysis, while allowing analytical functions to operate directly on experiments, individual runs, populations, or result objects (e.g., `mb.metrics.hv(exp)`, `mb.metrics.hv(exp[0])`, and `mb.metrics.hv(exp[0].pop())`).
+
+* **Descriptive Textual Reports and Interpretation Guide** — Produces human-readable reports for experiments and analytical results, combining numerical summaries with configuration, provenance, and diagnostic context to guide interpretation (e.g., `exp.report()`, `metric_matrix.report()`, and `stats_result.report()`).
+
+* **Independent Replications for Statistical Confidence** — Supports independent repeated runs and summarizes mean performance and dispersion, with hypothesis tests, effect sizes, and distribution-based comparisons for assessing variability and robustness (e.g., comparing run-wise Hypervolume distributions with Mann–Whitney U and Vargha–Delaney A12).
+
+* **Reproducibility of Stochastic Experiments** — Tracks run seeds and deterministically derives independent seeds for registered stochastic components, avoiding unintended coupling between random streams (e.g., NSGA-III reference-direction generation receives a separately derived component seed recorded in run metadata).
+
+* **Reference Front and Set Generation, Calibration, and Assessment** — Generates, calibrates, and assesses finite Reference Fronts (RFs)—typically dense objective-space samples of the mathematical Pareto Front (PF)—and aligned Reference Sets (RSs) when decision-space witnesses are available, with diagnostics for membership, feasibility, coverage, density, and regularity; reference quality affects indicator values and cross-study comparability (e.g., GD and IGD are measured against the selected RF, while absolute HV uses a calibrated reference basis).
+
+* **Population Structure and Dominance Analysis** — Examines population structure beyond the first Pareto front through non-dominated sorting, exposing rank distributions and selection-pressure patterns (e.g., stratifying a population into successive non-dominated ranks).
+
+* **Interactive and Multidimensional Scientific Visualization** — Combines interactive objective-space plots with temporal, distributional, and structural views to inspect solution geometry and search dynamics (e.g., interactive 3D Pareto fronts, per-generation Hypervolume histories, and rank/strata visualizations).
+
+* **Numerical and Performance Consistency Across Execution Environments** — Checks runtime identity and selected numerical behavior against qualified references, records experiment-specific environment provenance, and supports versioned performance comparisons against frozen baselines; conclusions remain limited to the tested profiles and cases (e.g., checking numerical signatures and seed-wise solver performance against preserved references).
+
+* **Original Performance Metrics and Distribution-Based Analysis** — Extends classical assessment with original metrics and complementary distribution-based methods for comparing stochastic performance and solution distributions (e.g., the original Ordinal Hypervolume (OHV), Empirical Attainment Functions (EAF), and Earth Mover's Distance (EMD)).
+
+* **Experiment Persistence and Portability** — Saves and restores experiment configuration, run results, population histories, calibrated RF/RS references, and scientific metadata in portable archives, with selective restoration options (e.g., `exp.save()` and `exp.load()` using ZIP archives).
+
+* **Open-Science Metadata and Licensing** — Records experiment authorship, year, and SPDX license metadata and carries them into saved artifacts, with `Public domain` and `CC0-1.0` as explicit defaults that researchers can override (e.g., assigning `exp.author` and `exp.license` before saving).
+
+## Installation
+
+MoeaBench requires Python 3.12 or later. Until the official package release, install it from a source checkout:
+
+```bash
+python -m pip install .
+```
 
 ## Quick Start
 
-For this unreleased candidate, install a qualified local wheel or sdist with `python -m pip install <artifact>`. Python 3.12 or later is required. A public package installation command will be confirmed at publication.
-
 ```python
-import moeabench as mb                         # Canonical import
+import moeabench as mb
 
-exp = mb.experiment()                           # Create an instance of an experiment
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ2(M=3)
+exp.moea = mb.moeas.NSGA3(seed=42)
+exp.run(repeat=5)
 
-exp.mop  = mb.mops.DTLZ2()                      # Select which MOP to run
-exp.moea = mb.moeas.NSGA3()                     # Select which MOEA to run
+hv = mb.metrics.hv(exp)
+exp.report()
+hv.report()
 
-exp.run()                                       # Run the optimization process
-
-mb.view.topology(exp)                          # Plot the 3D pareto front
-mb.view.history(exp)                           # Plot Hypervolume convergence
+mb.view.topology(exp, mode="interactive")
+mb.view.history(hv)
 ```
 
 ## Documentation
 
-*   **[Documentation Index](docs/index.md)**: A navigable catalog of guides, API references, scientific documentation, ADRs, and research reports.
-*   **[Reference fronts and sets](docs/rf.md)**: Mathematical foundations, MOP-specific Pareto reference generation, numerical fidelity, and validated DPF3/DPF5 findings.
+* **[Documentation Index](docs/index.md)**: A navigable catalog of guides, API references, scientific documentation, ADRs, and research reports.
+* **[Reference Fronts and Sets](docs/rf.md)**: Mathematical foundations, reference generation and calibration, quality diagnostics, and the RF/RS public contract.
+* **[User Guide](docs/userguide.md)**: Installation, basic usage, experimental workflows, analysis, visualization, and custom extensions.
+* **[API Reference](docs/reference.md)**: Detailed contracts for the public data model, classes, functions, and results.
+* **[API Map](docs/api_sheet.md)**: A concise map of the canonical API and common workflows.
+* **[Examples](examples/)**: Runnable Python scripts and notebooks covering core and advanced workflows.
 
-*   **[User Guide](docs/userguide.md)**: A comprehensive "How-to" guide covering installation, basic usage, advanced configuration, and custom extensions.
-*   **[API Reference](docs/reference.md)**: Exhaustive technical specification of the Data Model, Classes, and Functions.
-*   **[API Sheet](docs/api_sheet.md)**: A concise thematic map of the canonical API and common workflows.
-*   **[Examples Directory](examples/)**: Access all `.py` and `.ipynb` files. `example_01.py` to `example_10.py` cover the essential analytical and diagnostic journey.
+## Research and Citation
 
-## Research & Citation
-
-If you use MoeaBench in your research, please cite the framework using the following metadata:
-
-*   **[Citation File (CITATION.cff)](CITATION.cff)**: Modern machine-readable citation format.
-
+If you use MoeaBench in your research, please cite the framework using the metadata in **[CITATION.cff](CITATION.cff)**.
 
 ## Contributing
 
-MoeaBench authors warmly welcome community contributions to the project. If you find any bugs or have suggestions for new features, please refer to the **[CONTRIBUTING.md](docs/CONTRIBUTING.md)** file for more information.
-
+MoeaBench authors welcome community contributions. For bug reports, suggestions, and contribution guidelines, see **[CONTRIBUTING.md](docs/CONTRIBUTING.md)**.
 
 ## Contact
 
-For contacting the authors, see file **[AUTHORS.md](AUTHORS.md)**.
+For author contact information, see **[AUTHORS.md](AUTHORS.md)**.
 
 ## References
 
-*   **[DTLZ]** K. Deb, L. Thiele, M. Laumanns, and E. Zitzler. "[Scalable multi-objective optimization test problems](https://doi.org/10.1109/CEC.2002.1007032)." *Proc. IEEE Congress on Evolutionary Computation (CEC)*, 2002.
-*   **[DPF]** L. Zhen, M. Li, R. Cheng, D. Peng, and X. Yao. "[Multiobjective test problems with degenerate Pareto fronts](https://doi.org/10.48550/arXiv.1806.02706)." *IEEE Transactions on Evolutionary Computation*, vol. 22, no. 5, 2018.
+* **[DTLZ]** K. Deb, L. Thiele, M. Laumanns, and E. Zitzler. "[Scalable multi-objective optimization test problems](https://doi.org/10.1109/CEC.2002.1007032)." *Proceedings of the IEEE Congress on Evolutionary Computation (CEC)*, 2002.
+* **[DPF]** L. Zhen, M. Li, R. Cheng, D. Peng, and X. Yao. "[Multiobjective test problems with degenerate Pareto fronts](https://doi.org/10.48550/arXiv.1806.02706)." *IEEE Transactions on Evolutionary Computation*, 22(5), 2018.
