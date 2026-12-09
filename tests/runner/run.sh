@@ -91,8 +91,18 @@ python3 tests/runner/telemetry.py "$attempt/telemetry.json" "$stop" 9>&- &
 monitor=$!
 stop_monitor() { touch "$stop"; wait "$monitor" || echo "Telemetry unavailable" >&2; }
 trap stop_monitor EXIT
+memory_args=()
+if [[ "$scope" == certify-performance ]]; then
+  # Fail closed before launching the workload; no unbounded fallback.
+  if ! budget="$(python3 tests/runner/performance_memory.py budget)"; then
+    echo "Performance certification refused: insufficient host memory." >&2
+    exit 75
+  fi
+  echo "PERFORMANCE_MEMORY: hard RAM limit $budget bytes, no container swap" | tee "$attempt/memory-limit.txt"
+  memory_args=(--memory "$budget" --memory-swap "$budget" --env "PERFORMANCE_MEMORY_LIMIT=$budget")
+fi
 set +e
-podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" \
+podman run "${memory_args[@]}" --rm --userns=keep-id --user "$(id -u):$(id -g)" \
   --volume "$source_dir:/workspace:Z" --workdir /workspace \
   --volume "$run/evidence:/evidence:Z" \
   --env HOME=/tmp --env "TEST_SCOPE=$scope" --env "JOBS=$JOBS" --env "MEM_FLOOR=$MEM_FLOOR" --env "GT_PLAN=$GT_PLAN" \
