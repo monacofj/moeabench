@@ -382,3 +382,25 @@ Accepted certification files and scientifically relevant research results belong
 ## Amendment — official operational reports (2026-12-08)
 
 Maintainer-authorized exception to local-only routine attempt retention: the latest reviewed official operational evidence per origin and ordinary scope is versioned. Local signed evidence uses the existing `evidence/receipts/<scope>/` slots; hosted evidence uses `evidence/hosted/<scope>/`. Each contains the original `artifacts/report.md`, `results.json`, `execution.log`, manifest and associated receipt metadata. Hosted import preserves the original workflow run and artifact identity; it does not create a maintainer signature or qualify the hosted copy for adaptive receipt reuse. Replace the slot on explicit review; Git history retains previous versions. No automatic commits, pushes or evidence branches. Raw logs and intermediate attempts remain outside Git. Existing immutable scientific certification records and all acceptance and reuse rules remain unchanged. This amendment supersedes only the exclusion of official filtered operational reports from permanent versioning.
+
+## Amendment — suppress automated CI for Markdown-only pull requests (2026-12-09)
+
+Maintainer-authorized exception: an automated pull-request workflow must not
+start when the complete pull-request diff consists exclusively of Markdown
+files with the `.md` extension, regardless of their directory. Apply
+`paths-ignore: ['**.md']` to broad pull-request triggers and a final negative
+`!**.md` pattern to positive path allowlists that could otherwise include
+Markdown. If a pull request contains any non-Markdown change, the applicable
+workflows retain their normal triggers. This exception applies to automatic
+pull-request events only; explicit `workflow_dispatch`, explicitly requested
+certification events, scheduled workflows and other non-pull-request events
+remain available.
+
+This is a scheduling exception, not a relaxation of verification or scientific
+acceptance requirements. A Markdown-only change does not alter source or
+verification identities merely by virtue of changing documentation. Before
+merging such a candidate, the maintainer must still confirm that applicable
+basic evidence remains valid for the unchanged executable inputs. If evidence
+is missing, stale or inapplicable, the missing scope must be requested
+explicitly. Scientific review obligations and certification applicability
+remain governed by the relevant scientific ADRs.
