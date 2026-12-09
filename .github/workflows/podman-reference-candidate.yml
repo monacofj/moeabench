@@ -5,7 +5,7 @@ on:
     paths:
       # Operational runner/build inputs only; documentation must not trigger qualification.
       - 'tests/runner/**'
-      - '!tests/runner/**/*.md'
+      - '!**.md'
       - 'Makefile'
       - 'pyproject.toml'
       - '.github/workflows/podman-reference-candidate.yml'
