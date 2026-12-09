@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "kind": "operational-test-result",
+  "source": "ca6dc00a06b2e5d2e9042f1d5cf4e57f6cf38f2b",
+  "image": "sha256:3e7c393a5df16d66ba255932c8df231b15a1d2d4590b4fdb60598df11673fd93",
+  "exit_code": 0,
+  "batches": [],
+  "cases": [],
+  "diagnostics": [],
+  "tasks": [],
+  "performance_cases": [
+    {
+      "case": "dtlz2-nsga2",
+      "verdict": "CERTIFIED",
+      "reason": "NONINFERIOR"
+    },
+    {
+      "case": "dtlz2-nsga3",
+      "verdict": "CERTIFIED",
+      "reason": "NONINFERIOR"
+    },
+    {
+      "case": "dtlz2-moead",
+      "verdict": "CERTIFIED",
+      "reason": "NONINFERIOR"
+    },
+    {
+      "case": "dtlz7-nsga2",
+      "verdict": "CERTIFIED",
+      "reason": "NONINFERIOR"
+    },
+    {
+      "case": "dtlz7-nsga3",
+      "verdict": "CERTIFIED",
+      "reason": "NONINFERIOR"
+    },
+    {
+      "case": "dpf1-nsga3",
+      "verdict": "CERTIFIED",
+      "reason": "NONINFERIOR"
+    }
+  ],
+  "raw_log_published": false,
+  "certification": false
+}

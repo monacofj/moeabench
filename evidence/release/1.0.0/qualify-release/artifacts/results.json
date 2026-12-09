@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "kind": "operational-test-result",
+  "source": "081e324606683c3e42bbf1e300849add0dafa6c1",
+  "image": "sha256:583826a1142b458ef4f3603403f56d7e14ba0334a7b2101f1cb2f348c116d465",
+  "exit_code": 0,
+  "batches": [],
+  "cases": [],
+  "diagnostics": [],
+  "tasks": [],
+  "performance_cases": [],
+  "raw_log_published": false,
+  "certification": false,
+  "distribution": {
+    "checks": [
+      "twine",
+      "wheel-contents",
+      "sdist-contents",
+      "isolated-wheel"
+    ],
+    "artifacts": [
+      {
+        "name": "moeabench-1.0.0-py3-none-any.whl",
+        "sha256": "6fba13f641e5feaa7084c518ff0d3dfd8cb128b5951788930e064c003988f89e"
+      },
+      {
+        "name": "moeabench-1.0.0.tar.gz",
+        "sha256": "31361578b385405d6a976040fcde059b2e6f728495616892d7df1a3962bd4160"
+      }
+    ],
+    "status": "PASS"
+  }
+}

@@ -98,3 +98,7 @@ DIST ?= dist
 export DIST
 qualify-release:
 	bash tests/runner/run.sh qualify-release
+
+.PHONY: release-export
+release-export:
+	python3 tests/runner/export_release_evidence.py --root . --numeric "$(NUMERIC_ATTEMPT)" --performance "$(PERFORMANCE_ATTEMPT)" --distribution "$(DISTRIBUTION_ATTEMPT)"
