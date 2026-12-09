@@ -1,0 +1,163 @@
+{
+  "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "elapsed_seconds": 75.162,
+  "frequency_mhz": {
+    "cpu0": {
+      "max": 4411.71,
+      "mean": 3212.45
+    },
+    "cpu1": {
+      "max": 4384.93,
+      "mean": 2182.63
+    },
+    "cpu10": {
+      "max": 4405.48,
+      "mean": 3042.14
+    },
+    "cpu11": {
+      "max": 4341.49,
+      "mean": 2225.05
+    },
+    "cpu12": {
+      "max": 4392.1,
+      "mean": 2694.3
+    },
+    "cpu13": {
+      "max": 4406.45,
+      "mean": 2229.49
+    },
+    "cpu14": {
+      "max": 4341.08,
+      "mean": 2743.52
+    },
+    "cpu15": {
+      "max": 4410.02,
+      "mean": 2037.25
+    },
+    "cpu2": {
+      "max": 4442.01,
+      "mean": 3507.39
+    },
+    "cpu3": {
+      "max": 4429.21,
+      "mean": 2890.28
+    },
+    "cpu4": {
+      "max": 4408.31,
+      "mean": 2770.52
+    },
+    "cpu5": {
+      "max": 4338.62,
+      "mean": 1853.48
+    },
+    "cpu6": {
+      "max": 4411.15,
+      "mean": 2732.45
+    },
+    "cpu7": {
+      "max": 4341.09,
+      "mean": 2047.4
+    },
+    "cpu8": {
+      "max": 4417.0,
+      "mean": 3167.55
+    },
+    "cpu9": {
+      "max": 4391.98,
+      "mean": 2868.37
+    }
+  },
+  "governor": "powersave",
+  "logical_cpus": 16,
+  "memory_available_min_bytes": 2724315136,
+  "memory_total_bytes": 15535808512,
+  "pressure_stall_us": {
+    "cpu_full": 0,
+    "cpu_some": 338656,
+    "io_full": 3153179,
+    "io_some": 3494803,
+    "memory_full": 618695,
+    "memory_some": 619841
+  },
+  "samples": 75,
+  "schema": 2,
+  "swap_pages": {
+    "pswpin": 9450,
+    "pswpout": 68927
+  },
+  "swap_used_peak_bytes": 4294950912,
+  "temperature_c": {
+    "max": 92.62,
+    "mean": 89.87
+  },
+  "utilization_pct": {
+    "cpu": {
+      "max": 27.95,
+      "mean": 12.18
+    },
+    "cpu0": {
+      "max": 33.67,
+      "mean": 11.77
+    },
+    "cpu1": {
+      "max": 30.3,
+      "mean": 6.74
+    },
+    "cpu10": {
+      "max": 27.55,
+      "mean": 7.71
+    },
+    "cpu11": {
+      "max": 23.53,
+      "mean": 3.9
+    },
+    "cpu12": {
+      "max": 31.63,
+      "mean": 9.15
+    },
+    "cpu13": {
+      "max": 36.63,
+      "mean": 5.85
+    },
+    "cpu14": {
+      "max": 21.43,
+      "mean": 6.97
+    },
+    "cpu15": {
+      "max": 18.0,
+      "mean": 3.11
+    },
+    "cpu2": {
+      "max": 100.0,
+      "mean": 36.38
+    },
+    "cpu3": {
+      "max": 100.0,
+      "mean": 20.46
+    },
+    "cpu4": {
+      "max": 18.56,
+      "mean": 6.16
+    },
+    "cpu5": {
+      "max": 15.0,
+      "mean": 2.29
+    },
+    "cpu6": {
+      "max": 18.18,
+      "mean": 5.79
+    },
+    "cpu7": {
+      "max": 17.17,
+      "mean": 2.94
+    },
+    "cpu8": {
+      "max": 100.0,
+      "mean": 37.3
+    },
+    "cpu9": {
+      "max": 100.0,
+      "mean": 28.13
+    }
+  }
+}

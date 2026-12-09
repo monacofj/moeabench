@@ -1,0 +1,18 @@
+{
+  "execution.log": {
+    "bytes": 380,
+    "sha256": "3e4486d41b23df9ff25a6eefb4abbe4bd7e9c856017c8eb89a62f0ca5bccf6d3"
+  },
+  "report.md": {
+    "bytes": 876,
+    "sha256": "14936744144e152fa6c0021770560161a47b88cbac00a71360e63a8ad038e9af"
+  },
+  "results.json": {
+    "bytes": 844,
+    "sha256": "4c11cb2cb7fddba934bc9ba5a573b608f3be63be50c531f2b26a6265dfa30bd5"
+  },
+  "telemetry.json": {
+    "bytes": 2702,
+    "sha256": "d2792f45852c30fb9ad38d2985ee483bfc326e42f4f34a82b59eaa89f98c5678"
+  }
+}
