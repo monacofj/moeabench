@@ -23,11 +23,11 @@ Both: twine check PASS; pip check without broken requirements; import from venv 
 
 ## Qualification gates — updated after #269 integration
 
-- Numeric: PASS, local migrated candidate 99a9693bf1196eb4233f5edfe77f8e3a3c52ea6e; [registered certificate](../moeabench/certifications/1.0.0/numeric-certificate.json), export validated against committed archives. Original 814/814 remains historical evidence. New local attempt ID attempt-z03W6NeL; successful full BASIC required by issuance and export. Detailed new attempt report not yet versioned.
-- Performance: CERTIFIED, six of six NONINFERIOR, local candidate ca6dc00a06b2e5d2e9042f1d5cf4e57f6cf38f2b, attempt-mxj3GdIU. [Certificate](../moeabench/certifications/1.0.0/performance-vs-0.18.0.json). Both certificates bind identical source and verification digests. Baseline unchanged. One process, 4021288960 byte container RAM limit, exit 0, maintainer-reported execution. #269 CI 48196083012 PASS; merged only into qualification branch at 813718ef68a700729f507cd4ce22b3cccec95e93. Detailed new attempt report not yet versioned.
+- Numeric: PASS, local migrated candidate 99a9693bf1196eb4233f5edfe77f8e3a3c52ea6e; [registered certificate](../moeabench/certifications/1.0.0/numeric-certificate.json), export validated against committed archives. Original 814/814 remains historical evidence. New local attempt ID attempt-z03W6NeL; successful full BASIC required by issuance and export. [Current numeric report](../evidence/release/1.0.0/certify-numeric-current/artifacts/report.md): 814/814 in 52.93 s, no failures/errors/skips, three warnings.
+- Performance: CERTIFIED, six of six NONINFERIOR, local candidate ca6dc00a06b2e5d2e9042f1d5cf4e57f6cf38f2b, attempt-mxj3GdIU. [Certificate](../moeabench/certifications/1.0.0/performance-vs-0.18.0.json). Both certificates bind identical source and verification digests. Baseline unchanged. One process, 4021288960 byte container RAM limit, exit 0, maintainer-reported execution. #269 CI 48196083012 PASS; merged only into qualification branch at 813718ef68a700729f507cd4ce22b3cccec95e93. [Current performance report](../evidence/release/1.0.0/certify-performance/artifacts/report.md): six cases certified, exit 0.
 - Examples: 30/30, unchanged example sources; reuse bounded functional evidence from original candidate, no browser rendering claim.
 - Scientific claims: preserve the scoped #175/#247 matrix and its ADR 0059 limitations; no new universal RF adequacy claim. Do not promote historical evidence.
-- Packaging: PASS reported by the maintainer for the migrated candidate and automated runner; see detailed provenance below. Original artifact hashes and operational reports still require transfer. No publication.
+- Packaging: PASS reported by the maintainer for the migrated candidate and automated runner; see detailed provenance below. Artifact hashes and operational reports are now versioned. No publication.
 - Publication: requires separate explicit authorization, including merge of #267, date, tag, GitHub release and PyPI. Main unchanged.
 
 ## Publication plan (not executed)
@@ -44,7 +44,7 @@ The maintainer subsequently authorized moving the official registry to moeabench
 
 ## Final distribution qualification and runner integration (#270)
 
-The maintainer reported successful local build of the wheel and sdist from the qualification candidate at 5e7eb6d01b0340fc25707f49bbaf4652a22346a4, both Twine checks PASSED, then DISTRIBUTION QUALIFICATION: PASS for archive contents, certificate bytes, license presence, isolated wheel installation, pip check, version and certification history. This is maintainer-reported evidence; artifact SHA-256 values were not supplied. Do not substitute the preliminary distribution hashes above.
+The maintainer reported successful local build of the wheel and sdist from the qualification candidate at 5e7eb6d01b0340fc25707f49bbaf4652a22346a4, both Twine checks PASSED, then DISTRIBUTION QUALIFICATION: PASS for archive contents, certificate bytes, license presence, isolated wheel installation, pip check, version and certification history. This is maintainer-reported evidence; artifact SHA-256 values were not supplied in the initial terminal excerpt and are now recovered from the successful automated attempt below. Do not substitute the preliminary distribution hashes above.
 
 The new explicit local Make target, make qualify-release, was implemented in #271 and validated against those existing distributions, without rebuilding them or repeating any experiments, examples or certifications. First attempt at 407405313e802a5e7ab2591a15c380913129ecbc refused execution (75) because the inherited performance minimum memory budget was too high. This was an operational refusal, not a package failure. The corrected scope-specific memory budget retains the hard container cap, disabled container swap and host reserve; performance certification defaults remain unchanged.
 
@@ -61,10 +61,29 @@ Successful local attempt (maintainer-reported terminal output):
 
 The automated check inspected the existing sdist without building it and installed the existing wheel with reference-image dependencies in a separate venv. Earlier independently resolved installation and representative CSV/experiment evidence remain scoped to the preliminary candidate, whose production behavior is retained; no claim of new sdist installation or representative experiment replay is made. The runner checks the package Python/JSON content and required distribution inputs against the committed candidate; the runner-only changes do not alter the scientific inputs.
 
-## Evidence inventory and remaining transfer
+## Evidence inventory and final artifact identity
 
 Versioned: the two current formal certificates in moeabench/certifications/1.0.0, the current environment manifest, unchanged historical registry/baseline, original numeric and examples attempt snapshots under evidence/release/1.0.0, acceptance matrix and this maintainer-reported execution record. The current numerical and performance certificate identities match: source f2221c6f1534de323e32bdbc694886ed2bab46110b3820f6918966a0351716b4; verification f69e274c5c3eeddced52c0f1cb6d12aad6bb37c1dd5d08d11fe1b26fb2174165.
 
-Still local, not independently retrieved or versioned: the successful migrated numerical attempt (certify-numeric-99a9693bf119-2CZYMN8m/attempt-z03W6NeL), performance attempt (certify-performance-ca6dc00a06b2-4poWpDeY/attempt-mxj3GdIU), and distribution attempt (qualify-release-081e32460668-2HkF9w9r/attempt-ETGMW6tP), under the local testing state directory. Transfer their existing artifacts directories (manifest, filtered execution.log, report.md, results.json and associated allowlisted artifacts) and source-sha.txt, image-id.txt, exit-code.txt into distinct reviewed release evidence slots, without overwriting the original numeric or examples evidence. Distribution SHA-256 values are in the distribution attempt report/results; verify these against the actual retained wheel and sdist before any authorized publication. Do not invent missing hashes, report content or image provenance. Review logs for public suitability; force-stage only the allowlisted execution.log where Git ignores it. No new local qualification run is required.
+The three successful migrated attempts are now exported and versioned, with their original manifests, filtered logs, reports, results and source/image/exit metadata. The exporter passed locally and its CI [48240976610](https://github.com/monacofj/moeabench/actions/runs/48240976610) passed on head 238c49b069077bbc8fdb59b1c90022397c4c2f16. [PR #273](https://github.com/monacofj/moeabench/pull/273) merged exclusively into qualification/248-release-100 at 0d924362bb703a7294faa8146f24e944121cd742. #272 remains open until main integration. The historical numeric and examples slots are preserved.
 
-All reported required execution outcomes are passing. Documentary evidence transfer and review remain pending under milestone principle 8. This is not authorization to merge #267, create a tag or release, publish to PyPI, or declare the release completed.
+| Scope | Local attempt | Versioned results | Verdict |
+|---|---|---|---|
+| Numeric | z03W6NeL | [results](../evidence/release/1.0.0/certify-numeric-current/artifacts/results.json) | 814/814; exit 0 |
+| Performance | mxj3GdIU | [results](../evidence/release/1.0.0/certify-performance/artifacts/results.json) | 6/6 CERTIFIED, NONINFERIOR; exit 0 |
+| Distribution | ETGMW6tP | [results](../evidence/release/1.0.0/qualify-release/artifacts/results.json) | 4/4 PASS; exit 0 |
+
+The exported copies of both formal certificates and the environment manifest match the official files by Git blob identity. The export verified the attempt manifests, scientific identities and distribution input compatibility. Reports are operational evidence, not additional scientific certificates.
+
+Final approved distribution hashes (from the versioned distribution results, not the preliminary build):
+
+| Artifact | SHA-256 |
+|---|---|
+| moeabench-1.0.0-py3-none-any.whl | 6fba13f641e5feaa7084c518ff0d3dfd8cb128b5951788930e064c003988f89e |
+| moeabench-1.0.0.tar.gz | 31361578b385405d6a976040fcde059b2e6f728495616892d7df1a3962bd4160 |
+
+The archives themselves are not tracked in the qualification tree. The relevant runner CI artifacts are diagnostic reports, not a demonstrated copy of these two approved distributions. The successful local runner copied the existing archives to the run directory's distribution/ subdirectory; the original dist/ files and those copies were present at execution time, but current local existence and bytes cannot be independently confirmed from GitHub. Preserve and use those exact archives; verify SHA-256 immediately before authorized publication. If publication is performed from another machine, transfer those archives, not a regenerated build. No rerun or rebuild is requested. Any missing archive or mismatch is a concrete publication blocker requiring a separate decision.
+
+## Qualification disposition
+
+All recorded qualification outcomes pass, with the scientific scope and limitations above. Evidence consolidation is complete. The draft remains subject to ordinary final integration review and explicit authorization. Before publication, settle the release date and tag convention, confirm final integrated source/distribution-input compatibility (including any release-note changes actually packaged), confirm availability and SHA-256 of the retained archives and publishing access. Do not silently substitute a different artifact. No merge of #267, main modification, tag, GitHub release or PyPI upload is authorized by this record.
