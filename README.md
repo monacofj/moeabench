@@ -15,7 +15,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 >
 >This project is distributed under the GNU General Public License v3.0 or later. See the file COPYING for more information. Some third-party components or specific files may be licensed under different terms. Please consult the SPDX identifiers in each file's header and the LICENSES/ directory for precise details.
 
-> **Release status:** Version 1.0.0 is in preparation; this repository revision is not a tagged release, and the package has not yet been published.
+
+**MoeaBench is an extensible analytical framework for Multiobjective Optimization Evolutionary Algorithm research.**
 
 ## Introduction
 
