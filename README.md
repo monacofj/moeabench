@@ -102,7 +102,7 @@ You can change these parameters as illustrated in [User Guide](docs/userguide.md
 
 For a complete overview of the project's documentation, including user, developer, and scientific information, see the **[Documentation Index](docs/index.md)**.
 
-### User Documentation
+### User Documentation Shortcut
 
 * **[User Guide](docs/userguide.md)** — Learn how to install and use MoeaBench.
 * **[Examples](examples/)** — Explore runnable examples and notebooks.
