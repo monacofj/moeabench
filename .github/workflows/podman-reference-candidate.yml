@@ -3,10 +3,11 @@ name: Podman reference environment candidate (#216)
 on:
   pull_request:
     paths:
+      # Operational runner/build inputs only; documentation must not trigger qualification.
       - 'tests/runner/**'
+      - '!tests/runner/**/*.md'
       - 'Makefile'
       - 'pyproject.toml'
-      - 'README.md'
       - '.github/workflows/podman-reference-candidate.yml'
   workflow_dispatch:
 concurrency:
