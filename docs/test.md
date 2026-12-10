@@ -27,7 +27,7 @@ MoeaBench uses the following complementary procedures:
 | **Unit tests** | Whether individual components satisfy their software contracts, including expected values, invariants, and edge cases. |
 | **Integration tests** | Whether components work together across complete workflows, from problem and algorithm configuration to measurement and result handling. |
 | **Numerical stability tests** | Whether selected deterministic calculations and fixed-seed optimization runs remain consistent with reviewed numerical references under a controlled runtime. |
-| **Performance stability tests** | Whether the optimization quality of algorithms remains statistically acceptable across repeated stochastic runs, compared with an approved historical reference. |
+| **Performance stability certification** | Whether the optimization quality of algorithms remains statistically acceptable across repeated stochastic runs, compared with an approved historical reference. |
 | **Scientific conformity tests** | Whether selected scientific implementations and validation mechanisms satisfy independently stated mathematical or scientific properties. |
 | **Example validation** | Whether the distributed scripts and notebook code cells can be executed successfully. This is an optional validation procedure, separate from the ordinary test scopes. |
 
@@ -65,6 +65,8 @@ The `test.py` orchestrator uses `pytest` markers to organize tests into four sco
 - `scientific`: explicit scientific conformity checks.
 
 The `smoke` and `basic` levels apply to integration and numerical stability tests. The smoke level selects a smaller set of checks for quick feedback; the basic level includes both smoke and basic tests. Unit tests always run as a complete scope, regardless of the selected level. Scientific tests are also selected as a complete, explicit scope.
+
+Performance stability is not a pytest scope and has no `--performance-stability` option. It is assessed through the separate certification action `python test.py --certify-performance --reference <approved-reference.json> --output <certificate.json>`. This action requires an approved historical performance reference and successful numerical certification evidence for the same candidate. The controlled local and hosted runner equivalents are `make certify-performance NUMERIC_RUN=<successful-numeric-attempt>/artifacts` and `make certify-performance-ci NUMERIC_CI_RUN=<successful-numeric-workflow-run-id>`, respectively. The statistical protocol and acceptance criteria are described in Section 5.
 
 ### 3.2 The reference execution environment
 
@@ -201,6 +203,16 @@ For an explicit hosted execution, use `make certify-numeric-ci`.
 ### 5.2 Performance certification
 
 Performance certification evaluates whether a candidate preserves acceptable optimization quality relative to an approved historical performance reference. It uses repeated, seed-paired algorithm runs and a predeclared statistical decision procedure. It is separate from numerical certification and requires successful numerical certification evidence for the same candidate.
+
+At the `test.py` level, the operation is invoked explicitly with the approved reference:
+
+~~~bash
+python test.py --certify-performance \\
+  --reference path/to/approved-performance-reference.json \\
+  --output path/to/performance-certificate.json
+~~~
+
+This is a certification action, not a test-suite scope or a routine pytest run.
 
 For local execution, provide the artifacts directory from the successful numerical certification attempt:
 
