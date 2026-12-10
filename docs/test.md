@@ -719,3 +719,23 @@ and per-file timeouts fail the scope, with individual logs retained in
 `evidence/examples/` and a bounded structured verdict summary published
 through the ordinary operational evidence transport. Original examples,
 frozen references and certification inputs are not modified.
+
+## CI maintenance and research workflow lifecycle
+
+These guidelines are intended for maintainers responsible for the verification infrastructure. Review CI runtime, duplication and relevance at research milestones and before introducing expensive experiments.
+
+### Automatic checks and duplication
+
+Maintain one canonical automatic execution of the full unit and integration suites and the pinned numerical-reference checks, following the adaptive and final verification policies described in Section 0. Retain distinct focused checks for independent contracts. Specialist workflows should not repeat identical full suites unnecessarily. Optional cross-environment replays should remain available through manual dispatch.
+
+### Research workflow lifecycle
+
+When an exploratory experiment is superseded and its evidence has been archived, move its workflow to manual dispatch rather than deleting its scripts or regression assertions. Keep automatic checks that verify actual production membership, active research and independent numerical contracts.
+
+### Evidence and release verification
+
+Reuse valid evidence under the applicability rules described in Section 0. Before a release, rerun relevant full historical scientific studies when existing evidence is insufficient. Passing CI does not itself establish release certification.
+
+### Changes to verification infrastructure
+
+Before changing or removing workflow or job identities, review the applicable ADRs and required branch-protection contexts. Record the rationale and coverage implications in the research notebook. Never weaken regression assertions merely to reduce execution time; changes to historical regression tests or references require advance maintainer approval.
