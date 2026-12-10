@@ -26,7 +26,7 @@ To ensure a smooth collaboration, we follow a structured workflow for all contri
     *   Example: `dev/42/fix-division-by-zero`
 5. **Implement**: Before writing non-trivial code, take a look at the rest of this guide.
 6.  **Verify (Mandatory)**: Ensure your changes satisfy the automated test suite. See [Verification and Testing](#3-verification-and-testing) for details.
-7.  **Pull Request**: Submit a Pull Request targeting the `main` branch. Briefly describe your changes and link the relevant issue.
+7.  **Pull Request**: Submit a Pull Request targeting the appropriate branch (usually `main`). Briefly describe your changes and link the relevant issue.
 
 ---
 
