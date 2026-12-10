@@ -10,9 +10,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 A scientific benchmarking framework does more than execute algorithms and report numbers. It provides the experimental procedures through which researchers compare methods and draw conclusions. A defect can therefore compromise not only software behavior, but also the validity and comparability of experimental results.
 
-Some problems are particularly difficult to detect. An implementation may run without errors and still calculate an indicator incorrectly, generate an unsuitable reference, alter an algorithm's numerical trajectory, or bias a statistical comparison. Because multiobjective evolutionary algorithms are stochastic, reproducing one successful run is also not enough to establish that an algorithm's general performance has been preserved.
+In numerical computing, the same mathematical operation does not always produce exactly the same floating-point result in every runtime environment. Floating-point arithmetic has finite precision, and implementation details such as the order of operations, optimized numerical kernels, processor-specific instructions, and parallel execution can affect rounding. Changes in libraries such as NumPy or in the underlying BLAS implementation may therefore produce small numerical differences, even when the source code, parameters, and random seeds are unchanged.
 
-MoeaBench consequently separates several kinds of verification. Each addresses a different source of uncertainty and supports a limited set of claims. Passing the ordinary test suite is important evidence about the tested software and numerical contracts; it is not, by itself, a scientific certification of every problem, algorithm, Reference Front (RF), Reference Set (RS), or execution environment.
+In an evolutionary algorithm, a small numerical difference can sometimes affect a selection or replacement decision. That change may then propagate through subsequent generations, producing a different optimization trajectory and final population. Consequently, the same seed and nominal configuration do not necessarily guarantee an identical numerical result across different execution environments.
+
+This does not mean that every such difference invalidates an experiment. Numerical reproducibility and comparative validity are related, but distinct concerns. Reproducing a particular numerical result asks whether an execution agrees with a previously established reference. Comparing MOEAs asks whether the algorithms have been evaluated fairly under equivalent experimental conditions and whether the observed differences in their performance are supported by appropriate statistical evidence. Results may differ numerically from one environment to another while a comparison among algorithms run under the same environment and protocol remains scientifically meaningful. That conclusion is conditional, however: environment changes can affect algorithms differently, so comparative validity must not be assumed when results from different environments or conditions are mixed.
+
+MoeaBench addresses these concerns separately. Its developer-certified reference environment provides controlled conditions for checking selected numerical behavior against reviewed references. Researchers may also use MoeaBench in other environments; they should record the environment and interpret numerical differences accordingly. The reference environment is a reproducibility baseline, not a requirement that every user must satisfy to conduct experiments.
 
 ## 2. Types of Tests and Verification
 
@@ -27,7 +31,25 @@ MoeaBench uses the following complementary procedures:
 | **Scientific conformity tests** | Whether selected scientific implementations and validation mechanisms satisfy independently stated mathematical or scientific properties. |
 | **Example validation** | Whether the distributed scripts and notebook code cells can be executed successfully. This is an optional validation procedure, separate from the ordinary test scopes. |
 
-**Performance stability** refers to the quality of the optimization results, not the execution speed of the software. Since evolutionary algorithms are stochastic, this assessment requires multiple runs and statistical analysis; a fixed-seed numerical replay cannot replace it. Performance stability is not a pytest scope and is not run by `make test`; it is assessed through the separate certification procedure in Section 5.
+### Numerical stability and execution environments
+
+Numerical stability checks address reproducibility against selected, reviewed numerical references. MoeaBench maintains a developer-certified reference environment, with controlled dependency versions and numerical runtime settings, so that these checks can be performed under known conditions. The certification applies to the declared environment and the behaviors actually tested; it does not establish bitwise equivalence across arbitrary processors, operating systems, or library implementations.
+
+A user running MoeaBench outside that reference environment may therefore obtain numerically different results, even with the same experiment configuration and seeds. Such differences should be understood and documented, but they do not automatically invalidate comparisons among MOEAs performed within that environment.
+
+### Performance stability and comparative validity
+
+Performance stability concerns the quality of the optimization results, not the execution speed of the software. Since MOEAs are stochastic, their performance must be assessed over repeated runs and with an appropriate statistical procedure. A fixed-seed numerical replay cannot replace this assessment.
+
+When the algorithms being compared are run under the same environment, experimental protocol, computational budget, and measurement procedure, statistical comparisons can remain meaningful even if the resulting indicator values differ from those obtained in the certified reference environment. The relevant question is whether the comparison is fair and its statistical conclusions are supported—not whether every absolute number reproduces a historical value exactly.
+
+This does not make environment differences irrelevant. Numerical changes may affect algorithms in different ways and can, in some cases, alter their relative performance. Results obtained under different environments should therefore not be pooled or compared as if the conditions were identical without an appropriate analysis. MoeaBench's performance stability certification addresses this concern through repeated experiments against an approved historical reference; it is a separate procedure, not a pytest scope and not part of `make test`. See Section 5.
+
+### An additional safeguard during regular use
+
+Separate from the test suite, MoeaBench also checks the environment provenance of saved experiments when they are loaded. It compares the environment fingerprint recorded when the experiment was executed with the current runtime and makes the comparison status available in the experiment report. A mismatch alerts the user that the experiment was produced under a different software environment and that its numerical results should be interpreted accordingly. If an older archive has no execution-time provenance, its status is reported as unknown.
+
+This is a runtime safeguard, not a test or a replay of the original experiment. It identifies differences in the recorded environment; it does not, by itself, establish that the experiment's results are numerically invalid or prove that they would be reproduced identically in the current environment.
 
 The distinction between testing and certification is equally important. Ordinary tests are run frequently during development. Scientific certification is an explicit procedure, performed when the relevant scientific or release requirements call for it. In particular, passing scientific conformity tests does not certify every built-in problem or every RF/RS associated with it.
 
