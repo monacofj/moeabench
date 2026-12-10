@@ -535,3 +535,34 @@ this decision record.
 The canonical registry is `moeabench/certifications/<version>/`, superseding its former location under resources. Historical certificate and baseline files are moved byte for byte. The existing identity exclusion follows the registry; no other identity inputs are excluded. Changes to the reader, build metadata, scripts and tests change the content identities, even if numerical algorithms are unchanged. Preserve earlier evidence at its original identity; no hash rewrite or compatibility exception is allowed. A fresh matching certificate is required for the changed candidate.
 
 Use `make certify-export RUN=<successful-attempt-directory>` to incorporate verified local certification artifacts into the current worktree for review and normal Git commit/push. Reject mismatching identities and conflicting certificates; do not replace historical records. Export does not run tests, dispatch CI, commit, push or authorize publication. The current environment manifest remains at its existing resource path and is updated only from a matching successful numeric certification. Operational evidence remains separate from installed certificates.
+
+
+## Maintainer-directed clarification of the IGD+ primary metric — 2026-12-10
+
+This clarification documents the rationale for the already accepted choice of IGD+ as the **single primary indicator** in the performance-stability protocol. It does not change the six cases, frozen reference fronts, seed design, statistical procedure, materiality margin, or certification outcome.
+
+### Why IGD+ is used for the primary decision
+
+The protocol needs one predeclared scalar outcome that can be computed for every final approximation front and compared across paired stochastic runs. IGD+ is suitable for this role because it evaluates a candidate approximation relative to a fixed, frozen reference front. It averages, over reference points, the modified distance to the nearest candidate point. The reference-to-approximation direction makes poorly represented portions of the sampled reference front visible in the score, rather than assessing only how close the candidate's own points are to the reference.
+
+The modified distance accounts for Pareto dominance. In a minimization problem, only objective components in which a candidate point is worse than the corresponding reference point contribute to the distance. Consequently, IGD+ is **weakly Pareto compliant**: if one approximation set weakly dominates another, its IGD+ value cannot be worse. This avoids a known limitation of ordinary IGD, which can rank a dominated approximation more favorably in some configurations. Weak compliance must not be overstated as strict compliance: IGD+ does not guarantee a strictly better score for every strict Pareto improvement.
+
+The choice is pragmatic and protocol-specific, not a claim of universal superiority over hypervolume, EMD, or every other quality indicator. IGD+ provides a reference-front-based, lower-is-better scalar with manageable cost for the repeated seed-paired comparisons in this fixed release sentinel. The same frozen reference points and public metric semantics are used for historical and candidate observations. Hypervolume is a valid alternative with different semantics and its own reference-point and normalization requirements; choosing it would define a different protocol, not merely substitute an interchangeable implementation detail.
+
+### Why IGD+ is primary while GD+ and EMD remain diagnostic
+
+The protocol records GD+ and EMD from the same final approximation fronts, but only the six predeclared IGD+ case means belong to the confirmatory statistical family. GD+ and EMD provide additional evidence for interpreting the geometry of a candidate result. They do not independently determine certification.
+
+Predeclaring one primary indicator avoids expanding the family of statistical decisions and prevents the acceptance rule from being selected after inspecting which metric gives the most favorable outcome. Diagnostic indicators can reveal why a result changed, but promoting them to additional pass/fail criteria would require a separately designed and approved statistical protocol.
+
+### Limitations and interpretation
+
+IGD+ is not a complete characterization of approximation-front quality. Its value depends on the finite reference front, including its sampling density and distribution. It compresses several geometric effects into one scalar and cannot, by itself, explain whether a difference comes from convergence, spread, distribution, or a particular region of the front. A passing IGD+ test therefore supports only the specific non-inferiority claim defined by this protocol; it does not establish universal equivalence or certify every scientific property of the algorithms.
+
+The choice follows the dominance-aware distance proposed by Ishibuchi, Masuda, Tanigaki, and Nojima (2015), who establish weak Pareto compliance for IGD+, and should be read alongside the empirical analysis by Bezerra, López-Ibáñez, and Stützle (2017), which discusses the behavior and limitations of IGD variants, including their dependence on reference-front sampling and approximation-set size.
+
+**References**
+
+- H. Ishibuchi, H. Masuda, Y. Tanigaki, and Y. Nojima. “Modified Distance Calculation in Generational Distance and Inverted Generational Distance.” *Evolutionary Multi-Criterion Optimization (EMO 2015)*, LNCS 9019, pp. 110–125, 2015. [Paper](https://ci-labo-omu.github.io/assets/paper/pdf_file/multiobjective/EMO_2015_IGD_Camera-Ready.pdf).
+- L. C. T. Bezerra, M. López-Ibáñez, and T. Stützle. “An Empirical Assessment of the Properties of Inverted Generational Distance on Multi- and Many-Objective Optimization.” *Evolutionary Multi-Criterion Optimization (EMO 2017)*, 2017. [Paper](https://raw.githubusercontent.com/leobezerra/academia/master/data/conferences/BezLopStu2017igd.pdf).
+
