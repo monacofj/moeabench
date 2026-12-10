@@ -70,57 +70,15 @@ The following resources describe our architectural principles and design decisio
 
 ## 3. Verification and Testing
 
-MoeaBench maintains separate testing scopes for software correctness, integration, numerical stability, and scientific conformity. Optional example validation is provided separately. For the complete testing architecture, execution environments, and verification procedures, please refer to [Testing MoeaBench](test.md).
-
-### Running Tests
-
-Use the `test.py` script in the repository root for direct test execution.
-
-**Run the quick smoke checks during development:**
-
-```bash
-./test.py
-```
-
-This runs the complete unit suite plus smoke-level integration and numerical stability checks.
-
-Other useful commands include:
-
-```bash
-# Complete unit test suite
-python3 test.py --unit
-
-# Integration tests
-python3 test.py --integration --smoke
-python3 test.py --integration --basic
-
-# Numerical stability checks
-python3 test.py --numeric-stability --smoke
-
-# Explicit scientific conformity checks (not certification)
-python3 test.py --scientific
-
-# List collected tests by scope and level
-python3 test.py --list
-```
-
-For the complete basic suite in the controlled Podman reference environment, use:
+Before submitting your pull request, we recommend running the test suite from the repository root:
 
 ```bash
 make test
 ```
 
-The same suite can be explicitly dispatched to GitHub Actions with `make test-ci`. These Make targets execute the requested scope in full; they do not reuse previously recorded evidence.
+If you do not run the tests locally, our continuous integration (CI) system will run the required checks. Running them locally, however, may provide faster feedback.
 
-### Contribution Rules for Tests
-
-- Classify new tests in the appropriate `unit`, `integration`, `stability`, or `scientific` scope, assigning level markers where applicable.
-- Keep scientific conformity checks separate from ordinary software tests. The `scientific` scope is executed explicitly and does not constitute scientific certification.
-- If you modify core logic, ensure that the relevant software-test scopes retain coherent coverage.
-- Remember that `stability` protects both the numerical stability of analytical measurements and the numerical stability of produced algorithm fronts.
-- Keep optional example validation separate from the ordinary test scopes. Use `make test-examples` locally or `make test-examples-ci` for an explicit GitHub Actions run.
-- Preserve existing regression tests, numerical references, and performance baselines. Changes to them require explicit maintainer authorization.
-- Avoid adding tests that depend on unnecessarily heavy CPU usage or GUI backends.
+MoeaBench's verification procedures cover functional correctness, numerical stability, performance stability, and scientific conformity. For further details, please refer to our [Testing Guide](test.md).
 
 ## 4. AI Usage Disclosure
 
