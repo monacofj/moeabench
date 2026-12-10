@@ -70,30 +70,57 @@ The following resources describe our architectural principles and design decisio
 
 ## 3. Verification and Testing
 
-We maintain a rigorous scope/level testing architecture using `pytest` and a central orchestrator. No contribution will be accepted if it breaks the core logic, canonical workflows, or numerical stability. For the normative test architecture and command guide, please refer to [test.md](test.md).
+MoeaBench maintains separate testing scopes for software correctness, integration, numerical stability, and scientific conformity. Optional example validation is provided separately. For the complete testing architecture, execution environments, and verification procedures, please refer to [Testing MoeaBench](test.md).
 
-### Test Orchestrator
-Use the `test.py` script in the root directory to run the test suite. 
+### Running Tests
 
-**Always run the base tests before committing:**
+Use the `test.py` script in the repository root for direct test execution.
+
+**Run the quick smoke checks during development:**
+
 ```bash
-./test.py  # Runs all scopes at smoke level
+./test.py
 ```
 
-### Test Invocation
-- `python3 test.py --unit`: full unit coverage. The unit scope ignores level flags and always runs the complete unit suite.
-- `python3 test.py --integration --basic`: integration validation only.
-- `python3 test.py --integration --smoke`: central integration pipelines only.
-- `python3 test.py --stability --deep`: stability validation only, including expensive stability checks.
-- `python3 test.py --deep`: all scopes at deep level where applicable; `integration` still runs at its full `basic` reach because that scope has no separate deep tier.
-- `python3 test.py --smoke`: all scopes at smoke level.
-- `python3 test.py --list`: list collected tests by scope and level.
+This runs the complete unit suite plus smoke-level integration and numerical stability checks.
+
+Other useful commands include:
+
+```bash
+# Complete unit test suite
+python3 test.py --unit
+
+# Integration tests
+python3 test.py --integration --smoke
+python3 test.py --integration --basic
+
+# Numerical stability checks
+python3 test.py --numeric-stability --smoke
+
+# Explicit scientific conformity checks (not certification)
+python3 test.py --scientific
+
+# List collected tests by scope and level
+python3 test.py --list
+```
+
+For the complete basic suite in the controlled Podman reference environment, use:
+
+```bash
+make test
+```
+
+The same suite can be explicitly dispatched to GitHub Actions with `make test-ci`. These Make targets execute the requested scope in full; they do not reuse previously recorded evidence.
 
 ### Contribution Rules for Tests
-- If you add a new benchmark, you MUST classify its tests coherently in the `unit`, `integration`, or `stability` scopes and assign the appropriate level markers.
-- If you modify core logic, ensure the relevant `unit`, `integration`, and `stability` scopes retain coherent coverage.
-- Remember that `stability` protects both numerical stability of analytical measurements and numerical stability of produced algorithm fronts.
-- Avoid adding tests that depend on heavy CPU usage or GUI backends.
+
+- Classify new tests in the appropriate `unit`, `integration`, `stability`, or `scientific` scope, assigning level markers where applicable.
+- Keep scientific conformity checks separate from ordinary software tests. The `scientific` scope is executed explicitly and does not constitute scientific certification.
+- If you modify core logic, ensure that the relevant software-test scopes retain coherent coverage.
+- Remember that `stability` protects both the numerical stability of analytical measurements and the numerical stability of produced algorithm fronts.
+- Keep optional example validation separate from the ordinary test scopes. Use `make test-examples` locally or `make test-examples-ci` for an explicit GitHub Actions run.
+- Preserve existing regression tests, numerical references, and performance baselines. Changes to them require explicit maintainer authorization.
+- Avoid adding tests that depend on unnecessarily heavy CPU usage or GUI backends.
 
 ## 4. AI Usage Disclosure
 
