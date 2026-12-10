@@ -12,7 +12,7 @@ A scientific benchmarking framework does more than execute algorithms and report
 
 Some problems are particularly difficult to detect. An implementation may run without errors and still calculate an indicator incorrectly, generate an unsuitable reference, alter an algorithm's numerical trajectory, or bias a statistical comparison. Because multiobjective evolutionary algorithms are stochastic, reproducing one successful run is also not enough to establish that an algorithm's general performance has been preserved.
 
-MoeaBench consequently separates several kinds of verification. Each addresses a different source of uncertainty and supports a limited set of claims. Passing the ordinary test suite is important evidence about the tested software and numerical contracts; it is not, by itself, a scientific certification of every problem, algorithm, reference set, or execution environment.
+MoeaBench consequently separates several kinds of verification. Each addresses a different source of uncertainty and supports a limited set of claims. Passing the ordinary test suite is important evidence about the tested software and numerical contracts; it is not, by itself, a scientific certification of every problem, algorithm, Reference Front (RF), Reference Set (RS), or execution environment.
 
 ## 2. Types of Tests and Verification
 
@@ -29,7 +29,7 @@ MoeaBench uses the following complementary procedures:
 
 **Performance stability** refers to the quality of the optimization results, not the execution speed of the software. Since evolutionary algorithms are stochastic, this assessment requires multiple runs and statistical analysis; a fixed-seed numerical replay cannot replace it.
 
-The distinction between testing and certification is equally important. Ordinary tests are run frequently during development. Scientific certification is an explicit procedure, performed when the relevant scientific or release requirements call for it. In particular, passing scientific conformity tests does not certify every Ground Truth (GT), Reference Front (RF), or Reference Set (RS).
+The distinction between testing and certification is equally important. Ordinary tests are run frequently during development. Scientific certification is an explicit procedure, performed when the relevant scientific or release requirements call for it. In particular, passing scientific conformity tests does not certify every built-in problem or every RF/RS associated with it.
 
 ## 3. Testing Architecture
 
@@ -44,15 +44,13 @@ The `test.py` orchestrator uses `pytest` markers to organize tests into four sco
 
 The `smoke` and `basic` levels apply to integration and numerical stability tests. The smoke level selects a smaller set of checks for quick feedback; the basic level includes both smoke and basic tests. Unit tests always run as a complete scope, regardless of the selected level. Scientific tests are also selected as a complete, explicit scope.
 
-The `deep` marker is not a general-purpose alternative to scientific or performance certification. There is currently no supported deep tier for the integration or numerical stability scopes. Performance certification is a separate operation, described in Section 5.
-
 ### 3.2 The reference execution environment
 
 The Make targets run tests in a controlled Podman environment. The reference image uses a pinned base image and hash-pinned dependencies. Before running the tests, the runner checks the expected package versions and the effective numerical runtime, including the NumPy and OpenBLAS behavior used by the frozen numerical references.
 
 This controlled environment improves the reproducibility of reference checks. It does not establish bitwise equivalence across arbitrary processors, operating systems, or numerical libraries.
 
-The local reference runner requires Linux x86_64, rootless Podman, GNU Make, Git, and Bash. It tests a clean, committed source snapshot: tracked changes must be committed before invoking a Make target. Untracked files are not included in that snapshot. For immediate feedback on uncommitted changes, use the direct `test.py` commands described in Section 4.
+The local reference runner requires Linux x86_64, rootless Podman, GNU Make, Git, Bash, Python 3.11 or later, and `flock` (provided by util-linux). It tests a clean, committed source snapshot: tracked changes must be committed before invoking a Make target. Untracked files are not included in that snapshot. For immediate feedback on uncommitted changes, use the direct `test.py` commands described in Section 4.
 
 ### 3.3 Execution evidence and provenance
 
@@ -103,6 +101,9 @@ python3 test.py --scientific
 
 # List tests and their classifications
 python3 test.py --list
+
+# Targeted manual verification of selected upstream dependency behavior
+python3 test.py --dependency-verify
 ~~~
 
 The default command (`python3 test.py`) runs the complete unit scope together with smoke-level integration and numerical stability checks. The `--basic` option without a scope runs the complete ordinary basic suite in the current Python environment.
@@ -196,7 +197,7 @@ The detailed experimental design, statistical criteria, interpretation of result
 
 The `scientific` test scope checks selected scientific properties independently of ordinary software contracts. Its results can reveal defects or unsupported claims in scientific implementations, but a passing test suite is not a blanket certification of all built-in problems or their reference fronts and sets.
 
-GT assessment, RF/RS quality, and scientific acceptance have additional domain-specific requirements. In particular, mathematical validity and the suitability of a finite reference sample are distinct questions. Consult [Reference Fronts and Sets](rf.md), [Benchmark Problems](mops.md), and [ADR 0059](adr/0059-gt-quality-measurement-and-acceptance.md) before interpreting or promoting scientific evidence.
+Reference assessment, RF/RS quality, and scientific acceptance have additional domain-specific requirements. In particular, mathematical validity and the suitability of a finite reference sample are distinct questions. The legacy-named `make certify-gt` target runs a selected, explicit reference-generation audit; it is not a general certification of all MOPs or RF/RS. Its hosted counterpart is `make certify-gt-ci`. Consult [Reference Fronts and Sets](rf.md), [Benchmark Problems](mops.md), and [ADR 0059](adr/0059-gt-quality-measurement-and-acceptance.md) before interpreting or promoting scientific evidence.
 
 ### 5.4 Interpreting failures and preserving references
 
