@@ -27,9 +27,29 @@ MoeaBench uses the following complementary procedures:
 | **Unit tests** | Whether individual components satisfy their software contracts, including expected values, invariants, and edge cases. |
 | **Integration tests** | Whether components work together across complete workflows, from problem and algorithm configuration to measurement and result handling. |
 | **Numerical stability tests** | Whether selected deterministic calculations and fixed-seed optimization runs remain consistent with reviewed numerical references under a controlled runtime. |
-| **Performance stability certification** | Whether the optimization quality of algorithms remains statistically acceptable across repeated stochastic runs, compared with an approved historical reference. |
+| **Performance stability tests** | Whether the quality of MOEA results remains statistically comparable across repeated, seed-paired runs against an approved historical reference. |
 | **Scientific conformity tests** | Whether selected scientific implementations and validation mechanisms satisfy independently stated mathematical or scientific properties. |
 | **Example validation** | Whether the distributed scripts and notebook code cells can be executed successfully. This is an optional validation procedure, separate from the ordinary test scopes. |
+
+### Why numerical and performance stability are separate tests
+
+Consider two versions of the same MOEA implementation. Both pass the numerical tests: the indicators return the expected values for known inputs, and the selected fixed-seed runs reproduce their frozen reference fronts. Yet a code change may affect only some stochastic trajectories—for example, a selection decision reached under particular population configurations. The tested seeds can remain unchanged while the distribution of results over many other seeds becomes worse.
+
+That is the question the performance stability test addresses. It does not test the indicator implementation again. It uses indicators whose correctness is independently checked by numerical tests to assess the optimization quality produced across multiple runs.
+
+The distinction can be summarized as follows:
+
+~~~mermaid
+flowchart LR
+  subgraph N["Numerical stability"]
+    A["Known metric inputs and fixed-seed runs"] --> B["Indicators"] --> C["Compare with frozen numerical results"]
+  end
+  subgraph P["Performance stability"]
+    D["MOEA runs with distinct, paired seeds"] --> E["Final approximation fronts"] --> F["The same independently checked indicators"] --> G["Statistical comparison with the historical reference"]
+  end
+~~~
+
+The first path asks whether specific calculations and executions still reproduce known numerical results. The second asks whether the quality of the results, considered across stochastic runs, remains statistically compatible with the historical baseline. Passing one does not imply passing the other.
 
 ### Numerical stability and execution environments
 
@@ -39,11 +59,13 @@ A user running MoeaBench outside that reference environment may therefore obtain
 
 ### Performance stability and comparative validity
 
-Performance stability concerns the quality of the optimization results, not the execution speed of the software. Since MOEAs are stochastic, their performance must be assessed over repeated runs and with an appropriate statistical procedure. A fixed-seed numerical replay cannot replace this assessment.
+Performance stability concerns the quality of the optimization results, not the execution speed of the software. A numerical test can show that an indicator computes correctly and that selected runs reproduce their reference fronts. It cannot, by itself, show that the algorithm retains the same quality across the many different trajectories that stochastic execution can produce.
 
-When the algorithms being compared are run under the same environment, experimental protocol, computational budget, and measurement procedure, statistical comparisons can remain meaningful even if the resulting indicator values differ from those obtained in the certified reference environment. The relevant question is whether the comparison is fair and its statistical conclusions are supported—not whether every absolute number reproduces a historical value exactly.
+For that reason, MoeaBench repeats a fixed set of MOEA experiments with different random seeds. The candidate and historical reference use paired seeds, so each comparison is made under the same seed rather than between unrelated samples. The final approximation fronts are evaluated with indicators whose implementations are independently checked by numerical tests. The resulting per-run values are then compared statistically with the historical results.
 
-This does not make environment differences irrelevant. Numerical changes may affect algorithms in different ways and can, in some cases, alter their relative performance. Results obtained under different environments should therefore not be pooled or compared as if the conditions were identical without an appropriate analysis. MoeaBench's performance stability certification addresses this concern through repeated experiments against an approved historical reference; it is a separate procedure, not a pytest scope and not part of `make test`. See Section 5.
+This test can detect a change that the numerical tests miss: for example, a modification may leave the selected fixed-seed examples unchanged but make some other trajectories systematically less effective. Conversely, small numerical differences do not automatically imply a loss of performance. What matters here is whether the distribution of optimization quality has materially worsened under the predeclared protocol.
+
+The comparison is meaningful only when the candidate and reference use the same experimental cases, budgets, measurement definitions, and compatible execution conditions. Results obtained under different environments should not be pooled as if their conditions were identical. Performance stability is therefore a separate test from the numerical checks and is not part of `make test`; its explicit certification procedure is described in Section 5.
 
 ### An additional safeguard during regular use
 
@@ -66,7 +88,7 @@ The `test.py` orchestrator uses `pytest` markers to organize tests into four sco
 
 The `smoke` and `basic` levels apply to integration and numerical stability tests. The smoke level selects a smaller set of checks for quick feedback; the basic level includes both smoke and basic tests. Unit tests always run as a complete scope, regardless of the selected level. Scientific tests are also selected as a complete, explicit scope.
 
-Performance stability is not a pytest scope and has no `--performance-stability` option. It is assessed through the separate certification action `python test.py --certify-performance --reference <approved-reference.json> --output <certificate.json>`. This action requires an approved historical performance reference and successful numerical certification evidence for the same candidate. The controlled local and hosted runner equivalents are `make certify-performance NUMERIC_RUN=<successful-numeric-attempt>/artifacts` and `make certify-performance-ci NUMERIC_CI_RUN=<successful-numeric-workflow-run-id>`, respectively. The statistical protocol and acceptance criteria are described in Section 5.
+Performance stability is a separate test procedure, not a pytest scope and not part of the ordinary basic suite. In the current CLI, it is run through the explicit certification action `python test.py --certify-performance --reference <approved-reference.json> --output <certificate.json>`. This action requires an approved historical performance reference and successful numerical certification evidence for the same candidate. The controlled local and hosted runner equivalents are `make certify-performance NUMERIC_RUN=<successful-numeric-attempt>/artifacts` and `make certify-performance-ci NUMERIC_CI_RUN=<successful-numeric-workflow-run-id>`, respectively. The statistical protocol and acceptance criteria are described in Section 5.
 
 ### 3.2 The reference execution environment
 
@@ -200,11 +222,27 @@ The export checks that the evidence belongs to the current candidate and refuses
 
 For an explicit hosted execution, use `make certify-numeric-ci`.
 
-### 5.2 Performance certification
+### 5.2 Performance stability tests and certification
 
-Performance certification evaluates whether a candidate preserves acceptable optimization quality relative to an approved historical performance reference. It uses repeated, seed-paired algorithm runs and a predeclared statistical decision procedure. It is separate from numerical certification and requires successful numerical certification evidence for the same candidate.
+The performance stability test asks whether a candidate version still produces optimization results of comparable quality across stochastic runs. It does not check whether an indicator is implemented correctly; the numerical tests do that independently. Instead, it uses those verified indicators as measuring instruments.
 
-At the `test.py` level, the operation is invoked explicitly with the approved reference:
+The current protocol uses six predeclared MOP/MOEA cases. For each case, the candidate is compared with an approved historical reference using the same set of random seeds. The initial historical reference contains 64 runs per case. For a candidate, the procedure first uses eight paired seeds to estimate variability, then determines a confirmatory sample from the remaining seeds under the predeclared statistical design. The comparison is not an open-ended search for a favorable result: cases, seeds, metric, materiality margin, and statistical error control are fixed in advance.
+
+#### Why IGD+ is the primary indicator
+
+The protocol uses **IGD+ as its single primary decision indicator**. This is a deliberate choice for this fixed release-checking experiment, not a claim that IGD+ is the best indicator for every MOEA study.
+
+IGD+ compares the candidate approximation with a frozen reference front. It starts from the reference points and measures how far each is from the nearest candidate solution. This direction matters: if a portion of the reference front is poorly represented by the candidate, those reference points contribute larger distances. It therefore gives the test a direct signal about both proximity to the front and coverage of the sampled reference.
+
+IGD+ also modifies the point-to-point distance to account for Pareto dominance. For minimization, only objective components in which the candidate point is worse than the reference point contribute to that distance. This gives IGD+ **weak Pareto compliance**: if one approximation set weakly dominates another, IGD+ will not assign it a worse value. The property is weak, not strict; it does not guarantee that every strict improvement receives a strictly better score. Ordinary IGD does not have this guarantee and can rank a dominated approximation more favorably in some configurations.
+
+The choice is also practical for a repeated-seed protocol: IGD+ is a reference-front-based, lower-is-better scalar that can be evaluated consistently for every run against the same frozen front. The protocol can therefore predeclare one primary outcome across its six cases. Using one primary indicator also avoids turning several correlated metrics into separate opportunities for passing or failing after the results are observed.
+
+This does **not** make IGD+ a complete description of solution-set quality. Its value depends on the sampling and distribution of the frozen reference front, and no single scalar captures every aspect of convergence, spread, distribution, and geometry. Hypervolume and other indicators answer related but different questions and may be preferable for other studies. The performance protocol therefore also records GD+ and EMD as diagnostic indicators. They help interpret a result, but they do not independently determine certification; the primary statistical decision remains tied to the predeclared IGD+ outcome.
+
+The choice and its limitations follow the discussion of modified distance and weak Pareto compliance by [Ishibuchi et al. (2015)](https://ci-labo-omu.github.io/assets/paper/pdf_file/multiobjective/EMO_2015_IGD_Camera-Ready.pdf) and the empirical assessment of IGD variants by [Bezerra, López-Ibáñez, and Stützle (2017)](https://raw.githubusercontent.com/leobezerra/academia/master/data/conferences/BezLopStu2017igd.pdf). The accepted protocol and its exact statistical criteria are recorded in [ADR 0056](adr/0056-versioned-certification-and-performance-reference-lifecycle.md).
+
+At the `test.py` level, the current operation is invoked with the approved reference:
 
 ~~~bash
 python test.py --certify-performance \\
@@ -212,7 +250,7 @@ python test.py --certify-performance \\
   --output path/to/performance-certificate.json
 ~~~
 
-This is a certification action, not a test-suite scope or a routine pytest run.
+This is the explicit certification operation for the performance stability test, not a routine pytest scope.
 
 For local execution, provide the artifacts directory from the successful numerical certification attempt:
 
@@ -226,7 +264,7 @@ For hosted execution, first complete `make certify-numeric-ci`, then provide the
 make certify-performance-ci NUMERIC_CI_RUN=<successful-numeric-workflow-run-id>
 ~~~
 
-The performance procedure compares a fixed family of experiments against the approved historical reference. Its result is `CERTIFIED` only when all required cases satisfy the statistical acceptance criteria. A regression or insufficient evidence results in `NOT_CERTIFIED`; neither outcome changes the historical reference.
+The procedure returns `CERTIFIED` only when all six predeclared cases satisfy the statistical acceptance criteria. Otherwise, it returns `NOT_CERTIFIED`, with the reason recorded in the certificate. Neither outcome changes the historical reference.
 
 The detailed experimental design, statistical criteria, interpretation of results, and historical reference are documented in [Scientific performance certification and historical baselines](performance-stability.md).
 
