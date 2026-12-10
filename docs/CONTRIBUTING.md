@@ -89,7 +89,3 @@ While we don't rule out the use of auxiliary AI assistance tools in this project
 ## 5. Communication
 
 Feel free to contact the authors for questions, collaboration ideas, or architectural discussions. See the [AUTHORS.md](../AUTHORS.md) file for contact details.
-
-## CI maintenance and research workflow lifecycle
-
-Review CI duplication, runtime and relevance at research milestones and before adding expensive experiments. Keep one canonical automatic full unit/integration and pinned numerical-reference execution, plus distinct focused contracts. Avoid repeating identical full suites in specialist workflows; preserve optional cross-environment replays on manual dispatch. Move superseded exploratory experiments to manual dispatch once their evidence is archived, retaining scripts and regression assertions. Preserve automatic checks of actual production membership, active research and independent numerical contracts. Before release, rerun relevant full historical scientific evidence where needed; CI success is not release certification. Check ADRs and required branch-protection contexts before changing or removing workflow/job identities, and record the rationale and coverage implications in the research notebook. Never weaken regression assertions merely to save runtime.
