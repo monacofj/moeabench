@@ -36,8 +36,8 @@ preferred-citation:
   thesis-type: "Master's thesis"
   institution:
     name: "Universidade de São Paulo"
+    location: "São Carlos, SP, Brazil"
   department: "Instituto de Ciências Matemáticas e de Computação (ICMC)"
-  location: "São Carlos, SP, Brazil"
   year: 2026
 abstract: >-
   moeabench is a Python framework designed for multi-objective optimization research.
