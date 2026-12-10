@@ -27,7 +27,7 @@ MoeaBench uses the following complementary procedures:
 | **Scientific conformity tests** | Whether selected scientific implementations and validation mechanisms satisfy independently stated mathematical or scientific properties. |
 | **Example validation** | Whether the distributed scripts and notebook code cells can be executed successfully. This is an optional validation procedure, separate from the ordinary test scopes. |
 
-**Performance stability** refers to the quality of the optimization results, not the execution speed of the software. Since evolutionary algorithms are stochastic, this assessment requires multiple runs and statistical analysis; a fixed-seed numerical replay cannot replace it.
+**Performance stability** refers to the quality of the optimization results, not the execution speed of the software. Since evolutionary algorithms are stochastic, this assessment requires multiple runs and statistical analysis; a fixed-seed numerical replay cannot replace it. Performance stability is not a pytest scope and is not run by `make test`; it is assessed through the separate certification procedure in Section 5.
 
 The distinction between testing and certification is equally important. Ordinary tests are run frequently during development. Scientific certification is an explicit procedure, performed when the relevant scientific or release requirements call for it. In particular, passing scientific conformity tests does not certify every built-in problem or every RF/RS associated with it.
 
@@ -54,7 +54,7 @@ The local reference runner requires Linux x86_64, rootless Podman, GNU Make, Git
 
 ### 3.3 Execution evidence and provenance
 
-Each reference execution creates an attempt directory under `$XDG_STATE_HOME/moeabench/testing/`, or under `$HOME/.local/state/moeabench/testing/` when `XDG_STATE_HOME` is not set. The runner prints the attempt directory at the end of the execution. Raw attempts and intermediate logs are not automatically committed to the repository.
+Each execution through the Podman reference runner creates an attempt directory under `$XDG_STATE_HOME/moeabench/testing/`, or under `$HOME/.local/state/moeabench/testing/` when `XDG_STATE_HOME` is not set. The runner prints the attempt directory at the end of the execution. Raw attempts and intermediate logs are not automatically committed to the repository.
 
 Ordinary execution receipts and scientific certification records serve different purposes:
 
@@ -84,6 +84,9 @@ For direct execution in the currently active Python environment, use `test.py` f
 ~~~bash
 # All unit tests, plus smoke-level integration and numerical checks
 python3 test.py
+
+# Complete ordinary basic suite in the active Python environment
+python3 test.py --basic
 
 # Complete unit scope
 python3 test.py --unit
@@ -197,7 +200,7 @@ The detailed experimental design, statistical criteria, interpretation of result
 
 The `scientific` test scope checks selected scientific properties independently of ordinary software contracts. Its results can reveal defects or unsupported claims in scientific implementations, but a passing test suite is not a blanket certification of all built-in problems or their reference fronts and sets.
 
-Reference assessment, RF/RS quality, and scientific acceptance have additional domain-specific requirements. In particular, mathematical validity and the suitability of a finite reference sample are distinct questions. The legacy-named `make certify-gt` target runs a selected, explicit reference-generation audit; it is not a general certification of all MOPs or RF/RS. Its hosted counterpart is `make certify-gt-ci`. Consult [Reference Fronts and Sets](rf.md), [Benchmark Problems](mops.md), and [ADR 0059](adr/0059-gt-quality-measurement-and-acceptance.md) before interpreting or promoting scientific evidence.
+Reference assessment, RF/RS quality, and scientific acceptance have additional domain-specific requirements. In particular, mathematical validity and the suitability of a finite reference sample are distinct questions. The legacy-named `make certify-gt` target runs a selected, explicit GT audit; it is not a general certification of all MOPs or RF/RS. Its hosted counterpart is `make certify-gt-ci`. Consult [Reference Fronts and Sets](rf.md), [Benchmark Problems](mops.md), and [ADR 0059](adr/0059-gt-quality-measurement-and-acceptance.md) before interpreting or promoting scientific evidence.
 
 ### 5.4 Interpreting failures and preserving references
 
