@@ -7,18 +7,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Contributing to moeabench
 
-Thank you for your interest in moeabench! This document outlines the process for contributing to the framework and the coding standards we maintain to ensure quality and consistency.
+Thank you for your interest in contributing to MoeaBench!
+
+This document describes the contribution process and the conventions that help maintain the quality and consistency of the codebase.
 
 ## 1. Contributor Workflow
 
 To ensure a smooth collaboration, we follow a structured workflow for all contributions:
 
-1.  **Open an Issue**: Before implementing any significant changes, please open an issue in the [official repository](https://github.com/monacofj/moeabench) to discuss your proposal.
+1.  **Open an Issue**: Before implementing any code or documentation contribution, please open an issue in the [official repository](https://github.com/monacofj/moeabench) to discuss your proposal.
 2.  **Fork**: Fork the repository if you haven't already.
 3.  **Branching**: Create a new branch with the following naming pattern:
-    *   `feature|fix/<issue-number>/<short-description>`
-    *   Example: `feature/42/add-new-metric`
-5.  **Implement**: Before writing non-trivial code, read our [Architectural Constitution](design.md). Then write your code adhering to our [Code Conventions](#2-code-conventions) and architectural principles.
+    *   `<purpose>/<issue-number>/<short-description>`  where `purpose` is one of
+        * `dev` for regular contribution to the ongoing work (the general case, 99% of the time)
+        * `hot` for hotfixing an existing public release  (exceptions to maintain a past release)
+        * `rel` if the contribution is for a release branch (rarely, when a new release is bein preprared)
+        * `exp` if it's an experimental/exploratory work (if ever)
+    *   Example: `dev/42/fix-division-by-zero`
+5. **Implement**: Before writing non-trivial code, take a look at the rest of this guide.
 6.  **Verify (Mandatory)**: Ensure your changes satisfy the automated test suite. See [Verification and Testing](#3-verification-and-testing) for details.
 7.  **Pull Request**: Submit a Pull Request targeting the `main` branch. Briefly describe your changes and link the relevant issue.
 
@@ -26,10 +32,12 @@ To ensure a smooth collaboration, we follow a structured workflow for all contri
 
 ## 2. Code Conventions
 
-We strive for high-quality, "Pythonic" code that is efficient and easy to maintain.
+The following conventions help us keep the code efficient and maintainable. 
+
+They are not intended to discourage contributions, though: if any of them presents a technical challenge, please contribute anyway—we will be happy to help refine or refactor your code. Following these suggestions whenever possible simply makes collaboration and maintenance easier.
 
 ### Style and Formatting
-- **PEP 8**: We strictly follow the PEP 8 style guide. Use tools like `black` or `ruff` to ensure consistent formatting.
+- **PEP 8**: We follow the PEP 8 style guide. You may use tools like `black` or `ruff` to ensure consistent formatting.
 - **Pythonicness**: Avoid verbose, non-idiomatic code. Use list comprehensions, decorators, and context managers where appropriate.
 
 ### Type Hints
@@ -39,20 +47,24 @@ We strive for high-quality, "Pythonic" code that is efficient and easy to mainta
 ### Documentation (Docstrings)
 - **Standard Format**: Use the NumPy/Google docstring format.
 - **Clarity**: Docstrings should explain parameters, return values, and any exceptions raised. 
-- **The Analytical Tone**: Since moeabench is an analysis-driven tool, avoid overly cryptic language. Explain the "why" in complex functions.
+- **Didactic tone** : Write code and documentation with newcomers in mind. Explain not only what the code does, but also why the chosen approach is appropriate. Make concepts understandable to contributors who may be unfamiliar with the underlying methods.
 
 ### Performance and Data Handling
 - **Vectorization**: This is our core technical style. Never iterate over populations in Python loops. Use **NumPy** vectorized operations exclusively.
 - **Smart Containers**: Use `SmartArray` for numerical data to ensure label consistency and easy plotting integration.
 
 ### Licensing
-Ensure all new files include the SPDX header and respect the terms of the **GPL-3.0-or-later** license (see the `COPYING` file for details).
+### Licensing
+
+By submitting a contribution, you agree to license it under the same terms as the project, **GPL-3.0-or-later** (see the `COPYING` file for details). Please ensure that all new files include the appropriate SPDX identifiers and that your contribution is [REUSE](https://reuse.software)-compliant.
 
 ### Developer Documentation
-Before contributing, please read the following technical resources to understand our core principles and evolution:
-- **[Architectural Constitution](design.md)**: This is the normative design manifesto of MoeaBench. It defines our design principles, compliance rules, public API philosophy, polymorphism policy, rich-result architecture, and the separation between analysis and visualization. New contributors should read it before implementing any substantial change.
-- **[API Sheet](api_sheet.md)**: Thematic map of the canonical public API.
-- **[Architecture Decision Records (ADRs)](adr/)**: Registry of the fundamental design choices that shaped the framework.
+
+The following resources describe our architectural principles and design decisions. If you can take a look at them, it will help us review your PR more quickly and smoothly. But, once again, please don't let this become an obstacle to contributing. We're happy to help!
+
+- **[Architectural Constitution](design.md)**: This is the normative design document of MoeaBench. It defines our design principles, compliance rules, public API philosophy, polymorphism policy, rich-result architecture, and the separation between analysis and visualization. New contributors should read it before implementing any substantial change.
+- **[API Sheet](api_sheet.md)**: An overview of the canonical public API and its organization.
+- **[Architecture Decision Records (ADRs)](adr/)**: This registry documents the fundamental design decisions that shaped the framework. Review the relevant ADRs to understand their rationale and ensure that your contribution is consistent with existing decisions. If a proposed change conflicts with an ADR, discuss it before proceeding.
 
 ---
 
