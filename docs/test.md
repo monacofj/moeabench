@@ -46,11 +46,11 @@ The `smoke` and `basic` levels apply to integration and numerical stability test
 
 ### 3.2 The reference execution environment
 
-The Make targets run tests in a controlled Podman environment. The reference image uses a pinned base image and hash-pinned dependencies. Before running the tests, the runner checks the expected package versions and the effective numerical runtime, including the NumPy and OpenBLAS behavior used by the frozen numerical references.
+The local test and certification targets run their workloads in a controlled Podman environment. The reference image uses a pinned base image and hash-pinned dependencies. Before running the tests, the runner checks the expected package versions and the effective numerical runtime, including the NumPy and OpenBLAS behavior used by the frozen numerical references.
 
 This controlled environment improves the reproducibility of reference checks. It does not establish bitwise equivalence across arbitrary processors, operating systems, or numerical libraries.
 
-The local reference runner requires Linux x86_64, rootless Podman, GNU Make, Git, Bash, Python 3.11 or later, and `flock` (provided by util-linux). It tests a clean, committed source snapshot: tracked changes must be committed before invoking a Make target. Untracked files are not included in that snapshot. For immediate feedback on uncommitted changes, use the direct `test.py` commands described in Section 4.
+The local reference runner requires Linux x86_64, rootless Podman, GNU Make, Git, Bash, Python 3.11 or later, and `flock` (provided by util-linux). It tests a clean, committed source snapshot: tracked changes must be committed before invoking a local reference-execution or certification target. Untracked files are not included in that snapshot. For immediate feedback on uncommitted changes, use the direct `test.py` commands described in Section 4.
 
 ### 3.3 Execution evidence and provenance
 
