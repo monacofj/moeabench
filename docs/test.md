@@ -15,7 +15,7 @@ kind of evidence. This tutorial first explains the four types of tests, then
 shows which commands to run, and finally explains the protocols used to
 interpret and certify the results.
 
-## The development and verification workflow
+## 0. The development and verification workflow
 
 The guiding principle is to **test frequently, certify when necessary, and
 avoid repeating computations for which valid evidence already exists.**
@@ -196,7 +196,8 @@ scientific study is genuinely needed, the developer requests it explicitly,
 publishes and reviews its evidence, then continues development. Final
 applicable final CI checks and scientific review precede integration.
 
-The architectural decision is recorded in [ADR 0060](adr/0060-evidence-driven-distributed-verification.md). The following sections provide the direct Python commands and scientific protocols in detail.
+The architectural decision is recorded in [ADR 0060](adr/0060-evidence-driven-distributed-verification.md). The following original tutorial explains the four kinds of tests, their direct Python commands and their scientific protocols in detail.
+
 
 ## 1. Rationale
 
