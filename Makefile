@@ -23,7 +23,10 @@ test-unit:
 test-integration:
 	bash tests/runner/run.sh integration
 
-test-numeric:
+test-numeric: numeric-stability
+
+.PHONY: numeric-stability
+numeric-stability:
 	bash tests/runner/run.sh numeric
 
 .PHONY: test-publish
