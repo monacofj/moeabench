@@ -42,6 +42,13 @@ certify-gt:
 
 .PHONY: certify-numeric certify-performance
 export NUMERIC_RUN
+.PHONY: performance-stability new-performance-baseline
+performance-stability:
+	bash tests/runner/run.sh performance-stability
+
+new-performance-baseline:
+	bash tests/runner/run.sh new-performance-baseline
+
 certify-numeric:
 	bash tests/runner/run.sh certify-numeric
 
