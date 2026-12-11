@@ -6,9 +6,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Testing MoeaBench: a practical tutorial
 
-> **Current transport (2026-12-07):** local execution does not publish to GitHub or create evidence branches. Run `make test-publish RUN=<attempt-directory>` to export a valid signed ordinary receipt into `evidence/receipts/<scope>/`, then review and commit it normally. `PUBLISH=1` opts into local export after successful signing; the default is `PUBLISH=0`. Certification and research outputs remain in the attempt directory until reviewed and incorporated into their ordinary project locations. Historical remote-publication descriptions below are superseded; no old evidence is deleted by this change.
-
-
 ## 1. The Critical Role of Testing in Scientific Benchmarking
 
 A scientific benchmarking framework does more than execute algorithms and report numbers. It provides the experimental procedures through which researchers compare methods and draw conclusions. A defect can therefore compromise not only software behavior, but also the validity and comparability of experimental results.
@@ -21,42 +18,7 @@ This does not mean that every such difference invalidates an experiment. Numeric
 
 MoeaBench addresses these concerns separately. Its developer-certified reference environment provides controlled conditions for checking selected numerical behavior against reviewed references. Researchers may also use MoeaBench in other environments; they should record the environment and interpret numerical differences accordingly. The reference environment is a reproducibility baseline, not a requirement that every user must satisfy to conduct experiments.
 
-## 2. Types of Tests and Verification
-
-MoeaBench uses the following complementary procedures:
-
-| Type | What it verifies |
-|---|---|
-| **Unit tests** | Whether individual components satisfy their software contracts, including expected values, invariants, and edge cases. |
-| **Integration tests** | Whether components work together across complete workflows, from problem and algorithm configuration to measurement and result handling. |
-| **Numerical stability tests** | Whether selected deterministic calculations and fixed-seed optimization runs remain consistent with reviewed numerical references under a controlled runtime. |
-| **Performance stability tests** | Whether the optimization quality of algorithms remains statistically acceptable across repeated stochastic runs, compared with an approved historical reference. |
-| **Scientific conformity tests** | Whether selected scientific implementations and validation mechanisms satisfy independently stated mathematical or scientific properties. |
-| **Example validation** | Whether the distributed scripts and notebook code cells can be executed successfully. This is an optional validation procedure, separate from the ordinary test scopes. |
-
-### Numerical stability and execution environments
-
-Numerical stability checks address reproducibility against selected, reviewed numerical references. MoeaBench maintains a developer-certified reference environment, with controlled dependency versions and numerical runtime settings, so that these checks can be performed under known conditions. The certification applies to the declared environment and the behaviors actually tested; it does not establish bitwise equivalence across arbitrary processors, operating systems, or library implementations.
-
-A user running MoeaBench outside that reference environment may therefore obtain numerically different results, even with the same experiment configuration and seeds. Such differences should be understood and documented, but they do not automatically invalidate comparisons among MOEAs performed within that environment.
-
-### Performance stability and comparative validity
-
-Performance stability concerns the quality of the optimization results, not the execution speed of the software. Since MOEAs are stochastic, their performance must be assessed over repeated runs and with an appropriate statistical procedure. A fixed-seed numerical replay cannot replace this assessment.
-
-When the algorithms being compared are run under the same environment, experimental protocol, computational budget, and measurement procedure, statistical comparisons can remain meaningful even if the resulting indicator values differ from those obtained in the certified reference environment. The relevant question is whether the comparison is fair and its statistical conclusions are supported—not whether every absolute number reproduces a historical value exactly.
-
-This does not make environment differences irrelevant. Numerical changes may affect algorithms in different ways and can, in some cases, alter their relative performance. Results obtained under different environments should therefore not be pooled or compared as if the conditions were identical without an appropriate analysis. MoeaBench's performance stability certification addresses this concern through repeated experiments against an approved historical reference; it is a separate procedure, not a pytest scope and not part of `make test`. See Section 7.
-
-### An additional safeguard during regular use
-
-Separate from the test suite, MoeaBench also checks the environment provenance of saved experiments when they are loaded. It compares the environment fingerprint recorded when the experiment was executed with the current runtime and makes the comparison status available in the experiment report. A mismatch alerts the user that the experiment was produced under a different software environment and that its numerical results should be interpreted accordingly. If an older archive has no execution-time provenance, its status is reported as unknown.
-
-This is a runtime safeguard, not a test or a replay of the original experiment. It identifies differences in the recorded environment; it does not, by itself, establish that the experiment's results are numerically invalid or prove that they would be reproduced identically in the current environment.
-
-The distinction between testing and certification is equally important. Ordinary tests are run frequently during development. Scientific certification is an explicit procedure, performed when the relevant scientific or release requirements call for it. In particular, passing scientific conformity tests does not certify every built-in problem or every RF/RS associated with it.
-
-## 3. Rationale
+## 2. Rationale
 
 Perhaps the best way to explain MoeaBench's verification workflow is
 through an example. Suppose you are developing an experiment to compare
@@ -123,39 +85,76 @@ approved nor selected automatically. This operation is distinct from
 revising frozen numerical regression references.
 
 These situations explain the guiding principle of the workflow:
-**test frequently, certify when necessary, and avoid repeating
-computations for which valid evidence already exists.** A test answers
+**test frequently, certify when necessary, and reuse valid evidence.** A test answers
 a verification question; a certificate records formal evidence for
 specific inputs; a baseline provides a reference for future comparisons.
-Passing or failing one operation does not automatically launch another.
+When valid evidence already exists, the workflow reuses it rather than repeating the same computation. Passing or failing one operation does not automatically launch another.
 
-## 4. Verification commands
+## 3. Verification commands
 
-The following table translates the preceding example into commands.
-The five numerical and performance operations are independent requests,
-with applicable numerical certification evidence required for performance
-certification and new performance baseline generation. The complete basic
-suite is the usual starting point for development.
+The five commands below correspond to the operations introduced in the
+example. For routine development, start with `make test`, which runs the
+complete basic suite. The specialized commands are explicit operations:
+they are not chained automatically.
 
-| Operation | Local computer | GitHub Actions |
+| Operation | Command | Purpose |
 |---|---|---|
-| Complete basic suite | `make test` | `make test-ci` |
-| Unit tests | `make test-unit` | `make test-unit-ci` |
-| Integration (basic) | `make test-integration` | `make test-integration-ci` |
-| Numerical stability (basic) | `make numeric-stability` | `make test-numeric-ci` |
-| Performance stability | `make performance-stability` | Local explicit target |
-| New candidate performance baseline | `make new-performance-baseline NUMERIC_RUN=<artifact-dir>` | Local explicit target |
-| Numerical certification | `make certify-numeric` | `make certify-numeric-ci` |
-| Performance certification | `make certify-performance NUMERIC_RUN=<artifact-dir>` | `make certify-performance-ci NUMERIC_CI_RUN=<run-id>` |
-| Scheduled GT audit | `make certify-gt` | `make certify-gt-ci` |
+| Numerical stability | `make numeric-stability` | Check deterministic numerical results against reviewed references. |
+| Performance stability | `make performance-stability` | Assess stochastic performance statistically across paired seeds; produces a diagnostic report, not a certificate. |
+| Numerical certification | `make certify-numeric` | Run the complete basic verification suite and issue a numerical certificate. |
+| Performance certification | `make certify-performance` | Formally assess performance against the approved historical reference and issue a performance certificate. |
+| New performance baseline | `make new-performance-baseline` | Generate a candidate historical sample for independent review and approval. |
 
-The local runner uses the controlled reference environment. For the two
-operations requiring numerical certification evidence, supply the
-artifact directory of a successful, applicable numerical certification
-as `NUMERIC_RUN`; the hosted performance certification takes its
-corresponding run identifier as `NUMERIC_CI_RUN`. The performance
-stability test and new performance baseline targets are currently
-explicit local operations.
+`make performance-stability` and `make new-performance-baseline` are
+explicit local operations. Performance stability does not require a
+current numerical certificate and does not issue one. Performance
+certification and new baseline generation require a successful,
+applicable numerical certification; supply its attempt directory through
+`NUMERIC_RUN=<attempt-directory>`, for example:
+
+~~~bash
+make certify-performance NUMERIC_RUN=<attempt-directory>
+make new-performance-baseline NUMERIC_RUN=<attempt-directory>
+~~~
+
+The performance baseline command creates a candidate only. Independent
+review and approval are required before it can become the reference for
+future comparisons; the approved baseline is never overwritten.
+
+## 4. Types of Tests and Verification
+
+MoeaBench uses the following complementary procedures:
+
+| Type | What it verifies |
+|---|---|
+| **Unit tests** | Whether individual components satisfy their software contracts, including expected values, invariants, and edge cases. |
+| **Integration tests** | Whether components work together across complete workflows, from problem and algorithm configuration to measurement and result handling. |
+| **Numerical stability tests** | Whether selected deterministic calculations and fixed-seed optimization runs remain consistent with reviewed numerical references under a controlled runtime. |
+| **Performance stability tests** | Whether the optimization quality of algorithms remains statistically acceptable across repeated stochastic runs, compared with an approved historical reference. |
+| **Scientific conformity tests** | Whether selected scientific implementations and validation mechanisms satisfy independently stated mathematical or scientific properties. |
+| **Example validation** | Whether the distributed scripts and notebook code cells can be executed successfully. This is an optional validation procedure, separate from the ordinary test scopes. |
+
+### Numerical stability and execution environments
+
+Numerical stability checks address reproducibility against selected, reviewed numerical references. MoeaBench maintains a developer-certified reference environment, with controlled dependency versions and numerical runtime settings, so that these checks can be performed under known conditions. The certification applies to the declared environment and the behaviors actually tested; it does not establish bitwise equivalence across arbitrary processors, operating systems, or library implementations.
+
+A user running MoeaBench outside that reference environment may therefore obtain numerically different results, even with the same experiment configuration and seeds. Such differences should be understood and documented, but they do not automatically invalidate comparisons among MOEAs performed within that environment.
+
+### Performance stability and comparative validity
+
+Performance stability concerns the quality of the optimization results, not the execution speed of the software. Since MOEAs are stochastic, their performance must be assessed over repeated runs and with an appropriate statistical procedure. A fixed-seed numerical replay cannot replace this assessment.
+
+When the algorithms being compared are run under the same environment, experimental protocol, computational budget, and measurement procedure, statistical comparisons can remain meaningful even if the resulting indicator values differ from those obtained in the certified reference environment. The relevant question is whether the comparison is fair and its statistical conclusions are supported—not whether every absolute number reproduces a historical value exactly.
+
+This does not make environment differences irrelevant. Numerical changes may affect algorithms in different ways and can, in some cases, alter their relative performance. Results obtained under different environments should therefore not be pooled or compared as if the conditions were identical without an appropriate analysis. MoeaBench's performance stability certification addresses this concern through repeated experiments against an approved historical reference; it is a separate procedure, not a pytest scope and not part of `make test`. See Section 7.
+
+### An additional safeguard during regular use
+
+Separate from the test suite, MoeaBench also checks the environment provenance of saved experiments when they are loaded. It compares the environment fingerprint recorded when the experiment was executed with the current runtime and makes the comparison status available in the experiment report. A mismatch alerts the user that the experiment was produced under a different software environment and that its numerical results should be interpreted accordingly. If an older archive has no execution-time provenance, its status is reported as unknown.
+
+This is a runtime safeguard, not a test or a replay of the original experiment. It identifies differences in the recorded environment; it does not, by itself, establish that the experiment's results are numerically invalid or prove that they would be reproduced identically in the current environment.
+
+The distinction between testing and certification is equally important. Ordinary tests are run frequently during development. Scientific certification is an explicit procedure, performed when the relevant scientific or release requirements call for it. In particular, passing scientific conformity tests does not certify every built-in problem or every RF/RS associated with it.
 
 ## 5. The development and verification workflow
 
@@ -226,14 +225,14 @@ the local computer; those with `-ci` dispatch GitHub Actions.
 
 Run the commands from the repository root in a clean, committed checkout.
 Push the exact revision before publishing results or dispatching a hosted
-execution. Local tests publish bounded evidence to GitHub by default
-using repository write access. The Makefile uses the existing
-`~/.ssh/moeabench-attestation` signing key when present;
-`ATTESTATION_KEY` overrides that path. Only trusted signed local basic
-receipts can be reused automatically; unsigned results remain available
-for review. Hosted runs upload artifacts, currently retained for 90 days.
-For a local-only execution, set `PUBLISH=0`. If publication fails, retry
-with `make test-publish RUN=<attempt-directory>` without recomputing.
+execution. Local execution does not publish to GitHub or create evidence branches.
+The default is `PUBLISH=0`. After a successful signed run, export an
+ordinary receipt into the worktree with
+`make test-publish RUN=<attempt-directory>`; review and commit it normally.
+Set `PUBLISH=1` to opt into local export after successful signing. The
+Makefile uses `~/.ssh/moeabench-attestation` when present;
+`ATTESTATION_KEY` overrides that path. Hosted runs upload artifacts,
+currently retained for 90 days.
 
 Performance certification requires applicable successful numerical
 certification evidence from a separate run. The scheduled GT target
@@ -338,7 +337,7 @@ scientific study is genuinely needed, the developer requests it explicitly,
 publishes and reviews its evidence, then continues development. Final
 applicable final CI checks and scientific review precede integration.
 
-The architectural decision is recorded in [ADR 0060](adr/0060-evidence-driven-distributed-verification.md). The following original tutorial explains the four kinds of tests, their direct Python commands and their scientific protocols in detail.
+The architectural decision is recorded in [ADR 0060](adr/0060-evidence-driven-distributed-verification.md). The following sections provide direct Python commands and explain the scientific protocols in detail.
 
 ## 6. Direct Python commands
 
@@ -458,7 +457,7 @@ using DTLZ2, NSGA-II and NSGA-III (population 32, eight generations, seed 17,
 three repeats). They are stored in pytest-owned temporary directories.
 The documentation directory `examples/` is not a test input.
 
-After selecting the reference runtime in Section 3.2, run:
+After selecting the reference runtime described in Section 6.2, run:
 
 ~~~bash
 python test.py --basic
@@ -699,7 +698,6 @@ For complete implementation-level details, see
 [performance certification](performance-stability.md),
 [ADR 0050](adr/0050-certified-environment-verification-and-provenance.md)
 and [ADR 0056](adr/0056-versioned-certification-and-performance-reference-lifecycle.md).
-
 
 ## Explicit scientific conformity tests
 
