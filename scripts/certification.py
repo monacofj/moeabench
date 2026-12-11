@@ -398,18 +398,16 @@ def _performance_reports(reference, pool=None):
     return reports
 
 
-def certify_performance(reference_path, output_path, *, workers=1):
-    """Compare with a frozen approved historical reference; never change it."""
+def _compare_performance(reference_path, *, workers=1, certification=False):
+    """Shared statistical procedure; ordinary tests do not issue certificates."""
     reference = load_performance_reference(reference_path)
     from moeabench.system import version
     if version(show=False) == reference["source_version"]:
         raise ValueError("Performance certification requires a candidate version distinct from the historical baseline")
-    numeric = require_current_numeric_certificate()
+    if certification:
+        require_current_numeric_certificate()
     identity = source_identity()
     current_environment = _reference_runtime()
-    output = Path(output_path)
-    if output.exists():
-        raise FileExistsError("Performance certificate already exists")
     if not isinstance(workers, int) or isinstance(workers, bool) or workers < 1:
         raise ValueError("workers must be a positive integer")
     if workers == 1:
@@ -434,6 +432,28 @@ def certify_performance(reference_path, output_path, *, workers=1):
         "cases": reports,
         "execution_workers": workers,
     }
+    return result
+
+
+def performance_stability(reference_path, output_path, *, workers=1):
+    """Run the same comparison, recording a diagnostic report only."""
+    output = Path(output_path)
+    if output.exists():
+        raise FileExistsError("Performance report already exists")
+    result = _compare_performance(reference_path, workers=workers)
+    result["schema"] = "moeabench-performance-stability-report"
+    result["status"] = "PASSED" if result["status"] == "CERTIFIED" else "FAILED"
+    for case in result["cases"]:
+        case["decision"] = "PASSED" if case["decision"] == "CERTIFIED" else "FAILED"
+    return _write_once(output, result), result
+
+
+def certify_performance(reference_path, output_path, *, workers=1):
+    """Issue formal evidence only after the independent numerical gate."""
+    output = Path(output_path)
+    if output.exists():
+        raise FileExistsError("Performance certificate already exists")
+    result = _compare_performance(reference_path, workers=workers, certification=True)
     return _write_once(output, result), result
 
 
