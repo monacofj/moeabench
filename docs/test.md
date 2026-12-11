@@ -85,10 +85,12 @@ approved nor selected automatically. This operation is distinct from
 revising frozen numerical regression references.
 
 These situations explain the guiding principle of the workflow:
-**test frequently, certify when necessary, and reuse valid evidence.** A test answers
-a verification question; a certificate records formal evidence for
-specific inputs; a baseline provides a reference for future comparisons.
-When valid evidence already exists, the workflow reuses it rather than repeating the same computation. Passing or failing one operation does not automatically launch another.
+**test frequently, certify when necessary, and reuse valid evidence.** A
+test answers a verification question; a certificate records formal
+evidence for specific inputs; a baseline provides a reference for future
+comparisons. When valid evidence already exists, the workflow reuses it
+rather than repeating the same computation. Passing or failing one
+operation does not automatically launch another.
 
 ## 3. Verification commands
 
@@ -138,7 +140,7 @@ MoeaBench uses the following complementary procedures:
 
 Numerical stability checks address reproducibility against selected, reviewed numerical references. MoeaBench maintains a developer-certified reference environment, with controlled dependency versions and numerical runtime settings, so that these checks can be performed under known conditions. The certification applies to the declared environment and the behaviors actually tested; it does not establish bitwise equivalence across arbitrary processors, operating systems, or library implementations.
 
-A user running MoeaBench outside that reference environment may therefore obtain numerically different results, even with the same experiment configuration and seeds. Such differences should be understood and documented, but they do not automatically invalidate comparisons among MOEAs performed within that environment.
+A user running MoeaBench outside the reference environment may therefore obtain numerically different results, even with the same experiment configuration and seeds. Such differences should be understood and documented, but they do not, by themselves, invalidate a comparison among MOEAs when all algorithms in that comparison are run under the same alternative environment and protocol.
 
 ### Performance stability and comparative validity
 
@@ -146,7 +148,7 @@ Performance stability concerns the quality of the optimization results, not the 
 
 When the algorithms being compared are run under the same environment, experimental protocol, computational budget, and measurement procedure, statistical comparisons can remain meaningful even if the resulting indicator values differ from those obtained in the certified reference environment. The relevant question is whether the comparison is fair and its statistical conclusions are supported—not whether every absolute number reproduces a historical value exactly.
 
-This does not make environment differences irrelevant. Numerical changes may affect algorithms in different ways and can, in some cases, alter their relative performance. Results obtained under different environments should therefore not be pooled or compared as if the conditions were identical without an appropriate analysis. MoeaBench's performance stability certification addresses this concern through repeated experiments against an approved historical reference; it is a separate procedure, not a pytest scope and not part of `make test`. See Section 7.
+This does not make environment differences irrelevant. Numerical changes may affect algorithms in different ways and can, in some cases, alter their relative performance. Results obtained under different environments should therefore not be pooled or compared as if the conditions were identical without an appropriate analysis. MoeaBench's performance certification addresses this concern through repeated experiments against an approved historical reference; it is a separate procedure, not a pytest scope and not part of `make test`. See Section 7.
 
 ### An additional safeguard during regular use
 
