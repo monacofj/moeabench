@@ -15,10 +15,109 @@ kind of evidence. This tutorial first explains the four types of tests, then
 shows which commands to run, and finally explains the protocols used to
 interpret and certify the results.
 
-## 0. The development and verification workflow
+## 1. Rationale
 
-The guiding principle is to **test frequently, certify when necessary, and
-avoid repeating computations for which valid evidence already exists.**
+Perhaps the best way to explain MoeaBench's verification workflow is
+through an example. Suppose you are developing an experiment to compare
+NSGA-III on DTLZ2, using IGD+ to evaluate the quality of the solutions.
+
+Start with the simplest question: does the indicator calculate the right
+value? Construct two small sets of objective vectors for which you can
+calculate IGD+ independently, and compare that value with the result
+returned by MoeaBench. In its verification workflow, this is a **unit
+test**. You can apply the same idea to individual components, such as
+the objective functions of a problem or the allocation of random seeds.
+
+Next, combine the components. Configure the problem and the algorithm,
+run a small optimization experiment, calculate IGD+, save the results and
+load them again. You now want to check whether the components exchange
+the correct data and preserve the experimental configuration and
+provenance. MoeaBench calls this an **integration test**.
+
+Suppose the experiment works and you have accepted its results. Later,
+you modify the software and want to know whether the same experiment
+still produces the same numerical output. Repeat it with the original
+configuration and random seed, in the controlled reference environment,
+and compare the output with the frozen reference using the declared
+tolerance. This is a **numerical stability test**. The same principle
+protects indicator values computed on fixed objective fronts. A
+difference is a reason to investigate: it may indicate a defect or a
+legitimate change in numerical behavior. It does not authorize changing
+the reference.
+
+Now suppose you deliberately modify the optimization algorithm. Even if
+its new solutions differ from the old ones, you want to know whether
+their quality has deteriorated. One seed cannot answer that question.
+Repeat the experiment across paired seeds and compare the resulting
+IGD+ values with an approved historical sample, using the same frozen
+objective reference and the declared statistical protocol. This is a
+**performance stability test**. It evaluates whether the evidence
+supports noninferiority within the specified margin. It is more
+expensive than a fixed-seed replay, so you request it when useful rather
+than after every edit. Numerical reproducibility and statistical
+performance answer distinct questions.
+
+So far, you have been testing the software. Suppose you now want to
+establish formal numerical evidence for a particular release candidate.
+Run the complete basic suite in the reference environment and, if it
+passes, record a certificate binding that result to the exact software
+and verification inputs, environment and numerical reference hashes.
+This is **numerical certification**. Unlike an ordinary test, it
+creates a durable, versioned record.
+
+If you also need formal evidence that the candidate preserves stochastic
+performance relative to the approved historical sample, use
+**performance certification**. It applies the same statistical procedure
+as the performance stability test, but requires an applicable successful
+numerical certificate and records a separate formal performance verdict.
+Neither certification replaces the historical sample.
+
+Finally, suppose you decide, for a scientifically justified reason, to
+establish a new historical sample for future performance comparisons.
+Starting from a numerically certified version, explicitly request
+**new performance baseline** generation. MoeaBench records the new
+experimental sample as a candidate for independent review and approval.
+The previously approved baseline stays intact; the candidate is neither
+approved nor selected automatically. This operation is distinct from
+revising frozen numerical regression references.
+
+These situations explain the guiding principle of the workflow:
+**test frequently, certify when necessary, and avoid repeating
+computations for which valid evidence already exists.** A test answers
+a verification question; a certificate records formal evidence for
+specific inputs; a baseline provides a reference for future comparisons.
+Passing or failing one operation does not automatically launch another.
+
+## 2. Verification commands
+
+The following table translates the preceding example into commands.
+The five numerical and performance operations are independent requests,
+with applicable numerical certification evidence required for performance
+certification and new performance baseline generation. The complete basic
+suite is the usual starting point for development.
+
+| Operation | Local computer | GitHub Actions |
+|---|---|---|
+| Complete basic suite | `make test` | `make test-ci` |
+| Unit tests | `make test-unit` | `make test-unit-ci` |
+| Integration (basic) | `make test-integration` | `make test-integration-ci` |
+| Numerical stability (basic) | `make numeric-stability` | `make test-numeric-ci` |
+| Performance stability | `make performance-stability` | Local explicit target |
+| New candidate performance baseline | `make new-performance-baseline NUMERIC_RUN=<artifact-dir>` | Local explicit target |
+| Numerical certification | `make certify-numeric` | `make certify-numeric-ci` |
+| Performance certification | `make certify-performance NUMERIC_RUN=<artifact-dir>` | `make certify-performance-ci NUMERIC_CI_RUN=<run-id>` |
+| Scheduled GT audit | `make certify-gt` | `make certify-gt-ci` |
+
+The local runner uses the controlled reference environment. For the two
+operations requiring numerical certification evidence, supply the
+artifact directory of a successful, applicable numerical certification
+as `NUMERIC_RUN`; the hosted performance certification takes its
+corresponding run identifier as `NUMERIC_CI_RUN`. The performance
+stability test and new performance baseline targets are currently
+explicit local operations.
+
+### The development and verification workflow
+
 GitHub Actions coordinates routine verification. Developers can use their
 own computers for the same reference tests and, preferentially, for
 expensive scientific certification.
@@ -82,28 +181,16 @@ An explicit command executes the entire requested scope, regardless of
 existing evidence. The Make targets without a `-ci` suffix execute on
 the local computer; those with `-ci` dispatch GitHub Actions.
 
-| Operation | Local computer | GitHub Actions |
-|---|---|---|
-| Complete basic suite | `make test` | `make test-ci` |
-| Unit tests | `make test-unit` | `make test-unit-ci` |
-| Integration (basic) | `make test-integration` | `make test-integration-ci` |
-| Numerical stability (basic) | `make numeric-stability` | `make test-numeric-ci` |
-| Performance stability | `make performance-stability` | Local explicit target |
-| New candidate performance baseline | `make new-performance-baseline NUMERIC_RUN=<artifact-dir>` | Local explicit target |
-| Numerical certification | `make certify-numeric` | `make certify-numeric-ci` |
-| Performance certification | `make certify-performance NUMERIC_RUN=<artifact-dir>` | `make certify-performance-ci NUMERIC_CI_RUN=<run-id>` |
-| Scheduled GT audit | `make certify-gt` | `make certify-gt-ci` |
-
 Run the commands from the repository root in a clean, committed checkout.
 Push the exact revision before publishing results or dispatching a hosted
-execution. Local tests publish bounded evidence to GitHub by default
-using repository write access. The Makefile uses the existing
+execution. Local tests retain their evidence locally by default. The Makefile uses the existing
 `~/.ssh/moeabench-attestation` signing key when present;
 `ATTESTATION_KEY` overrides that path. Only trusted signed local basic
 receipts can be reused automatically; unsigned results remain available
 for review. Hosted runs upload artifacts, currently retained for 90 days.
-For a local-only execution, set `PUBLISH=0`. If publication fails, retry
-with `make test-publish RUN=<attempt-directory>` without recomputing.
+The default is `PUBLISH=0`. Export a valid signed receipt with
+`make test-publish RUN=<attempt-directory>` without recomputing; review
+and commit it normally. `PUBLISH=1` opts into local export, not a push.
 
 Performance certification requires applicable successful numerical
 certification evidence from a separate run. The scheduled GT target
@@ -208,99 +295,9 @@ scientific study is genuinely needed, the developer requests it explicitly,
 publishes and reviews its evidence, then continues development. Final
 applicable final CI checks and scientific review precede integration.
 
-The architectural decision is recorded in [ADR 0060](adr/0060-evidence-driven-distributed-verification.md). The following original tutorial explains the four kinds of tests, their direct Python commands and their scientific protocols in detail.
+The architectural decision is recorded in [ADR 0060](adr/0060-evidence-driven-distributed-verification.md). The following sections provide the direct Python commands and scientific protocols in detail.
 
-## 1. Why four types of tests?
-
-Imagine that we want to compare an optimization algorithm, such as
-NSGA-III, on a problem like DTLZ2. We run the algorithm, obtain a set of
-solutions and use IGD+ to measure how close they are to a reference
-Pareto front. The program finishes without errors and prints a number.
-Can we trust it?
-
-There are several ways this result could be misleading. IGD+ might
-have been calculated incorrectly; the experiment might have connected
-otherwise correct components incorrectly; a software update might have
-changed the solutions produced for a fixed seed; or the algorithm might
-still reproduce that seed while becoming worse on other seeds.
-
-Each possibility calls for a different kind of test. MoeaBench therefore
-uses **unit tests, integration tests, numerical stability tests and
-performance stability tests**. They answer related questions, but one
-cannot stand in for another.
-
-### 1.1 Unit tests — can we trust each piece?
-
-Start with IGD+. Before involving an evolutionary algorithm, we can
-construct two tiny sets of objective vectors and calculate their
-expected distance by hand. A unit test supplies those inputs to the
-indicator and checks its answer against our independent calculation.
-
-The same principle applies to other components: a unit test can check
-the evaluation of a MOP, how seeds are allocated, or how a population
-is stored. These tests are usually inexpensive, so they run frequently.
-
-If the IGD+ implementation is wrong, even an excellent MOEA will
-receive a misleading score. Verifying the pieces first makes later
-experimental results easier to trust and failures easier to diagnose.
-
-### 1.2 Integration tests — can the pieces work together?
-
-Next, we put the pieces together. We construct a MOP, configure an
-MOEA, run a small experiment and compute an indicator from its output.
-We may then save the experiment and load it again.
-
-An integration test checks the entire path, including whether the seed,
-configuration, objective values and provenance are passed correctly.
-An indicator and a persistence module can each pass their own unit
-tests while the experiment still loses essential information between
-them. Integration tests detect problems at these boundaries.
-
-### 1.3 Numerical stability tests — does the same experiment still give the same result?
-
-Now imagine that a previous version of MoeaBench produced a final
-front that we inspected and accepted. We record the experiment's
-configuration, seed and expected output. Later, after changing the
-software or its dependencies, we repeat **that same experiment**.
-
-A numerical stability test compares the new result with the recorded
-one, using the test's explicit numerical tolerance. We also protect
-indicator calculations on fixed objective fronts with independently
-derived reference values. Thus we can detect a changed optimization
-trajectory separately from a changed metric calculation.
-
-Why does this matter if the seed is fixed? A seed controls the random
-choices, but numerical calculations also depend on algorithm code and
-libraries. Small floating-point differences may alter selection and
-produce different populations after several generations. With an
-otherwise controlled environment, one execution is enough to check
-this specific fixed-seed replay.
-
-**A mismatch is a signal to investigate.** It might expose a genuine
-regression, or it might come from a legitimate, reviewed change in the
-numerical environment. The example below shows how to distinguish
-these possibilities.
-
-### 1.4 Performance stability tests — is the algorithm still as good in general?
-
-One successful fixed-seed replay says little about the algorithm's
-usual quality. Evolutionary algorithms use randomness: two seeds can
-lead to different solutions, and a change may improve some runs while
-worsening others.
-
-To investigate typical performance, we compare a carefully chosen
-set of MOP–MOEA experiments across **several paired seeds**. For each
-seed we measure the same quality indicator, such as IGD+, in the
-historical version and in the candidate. Statistical analysis then
-determines whether the evidence supports an acceptably small
-degradation.
-
-This test is more expensive because it repeats actual optimization
-runs. We use it explicitly for performance certification rather than
-after every edit. Its interpretation depends on a reviewed historical
-sample, a declared margin and enough statistical evidence.
-
-### 1.5 What should we do when a numerical test fails?
+### What should we do when a numerical test fails?
 
 Consider a simple story. Yesterday, a fixed-seed experiment produced
 a particular set of solutions. Today, after updating MoeaBench or a
@@ -360,13 +357,13 @@ its baseline**. A future, scientifically justified baseline revision
 is possible under the review policy above, but this particular
 incident did not require one.
 
-## 2. Which command should I run?
+## 3. Direct Python commands
 
 Execute commands from the **repository root**, in an environment where
 MoeaBench and its test dependencies are installed. The normal commands
 below are read-only with respect to historical certificates and baselines.
 
-### 2.1 During ordinary development
+### 3.1 During ordinary development
 
 **To verify the implementation of individual components:**
 
@@ -447,7 +444,7 @@ performance reference, or approved release. Frozen solver-front cases require
 the controlled reference runtime described below; a mismatch must be
 investigated, not made to pass by rewriting historical fixtures.
 
-### 2.2 Before full numerical verification: select the reference runtime
+### 3.2 Before full numerical verification: select the reference runtime
 
 The complete frozen numerical suite is sensitive to native NumPy and
 OpenBLAS kernels. For the validated **Linux/x86_64 reference profile**,
@@ -471,20 +468,20 @@ preflight means the current host cannot claim the validated reference
 profile. These settings are for controlled verification, not a general
 requirement for users running optimization experiments.
 
-### 2.3 Run the complete basic suite
+### 3.3 Run the complete basic suite
 
 The integration fixtures generate and reload their own deterministic archives
 using DTLZ2, NSGA-II and NSGA-III (population 32, eight generations, seed 17,
 three repeats). They are stored in pytest-owned temporary directories.
 The documentation directory `examples/` is not a test input.
 
-After selecting the reference runtime in Section 2.2, run:
+After selecting the reference runtime in Section 3.2, run:
 
 ~~~bash
 python test.py --basic
 ~~~
 
-### 2.4 Test performance without certification
+### 3.4 Test performance without certification
 
 Run `make performance-stability` to compare the candidate against the approved historical 0.18.0 sample. The same paired-seed statistical method used for certification produces a diagnostic report in the attempt artifacts (`performance-stability.json`). A passing report indicates noninferiority under the declared protocol, not formal certification. No current numerical certificate is required for this test. The direct Python equivalent takes explicit reference and output paths:
 
@@ -494,11 +491,11 @@ python test.py --performance-stability \
   --output performance-stability.json
 ~~~
 
-### 2.5 Certify a candidate version
+### 3.5 Certify a candidate version
 
 Certification is a deliberate release operation. **First** assign the
-candidate its new package version, use the approved runtime, and prepare
-the integration examples. **Then certify its numerical contracts:**
+candidate its new package version and use the approved runtime.
+The integration tests prepare their own fixtures. **Then certify its numerical contracts:**
 
 ~~~bash
 python test.py --certify-numeric
@@ -535,9 +532,9 @@ A dependency-version match can be inspected using
 `mb.system.matching_certified_environments()`, but a version match by
 itself is not evidence of numerical or statistical equivalence.
 
-## 3. How do the verification protocols work?
+## 4. How do the verification protocols work?
 
-### 3.1 Routine tests and CI
+### 4.1 Routine tests and CI
 
 The test runner has three ordinary pytest scopes: `unit`,
 `integration` and `stability` (invoked as
@@ -560,7 +557,7 @@ Both include a controlled reference-numeric job. Unit tests also
 exercise the *logic* of the statistical protocol using synthetic
 values; these do not run the actual multi-seed performance experiment.
 
-### 3.2 Frozen numerical references
+### 4.2 Frozen numerical references
 
 Numerical tests protect two separate things: (a) indicator calculations
 on fixed objective fronts, with analytically or independently derived
@@ -608,7 +605,7 @@ The read-only investigation report and replay scripts are archived in
 [the NSGA-III/DPF1 numerical audit](audits/2026-11-18-nsga3-dpf1-environment-divergence.md)
 and `scripts/audit/probe_*` for issue #92.
 
-### 3.3 Historical performance reference and statistical decision
+### 4.3 Historical performance reference and statistical decision
 
 The approved inaugural reference is **MoeaBench 0.18.0**, recorded
 from its numerically certified original source revision. It contains
@@ -649,7 +646,7 @@ that verified the recorded observations, hashes, provenance and
 18 independent solver replays. Approval does not mean that every
 observation received manual human review.
 
-### 3.4 Creating a new baseline versus certifying a release
+### 4.4 Creating a new baseline versus certifying a release
 
 A numerical certificate records a version, source revision,
 dependencies, effective runtime and **hashes of canonical numerical
@@ -695,7 +692,7 @@ Historical certificates retain their original identity and cannot
 certify the changed verification inputs. No automatic recertification
 or rewriting of existing evidence follows from this change.
 
-### 3.5 What to do when a check fails
+### 4.5 What to do when a check fails
 
 | Failure | Next action |
 |---|---|
