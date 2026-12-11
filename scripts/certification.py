@@ -165,13 +165,11 @@ def create_performance_baseline(output_path):
     Approval is a separate human review, not inferred from generating a file.
     """
     from moeabench.system import version
-    if version(show=False) != "0.18.0":
-        raise ValueError("The inaugural baseline must use certified MoeaBench 0.18.0")
-    if _revision() != "0d3e66804351e23b93fb483ff25e178e06ef6e12":
-        raise ValueError("The inaugural baseline must run on the exact certified 0.18.0 source revision")
     output = Path(output_path)
     if output.exists():
         raise FileExistsError("Historical baseline already exists: " + str(output))
+    require_current_numeric_certificate()
+    identity = source_identity()
     environment = _reference_runtime()
     import moeabench as mb
     reference_fronts = {}
@@ -181,6 +179,7 @@ def create_performance_baseline(output_path):
     result = {
         "schema": SCHEMA,
         "status": "CANDIDATE_REQUIRES_REVIEW",
+        "source_identity": identity,
         "source_version": version(show=False),
         "source_revision": _revision(),
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -213,6 +212,8 @@ def create_performance_baseline(output_path):
             observation = _measure(case, seed, ref)
             case["observations"].append(observation)
             print("BASELINE", case["id"], seed, "igdplus", observation["igdplus"], flush=True)
+    if source_identity() != identity:
+        raise RuntimeError("Verification inputs changed during baseline measurement")
     return _write_once(output, result)
 
 
@@ -222,10 +223,19 @@ def load_performance_reference(path, *, require_approved=True):
         raise ValueError("Unsupported certification reference schema")
     if require_approved and reference.get("status") != "APPROVED":
         raise ValueError("Performance reference requires explicit approval")
-    if reference.get("source_version") != "0.18.0":
-        raise ValueError("Unexpected historical reference version")
-    if reference.get("source_revision") != "0d3e66804351e23b93fb483ff25e178e06ef6e12":
-        raise ValueError("Unexpected historical reference revision")
+    if "source_identity" not in reference:
+        if (reference.get("source_version") != "0.18.0" or
+                reference.get("source_revision") != "0d3e66804351e23b93fb483ff25e178e06ef6e12"):
+            raise ValueError("Unexpected historical reference version or revision")
+    else:
+        identity = reference["source_identity"]
+        if (not isinstance(identity, dict) or identity.get("scheme") != "moeabench-content-v1"
+                or any(not isinstance(identity.get(k), str) or len(identity[k]) != 64
+                       or any(ch not in "0123456789abcdef" for ch in identity[k])
+                       for k in ("source_sha256", "verification_sha256"))
+                or not isinstance(reference.get("source_version"), str)
+                or not reference["source_version"]):
+            raise ValueError("Invalid baseline content identity")
     if require_approved and (not isinstance(reference.get("approval"), dict) or
             not reference["approval"].get("evidence_url") or
             not reference["approval"].get("reviewed_by")):
@@ -402,7 +412,7 @@ def _compare_performance(reference_path, *, workers=1, certification=False):
     """Shared statistical procedure; ordinary tests do not issue certificates."""
     reference = load_performance_reference(reference_path)
     from moeabench.system import version
-    if version(show=False) == reference["source_version"]:
+    if certification and version(show=False) == reference["source_version"]:
         raise ValueError("Performance certification requires a candidate version distinct from the historical baseline")
     if certification:
         require_current_numeric_certificate()
