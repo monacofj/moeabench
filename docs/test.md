@@ -87,7 +87,9 @@ the local computer; those with `-ci` dispatch GitHub Actions.
 | Complete basic suite | `make test` | `make test-ci` |
 | Unit tests | `make test-unit` | `make test-unit-ci` |
 | Integration (basic) | `make test-integration` | `make test-integration-ci` |
-| Numerical stability (basic) | `make test-numeric` | `make test-numeric-ci` |
+| Numerical stability (basic) | `make numeric-stability` | `make test-numeric-ci` |
+| Performance stability | `make performance-stability` | Local explicit target |
+| New candidate performance baseline | `make new-performance-baseline NUMERIC_RUN=<artifact-dir>` | Local explicit target |
 | Numerical certification | `make certify-numeric` | `make certify-numeric-ci` |
 | Performance certification | `make certify-performance NUMERIC_RUN=<artifact-dir>` | `make certify-performance-ci NUMERIC_CI_RUN=<run-id>` |
 | Scheduled GT audit | `make certify-gt` | `make certify-gt-ci` |
@@ -482,7 +484,17 @@ After selecting the reference runtime in Section 2.2, run:
 python test.py --basic
 ~~~
 
-### 2.4 Certify a candidate version
+### 2.4 Test performance without certification
+
+Run `make performance-stability` to compare the candidate against the approved historical 0.18.0 sample. The same paired-seed statistical method used for certification produces a diagnostic report in the attempt artifacts (`performance-stability.json`). A passing report indicates noninferiority under the declared protocol, not formal certification. No current numerical certificate is required for this test. The direct Python equivalent takes explicit reference and output paths:
+
+~~~bash
+python test.py --performance-stability \
+  --reference moeabench/certifications/0.18.0/performance-reference.json \
+  --output performance-stability.json
+~~~
+
+### 2.5 Certify a candidate version
 
 Certification is a deliberate release operation. **First** assign the
 candidate its new package version, use the approved runtime, and prepare
@@ -529,8 +541,8 @@ itself is not evidence of numerical or statistical equivalence.
 
 The test runner has three ordinary pytest scopes: `unit`,
 `integration` and `stability` (invoked as
-`--numeric-stability`). Performance certification is the **fourth
-verification type** but runs as a separate experimental command,
+`--numeric-stability`). Performance stability is the **fourth
+verification type** and runs as a separate experimental command,
 outside the pytest scope/level matrix.
 
 - **Smoke**: a small sentinel set for integration and numerical
@@ -656,21 +668,32 @@ sample of results over many seeds, against which later releases
 are compared. Creating either kind of new reference requires a
 separate review; passing or failing a test cannot create one.
 
-The command below concerns **only the historical statistical
-performance sample**:
+To explicitly generate a new statistical performance baseline candidate
+from a numerically certified version:
 
 ~~~bash
-python test.py --record-performance-baseline --output NEW_REFERENCE.json
+make new-performance-baseline NUMERIC_RUN=<artifact-dir>
 ~~~
 
-Today it is restricted to the exact certified historical **0.18.0**
-source revision; that reference has already been generated and
-approved. It is not a general-purpose command for updating numerical
-regression expectations or recording arbitrary future performance
-baselines. Supporting a new historical performance reference will
-require an explicitly approved protocol and implementation change.
-Neither `--certify-numeric` nor `--certify-performance`
-creates or renews one.
+The direct Python equivalent, in the approved environment with matching
+numerical certification already available, is:
+
+~~~bash
+python test.py --new-performance-baseline --output NEW_REFERENCE.json
+~~~
+
+The local runner writes performance-reference-candidate.json in the
+attempt artifacts. This records the fixed experimental sample, runtime
+and content identities, with status CANDIDATE_REQUIRES_REVIEW. Creation
+refuses an existing output path. Independent validation and explicit
+approval remain necessary before the reference can be used. The approved
+0.18.0 sample is not overwritten or automatically replaced as the runner's
+default. Neither stability test nor certification creates a new baseline.
+
+The interface changes in #283 change the verification identity.
+Historical certificates retain their original identity and cannot
+certify the changed verification inputs. No automatic recertification
+or rewriting of existing evidence follows from this change.
 
 ### 3.5 What to do when a check fails
 
