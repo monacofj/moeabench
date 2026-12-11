@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-scope="${1:?select build/basic/unit/integration/numeric/scientific/examples/pilot/gt/certify-numeric/certify-performance/qualify-release}"
+scope="${1:?select build/basic/unit/integration/numeric/scientific/examples/pilot/gt/certify-numeric/certify-performance/performance-stability/new-performance-baseline/qualify-release}"
 command -v podman >/dev/null || { echo "Install Podman first." >&2; exit 2; }
-case "$scope" in build|basic|unit|integration|numeric|scientific|examples|pilot|gt|certify-numeric|certify-performance|qualify-release) ;; *) exit 2;; esac
+case "$scope" in build|basic|unit|integration|numeric|scientific|examples|pilot|gt|certify-numeric|certify-performance|performance-stability|new-performance-baseline|qualify-release) ;; *) exit 2;; esac
 # Clean source snapshot; never send host credentials or arbitrary untracked files.
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Commit tracked changes before running reference tests." >&2; exit 2
@@ -19,7 +19,7 @@ GT_PLAN="${GT_PLAN:-dimensional}"
 [[ "$GT_PLAN" == dimensional || "$GT_PLAN" == diversification || "$GT_PLAN" == selection || "$GT_PLAN" == qualification ]] || { echo "Invalid GT_PLAN" >&2; exit 2; }
 [[ "$scope" == gt || "$GT_PLAN" == dimensional ]] || { echo "GT_PLAN applies only to gt" >&2; exit 2; }
 [[ "$JOBS" == auto || "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive or auto" >&2; exit 2; }
-if [[ "$scope" == certify-performance ]]; then
+if [[ "$scope" == certify-performance || "$scope" == new-performance-baseline ]]; then
   [[ -n "${NUMERIC_RUN:-}" ]] || { echo "Specify NUMERIC_RUN=/path/to/successful/numeric/attempt/artifacts" >&2; exit 2; }
   for name in numeric-certificate.json certified_environment.json; do
     [[ -f "$NUMERIC_RUN/$name" && ! -L "$NUMERIC_RUN/$name" ]] || { echo "Missing numeric evidence: $name" >&2; exit 2; }
@@ -44,7 +44,7 @@ else
   printf '%s\n' "$sha" > "$run/source-sha.txt"
   if [[ "$scope" == gt ]]; then printf '%s\n' "$GT_PLAN" > "$run/gt-plan.txt"; fi
 fi
-if [[ "$scope" == certify-performance ]]; then
+if [[ "$scope" == certify-performance || "$scope" == new-performance-baseline ]]; then
   python3 tests/runner/stage_numeric.py "$NUMERIC_RUN" "$run/evidence/"
 fi
 exec 9>"$run/run.lock"
@@ -109,7 +109,7 @@ distribution_args=()
 if [[ "$scope" == qualify-release ]]; then
   distribution_args=(--volume "$run/distribution:/distribution:ro,Z" --env "MEMORY_GUARD_HOST_ONLY=1")
 fi
-if [[ "$scope" == certify-performance || "$scope" == qualify-release ]]; then
+if [[ "$scope" == certify-performance || "$scope" == performance-stability || "$scope" == new-performance-baseline || "$scope" == qualify-release ]]; then
   # Fail closed before launching the workload; no unbounded fallback.
   budget_mode=budget
   if [[ "$scope" == qualify-release ]]; then budget_mode=release-budget; fi

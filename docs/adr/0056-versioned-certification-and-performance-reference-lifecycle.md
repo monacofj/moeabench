@@ -535,3 +535,51 @@ this decision record.
 The canonical registry is `moeabench/certifications/<version>/`, superseding its former location under resources. Historical certificate and baseline files are moved byte for byte. The existing identity exclusion follows the registry; no other identity inputs are excluded. Changes to the reader, build metadata, scripts and tests change the content identities, even if numerical algorithms are unchanged. Preserve earlier evidence at its original identity; no hash rewrite or compatibility exception is allowed. A fresh matching certificate is required for the changed candidate.
 
 Use `make certify-export RUN=<successful-attempt-directory>` to incorporate verified local certification artifacts into the current worktree for review and normal Git commit/push. Reject mismatching identities and conflicting certificates; do not replace historical records. Export does not run tests, dispatch CI, commit, push or authorize publication. The current environment manifest remains at its existing resource path and is updated only from a matching successful numeric certification. Operational evidence remains separate from installed certificates.
+
+
+## Maintainer-authorized verification interface amendment — 2026-12-10 (#283)
+
+The following interface supersedes the earlier removal of the performance
+stability command and the restriction of baseline recording to the
+inaugural 0.18.0 study. Earlier text remains as decision history.
+
+| Operation | Local Make target | Direct Python option |
+|---|---|---|
+| Numerical stability | `make numeric-stability` | `--numeric-stability --basic` |
+| Performance stability | `make performance-stability` | `--performance-stability` |
+| Numerical certification | `make certify-numeric` | `--certify-numeric` |
+| Performance certification | `make certify-performance` | `--certify-performance` |
+| New candidate performance baseline | `make new-performance-baseline` | `--new-performance-baseline` |
+
+The existing Make target test-numeric remains an operational compatibility
+entry point. The old Python baseline-recording spelling is retired.
+
+Performance stability uses the same approved frozen reference, statistical
+method, cases, seeds, margins and runtime preflight as performance
+certification, but writes a diagnostic report, not a certificate. It does
+not require a current numerical certificate. Formal performance
+certification continues to require a matching successful numerical
+certificate and retains its existing release decision and schema.
+
+Explicit baseline generation requires a matching successful numerical
+certificate, records both content identities, and writes a new candidate
+with status CANDIDATE_REQUIRES_REVIEW using exclusive creation. Independent
+review and approval remain separate. The inaugural approved reference and
+all historical evidence retain their bytes and interpretation. Nothing
+automatically approves, replaces or selects a new reference.
+
+The local runner retains bounded execution. The two new expensive
+operations are explicit local targets; existing hosted certification
+dispatch remains unchanged. No automatic CI job generates a baseline or
+issues a certificate as a consequence of this interface migration.
+
+The changes to test.py, certification scripts and authorized contract
+tests change the verification identity. Historical certificates remain
+valid for their original identities, not for the new verification
+identity. No evidence is rewritten and no recertification is automatically
+triggered. Any required qualification is a separate explicit operation.
+
+The maintainer authorized the two CLI contract changes in
+tests/unit/test_stability_separation_contract.py. All other existing
+regression tests, frozen fixtures, baselines, scientific acceptance
+criteria and evidence remain protected.

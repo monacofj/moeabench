@@ -23,7 +23,10 @@ test-unit:
 test-integration:
 	bash tests/runner/run.sh integration
 
-test-numeric:
+test-numeric: numeric-stability
+
+.PHONY: numeric-stability
+numeric-stability:
 	bash tests/runner/run.sh numeric
 
 .PHONY: test-publish
@@ -39,6 +42,13 @@ certify-gt:
 
 .PHONY: certify-numeric certify-performance
 export NUMERIC_RUN
+.PHONY: performance-stability new-performance-baseline
+performance-stability:
+	bash tests/runner/run.sh performance-stability
+
+new-performance-baseline:
+	bash tests/runner/run.sh new-performance-baseline
+
 certify-numeric:
 	bash tests/runner/run.sh certify-numeric
 
