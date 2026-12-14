@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Numerical baseline diagnostic
+
+on:
+  push:
+    paths:
+      - 'Makefile'
+      - 'scripts/source_identity.py'
+      - 'tests/runner/numeric_baseline.py'
+      - 'tests/runner/check_numeric_baseline.py'
+      - 'tests/runner/run.sh'
+      - '.github/workflows/numeric-baseline-diagnostic.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Makefile'
+      - 'scripts/source_identity.py'
+      - 'tests/runner/numeric_baseline.py'
+      - 'tests/runner/check_numeric_baseline.py'
+      - 'tests/runner/run.sh'
+      - '.github/workflows/numeric-baseline-diagnostic.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-diagnostic:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      NPY_DISABLE_CPU_FEATURES: X86_V4
+      OPENBLAS_CORETYPE: HASWELL
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.4'
+      - name: Install pinned numerical reference environment
+        run: |
+          python -m pip install -e . pytest
+          python -m pip install "numpy==2.5.4" "scipy==1.18.1" "pymoo==0.6.2" "deap==1.4.4" "moocore==0.3.2" "pandas==3.0.6"
+          python -m pip install threadpoolctl
+      - name: Verify numerical dependency and kernel identity
+        run: |
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import pathlib
+          import sys
+
+          expected = json.loads(
+              pathlib.Path("moeabench/resources/certified_environment.json").read_text()
+          )["versions"]
+          assert sys.version.split()[0] == expected["python"]
+          for name in ("numpy", "scipy", "pymoo", "deap", "moocore", "pandas"):
+              assert metadata.version(name) == expected[name], (
+                  name, metadata.version(name), expected[name]
+              )
+          PY
+          python scripts/check_numerical_reference_runtime.py
+      - name: Run baseline lifecycle checks
+        env:
+          GIT_DIR: ${{ runner.temp }}/git-must-not-be-used
+        run: python3 tests/runner/check_numeric_baseline.py
+      - name: Execute the selected baseline diagnostic without Git
+        shell: bash
+        env:
+          GIT_DIR: ${{ runner.temp }}/git-must-not-be-used
+          XDG_STATE_HOME: ${{ runner.temp }}/numeric-baseline-state
+        run: |
+          set -euo pipefail
+          output="$(make new-numeric-baseline)"
+          printf '%s\n' "$output"
+          candidate="$(awk '$1 == "CANDIDATE_REQUIRES_REVIEW" { print $2 }' <<< "$output")"
+          test -n "$candidate"
+          make approve-numeric-baseline BASELINE="$candidate" REVIEW="Pinned CI diagnostic execution"
+          make select-numeric-baseline BASELINE="$candidate"
+          make test-numeric BASELINE="$candidate"
