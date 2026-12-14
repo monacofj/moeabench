@@ -4,11 +4,11 @@ SPDX-FileCopyrightText: 2026 Monaco F. J. <monaco@usp.br>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
-# Testing MoeaBench
-
-## 1. The Critical Role of Testing in Scientific Benchmarking
+# The Critical Role of Testing in Scientific Benchmarking
 
 A scientific benchmarking framework does more than execute algorithms and report numbers. It provides the experimental procedures through which researchers compare methods and draw conclusions. A defect can therefore compromise not only software behavior, but also the validity and comparability of experimental results.
+
+## 1. Rationale
 
 In numerical computing, the same mathematical operation does not always produce exactly the same floating-point result in every runtime environment. Floating-point arithmetic has finite precision, and implementation details such as the order of operations, optimized numerical kernels, processor-specific instructions, and parallel execution can affect rounding. Changes in libraries such as NumPy or in the underlying BLAS (Basic Linear Algebra Subprograms) implementation may therefore produce small numerical differences, even when the source code, parameters, and random seeds are unchanged.
 
@@ -24,7 +24,7 @@ During software development, either numerical stability or performance stability
 
 The certification serves two purposes. For developers, it provides a frozen reference against which the test suite can compare results. For users, it serves as a safeguard for experimental reproducibility: when a researcher loads a saved experiment for inspection, the MoeaBench engine compares the certification associated with the loaded experiment with the current execution environment and warns the researcher if numerical or performance stability cannot be expected.
  
-## 2. Rationale
+## 2. Practical example
 
 Perhaps the best way to explain MoeaBench's verification workflow is
 through an example. Suppose you are developing an experiment to compare
