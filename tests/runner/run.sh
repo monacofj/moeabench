@@ -64,6 +64,9 @@ fi
 # Fresh source for every invocation: do not trust generated or edited prior copies.
 source_dir="$(mktemp -d "$run/source-XXXXXXXX")"
 git archive "$sha" | tar -xf - -C "$source_dir"
+if [[ "$scope" == certify-numeric || "$scope" == numeric ]]; then
+  python3 tests/runner/numeric_baseline.py check --root "$source_dir"
+fi
 # Documentation examples are inputs only to the explicit examples scope.
 # Remove only the disposable extracted copy, never the maintainer checkout.
 if [[ "$scope" != examples ]]; then

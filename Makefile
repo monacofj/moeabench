@@ -23,11 +23,25 @@ test-unit:
 test-integration:
 	bash tests/runner/run.sh integration
 
+.PHONY: new-numeric-baseline approve-numeric-baseline select-numeric-baseline
+new-numeric-baseline:
+	python3 tests/runner/numeric_baseline.py new
+
+approve-numeric-baseline:
+	python3 tests/runner/numeric_baseline.py approve
+
+select-numeric-baseline:
+	python3 tests/runner/numeric_baseline.py select
+
 test-numeric: numeric-stability
 
 .PHONY: numeric-stability
 numeric-stability:
+ifneq ($(strip $(BASELINE)),)
+	python3 tests/runner/numeric_baseline.py test
+else
 	bash tests/runner/run.sh numeric
+endif
 
 .PHONY: test-publish
 test-publish:
