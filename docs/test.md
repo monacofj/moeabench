@@ -259,6 +259,7 @@ approval before adoption.
 | Command | Purpose |
 |---|---|
 | `make test-env` | Build the reference container image. |
+| `make clean` | Remove regenerable checkout build artifacts and Python/test caches. |
 | `make test-scheduler` | Run a small scheduler qualification pilot. |
 | `make qualify-runner` | Check the operational contracts of the reference runner. |
 | `make certify-gt` | Run the selected RF/RS scientific audit; see [Reference Fronts and Sets](rf.md). |
@@ -266,6 +267,15 @@ approval before adoption.
 | `make certify-export RUN="$attempt"` | Export successful certification artifacts for review. |
 | `make qualify-release DIST=dist` | Check existing distribution artifacts, including package contents and isolated installation. |
 | `make release-export NUMERIC_ATTEMPT="$numeric_id" PERFORMANCE_ATTEMPT="$performance_id" DISTRIBUTION_ATTEMPT="$distribution_id"` | Export existing successful release qualification attempts, identified by their attempt ID suffixes. |
+
+Run `make clean` from the repository root to remove local build output,
+package metadata, Python bytecode, recognized test/analysis caches and
+coverage reports. Cleanup is limited to known generated paths; it does
+not follow symbolic links. It preserves `dist/`, saved experiments,
+scientific references, certificates, evidence, virtual environments,
+Podman images and the local baseline and execution-attempt stores.
+It requires only Python and Make, not Git or Podman. Run it when no
+other development or build process is using those generated files.
 
 The export commands reuse existing artifacts; they do not run tests,
 build distributions, commit, push or publish a release. The variables

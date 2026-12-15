@@ -128,3 +128,7 @@ qualify-release:
 .PHONY: release-export
 release-export:
 	python3 tests/runner/export_release_evidence.py --root . --numeric "$(NUMERIC_ATTEMPT)" --performance "$(PERFORMANCE_ATTEMPT)" --distribution "$(DISTRIBUTION_ATTEMPT)"
+
+.PHONY: clean
+clean:
+	python3 tests/runner/clean.py
