@@ -201,48 +201,30 @@ operation does not automatically launch another.
 
 ## 3. Verification commands
 
-The commands below summarize the specialized operations introduced in the
-example. For routine development, start with `make test`, which runs the
-complete basic suite. The specialized commands are explicit operations:
-they are not chained automatically.
+The following table summarizes the local verification and baseline
+management commands.
 
 | Operation | Command | Purpose |
 |---|---|---|
+| Basic verification | `make test` | Run the complete basic suite: unit, integration and numerical stability tests. |
 | Unit tests | `make test-unit` | Check individual software contracts. |
 | Integration tests | `make test-integration` | Check interactions between components. |
+| Numerical stability | `make test-numeric` | Check deterministic numerical results against reviewed references. |
+| Performance stability | `make test-performance` | Assess statistical noninferiority against the historical reference; produce a diagnostic report. |
 | Scientific conformity | `make test-scientific` | Check selected scientific properties. |
 | Example validation | `make test-examples` | Execute distributed examples. |
-| Numerical stability | `make test-numeric` | Check deterministic numerical results against reviewed references. |
-| Performance stability | `make test-performance` | Assess stochastic performance statistically across paired seeds; produces a diagnostic report, not a certificate. |
-| Numerical certification | `make certify-numeric` | Run the complete basic verification suite and issue a numerical certificate. |
-| Performance certification | `make certify-performance` | Formally assess performance against the approved historical reference and issue a performance certificate. |
+| Numerical certification | `make certify-numeric` | Establish formal numerical evidence in the reference environment. |
+| Performance certification | `make certify-performance` | Establish formal statistical performance evidence. |
 | New numerical baseline | `make new-numeric-baseline` | Store a candidate numerical reference object for review. |
+| Numerical baseline approval | `make approve-numeric-baseline BASELINE=<id> REVIEW=<review>` | Record approval of a reviewed numerical baseline. |
+| Numerical baseline selection | `make select-numeric-baseline BASELINE=<id>` | Select an approved numerical baseline. |
 | New performance baseline | `make new-performance-baseline` | Generate a candidate historical sample for independent review and approval. |
 
-`make test-performance` and `make new-performance-baseline` are
-explicit local operations. Performance stability does not require a
-current numerical certificate and does not issue one. Performance
-certification and new baseline generation require a successful,
-applicable numerical certification. By default, these formal local operations
-use the pointer to the latest successful local numerical certification.
-An explicit `NUMERIC_RUN` overrides the pointer; missing, damaged or
-incompatible evidence is rejected. For example:
-
-~~~bash
-make certify-performance NUMERIC_RUN=<successful-numeric-attempt>/artifacts
-make new-performance-baseline NUMERIC_RUN=<successful-numeric-attempt>/artifacts
-~~~
-
-The previous Make spellings `numeric-stability` and `performance-stability`
-remain aliases. A numerical candidate can be tested explicitly with
-`make test-numeric BASELINE=<baseline-id>` as a local diagnostic in the
-active Python environment; this does not issue a certificate or a signed
-reference-run receipt. Without `BASELINE`, `make test-numeric` runs the
-ordinary controlled numerical suite against the source reference inputs.
-
-The performance baseline command creates a candidate only. Independent
-review and approval are required before it can become the reference for
-future comparisons; the approved baseline is never overwritten.
+The verification operations are invoked explicitly. Performance certification
+and the creation of a new performance baseline require a valid numerical
+certification. By default, both commands use the latest successful local
+numerical certification. New baselines require independent review and
+approval before adoption.
 
 ## 4. Types of Tests and Verification
 
@@ -455,6 +437,22 @@ make certify-export RUN=<successful-attempt-directory>
 The export checks that the evidence belongs to the current candidate and refuses conflicting historical records. Review the exported files before committing them.
 
 For an explicit hosted execution, use `make certify-numeric-ci`.
+
+#### Numerical baseline management
+
+The numerical baseline commands store reviewed reference inputs as
+persistent objects. To test a candidate explicitly, use
+`make test-numeric BASELINE=<baseline-id>`. This is a local diagnostic
+in the active Python environment; it does not issue a certificate or a
+signed reference-run receipt. Without `BASELINE`, `make test-numeric`
+runs the controlled numerical suite against the source reference inputs.
+
+Approval records the independent review through
+`make approve-numeric-baseline BASELINE=<baseline-id> REVIEW=<review>`.
+Selection through `make select-numeric-baseline BASELINE=<baseline-id>`
+requires an approved object. Selection does not replace the source
+reference inputs; the selected baseline must match those inputs for
+numerical certification.
 
 ### 7.2 Performance stability tests and certification
 
