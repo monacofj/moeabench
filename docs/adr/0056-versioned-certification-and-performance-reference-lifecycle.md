@@ -583,3 +583,22 @@ The maintainer authorized the two CLI contract changes in
 tests/unit/test_stability_separation_contract.py. All other existing
 regression tests, frozen fixtures, baselines, scientific acceptance
 criteria and evidence remain protected.
+
+## Maintainer-authorized local command simplification — 2026-12-15 (#288)
+
+The canonical local Make targets are now `test-numeric` and `test-performance`.
+The previous `numeric-stability` and `performance-stability` names remain
+aliases with identical behavior, including explicit numerical baseline diagnostics.
+Direct Python options and hosted dispatch are unchanged.
+
+After a successful local numerical certification and successful evidence
+snapshot, the runner atomically records its artifacts directory in
+`$XDG_STATE_HOME/moeabench/testing/latest-numeric-certification` (default
+state root: `$HOME/.local/state`). Local performance certification and
+performance baseline generation use that pointer if NUMERIC_RUN is empty;
+an explicit NUMERIC_RUN takes precedence. Missing, damaged or incompatible
+evidence is an error, not a reason to select older evidence or launch a
+certification. Existing staging digest checks and certificate compatibility
+checks remain mandatory. Ordinary tests never write this pointer. It is an
+operational locator, not a certificate, cache or scientific identity.
+No historical evidence or scientific criteria change.
