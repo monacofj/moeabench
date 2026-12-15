@@ -27,8 +27,9 @@ The certification serves two purposes. For developers, it provides a frozen refe
 ## 2. Practical example
 
 Perhaps the best way to explain MoeaBench's verification workflow is
-through an example. Suppose you are developing an experiment to compare
-NSGA-III on DTLZ2, using IGD+ to evaluate the quality of the solutions.
+through an example. Suppose you are developing MoeaBench and using
+NSGA-III on DTLZ2 as a test case, with IGD+ to evaluate the quality of
+the solutions.
 
 Start with the simplest question: does the indicator calculate the right
 value? Construct two small sets of objective vectors for which you can
@@ -36,12 +37,22 @@ calculate IGD+ independently, and compare that value with the result
 returned by MoeaBench. In its verification workflow, this is a **unit
 test**. You can apply the same idea to individual components, such as
 the objective functions of a problem or the allocation of random seeds.
+To run the existing unit test suite in the reference environment:
+
+~~~bash
+make test-unit
+~~~
 
 Next, combine the components. Configure the problem and the algorithm,
 run a small optimization experiment, calculate IGD+, save the results and
 load them again. You now want to check whether the components exchange
 the correct data and preserve the experimental configuration and
-provenance. MoeaBench calls this an **integration test**.
+provenance. MoeaBench calls this an **integration test**. Run the
+integration suite with:
+
+~~~bash
+make test-integration
+~~~
 
 Suppose the experiment works and you have accepted its results. Later,
 you modify the software and want to know whether the same experiment
@@ -52,7 +63,11 @@ tolerance. This is a **numerical stability test**. The same principle
 protects indicator values computed on fixed objective fronts. A
 difference is a reason to investigate: it may indicate a defect or a
 legitimate change in numerical behavior. It does not authorize changing
-the reference.
+the reference. Run the numerical stability suite with:
+
+~~~bash
+make test-numeric
+~~~
 
 Now suppose you deliberately modify the optimization algorithm. Even if
 its new solutions differ from the old ones, you want to know whether
@@ -64,7 +79,40 @@ objective reference and the declared statistical protocol. This is a
 supports noninferiority within the specified margin. It is more
 expensive than a fixed-seed replay, so you request it when useful rather
 than after every edit. Numerical reproducibility and statistical
-performance answer distinct questions.
+performance answer distinct questions. Run the performance stability
+procedure with:
+
+~~~bash
+make test-performance
+~~~
+
+You may also want to check whether the scientific implementation
+satisfies independently stated properties, such as a mathematical
+property of an indicator. These are **scientific conformity tests**:
+
+~~~bash
+make test-scientific
+~~~
+
+If your changes affect the documented examples, you can check whether
+the distributed scripts and notebook code cells still execute successfully
+through **example validation**:
+
+~~~bash
+make test-examples
+~~~
+
+For routine development, run the complete basic suite (unit, basic
+integration and basic numerical stability tests) with:
+
+~~~bash
+make test
+~~~
+
+The Make targets above use the controlled reference environment and a
+committed source snapshot. For quick feedback on uncommitted changes,
+see Section 6.1. The performance, scientific and example checks are
+separate explicit operations.
 
 So far, you have been testing the software. Suppose you now want to
 establish formal numerical evidence for a particular release candidate.
@@ -72,14 +120,41 @@ Run the complete basic suite in the reference environment and, if it
 passes, record a certificate binding that result to the exact software
 and verification inputs, environment and numerical reference hashes.
 This is **numerical certification**. Unlike an ordinary test, it
-creates a durable, versioned record.
+produces formal evidence that can be exported as a durable, versioned
+record. Run:
+
+~~~bash
+make certify-numeric
+~~~
 
 If you also need formal evidence that the candidate preserves stochastic
 performance relative to the approved historical sample, use
 **performance certification**. It applies the same statistical procedure
 as the performance stability test, but requires an applicable successful
 numerical certificate and records a separate formal performance verdict.
-Neither certification replaces the historical sample.
+Neither certification replaces the historical sample. Run:
+
+~~~bash
+make certify-performance
+~~~
+
+By default, the local operation uses the latest successful local numerical
+certification, provided its evidence passes integrity and compatibility
+checks.
+
+Baseline creation is a separate operation. Suppose you have prepared
+scientifically justified revisions to the numerical reference inputs.
+Create a persistent candidate numerical baseline from the reference
+files with:
+
+~~~bash
+make new-numeric-baseline
+~~~
+
+This identifies and stores the supplied reference components; it does not
+recompute their scientific values or approve them. An explicit baseline
+identifier can be used for a local diagnostic test, as described in
+Section 3.
 
 Finally, suppose you decide, for a scientifically justified reason, to
 establish a new historical sample for future performance comparisons.
@@ -88,7 +163,15 @@ Starting from a numerically certified version, explicitly request
 experimental sample as a candidate for independent review and approval.
 The previously approved baseline stays intact; the candidate is neither
 approved nor selected automatically. This operation is distinct from
-revising frozen numerical regression references.
+revising frozen numerical regression references. Run:
+
+~~~bash
+make new-performance-baseline
+~~~
+
+As with local performance certification, the default numerical evidence
+is the latest successful local numerical certification, subject to the
+same integrity and compatibility checks.
 
 These situations explain the guiding principle of the workflow:
 **test frequently, certify when necessary, and reuse valid evidence.** A
@@ -100,30 +183,44 @@ operation does not automatically launch another.
 
 ## 3. Verification commands
 
-The five commands below correspond to the operations introduced in the
+The commands below summarize the specialized operations introduced in the
 example. For routine development, start with `make test`, which runs the
 complete basic suite. The specialized commands are explicit operations:
 they are not chained automatically.
 
 | Operation | Command | Purpose |
 |---|---|---|
-| Numerical stability | `make numeric-stability` | Check deterministic numerical results against reviewed references. |
-| Performance stability | `make performance-stability` | Assess stochastic performance statistically across paired seeds; produces a diagnostic report, not a certificate. |
+| Unit tests | `make test-unit` | Check individual software contracts. |
+| Integration tests | `make test-integration` | Check interactions between components. |
+| Scientific conformity | `make test-scientific` | Check selected scientific properties. |
+| Example validation | `make test-examples` | Execute distributed examples. |
+| Numerical stability | `make test-numeric` | Check deterministic numerical results against reviewed references. |
+| Performance stability | `make test-performance` | Assess stochastic performance statistically across paired seeds; produces a diagnostic report, not a certificate. |
 | Numerical certification | `make certify-numeric` | Run the complete basic verification suite and issue a numerical certificate. |
 | Performance certification | `make certify-performance` | Formally assess performance against the approved historical reference and issue a performance certificate. |
+| New numerical baseline | `make new-numeric-baseline` | Store a candidate numerical reference object for review. |
 | New performance baseline | `make new-performance-baseline` | Generate a candidate historical sample for independent review and approval. |
 
-`make performance-stability` and `make new-performance-baseline` are
+`make test-performance` and `make new-performance-baseline` are
 explicit local operations. Performance stability does not require a
 current numerical certificate and does not issue one. Performance
 certification and new baseline generation require a successful,
-applicable numerical certification; supply its attempt directory through
-`NUMERIC_RUN=<attempt-directory>`, for example:
+applicable numerical certification. By default, these formal local operations
+use the pointer to the latest successful local numerical certification.
+An explicit `NUMERIC_RUN` overrides the pointer; missing, damaged or
+incompatible evidence is rejected. For example:
 
 ~~~bash
-make certify-performance NUMERIC_RUN=<attempt-directory>
-make new-performance-baseline NUMERIC_RUN=<attempt-directory>
+make certify-performance NUMERIC_RUN=<successful-numeric-attempt>/artifacts
+make new-performance-baseline NUMERIC_RUN=<successful-numeric-attempt>/artifacts
 ~~~
+
+The previous Make spellings `numeric-stability` and `performance-stability`
+remain aliases. A numerical candidate can be tested explicitly with
+`make test-numeric BASELINE=<baseline-id>` as a local diagnostic in the
+active Python environment; this does not issue a certificate or a signed
+reference-run receipt. Without `BASELINE`, `make test-numeric` runs the
+ordinary controlled numerical suite against the source reference inputs.
 
 The performance baseline command creates a candidate only. Independent
 review and approval are required before it can become the reference for
@@ -199,7 +296,7 @@ The `test.py` orchestrator uses `pytest` markers to organize tests into four sco
 
 The `smoke` and `basic` levels apply to integration and numerical stability tests. The smoke level selects a smaller set of checks for quick feedback; the basic level includes both smoke and basic tests. Unit tests always run as a complete scope, regardless of the selected level. Scientific tests are also selected as a complete, explicit scope.
 
-Performance stability is a separate statistical test operation, not a pytest scope and not part of the ordinary basic suite. It is invoked directly with `python test.py --performance-stability --reference <approved-reference.json> --output <report.json>`, or locally through `make performance-stability`. It produces a diagnostic report, not a certificate, and does not require a current numerical certificate. Formal performance certification is a distinct operation: `python test.py --certify-performance --reference <approved-reference.json> --output <certificate.json>`, or `make certify-performance NUMERIC_RUN=<successful-numeric-attempt>/artifacts` locally. Certification requires an applicable successful numerical certificate. Its hosted counterpart is `make certify-performance-ci NUMERIC_CI_RUN=<successful-numeric-workflow-run-id>`. The statistical protocol and acceptance criteria are described in Section 7.
+Performance stability is a separate statistical test operation, not a pytest scope and not part of the ordinary basic suite. It is invoked directly with `python test.py --performance-stability --reference <approved-reference.json> --output <report.json>`, or locally through `make test-performance`. It produces a diagnostic report, not a certificate, and does not require a current numerical certificate. Formal performance certification is a distinct operation: `python test.py --certify-performance --reference <approved-reference.json> --output <certificate.json>`, or `make certify-performance` locally (with an optional explicit `NUMERIC_RUN` override). Certification requires an applicable successful numerical certificate. Its hosted counterpart is `make certify-performance-ci NUMERIC_CI_RUN=<successful-numeric-workflow-run-id>`. The statistical protocol and acceptance criteria are described in Section 7.
 
 ### 5.2 The reference execution environment
 
@@ -296,7 +393,7 @@ Individual controlled scopes can also be run locally:
 |---|---|
 | `make test-unit` | Complete unit scope |
 | `make test-integration` | Basic integration suite |
-| `make numeric-stability` | Basic numerical stability suite |
+| `make test-numeric` | Basic numerical stability suite |
 | `make test-scientific` | Explicit scientific conformity suite |
 | `make test-examples` | Optional validation of distributed examples |
 
@@ -371,11 +468,13 @@ python test.py --certify-performance \\
 
 This is the explicit certification operation for the performance stability test, not a routine pytest scope.
 
-For local execution, provide the artifacts directory from the successful numerical certification attempt:
+For local execution, use the latest successful local numerical certification by default:
 
 ~~~bash
-make certify-performance NUMERIC_RUN=<successful-numeric-attempt>/artifacts
+make certify-performance
 ~~~
+
+To override that selection, supply `NUMERIC_RUN=<successful-numeric-attempt>/artifacts`. The evidence must pass the same integrity and compatibility checks in either case.
 
 For hosted execution, first complete `make certify-numeric-ci`, then provide the successful numerical workflow run ID to:
 
@@ -395,12 +494,15 @@ performance stability, or either certification operation. Generate one only
 when a separately justified and approved study calls for a new reference.
 
 The candidate must be based on an applicable successful numerical
-certification. The local Make target receives the artifacts directory from
-that numerical certification:
+certification. The local Make target uses the latest successful local
+numerical certification by default:
 
 ~~~bash
-make new-performance-baseline NUMERIC_RUN=<successful-numeric-attempt>/artifacts
+make new-performance-baseline
 ~~~
+
+To select a different applicable attempt, explicitly supply
+`NUMERIC_RUN=<successful-numeric-attempt>/artifacts`.
 
 The direct Python operation is:
 
