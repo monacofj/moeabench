@@ -114,64 +114,82 @@ committed source snapshot. For quick feedback on uncommitted changes,
 see Section 6.1. The performance, scientific and example checks are
 separate explicit operations.
 
-So far, you have been testing the software. Suppose you now want to
-establish formal numerical evidence for a particular release candidate.
-Run the complete basic suite in the reference environment and, if it
-passes, record a certificate binding that result to the exact software
-and verification inputs, environment and numerical reference hashes.
-This is **numerical certification**. Unlike an ordinary test, it
-produces formal evidence that can be exported as a durable, versioned
-record. Run:
+Suppose you update NumPy to a newer version. After running the numerical
+stability tests, you find that some fixed-seed NSGA-III runs on DTLZ2
+produce different approximation fronts, even though the algorithm,
+configuration and random seeds have not changed.
 
-~~~bash
-make certify-numeric
-~~~
-
-If you also need formal evidence that the candidate preserves stochastic
-performance relative to the approved historical sample, use
-**performance certification**. It applies the same statistical procedure
-as the performance stability test, but requires an applicable successful
-numerical certificate and records a separate formal performance verdict.
-Neither certification replaces the historical sample. Run:
-
-~~~bash
-make certify-performance
-~~~
-
-By default, the local operation uses the latest successful local numerical
-certification, provided its evidence passes integrity and compatibility
-checks.
-
-Baseline creation is a separate operation. Suppose you have prepared
-scientifically justified revisions to the numerical reference inputs.
-Create a persistent candidate numerical baseline from the reference
-files with:
+Investigate the differences before accepting the new environment. If
+they reveal a defect, correct it. If they result from legitimate
+changes in floating-point behavior and exceed the existing tolerances,
+the affected numerical references may need to be revised. Independently
+established indicator values that remain valid should be preserved.
+After the revised reference inputs have been scientifically justified,
+you can record them as a candidate numerical baseline:
 
 ~~~bash
 make new-numeric-baseline
 ~~~
 
-This identifies and stores the supplied reference components; it does not
-recompute their scientific values or approve them. An explicit baseline
-identifier can be used for a local diagnostic test, as described in
-Section 3.
+This operation identifies and stores the reference components. Their
+scientific values must have been established separately. The candidate
+can be tested using its baseline identifier (see Section 3) and must be
+reviewed and approved before adoption.
 
-Finally, suppose you decide, for a scientifically justified reason, to
-establish a new historical sample for future performance comparisons.
-Starting from a numerically certified version, explicitly request
-**new performance baseline** generation. MoeaBench records the new
-experimental sample as a candidate for independent review and approval.
-The previously approved baseline stays intact; the candidate is neither
-approved nor selected automatically. This operation is distinct from
-revising frozen numerical regression references. Run:
+At this point, the updated environment may produce valid numerical
+results, but the existing certification describes the previous
+environment. Before distributing MoeaBench with the updated dependency,
+you need formal evidence that the new environment satisfies the
+reviewed numerical references. Once the reference inputs and controlled
+runtime have been reviewed and adopted, run:
+
+~~~bash
+make certify-numeric
+~~~
+
+The complete basic suite is executed in the reference environment.
+On success, **numerical certification** produces a record associating
+the verified results with the software, verification inputs, runtime
+and numerical references.
+
+The changed approximation fronts raise another question: can researchers
+still compare optimization performance with results obtained under the
+previous reference conditions? Small numerical differences can lead to
+different optimization trajectories without materially degrading their
+quality. To establish formal evidence of noninferiority against the
+approved historical sample, run:
+
+~~~bash
+make certify-performance
+~~~
+
+This **performance certification** uses the same statistical protocol
+as the performance stability test. By default, it uses the latest
+successful local numerical certification, subject to integrity and
+compatibility checks. If the statistical criteria are satisfied, the
+existing performance baseline can be retained. Revising the numerical
+baseline does not, by itself, require a new performance baseline.
+
+Now consider a further development: you correct a defect in the NSGA-III
+selection procedure. An independent study establishes that the corrected
+algorithm produces systematically better approximation fronts. The old
+historical sample may still be useful for documenting that improvement,
+but a comparison against it could fail to detect a subsequent loss of
+the newly attained performance.
+
+Once the corrected version has been numerically certified, a separately
+justified and approved study can establish a candidate historical sample
+for future comparisons:
 
 ~~~bash
 make new-performance-baseline
 ~~~
 
-As with local performance certification, the default numerical evidence
-is the latest successful local numerical certification, subject to the
-same integrity and compatibility checks.
+The operation uses the latest successful local numerical certification
+by default, with the same integrity and compatibility requirements.
+The candidate requires independent review and approval. The previously
+approved historical sample remains intact. A failed performance
+certification alone does not justify replacing it.
 
 These situations explain the guiding principle of the workflow:
 **test frequently, certify when necessary, and reuse valid evidence.** A
