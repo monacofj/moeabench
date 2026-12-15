@@ -49,8 +49,8 @@ if [[ "$1" == build ]]; then
 fi
 for arg in "$@"; do
   case "$arg" in
-    *:/evidence:Z) evidence="\${arg%:/evidence:Z}";;
-    TEST_SCOPE=*) scope="\${arg#TEST_SCOPE=}";;
+    *:/evidence:Z) evidence="${arg%:/evidence:Z}";;
+    TEST_SCOPE=*) scope="${arg#TEST_SCOPE=}";;
   esac
 done
 if [[ "$scope" == certify-numeric ]]; then
@@ -61,8 +61,8 @@ elif [[ "$scope" == certify-performance || "$scope" == new-performance-baseline 
     exit 9
   fi
 fi
-exit "\${FAKE_RC:-0}"
-""".replace("\\\${", "\${"))
+exit "${FAKE_RC:-0}"
+""")
         podman.chmod(0o755)
         self.env = dict(os.environ, XDG_STATE_HOME=str(self.state),
                         PATH=str(bin_dir) + os.pathsep + os.environ["PATH"],
@@ -97,19 +97,24 @@ exit "\${FAKE_RC:-0}"
                               env=dict(self.env, **overrides), text=True,
                               capture_output=True, timeout=20)
 
+    @staticmethod
+    def diagnostics(result):
+        return (f"Command: {result.args!r}\nReturn code: {result.returncode}\n"
+                f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}")
+
     def assert_failure(self, result, message):
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(message, result.stderr)
+        self.assertNotEqual(result.returncode, 0, self.diagnostics(result))
+        self.assertIn(message, result.stderr, self.diagnostics(result))
 
     def test_default_and_override(self):
         self.pointer.write_text(str(self.valid) + "\n")
         for target in ("certify-performance", "new-performance-baseline"):
             result = self.run_target(target)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn(str(self.valid), result.stdout)
+            self.assertEqual(result.returncode, 0, self.diagnostics(result))
+            self.assertIn(str(self.valid), result.stdout, self.diagnostics(result))
         self.pointer.write_text("invalid\n")
         result = self.run_target("certify-performance", NUMERIC_RUN=str(self.valid))
-        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.returncode, 0, self.diagnostics(result))
 
     def test_missing_empty_and_malformed(self):
         self.assert_failure(self.run_target("certify-performance"), "No recorded successful")
@@ -131,13 +136,13 @@ exit "\${FAKE_RC:-0}"
         self.pointer.write_text(str(self.valid) + "\n")
         for env in ({"FAKE_RC": "1"}, {"FAIL_SNAPSHOT": "1"}):
             result = self.run_target("certify-numeric", **env)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertEqual(self.pointer.read_text(), str(self.valid) + "\n")
+            self.assertNotEqual(result.returncode, 0, self.diagnostics(result))
+            self.assertEqual(self.pointer.read_text(), str(self.valid) + "\n", self.diagnostics(result))
         result = self.run_target("certify-numeric")
-        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.returncode, 0, self.diagnostics(result))
         new = Path(self.pointer.read_text().strip())
-        self.assertNotEqual(new, self.valid)
-        self.assertTrue((new / "numeric-certificate.json").is_file())
+        self.assertNotEqual(new, self.valid, self.diagnostics(result))
+        self.assertTrue((new / "numeric-certificate.json").is_file(), self.diagnostics(result))
 
     def test_aliases_and_phony(self):
         for canonical, alias in (("test-numeric", "numeric-stability"),
