@@ -612,3 +612,22 @@ The choice follows the dominance-aware distance proposed by Ishibuchi, Masuda, T
 
 - H. Ishibuchi, H. Masuda, Y. Tanigaki, and Y. Nojima. “Modified Distance Calculation in Generational Distance and Inverted Generational Distance.” *Evolutionary Multi-Criterion Optimization (EMO 2015)*, LNCS 9019, pp. 110–125, 2015. [Paper](https://ci-labo-omu.github.io/assets/paper/pdf_file/multiobjective/EMO_2015_IGD_Camera-Ready.pdf).
 - L. C. T. Bezerra, M. López-Ibáñez, and T. Stützle. “An Empirical Assessment of the Properties of Inverted Generational Distance on Multi- and Many-Objective Optimization.” *Evolutionary Multi-Criterion Optimization (EMO 2017)*, 2017. [Paper](https://raw.githubusercontent.com/leobezerra/academia/master/data/conferences/BezLopStu2017igd.pdf).
+
+## Maintainer-authorized local command simplification — 2026-12-15 (#288)
+
+The canonical local Make targets are now `test-numeric` and `test-performance`.
+The previous `numeric-stability` and `performance-stability` names remain
+aliases with identical behavior, including explicit numerical baseline diagnostics.
+Direct Python options and hosted dispatch are unchanged.
+
+After a successful local numerical certification and successful evidence
+snapshot, the runner atomically records its artifacts directory in
+`$XDG_STATE_HOME/moeabench/testing/latest-numeric-certification` (default
+state root: `$HOME/.local/state`). Local performance certification and
+performance baseline generation use that pointer if NUMERIC_RUN is empty;
+an explicit NUMERIC_RUN takes precedence. Missing, damaged or incompatible
+evidence is an error, not a reason to select older evidence or launch a
+certification. Existing staging digest checks and certificate compatibility
+checks remain mandatory. Ordinary tests never write this pointer. It is an
+operational locator, not a certificate, cache or scientific identity.
+No historical evidence or scientific criteria change.
