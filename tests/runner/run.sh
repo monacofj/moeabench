@@ -23,8 +23,14 @@ if [[ "$scope" == certify-performance || "$scope" == new-performance-baseline ]]
   if [[ -z "${NUMERIC_RUN:-}" ]]; then
     pointer="$root/latest-numeric-certification"
     [[ -f "$pointer" && ! -L "$pointer" ]] || { echo "No recorded successful numerical certification. Run make certify-numeric or specify NUMERIC_RUN." >&2; exit 2; }
-    IFS= read -r NUMERIC_RUN < "$pointer"
-    [[ -n "$NUMERIC_RUN" ]] || { echo "Empty numerical certification pointer. Specify NUMERIC_RUN or run make certify-numeric." >&2; exit 2; }
+    if ! IFS= read -r NUMERIC_RUN < "$pointer" || [[ -z "$NUMERIC_RUN" ]]; then
+      echo "Empty, unreadable or unterminated numerical certification pointer. Specify NUMERIC_RUN or run make certify-numeric." >&2
+      exit 2
+    fi
+    if [[ "$NUMERIC_RUN" != /*/artifacts ]] || ! cmp -s "$pointer" <(printf '%s\n' "$NUMERIC_RUN"); then
+      echo "Malformed numerical certification pointer. Specify NUMERIC_RUN or run make certify-numeric." >&2
+      exit 2
+    fi
   fi
   echo "Using numerical certification artifacts: $NUMERIC_RUN"
   for name in numeric-certificate.json certified_environment.json; do
