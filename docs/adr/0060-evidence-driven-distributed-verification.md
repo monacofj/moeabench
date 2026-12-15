@@ -382,3 +382,11 @@ Accepted certification files and scientifically relevant research results belong
 ## Amendment — official operational reports (2026-12-08)
 
 Maintainer-authorized exception to local-only routine attempt retention: the latest reviewed official operational evidence per origin and ordinary scope is versioned. Local signed evidence uses the existing `evidence/receipts/<scope>/` slots; hosted evidence uses `evidence/hosted/<scope>/`. Each contains the original `artifacts/report.md`, `results.json`, `execution.log`, manifest and associated receipt metadata. Hosted import preserves the original workflow run and artifact identity; it does not create a maintainer signature or qualify the hosted copy for adaptive receipt reuse. Replace the slot on explicit review; Git history retains previous versions. No automatic commits, pushes or evidence branches. Raw logs and intermediate attempts remain outside Git. Existing immutable scientific certification records and all acceptance and reuse rules remain unchanged. This amendment supersedes only the exclusion of official filtered operational reports from permanent versioning.
+
+## Local numeric evidence locator — 2026-12-15 (#288)
+
+The local performance certification command can omit NUMERIC_RUN, using the
+latest successfully completed local numerical certification recorded by the
+runner under its existing state root. Explicit NUMERIC_RUN remains supported.
+ADR 0056 specifies the locator and fail-closed behavior. Hosted NUMERIC_CI_RUN
+remains explicit. No changes to scheduling, signed receipts or evidence export.
