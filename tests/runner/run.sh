@@ -20,7 +20,13 @@ GT_PLAN="${GT_PLAN:-dimensional}"
 [[ "$scope" == gt || "$GT_PLAN" == dimensional ]] || { echo "GT_PLAN applies only to gt" >&2; exit 2; }
 [[ "$JOBS" == auto || "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be positive or auto" >&2; exit 2; }
 if [[ "$scope" == certify-performance || "$scope" == new-performance-baseline ]]; then
-  [[ -n "${NUMERIC_RUN:-}" ]] || { echo "Specify NUMERIC_RUN=/path/to/successful/numeric/attempt/artifacts" >&2; exit 2; }
+  if [[ -z "${NUMERIC_RUN:-}" ]]; then
+    pointer="$root/latest-numeric-certification"
+    [[ -f "$pointer" && ! -L "$pointer" ]] || { echo "No recorded successful numerical certification. Run make certify-numeric or specify NUMERIC_RUN." >&2; exit 2; }
+    IFS= read -r NUMERIC_RUN < "$pointer"
+    [[ -n "$NUMERIC_RUN" ]] || { echo "Empty numerical certification pointer. Specify NUMERIC_RUN or run make certify-numeric." >&2; exit 2; }
+  fi
+  echo "Using numerical certification artifacts: $NUMERIC_RUN"
   for name in numeric-certificate.json certified_environment.json; do
     [[ -f "$NUMERIC_RUN/$name" && ! -L "$NUMERIC_RUN/$name" ]] || { echo "Missing numeric evidence: $name" >&2; exit 2; }
   done
@@ -161,6 +167,12 @@ if (( rc == 0 )) && [[ -n "${ATTESTATION_KEY:-}" ]]; then
         exit 3
       fi ;;
   esac
+fi
+if [[ "$scope" == certify-numeric && "$rc" == 0 ]]; then
+  # Publish only after successful completion and evidence snapshot.
+  pointer_tmp="$(mktemp "$root/.latest-numeric-certification-XXXXXXXX")"
+  printf '%s\n' "$(realpath "$attempt/artifacts")" > "$pointer_tmp"
+  mv -fT -- "$pointer_tmp" "$root/latest-numeric-certification"
 fi
 echo "Attempt directory: $attempt"
 if [[ "${PUBLISH:-0}" == 1 && -f "$attempt/attestation.json.sig" ]]; then
