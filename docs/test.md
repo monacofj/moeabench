@@ -111,7 +111,7 @@ make test
 
 The Make targets above use the controlled reference environment and a
 committed source snapshot. For quick feedback on uncommitted changes,
-see Section 6.1. The performance, scientific and example checks are
+see Section 5.1. The performance, scientific and example checks are
 separate explicit operations.
 
 Suppose you update NumPy to a newer version. After running the numerical
@@ -133,7 +133,7 @@ make new-numeric-baseline
 
 This operation identifies and stores the reference components. Their
 scientific values must have been established separately. The candidate
-can be tested using its baseline identifier (see Section 3) and must be
+can be tested using its baseline identifier (see Section 6.1) and must be
 reviewed and approved before adoption.
 
 At this point, the updated environment may produce valid numerical
@@ -199,7 +199,22 @@ comparisons. When valid evidence already exists, the workflow reuses it
 rather than repeating the same computation. Passing or failing one
 operation does not automatically launch another.
 
-## 3. Verification commands
+## 3. Verification Summary
+
+### 3.1 Types of tests
+
+MoeaBench uses the following complementary procedures:
+
+| Type | What it verifies |
+|---|---|
+| **Unit tests** | Whether individual components satisfy their software contracts, including expected values, invariants, and edge cases. |
+| **Integration tests** | Whether components work together across complete workflows, from problem and algorithm configuration to measurement and result handling. |
+| **Numerical stability tests** | Whether selected deterministic calculations and fixed-seed optimization runs remain consistent with reviewed numerical references under a controlled runtime. |
+| **Performance stability tests** | Whether the quality of MOEA results remains statistically comparable across repeated, seed-paired runs against an approved historical reference. |
+| **Scientific conformity tests** | Whether selected scientific implementations and validation mechanisms satisfy independently stated mathematical or scientific properties. |
+| **Example validation** | Whether the distributed scripts and notebook code cells can be executed successfully. This is an optional validation procedure, separate from the ordinary test scopes. |
+
+### 3.2 Verification commands
 
 The following table summarizes the local verification and baseline
 management commands.
@@ -226,66 +241,9 @@ certification. By default, both commands use the latest successful local
 numerical certification. New baselines require independent review and
 approval before adoption.
 
-## 4. Types of Tests and Verification
+## 4. Testing Architecture
 
-MoeaBench uses the following complementary procedures:
-
-| Type | What it verifies |
-|---|---|
-| **Unit tests** | Whether individual components satisfy their software contracts, including expected values, invariants, and edge cases. |
-| **Integration tests** | Whether components work together across complete workflows, from problem and algorithm configuration to measurement and result handling. |
-| **Numerical stability tests** | Whether selected deterministic calculations and fixed-seed optimization runs remain consistent with reviewed numerical references under a controlled runtime. |
-| **Performance stability tests** | Whether the quality of MOEA results remains statistically comparable across repeated, seed-paired runs against an approved historical reference. |
-| **Scientific conformity tests** | Whether selected scientific implementations and validation mechanisms satisfy independently stated mathematical or scientific properties. |
-| **Example validation** | Whether the distributed scripts and notebook code cells can be executed successfully. This is an optional validation procedure, separate from the ordinary test scopes. |
-
-### Why numerical and performance stability are separate tests
-
-Consider two versions of the same MOEA implementation. Both pass the numerical tests: the indicators return the expected values for known inputs, and the selected fixed-seed runs reproduce their frozen reference fronts. Yet a code change may affect only some stochastic trajectories—for example, a selection decision reached under particular population configurations. The tested seeds can remain unchanged while the distribution of results over many other seeds becomes worse.
-
-That is the question the performance stability test addresses. It does not test the indicator implementation again. It uses indicators whose correctness is independently checked by numerical tests to assess the optimization quality produced across multiple runs.
-
-The distinction can be summarized as follows:
-
-~~~mermaid
-flowchart LR
-  subgraph N["Numerical stability"]
-    A["Known metric inputs and fixed-seed runs"] --> B["Indicators"] --> C["Compare with frozen numerical results"]
-  end
-  subgraph P["Performance stability"]
-    D["MOEA runs with distinct, paired seeds"] --> E["Final approximation fronts"] --> F["The same independently checked indicators"] --> G["Statistical comparison with the historical reference"]
-  end
-~~~
-
-The first path asks whether specific calculations and executions still reproduce known numerical results. The second asks whether the quality of the results, considered across stochastic runs, remains statistically compatible with the historical baseline. Passing one does not imply passing the other.
-
-### Numerical stability and execution environments
-
-Numerical stability checks address reproducibility against selected, reviewed numerical references. MoeaBench maintains a developer-certified reference environment, with controlled dependency versions and numerical runtime settings, so that these checks can be performed under known conditions. The certification applies to the declared environment and the behaviors actually tested; it does not establish bitwise equivalence across arbitrary processors, operating systems, or library implementations.
-
-A user running MoeaBench outside that reference environment may therefore obtain numerically different results, even with the same experiment configuration and seeds. Such differences should be understood and documented, but they do not automatically invalidate comparisons among MOEAs performed within that same alternative environment, provided all compared algorithms use equivalent conditions and results are not pooled across environments.
-
-### Performance stability and comparative validity
-
-Performance stability concerns the quality of the optimization results, not the execution speed of the software. A numerical test can show that an indicator computes correctly and that selected runs reproduce their reference fronts. It cannot, by itself, show that the algorithm retains the same quality across the many different trajectories that stochastic execution can produce.
-
-For that reason, MoeaBench repeats a fixed set of MOEA experiments with different random seeds. The candidate and historical reference use paired seeds, so each comparison is made under the same seed rather than between unrelated samples. The final approximation fronts are evaluated with indicators whose implementations are independently checked by numerical tests. The resulting per-run values are then compared statistically with the historical results.
-
-This test can detect a change that the numerical tests miss: for example, a modification may leave the selected fixed-seed examples unchanged but make some other trajectories systematically less effective. Conversely, small numerical differences do not automatically imply a loss of performance. What matters here is whether the distribution of optimization quality has materially worsened under the predeclared protocol.
-
-The comparison is meaningful only when the candidate and reference use the same experimental cases, budgets, measurement definitions, and compatible execution conditions. Results obtained under different environments should not be pooled as if their conditions were identical. Performance stability is therefore a separate test from the numerical checks and is not part of `make test`; its test and certification procedures are described in Section 7.
-
-### An additional safeguard during regular use
-
-Separate from the test suite, MoeaBench also checks the environment provenance of saved experiments when they are loaded. It compares the environment fingerprint recorded when the experiment was executed with the current runtime and makes the comparison status available in the experiment report. A mismatch alerts the user that the experiment was produced under a different software environment and that its numerical results should be interpreted accordingly. If an older archive has no execution-time provenance, its status is reported as unknown.
-
-This is a runtime safeguard, not a test or a replay of the original experiment. It identifies differences in the recorded environment; it does not, by itself, establish that the experiment's results are numerically invalid or prove that they would be reproduced identically in the current environment.
-
-The distinction between testing and certification is equally important. Ordinary tests are run frequently during development. Scientific certification is an explicit procedure, performed when the relevant scientific or release requirements call for it. In particular, passing scientific conformity tests does not certify every built-in problem or every RF/RS associated with it.
-
-## 5. Testing Architecture
-
-### 5.1 Test scopes and levels
+### 4.1 Test scopes and levels
 
 The `test.py` orchestrator uses `pytest` markers to organize tests into four scopes:
 
@@ -296,17 +254,19 @@ The `test.py` orchestrator uses `pytest` markers to organize tests into four sco
 
 The `smoke` and `basic` levels apply to integration and numerical stability tests. The smoke level selects a smaller set of checks for quick feedback; the basic level includes both smoke and basic tests. Unit tests always run as a complete scope, regardless of the selected level. Scientific tests are also selected as a complete, explicit scope.
 
-Performance stability is a separate statistical test operation, not a pytest scope and not part of the ordinary basic suite. It is invoked directly with `python test.py --performance-stability --reference <approved-reference.json> --output <report.json>`, or locally through `make test-performance`. It produces a diagnostic report, not a certificate, and does not require a current numerical certificate. Formal performance certification is a distinct operation: `python test.py --certify-performance --reference <approved-reference.json> --output <certificate.json>`, or `make certify-performance` locally (with an optional explicit `NUMERIC_RUN` override). Certification requires an applicable successful numerical certificate. Its hosted counterpart is `make certify-performance-ci NUMERIC_CI_RUN=<successful-numeric-workflow-run-id>`. The statistical protocol and acceptance criteria are described in Section 7.
+Performance stability is a separate statistical test operation, not a pytest scope and not part of the ordinary basic suite. It is invoked directly with `python test.py --performance-stability --reference <approved-reference.json> --output <report.json>`, or locally through `make test-performance`. It produces a diagnostic report, not a certificate, and does not require a current numerical certificate. Formal performance certification is a distinct operation: `python test.py --certify-performance --reference <approved-reference.json> --output <certificate.json>`, or `make certify-performance` locally (with an optional explicit `NUMERIC_RUN` override). Certification requires an applicable successful numerical certificate. Its hosted counterpart is `make certify-performance-ci NUMERIC_CI_RUN=<successful-numeric-workflow-run-id>`. The statistical protocol and acceptance criteria are described in Section 6.
 
-### 5.2 The reference execution environment
+### 4.2 The reference execution environment
 
 The local test and certification targets run their workloads in a controlled Podman environment. The reference image uses a pinned base image and hash-pinned dependencies. Before running the tests, the runner checks the expected package versions and the effective numerical runtime, including the NumPy and OpenBLAS behavior used by the frozen numerical references.
 
 This controlled environment improves the reproducibility of reference checks. It does not establish bitwise equivalence across arbitrary processors, operating systems, or numerical libraries.
 
-The local reference runner requires Linux x86_64, rootless Podman, GNU Make, Git, Bash, Python 3.11 or later, and `flock` (provided by util-linux). It tests a clean, committed source snapshot: tracked changes must be committed before invoking a local reference-execution or certification target. Untracked files are not included in that snapshot. For immediate feedback on uncommitted changes, use the direct `test.py` commands described in Section 6.
+When a saved experiment is loaded, MoeaBench compares its recorded execution-time environment fingerprint with the current runtime and reports the comparison status. Older archives without provenance are reported as unknown. This comparison identifies environment differences without replaying the experiment or establishing numerical equivalence. See [Environment verification](environment-verification.md).
 
-### 5.3 Execution evidence and provenance
+The local reference runner requires Linux x86_64, rootless Podman, GNU Make, Git, Bash, Python 3.11 or later, and `flock` (provided by util-linux). It tests a clean, committed source snapshot: tracked changes must be committed before invoking a local reference-execution or certification target. Untracked files are not included in that snapshot. For immediate feedback on uncommitted changes, use the direct `test.py` commands described in Section 5.
+
+### 4.3 Execution evidence and provenance
 
 Each execution through the Podman reference runner creates an attempt directory under `$XDG_STATE_HOME/moeabench/testing/`, or under `$HOME/.local/state/moeabench/testing/` when `XDG_STATE_HOME` is not set. The runner prints the attempt directory at the end of the execution. Raw attempts and intermediate logs are not automatically committed to the repository.
 
@@ -319,7 +279,7 @@ Hosted executions preserve their reports as GitHub Actions artifacts. Importing 
 
 For the exact receipt formats, trust checks, export procedures, and runner requirements, see the [reference runner manual](../tests/runner/README.md).
 
-### 5.4 Continuous integration
+### 4.4 Continuous integration
 
 Routine pull-request CI covers the three ordinary basic scopes: unit, integration, and numerical stability. For eligible draft pull requests from the main repository, the adaptive workflow checks whether applicable, complete, successful evidence already exists. It reuses valid evidence and executes scopes for which evidence is missing, invalid, incomplete, or inapplicable.
 
@@ -329,9 +289,9 @@ Additional focused workflows may run their own software and numerical contracts.
 
 CI success establishes that the checks required by that workflow passed for the tested candidate. It does not, by itself, issue a numerical or performance certificate or establish the scientific validity of every benchmark reference.
 
-## 6. Everyday Usage
+## 5. Everyday Usage
 
-### 6.1 Quick feedback during development
+### 5.1 Quick feedback during development
 
 For direct execution in the currently active Python environment, use `test.py` from the repository root:
 
@@ -375,7 +335,7 @@ python3 test.py --performance-stability \\
   --output path/to/performance-stability-report.json
 ~~~
 
-### 6.2 The recommended local reference test
+### 5.2 The recommended local reference test
 
 Before submitting a pull request, run the complete basic suite in the controlled environment:
 
@@ -385,7 +345,7 @@ make test
 
 This runs all unit tests, basic integration tests, and basic numerical stability tests. It does not run scientific conformity tests, example validation, or performance certification.
 
-The Make runner uses the committed source snapshot and refuses to run when tracked files have uncommitted changes. Commit the changes first. If you need feedback before committing, use the direct Python commands in Section 6.1.
+The Make runner uses the committed source snapshot and refuses to run when tracked files have uncommitted changes. Commit the changes first. If you need feedback before committing, use the direct Python commands in Section 5.1.
 
 Individual controlled scopes can also be run locally:
 
@@ -397,7 +357,7 @@ Individual controlled scopes can also be run locally:
 | `make test-scientific` | Explicit scientific conformity suite |
 | `make test-examples` | Optional validation of distributed examples |
 
-### 6.3 Explicit execution on GitHub Actions
+### 5.3 Explicit execution on GitHub Actions
 
 The `-ci` Make targets dispatch the requested execution to GitHub Actions. They run the selected scope explicitly; they do not ask the adaptive pull-request workflow to reuse existing evidence.
 
@@ -412,13 +372,13 @@ make test-examples-ci
 
 Before dispatching, commit and push the exact revision to the branch being tested. The tracked worktree must be clean, and the GitHub CLI (`gh`) must be installed and authenticated. The dispatch script checks that the remote branch points to the same commit as the local checkout.
 
-The corresponding hosted certification commands are described in Section 7.
+The corresponding hosted certification commands are described in Section 6.
 
-## 7. Scientific Certification
+## 6. Scientific Certification
 
 Scientific certification addresses claims that require more than routine software and numerical regression tests. These procedures are explicit, have their own evidence requirements, and do not run automatically after an ordinary test failure or a change to scientific code.
 
-### 7.1 Numerical certification
+### 6.1 Numerical certification
 
 Numerical certification checks the complete basic suite in the designated reference environment and verifies the numerical runtime required by the frozen references. On success, it records a versioned numerical certificate and the certified environment manifest. It does not regenerate or replace numerical regression fixtures.
 
@@ -454,7 +414,7 @@ requires an approved object. Selection does not replace the source
 reference inputs; the selected baseline must match those inputs for
 numerical certification.
 
-### 7.2 Performance stability tests and certification
+### 6.2 Performance stability tests and certification
 
 The performance stability test asks whether a candidate version still produces optimization results of comparable quality across stochastic runs. It does not check whether an indicator is implemented correctly; the numerical tests do that independently. Instead, it uses those verified indicators as measuring instruments.
 
@@ -502,7 +462,7 @@ The procedure returns `CERTIFIED` only when all six predeclared cases satisfy th
 
 The detailed experimental design, statistical criteria, interpretation of results, and historical reference are documented in [Scientific performance certification and historical baselines](performance-stability.md).
 
-### 7.3 Creating a new performance baseline
+### 6.3 Creating a new performance baseline
 
 A new performance baseline is a new historical sample for future statistical
 comparisons. It is not created automatically by numerical stability,
@@ -532,13 +492,13 @@ baseline remains unchanged until the candidate has been reviewed and explicitly
 approved. This command concerns the statistical performance reference only; it
 does not regenerate numerical regression fixtures.
 
-### 7.4 Scientific conformity and reference quality
+### 6.4 Scientific conformity and reference quality
 
 The `scientific` test scope checks selected scientific properties independently of ordinary software contracts. Its results can reveal defects or unsupported claims in scientific implementations, but a passing test suite is not a blanket certification of all built-in problems or their reference fronts and sets.
 
 Reference assessment, RF/RS quality, and scientific acceptance have additional domain-specific requirements. In particular, mathematical validity and the suitability of a finite reference sample are distinct questions. The legacy-named `make certify-gt` target runs a selected, explicit GT audit; it is not a general certification of all MOPs or RF/RS. Its hosted counterpart is `make certify-gt-ci`. Consult [Reference Fronts and Sets](rf.md), [Benchmark Problems](mops.md), and [ADR 0059](adr/0059-gt-quality-measurement-and-acceptance.md) before interpreting or promoting scientific evidence.
 
-### 7.5 Interpreting failures and preserving references
+### 6.5 Interpreting failures and preserving references
 
 A failed numerical stability test means that an observed result no longer matches its reviewed reference. It does not, by itself, explain why. Investigate the implementation, random seeds, dependency versions, and effective numerical runtime before deciding whether the change is a defect or a legitimate, scientifically justified difference.
 
@@ -546,7 +506,7 @@ Do not update a frozen numerical reference merely to make a test pass. A change 
 
 Likewise, a failed performance certification does not authorize a new historical performance reference. It may indicate a material regression or insufficient statistical evidence. In either case, the existing reference remains unchanged until a separate, explicitly approved review establishes otherwise.
 
-## 8. Maintaining the Verification Infrastructure
+## 7. Maintaining the Verification Infrastructure
 
 The verification infrastructure is itself part of the project's scientific safeguards. The following practices apply to maintainers:
 
@@ -560,7 +520,7 @@ The verification infrastructure is itself part of the project's scientific safeg
 
 These practices complement the architectural decisions in [ADR 0060](adr/0060-evidence-driven-distributed-verification.md). Numerical environment and provenance requirements are specified in [ADR 0050](adr/0050-certified-environment-verification-and-provenance.md), while the numerical and performance certification lifecycle is specified in [ADR 0056](adr/0056-versioned-certification-and-performance-reference-lifecycle.md).
 
-## 9. Further Reading
+## 8. Further Reading
 
 - [Reference runner manual](../tests/runner/README.md) — execution requirements, evidence transport, signing, and operational details.
 - [Environment verification](environment-verification.md) — dependency identity, numerical behavior, and experiment provenance.
