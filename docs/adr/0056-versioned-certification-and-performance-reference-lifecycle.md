@@ -631,3 +631,19 @@ certification. Existing staging digest checks and certificate compatibility
 checks remain mandatory. Ordinary tests never write this pointer. It is an
 operational locator, not a certificate, cache or scientific identity.
 No historical evidence or scientific criteria change.
+
+## Maintainer-authorized removal of transitional Make aliases — 2026-12-15
+
+Before the 1.0.0 release, the local Make interface retains only the
+canonical `test-numeric` and `test-performance` targets. This supersedes
+only the alias-retention clause of the #288 amendment above. The
+transitional `numeric-stability` and `performance-stability` Make targets
+are removed. Their canonical replacements retain their full behavior,
+including the explicit numerical baseline diagnostic. The direct Python
+options, internal runner scopes, hosted dispatch, evidence selection,
+scientific criteria and historical records are unchanged.
+
+The operational interface test is updated to verify both canonical
+recipes, their phony behavior and rejection of the retired names.
+All other verification-default checks and scientific regressions remain
+unchanged.

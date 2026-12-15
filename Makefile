@@ -33,9 +33,6 @@ approve-numeric-baseline:
 select-numeric-baseline:
 	python3 tests/runner/numeric_baseline.py select
 
-numeric-stability: test-numeric
-
-.PHONY: numeric-stability
 test-numeric:
 ifneq ($(strip $(BASELINE)),)
 	python3 tests/runner/numeric_baseline.py test
@@ -56,9 +53,7 @@ certify-gt:
 
 .PHONY: certify-numeric certify-performance
 export NUMERIC_RUN
-.PHONY: test-performance performance-stability new-performance-baseline
-performance-stability: test-performance
-
+.PHONY: test-performance new-performance-baseline
 test-performance:
 	bash tests/runner/run.sh performance-stability
 
