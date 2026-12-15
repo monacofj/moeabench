@@ -128,7 +128,10 @@ exit "${FAKE_RC:-0}"
     def test_integrity_and_compatibility(self):
         bad = self.evidence("incompatible", b"incompatible")
         self.pointer.write_text(str(bad) + "\n")
-        self.assert_failure(self.run_target("certify-performance"), "does not match both content identities")
+        result = self.run_target("certify-performance")
+        self.assertNotEqual(result.returncode, 0, self.diagnostics(result))
+        self.assertIn("Numeric evidence does not match both content identities",
+                      result.stdout, self.diagnostics(result))
         (bad / "numeric-certificate.json").write_text("tampered")
         self.assert_failure(self.run_target("certify-performance"), "Numeric evidence digest mismatch")
 
