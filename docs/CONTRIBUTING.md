@@ -7,29 +7,32 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Contributing to moeabench
 
-Thank you for your interest in moeabench! This document outlines the process for contributing to the framework and the coding standards we maintain to ensure quality and consistency.
+Thank you for your interest in contributing to MoeaBench!
+
+This document describes the contribution process and the conventions that help maintain the quality and consistency of the codebase.
 
 ## 1. Contributor Workflow
 
 To ensure a smooth collaboration, we follow a structured workflow for all contributions:
 
-1.  **Open an Issue**: Before implementing any significant changes, please open an issue in the [official repository](https://github.com/monacofj/moeabench) to discuss your proposal.
+1.  **Open an Issue**: Before implementing any code or documentation contribution, please open an issue in the [official repository](https://github.com/monacofj/moeabench) to discuss your proposal.
 2.  **Fork**: Fork the repository if you haven't already.
-3.  **Branching**: Create a new branch with the following naming pattern:
-    *   `feature|fix/<issue-number>/<short-description>`
-    *   Example: `feature/42/add-new-metric`
-5.  **Implement**: Before writing non-trivial code, read our [Architectural Constitution](design.md). Then write your code adhering to our [Code Conventions](#2-code-conventions) and architectural principles.
-6.  **Verify (Mandatory)**: Ensure your changes satisfy the automated test suite. See [Verification and Testing](#3-verification-and-testing) for details.
-7.  **Pull Request**: Submit a Pull Request targeting the `main` branch. Briefly describe your changes and link the relevant issue.
+3.  **Branching**: Create a new branch using `<purpose>/<issue-number>/<short-description>`. Use a purpose that describes the work, such as `feat` for a feature, `fix` for a bug fix, `docs` for documentation, `infra` for infrastructure, `research` for research work, `hot` for a hotfix to an existing release, or `rel` for release preparation.
+    *   Example: `docs/275-readme-review`
+4. **Implement**: Before writing non-trivial code, take a look at the rest of this guide.
+5.  **Verify (Mandatory)**: Ensure your changes satisfy the automated test suite. See [Verification and Testing](#3-verification-and-testing) for details.
+6.  **Pull Request**: Submit a Pull Request targeting the appropriate branch (usually `main`). Briefly describe your changes and link the relevant issue.
 
 ---
 
 ## 2. Code Conventions
 
-We strive for high-quality, "Pythonic" code that is efficient and easy to maintain.
+The following conventions help us keep the code efficient and maintainable. 
+
+They are not intended to discourage contributions, though: if any of them presents a technical challenge, please contribute anyway—we will be happy to help refine or refactor your code. Following these suggestions whenever possible simply makes collaboration and maintenance easier.
 
 ### Style and Formatting
-- **PEP 8**: We strictly follow the PEP 8 style guide. Use tools like `black` or `ruff` to ensure consistent formatting.
+- **PEP 8**: We follow the PEP 8 style guide. You may use tools like `black` or `ruff` to ensure consistent formatting.
 - **Pythonicness**: Avoid verbose, non-idiomatic code. Use list comprehensions, decorators, and context managers where appropriate.
 
 ### Type Hints
@@ -39,49 +42,37 @@ We strive for high-quality, "Pythonic" code that is efficient and easy to mainta
 ### Documentation (Docstrings)
 - **Standard Format**: Use the NumPy/Google docstring format.
 - **Clarity**: Docstrings should explain parameters, return values, and any exceptions raised. 
-- **The Analytical Tone**: Since moeabench is an analysis-driven tool, avoid overly cryptic language. Explain the "why" in complex functions.
+- **Didactic tone** : Write code and documentation with newcomers in mind. Explain not only what the code does, but also why the chosen approach is appropriate. Make concepts understandable to contributors who may be unfamiliar with the underlying methods.
 
 ### Performance and Data Handling
 - **Vectorization**: This is our core technical style. Never iterate over populations in Python loops. Use **NumPy** vectorized operations exclusively.
 - **Smart Containers**: Use `SmartArray` for numerical data to ensure label consistency and easy plotting integration.
 
 ### Licensing
-Ensure all new files include the SPDX header and respect the terms of the **GPL-3.0-or-later** license (see the `COPYING` file for details).
+
+By submitting a contribution, you agree to license it under the same terms as the project, **GPL-3.0-or-later** (see the `COPYING` file for details). Please ensure that all new files include the appropriate SPDX identifiers and that your contribution is [REUSE](https://reuse.software)-compliant.
 
 ### Developer Documentation
-Before contributing, please read the following technical resources to understand our core principles and evolution:
-- **[Architectural Constitution](design.md)**: This is the normative design manifesto of MoeaBench. It defines our design principles, compliance rules, public API philosophy, polymorphism policy, rich-result architecture, and the separation between analysis and visualization. New contributors should read it before implementing any substantial change.
-- **[API Sheet](api_sheet.md)**: Thematic map of the canonical public API.
-- **[Architecture Decision Records (ADRs)](adr/)**: Registry of the fundamental design choices that shaped the framework.
+
+The following resources describe our architectural principles and design decisions. If you can take a look at them, it will help us review your PR more quickly and smoothly. But, once again, please don't let this become an obstacle to contributing. We're happy to help!
+
+- **[Architectural Constitution](design.md)**: This is the normative design document of MoeaBench. It defines our design principles, compliance rules, public API philosophy, polymorphism policy, rich-result architecture, and the separation between analysis and visualization. New contributors should read it before implementing any substantial change.
+- **[API Sheet](api_sheet.md)**: An overview of the canonical public API and its organization.
+- **[Architecture Decision Records (ADRs)](adr/)**: This registry documents the fundamental design decisions that shaped the framework. Review the relevant ADRs to understand their rationale and ensure that your contribution is consistent with existing decisions. If a proposed change conflicts with an ADR, discuss it before proceeding.
 
 ---
 
 ## 3. Verification and Testing
 
-We maintain a rigorous scope/level testing architecture using `pytest` and a central orchestrator. No contribution will be accepted if it breaks the core logic, canonical workflows, or numerical stability. For the normative test architecture and command guide, please refer to [test.md](test.md).
+Before submitting your pull request, we recommend running the test suite from the repository root:
 
-### Test Orchestrator
-Use the `test.py` script in the root directory to run the test suite. 
-
-**Always run the base tests before committing:**
 ```bash
-./test.py  # Runs all scopes at smoke level
+make test
 ```
 
-### Test Invocation
-- `python3 test.py --unit`: full unit coverage. The unit scope ignores level flags and always runs the complete unit suite.
-- `python3 test.py --integration --basic`: integration validation only.
-- `python3 test.py --integration --smoke`: central integration pipelines only.
-- `python3 test.py --stability --deep`: stability validation only, including expensive stability checks.
-- `python3 test.py --deep`: all scopes at deep level where applicable; `integration` still runs at its full `basic` reach because that scope has no separate deep tier.
-- `python3 test.py --smoke`: all scopes at smoke level.
-- `python3 test.py --list`: list collected tests by scope and level.
+If you do not run the tests locally, our continuous integration (CI) system will run the required checks. Running them locally, however, may provide faster feedback.
 
-### Contribution Rules for Tests
-- If you add a new benchmark, you MUST classify its tests coherently in the `unit`, `integration`, or `stability` scopes and assign the appropriate level markers.
-- If you modify core logic, ensure the relevant `unit`, `integration`, and `stability` scopes retain coherent coverage.
-- Remember that `stability` protects both numerical stability of analytical measurements and numerical stability of produced algorithm fronts.
-- Avoid adding tests that depend on heavy CPU usage or GUI backends.
+MoeaBench's verification procedures cover functional correctness, numerical stability, performance stability, and scientific conformity. For further details, please refer to our [Testing Guide](test.md).
 
 ## 4. AI Usage Disclosure
 
@@ -92,7 +83,3 @@ While we don't rule out the use of auxiliary AI assistance tools in this project
 ## 5. Communication
 
 Feel free to contact the authors for questions, collaboration ideas, or architectural discussions. See the [AUTHORS.md](../AUTHORS.md) file for contact details.
-
-## CI maintenance and research workflow lifecycle
-
-Review CI duplication, runtime and relevance at research milestones and before adding expensive experiments. Keep one canonical automatic full unit/integration and pinned numerical-reference execution, plus distinct focused contracts. Avoid repeating identical full suites in specialist workflows; preserve optional cross-environment replays on manual dispatch. Move superseded exploratory experiments to manual dispatch once their evidence is archived, retaining scripts and regression assertions. Preserve automatic checks of actual production membership, active research and independent numerical contracts. Before release, rerun relevant full historical scientific evidence where needed; CI success is not release certification. Check ADRs and required branch-protection contexts before changing or removing workflow/job identities, and record the rationale and coverage implications in the research notebook. Never weaken regression assertions merely to save runtime.

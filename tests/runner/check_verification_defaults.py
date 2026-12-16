@@ -147,18 +147,30 @@ exit "${FAKE_RC:-0}"
         self.assertNotEqual(new, self.valid, self.diagnostics(result))
         self.assertTrue((new / "numeric-certificate.json").is_file(), self.diagnostics(result))
 
-    def test_aliases_and_phony(self):
-        for canonical, alias in (("test-numeric", "numeric-stability"),
-                                 ("test-performance", "performance-stability")):
-            for target in (canonical, alias):
+    def test_canonical_targets_and_phony(self):
+        expected = (
+            ("test-numeric", "", "bash tests/runner/run.sh numeric"),
+            ("test-numeric", "fixture", "python3 tests/runner/numeric_baseline.py test"),
+            ("test-performance", "", "bash tests/runner/run.sh performance-stability"),
+            ("test-performance", "fixture", "bash tests/runner/run.sh performance-stability"),
+        )
+        for target, baseline, command in expected:
+            with self.subTest(target=target, baseline=baseline):
                 (self.repo / target).touch()
-            for baseline in ("", "fixture"):
-                outputs = [subprocess.check_output(
+                output = subprocess.check_output(
                     ["make", "-n", target, "BASELINE=" + baseline],
                     cwd=self.repo, env=self.env, text=True
-                ) for target in (canonical, alias)]
-                self.assertEqual(outputs[0], outputs[1])
-                self.assertIn("tests/runner/", outputs[0])
+                )
+                self.assertEqual(output.strip(), command)
+        for obsolete in ("numeric-stability", "performance-stability"):
+            with self.subTest(obsolete=obsolete):
+                result = subprocess.run(
+                    ["make", "-n", obsolete], cwd=self.repo, env=self.env,
+                    text=True, capture_output=True, timeout=20
+                )
+                self.assertNotEqual(result.returncode, 0, self.diagnostics(result))
+                self.assertIn("No rule to make target", result.stderr,
+                              self.diagnostics(result))
 
 
 if __name__ == "__main__":

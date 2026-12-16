@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 cff-version: 1.2.0
-message: "If you use this software in your research, please cite the framework idea as follows:"
+message: "If you use MoeaBench in your research, please cite the master's thesis listed under preferred-citation as the primary reference for the framework."
 authors:
   - family-names: "Monaco"
     given-names: "F. J."
@@ -18,8 +18,8 @@ authors:
     given-names: "Abraham"
     affiliation: "University of São Paulo (FMRP-USP)"
     email: "abraham@fmrp.usp.br"
-  - family-names: "Ferreira"
-    given-names: "F. F. S."
+  - family-names: "da Silva"
+    given-names: "Fernando Ferreira"
     affiliation: "University of São Paulo (ICMC-USP)"
     email: "fernandoferreira.silva42@usp.br"
 title: "moeabench: An Extensible Analytical Toolkit for Multi-Objective Evolutionary Algorithm Research"
@@ -27,6 +27,18 @@ version: 1.0.0
 url: "https://github.com/monacofj/moeabench"
 repository-code: "https://github.com/monacofj/moeabench"
 license: GPL-3.0-or-later
+preferred-citation:
+  authors:
+    - family-names: "da Silva"
+      given-names: "Fernando Ferreira"
+  title: "An extensible analytical framework for benchmarking multiobjective evolutionary algorithms"
+  type: thesis
+  thesis-type: "Master's thesis"
+  institution:
+    name: "Universidade de São Paulo"
+    location: "São Carlos, SP, Brazil"
+  department: "Instituto de Ciências Matemáticas e de Computação (ICMC)"
+  year: 2026
 abstract: >-
   moeabench is a Python framework designed for multi-objective optimization research.
   It combines a high-performance vectorized engine with a Technical Storytelling
