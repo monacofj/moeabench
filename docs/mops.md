@@ -29,7 +29,7 @@ Let $M$ be the number of objectives and $N$ the number of decision variables. In
 | DTLZ8 | Objective-based constraints; central curve and additional branches | Feasibility and coverage of constrained trade-offs |
 | DTLZ9 | Objective-based curved constraints; one-dimensional front | Convergence and diversity along a constrained degenerate front |
 
-For DTLZ1–DTLZ7 choose $N\geq M$. For DTLZ8 and DTLZ9, $M\geq2$ and $N\geq M$; choose $N$ as a multiple of $M$ so that every variable belongs to an equal-sized block. The implementation warns about a nonmultiple and ignores the remaining tail variables.
+For DTLZ1–DTLZ7 choose $N\geq M$; when configuring DTLZ7 with an explicit decision count, set its `K` parameter consistently to $N-M+1$. For DTLZ8 and DTLZ9, $M\geq2$ and $N\geq M$; choose $N$ as a multiple of $M$ so that every variable belongs to an equal-sized block. The implementation warns about a nonmultiple and ignores the remaining tail variables.
 
 ### Vectorized evaluation
 
