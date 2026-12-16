@@ -73,7 +73,7 @@ The top-level container for multi-objective optimization research.
 
 The author and license defaults are real properties of a newly created experiment, not report-time substitutions. Assigning `exp.author` or `exp.license` replaces them, and the stored values are carried through reporting and persistence.
 
-The algorithm's `exp.moea.seed` is the configured base seed, which is not incremented by the run scheduler. For run index `i`, `exp[i].seed` records the scheduled seed, and `exp.seed` provides the complete sequence. For wrappers whose `evaluation` explicitly accepts a `seed` parameter, that seed is passed to the solver. The current DEAP NSGA-II wrapper does not accept the scheduled run seed and initializes its random stream from its configured base seed; do not treat its recorded repeated-run seeds as evidence of independent runs. Thus, after a fresh execution, `exp[0].seed == exp.moea.seed`.
+The algorithm's `exp.moea.seed` is the configured base seed, which is not incremented by the run scheduler. For run index `i`, `exp[i].seed` records the run seed, and `exp.seed` provides the complete sequence. Built-in wrappers, including DEAP NSGA-II, receive the scheduled seed for each execution. Thus, after a fresh execution, `exp[0].seed == exp.moea.seed`. Historical DEAP NSGA-II experiments created before the repeated-run seed correction may have reused the base seed; their recorded distinct seeds alone cannot establish independent trials.
 
 The experiment report displays these concepts separately as `Base seed` and `Run seeds`.
 
@@ -93,7 +93,7 @@ seeds allocated to internal stochastic components, when an algorithm has any;
     *   `**kwargs`: Runtime overrides for supported MOEA properties (e.g., `population`, `generations`, `seed`). `stop=callback` is accepted here as a per-call stop override; `exp.stop = callback` sets the experiment-level policy. Algorithm-specific constructor keywords may instead be consumed by a MoeaBench wrapper before pymoo is called.
 *   **Returns**: `None`.
 *   **Runtime Behavior**: Runs execute serially; `workers` is not accepted. By default, the method prints `Running {exp.name}` at the beginning of execution. An append from a different recorded runtime environment raises `RuntimeError`. A `seed` override changes the configured MOEA seed; preserve the original base seed when extending a run sequence.
-*   **Seed Behavior**: A fresh execution schedules `exp.moea.seed + i` for run index `i` without changing `exp.moea.seed`. With `append=True` and an unchanged base seed, the sequence continues after the runs already stored. See the DEAP NSGA-II limitation above.
+*   **Seed Behavior**: A fresh execution schedules `exp.moea.seed + i` for run index `i` without changing `exp.moea.seed`. With `append=True` and an unchanged base seed, the sequence continues after the runs already stored.
 
 #### NSGA-III family reference-direction seeds
 
@@ -203,6 +203,8 @@ Represents a single optimization trajectory.
 
 <a name="smartarray-and-population"></a>
 ### **1.3. Population (`mb.core.run.Population`)**
+
+Integer indexing returns a population of one row with aligned objectives, decisions and constraints. Negative indices select from the end; out-of-range integers raise `IndexError`. Slices and Boolean masks preserve row alignment.
 
 For constrained MOPs, population snapshots retain aligned decision variables,
 true objective values and inequality constraints (`G <= 0`). The following
@@ -912,19 +914,19 @@ Performance functions return a `MetricMatrix`, a multi-dimensional diagnostic ob
 
 #### **Indexing and Hierarchy**
 The `MetricMatrix` indexing logic is strictly aligned with the `Experiment` hierarchy to preserve conceptual consistency. Every `MetricMatrix` follows a **Run-centric** indexing scheme:
-*   **`mm[i]`**: Selects the temporal trajectory of **Run $i$** (consistent with `exp[i]`). This operation returns a new `MetricMatrix` containing all generations for that specific run, preserving the object-oriented diagnostic capabilities.
+*   **`mm[i]`**: Selects the temporal trajectory of **Run $i$** (consistent with `exp[i]`), including negative indices such as `mm[-1]`. Out-of-range integer indices raise `IndexError`. This operation returns a new `MetricMatrix` containing all generations for that specific run, preserving the object-oriented diagnostic capabilities.
 *   **`len(mm)`**: Returns the number of **Runs** present in the dataset (consistent with `len(exp)`).
 
 #### **Temporal vs. Cross-Sectional Selectors**
 To distinguish between temporal trajectories and cross-sectional distributions, the following explicit selectors are provided:
 *   **`.gen(n)`**: Returns a NumPy vector representing the distribution of all runs at generation $n$. By default, $n=-1$ selects the final experimental state.
-*   **`.run(i=-1)`** (Selects the same nonnegative run index as `mm[i]`, but returns a vector): Returns the complete trajectory (all generations) for run $i$ as a NumPy vector.
+*   **`.run(i=-1)`** (Selects the same run index as `mm[i]`, but returns a vector): Returns the complete trajectory (all generations) for run $i$ as a NumPy vector.
 
 #### **Statistical Selectors (Academic Reductions)**
 These methods reduce the multi-run distribution at a specific generation to a single representative scalar ($float$):
 *   **`.mean(n=-1)`**: Computes the arithmetic mean across all runs at generation $n$.
 *   **`.std(n=-1)`**: Computes the standard deviation at generation $n$, serving as a measure of algorithmic stability and reliability.
-*   **`.best(n=-1)`**: Identifies the optimal performance value at generation $n$. This method is context-aware and selects the minimum for GD/GD+/IGD/IGD+ (and names containing `spacing`) and the maximum otherwise. In the current implementation EMD falls into the maximum branch; use the minimum of the finite values from `.gen(n)` for best EMD. Use `.run(-1)` for the last run; integer `mm[-1]` currently returns an empty selection.
+*   **`.best(n=-1)`**: Identifies the optimal performance value at generation $n$. This method is context-aware and selects the minimum for GD, GD+, IGD, IGD+, EMD (and names containing `spacing`) and the maximum otherwise, using finite values only. Reports use this same reduction.
 *   **`.last`**: A property shortcut representing the mean performance at the final generation. The appropriate statistic for a scientific comparison depends on the research question.
 
 #### **Advanced Numerical Access**
@@ -1084,7 +1086,7 @@ Exports final objective data to CSV (`f1`, `f2`, …). For experiments, concaten
 
 ### **`mb.system.export_variables(data, filename=None)`**
 Exports decision variables to CSV (`x1`, `x2`, …).
-*   **data**: `Population` or decision array. The implementation also dispatches experiment/Run inputs, but currently calls a nonexistent `Run.variables()` method; pass `exp.set()` or `run.set()` for nondominated decisions, or `run.pop().vars` for the full final population instead.
+*   **data**: `experiment`, `Run`, `Population`, or decision array. For an experiment, concatenates the final nondominated decision rows from each run in the same order as `export_objectives(exp)`; for a run, exports `run.set()`. Population and array inputs export the supplied decision rows. Use `exp.set()` to export global nondominated decisions explicitly. An experiment without runs emits a warning and writes no file.
 *   **filename**: Optional output path.
 *   **Returns**: `None`; displays the path written.
 
