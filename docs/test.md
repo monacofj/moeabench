@@ -361,9 +361,13 @@ problem or reference set; see [Reference Fronts and Sets](rf.md).
 
 ## 5. Reference Execution Environment
 
-### 5.1 The Podman reference environment
+### 5.1 The reference execution environment
 
-The local test and certification targets run their workloads in a controlled Podman environment. The reference image uses a pinned base image and hash-pinned dependencies. Before running the tests, the runner checks the expected package versions and the effective numerical runtime, including the NumPy and OpenBLAS behavior used by the frozen numerical references.
+MoeaBench defines a reference execution environment to provide controlled and reproducible conditions for tests and scientific certifications.
+
+This environment is implemented as a Podman container, built from a pinned base image with hash-pinned dependencies. The same reference environment is used whether verification is performed locally or remotely through continuous integration (CI).
+
+Before running the tests, MoeaBench checks the expected package versions and the effective numerical runtime, including the NumPy and OpenBLAS behavior used by the frozen numerical references.
 
 This controlled environment improves the reproducibility of reference checks. It does not establish bitwise equivalence across arbitrary processors, operating systems, or numerical libraries.
 
