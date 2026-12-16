@@ -535,3 +535,115 @@ this decision record.
 The canonical registry is `moeabench/certifications/<version>/`, superseding its former location under resources. Historical certificate and baseline files are moved byte for byte. The existing identity exclusion follows the registry; no other identity inputs are excluded. Changes to the reader, build metadata, scripts and tests change the content identities, even if numerical algorithms are unchanged. Preserve earlier evidence at its original identity; no hash rewrite or compatibility exception is allowed. A fresh matching certificate is required for the changed candidate.
 
 Use `make certify-export RUN=<successful-attempt-directory>` to incorporate verified local certification artifacts into the current worktree for review and normal Git commit/push. Reject mismatching identities and conflicting certificates; do not replace historical records. Export does not run tests, dispatch CI, commit, push or authorize publication. The current environment manifest remains at its existing resource path and is updated only from a matching successful numeric certification. Operational evidence remains separate from installed certificates.
+
+
+## Maintainer-authorized verification interface amendment — 2026-12-10 (#283)
+
+The following interface supersedes the earlier removal of the performance
+stability command and the restriction of baseline recording to the
+inaugural 0.18.0 study. Earlier text remains as decision history.
+
+| Operation | Local Make target | Direct Python option |
+|---|---|---|
+| Numerical stability | `make numeric-stability` | `--numeric-stability --basic` |
+| Performance stability | `make performance-stability` | `--performance-stability` |
+| Numerical certification | `make certify-numeric` | `--certify-numeric` |
+| Performance certification | `make certify-performance` | `--certify-performance` |
+| New candidate performance baseline | `make new-performance-baseline` | `--new-performance-baseline` |
+
+The existing Make target test-numeric remains an operational compatibility
+entry point. The old Python baseline-recording spelling is retired.
+
+Performance stability uses the same approved frozen reference, statistical
+method, cases, seeds, margins and runtime preflight as performance
+certification, but writes a diagnostic report, not a certificate. It does
+not require a current numerical certificate. Formal performance
+certification continues to require a matching successful numerical
+certificate and retains its existing release decision and schema.
+
+Explicit baseline generation requires a matching successful numerical
+certificate, records both content identities, and writes a new candidate
+with status CANDIDATE_REQUIRES_REVIEW using exclusive creation. Independent
+review and approval remain separate. The inaugural approved reference and
+all historical evidence retain their bytes and interpretation. Nothing
+automatically approves, replaces or selects a new reference.
+
+The local runner retains bounded execution. The two new expensive
+operations are explicit local targets; existing hosted certification
+dispatch remains unchanged. No automatic CI job generates a baseline or
+issues a certificate as a consequence of this interface migration.
+
+The changes to test.py, certification scripts and authorized contract
+tests change the verification identity. Historical certificates remain
+valid for their original identities, not for the new verification
+identity. No evidence is rewritten and no recertification is automatically
+triggered. Any required qualification is a separate explicit operation.
+
+The maintainer authorized the two CLI contract changes in
+tests/unit/test_stability_separation_contract.py. All other existing
+regression tests, frozen fixtures, baselines, scientific acceptance
+criteria and evidence remain protected.
+
+## Maintainer-directed clarification of the IGD+ primary metric — 2026-12-10
+
+This clarification documents the rationale for the already accepted choice of IGD+ as the **single primary indicator** in the performance-stability protocol. It does not change the six cases, frozen reference fronts, seed design, statistical procedure, materiality margin, or certification outcome.
+
+### Why IGD+ is used for the primary decision
+
+The protocol needs one predeclared scalar outcome that can be computed for every final approximation front and compared across paired stochastic runs. IGD+ is suitable for this role because it evaluates a candidate approximation relative to a fixed, frozen reference front. It averages, over reference points, the modified distance to the nearest candidate point. The reference-to-approximation direction makes poorly represented portions of the sampled reference front visible in the score, rather than assessing only how close the candidate's own points are to the reference.
+
+The modified distance accounts for Pareto dominance. In a minimization problem, only objective components in which a candidate point is worse than the corresponding reference point contribute to the distance. Consequently, IGD+ is **weakly Pareto compliant**: if one approximation set weakly dominates another, its IGD+ value cannot be worse. This avoids a known limitation of ordinary IGD, which can rank a dominated approximation more favorably in some configurations. Weak compliance must not be overstated as strict compliance: IGD+ does not guarantee a strictly better score for every strict Pareto improvement.
+
+The choice is pragmatic and protocol-specific, not a claim of universal superiority over hypervolume, EMD, or every other quality indicator. IGD+ provides a reference-front-based, lower-is-better scalar with manageable cost for the repeated seed-paired comparisons in this fixed release sentinel. The same frozen reference points and public metric semantics are used for historical and candidate observations. Hypervolume is a valid alternative with different semantics and its own reference-point and normalization requirements; choosing it would define a different protocol, not merely substitute an interchangeable implementation detail.
+
+### Why IGD+ is primary while GD+ and EMD remain diagnostic
+
+The protocol records GD+ and EMD from the same final approximation fronts, but only the six predeclared IGD+ case means belong to the confirmatory statistical family. GD+ and EMD provide additional evidence for interpreting the geometry of a candidate result. They do not independently determine certification.
+
+Predeclaring one primary indicator avoids expanding the family of statistical decisions and prevents the acceptance rule from being selected after inspecting which metric gives the most favorable outcome. Diagnostic indicators can reveal why a result changed, but promoting them to additional pass/fail criteria would require a separately designed and approved statistical protocol.
+
+### Limitations and interpretation
+
+IGD+ is not a complete characterization of approximation-front quality. Its value depends on the finite reference front, including its sampling density and distribution. It compresses several geometric effects into one scalar and cannot, by itself, explain whether a difference comes from convergence, spread, distribution, or a particular region of the front. A passing IGD+ test therefore supports only the specific non-inferiority claim defined by this protocol; it does not establish universal equivalence or certify every scientific property of the algorithms.
+
+The choice follows the dominance-aware distance proposed by Ishibuchi, Masuda, Tanigaki, and Nojima (2015), who establish weak Pareto compliance for IGD+, and should be read alongside the empirical analysis by Bezerra, López-Ibáñez, and Stützle (2017), which discusses the behavior and limitations of IGD variants, including their dependence on reference-front sampling and approximation-set size.
+
+**References**
+
+- H. Ishibuchi, H. Masuda, Y. Tanigaki, and Y. Nojima. “Modified Distance Calculation in Generational Distance and Inverted Generational Distance.” *Evolutionary Multi-Criterion Optimization (EMO 2015)*, LNCS 9019, pp. 110–125, 2015. [Paper](https://ci-labo-omu.github.io/assets/paper/pdf_file/multiobjective/EMO_2015_IGD_Camera-Ready.pdf).
+- L. C. T. Bezerra, M. López-Ibáñez, and T. Stützle. “An Empirical Assessment of the Properties of Inverted Generational Distance on Multi- and Many-Objective Optimization.” *Evolutionary Multi-Criterion Optimization (EMO 2017)*, 2017. [Paper](https://raw.githubusercontent.com/leobezerra/academia/master/data/conferences/BezLopStu2017igd.pdf).
+
+## Maintainer-authorized local command simplification — 2026-12-15 (#288)
+
+The canonical local Make targets are now `test-numeric` and `test-performance`.
+The previous `numeric-stability` and `performance-stability` names remain
+aliases with identical behavior, including explicit numerical baseline diagnostics.
+Direct Python options and hosted dispatch are unchanged.
+
+After a successful local numerical certification and successful evidence
+snapshot, the runner atomically records its artifacts directory in
+`$XDG_STATE_HOME/moeabench/testing/latest-numeric-certification` (default
+state root: `$HOME/.local/state`). Local performance certification and
+performance baseline generation use that pointer if NUMERIC_RUN is empty;
+an explicit NUMERIC_RUN takes precedence. Missing, damaged or incompatible
+evidence is an error, not a reason to select older evidence or launch a
+certification. Existing staging digest checks and certificate compatibility
+checks remain mandatory. Ordinary tests never write this pointer. It is an
+operational locator, not a certificate, cache or scientific identity.
+No historical evidence or scientific criteria change.
+
+## Maintainer-authorized removal of transitional Make aliases — 2026-12-15
+
+Before the 1.0.0 release, the local Make interface retains only the
+canonical `test-numeric` and `test-performance` targets. This supersedes
+only the alias-retention clause of the #288 amendment above. The
+transitional `numeric-stability` and `performance-stability` Make targets
+are removed. Their canonical replacements retain their full behavior,
+including the explicit numerical baseline diagnostic. The direct Python
+options, internal runner scopes, hosted dispatch, evidence selection,
+scientific criteria and historical records are unchanged.
+
+The operational interface test is updated to verify both canonical
+recipes, their phony behavior and rejection of the retired names.
+All other verification-default checks and scientific regressions remain
+unchanged.

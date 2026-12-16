@@ -23,8 +23,22 @@ test-unit:
 test-integration:
 	bash tests/runner/run.sh integration
 
+.PHONY: new-numeric-baseline approve-numeric-baseline select-numeric-baseline
+new-numeric-baseline:
+	python3 tests/runner/numeric_baseline.py new
+
+approve-numeric-baseline:
+	python3 tests/runner/numeric_baseline.py approve
+
+select-numeric-baseline:
+	python3 tests/runner/numeric_baseline.py select
+
 test-numeric:
+ifneq ($(strip $(BASELINE)),)
+	python3 tests/runner/numeric_baseline.py test
+else
 	bash tests/runner/run.sh numeric
+endif
 
 .PHONY: test-publish
 test-publish:
@@ -39,6 +53,13 @@ certify-gt:
 
 .PHONY: certify-numeric certify-performance
 export NUMERIC_RUN
+.PHONY: test-performance new-performance-baseline
+test-performance:
+	bash tests/runner/run.sh performance-stability
+
+new-performance-baseline:
+	bash tests/runner/run.sh new-performance-baseline
+
 certify-numeric:
 	bash tests/runner/run.sh certify-numeric
 
@@ -102,3 +123,7 @@ qualify-release:
 .PHONY: release-export
 release-export:
 	python3 tests/runner/export_release_evidence.py --root . --numeric "$(NUMERIC_ATTEMPT)" --performance "$(PERFORMANCE_ATTEMPT)" --distribution "$(DISTRIBUTION_ATTEMPT)"
+
+.PHONY: clean
+clean:
+	python3 tests/runner/clean.py

@@ -312,8 +312,9 @@ def main():
     parser.add_argument("--dependency-verify", action="store_true", help="Manually verify sensitive external-library behavior")
     certification_group = parser.add_mutually_exclusive_group()
     certification_group.add_argument("--certify-numeric", action="store_true", help="Certify basic numeric suite and archive compact version evidence")
-    certification_group.add_argument("--record-performance-baseline", action="store_true", help="Generate an immutable performance reference for review")
+    certification_group.add_argument("--new-performance-baseline", action="store_true", help="Generate an immutable performance reference for review")
     certification_group.add_argument("--certify-performance", action="store_true", help="Evaluate an approved historical performance reference")
+    certification_group.add_argument("--performance-stability", action="store_true", help="Run statistical performance tests without issuing a certificate")
     parser.add_argument("--reference", metavar="JSON", help="Approved historical reference for --certify-performance")
     parser.add_argument("--output", metavar="JSON", help="Immutable reference/certificate output path")
     scope_group = parser.add_mutually_exclusive_group()
@@ -327,7 +328,7 @@ def main():
     level_group.add_argument("--deep", action="store_true", help="Run or list through the deep level")
 
     args = parser.parse_args()
-    new_actions = (args.certify_numeric, args.record_performance_baseline, args.certify_performance)
+    new_actions = (args.certify_numeric, args.new_performance_baseline, args.certify_performance, args.performance_stability)
     if any(new_actions):
         if (args.list or args.unit or args.integration or args.scientific or
                 args.numeric_stability or args.smoke or args.basic or args.deep or
@@ -366,9 +367,9 @@ def main():
             sys.exit(0)
         if not args.output:
             parser.error("The selected certification operation requires --output JSON")
-        if args.record_performance_baseline:
+        if args.new_performance_baseline:
             if args.reference:
-                parser.error("--record-performance-baseline cannot take --reference")
+                parser.error("--new-performance-baseline cannot take --reference")
             from scripts.certification import create_performance_baseline
             try:
                 location = create_performance_baseline(args.output)
@@ -377,7 +378,15 @@ def main():
             print("Candidate performance reference:", location)
             sys.exit(0)
         if not args.reference:
-            parser.error("--certify-performance requires --reference approved.json")
+            parser.error("Performance comparison requires --reference approved.json")
+        if args.performance_stability:
+            from scripts.certification import performance_stability
+            try:
+                location, result = performance_stability(args.reference, args.output)
+            except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+                parser.exit(2, f"Could not test performance: {exc}\n")
+            print("Performance stability report:", location, result["status"])
+            sys.exit(0 if result["status"] == "PASSED" else 1)
         from scripts.certification import certify_performance
         try:
             location, result = certify_performance(args.reference, args.output)

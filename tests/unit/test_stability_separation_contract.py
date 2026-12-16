@@ -46,7 +46,7 @@ def test_numeric_dispatch_never_calls_performance(monkeypatch, runner):
 
 
 def test_old_public_aliases_are_not_silently_accepted(monkeypatch, runner):
-    for args in (["--certify"], ["--performance-stability"], ["--stability"],
+    for args in (["--certify"], ["--record-performance-baseline"], ["--stability"],
                  ["--performance-reference", "any.json"]):
         monkeypatch.setattr(sys, "argv", ["test.py", *args])
         with pytest.raises(SystemExit) as e:
@@ -106,7 +106,7 @@ def test_statistically_insufficient_evidence_blocks_release(monkeypatch, runner,
 def test_baseline_record_does_not_certify_or_overwrite(monkeypatch, runner, tmp_path):
     destination = tmp_path / "candidate.json"
     calls = []
-    monkeypatch.setattr(sys, "argv", ["test.py", "--record-performance-baseline",
+    monkeypatch.setattr(sys, "argv", ["test.py", "--new-performance-baseline",
                                       "--output", str(destination)])
     monkeypatch.setattr(runner, "_certify_environment", lambda: pytest.fail(
         "Baseline creation must not launch numeric certification"

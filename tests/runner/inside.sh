@@ -44,6 +44,15 @@ case "$TEST_SCOPE" in
     python test.py --certify-numeric
     python tests/runner/certification_artifacts.py export-numeric /evidence
     ;;
+  performance-stability)
+    exec python tests/runner/performance_driver.py --stability --jobs "$JOBS" \
+      --reference moeabench/certifications/0.18.0/performance-reference.json \
+      --output /evidence/performance-stability.json
+    ;;
+  new-performance-baseline)
+    python tests/runner/certification_artifacts.py import-numeric /evidence
+    exec python test.py --new-performance-baseline --output /evidence/performance-reference-candidate.json
+    ;;
   certify-performance)
     python tests/runner/certification_artifacts.py import-numeric /evidence
     exec python tests/runner/performance_driver.py --jobs "$JOBS" \

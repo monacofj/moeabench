@@ -5,10 +5,10 @@ on:
     paths:
       # Operational runner/build inputs only; documentation must not trigger qualification.
       - 'tests/runner/**'
-      - '!**.md'
       - 'Makefile'
       - 'pyproject.toml'
       - '.github/workflows/podman-reference-candidate.yml'
+      - '!**.md'
   workflow_dispatch:
 concurrency:
   group: podman-candidate-${{ github.event.pull_request.number || github.run_id }}
