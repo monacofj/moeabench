@@ -390,3 +390,25 @@ latest successfully completed local numerical certification recorded by the
 runner under its existing state root. Explicit NUMERIC_RUN remains supported.
 ADR 0056 specifies the locator and fail-closed behavior. Hosted NUMERIC_CI_RUN
 remains explicit. No changes to scheduling, signed receipts or evidence export.
+
+## Amendment — suppress automated CI for Markdown-only pull requests (2026-12-09)
+
+Maintainer-authorized exception: an automated pull-request workflow must not
+start when the complete pull-request diff consists exclusively of Markdown
+files with the `.md` extension, regardless of their directory. Apply
+`paths-ignore: ['**.md']` to broad pull-request triggers and a final negative
+`!**.md` pattern to positive path allowlists that could otherwise include
+Markdown. If a pull request contains any non-Markdown change, the applicable
+workflows retain their normal triggers. This exception applies to automatic
+pull-request events only; explicit `workflow_dispatch`, explicitly requested
+certification events, scheduled workflows and other non-pull-request events
+remain available.
+
+This is a scheduling exception, not a relaxation of verification or scientific
+acceptance requirements. A Markdown-only change does not alter source or
+verification identities merely by virtue of changing documentation. Before
+merging such a candidate, the maintainer must still confirm that applicable
+basic evidence remains valid for the unchanged executable inputs. If evidence
+is missing, stale or inapplicable, the missing scope must be requested
+explicitly. Scientific review obligations and certification applicability
+remain governed by the relevant scientific ADRs.
