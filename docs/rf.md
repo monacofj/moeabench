@@ -289,7 +289,7 @@ sufficient-condition generation with deterministic maximin selection,
 superseding the historical production scalarization. The exact-real
 M4 geometry and bounded higher-M membership studies are distinct from
 complete finite coverage and indicator fitness. The [single release
-acceptance matrix](release-100-acceptance-matrix.md) records source
+acceptance matrix](audits/release-100-acceptance-matrix.md) records source
 identities, configurations, budgets and limitations under ADR 0059.
 Earlier observations remain in the [research evidence index](research/dtlz56-certification-status.md).
 

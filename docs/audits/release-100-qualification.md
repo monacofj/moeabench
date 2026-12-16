@@ -23,8 +23,8 @@ Both: twine check PASS; pip check without broken requirements; import from venv 
 
 ## Qualification gates — updated after #269 integration
 
-- Numeric: PASS, local migrated candidate 99a9693bf1196eb4233f5edfe77f8e3a3c52ea6e; [registered certificate](../moeabench/certifications/1.0.0/numeric-certificate.json), export validated against committed archives. Original 814/814 remains historical evidence. New local attempt ID attempt-z03W6NeL; successful full BASIC required by issuance and export. [Current numeric report](../evidence/release/1.0.0/certify-numeric-current/artifacts/report.md): 814/814 in 52.93 s, no failures/errors/skips, three warnings.
-- Performance: CERTIFIED, six of six NONINFERIOR, local candidate ca6dc00a06b2e5d2e9042f1d5cf4e57f6cf38f2b, attempt-mxj3GdIU. [Certificate](../moeabench/certifications/1.0.0/performance-vs-0.18.0.json). Both certificates bind identical source and verification digests. Baseline unchanged. One process, 4021288960 byte container RAM limit, exit 0, maintainer-reported execution. #269 CI 48196083012 PASS; merged only into qualification branch at 813718ef68a700729f507cd4ce22b3cccec95e93. [Current performance report](../evidence/release/1.0.0/certify-performance/artifacts/report.md): six cases certified, exit 0.
+- Numeric: PASS, local migrated candidate 99a9693bf1196eb4233f5edfe77f8e3a3c52ea6e; [registered certificate](../../moeabench/certifications/1.0.0/numeric-certificate.json), export validated against committed archives. Original 814/814 remains historical evidence. New local attempt ID attempt-z03W6NeL; successful full BASIC required by issuance and export. [Current numeric report](../../evidence/release/1.0.0/certify-numeric-current/artifacts/report.md): 814/814 in 52.93 s, no failures/errors/skips, three warnings.
+- Performance: CERTIFIED, six of six NONINFERIOR, local candidate ca6dc00a06b2e5d2e9042f1d5cf4e57f6cf38f2b, attempt-mxj3GdIU. [Certificate](../../moeabench/certifications/1.0.0/performance-vs-0.18.0.json). Both certificates bind identical source and verification digests. Baseline unchanged. One process, 4021288960 byte container RAM limit, exit 0, maintainer-reported execution. #269 CI 48196083012 PASS; merged only into qualification branch at 813718ef68a700729f507cd4ce22b3cccec95e93. [Current performance report](../../evidence/release/1.0.0/certify-performance/artifacts/report.md): six cases certified, exit 0.
 - Examples: 30/30, unchanged example sources; reuse bounded functional evidence from original candidate, no browser rendering claim.
 - Scientific claims: preserve the scoped #175/#247 matrix and its ADR 0059 limitations; no new universal RF adequacy claim. Do not promote historical evidence.
 - Packaging: PASS reported by the maintainer for the migrated candidate and automated runner; see detailed provenance below. Artifact hashes and operational reports are now versioned. No publication.
@@ -37,7 +37,7 @@ After gates pass and authorization: confirm tag naming and PyPI project access/a
 
 ## Local results and authorized registry migration — 2026-12-08
 
-The original candidate `d8331e31dc15d26e1f9516de6b10fda0b82611c4` passed local Podman numeric certification 814/814 (757 unit, 16 integration, 41 stability) and examples 30/30 (15 pairs). Both attempts and manifests are versioned under [evidence/release/1.0.0](../evidence/release/1.0.0/). The original numeric identity is source 8694b8c56b0f3f48c63b1e5cb6f2fb8c90261443614605d93cb49927f1f16b85, verification d7f530021e5019e62944b519b190fa38ff848c88eaf3cfeb1ef7bd10ffc1f588. No changes to those artifacts are authorized.
+The original candidate `d8331e31dc15d26e1f9516de6b10fda0b82611c4` passed local Podman numeric certification 814/814 (757 unit, 16 integration, 41 stability) and examples 30/30 (15 pairs). Both attempts and manifests are versioned under [evidence/release/1.0.0](../../evidence/release/1.0.0/). The original numeric identity is source 8694b8c56b0f3f48c63b1e5cb6f2fb8c90261443614605d93cb49927f1f16b85, verification d7f530021e5019e62944b519b190fa38ff848c88eaf3cfeb1ef7bd10ffc1f588. No changes to those artifacts are authorized.
 
 The maintainer subsequently authorized moving the official registry to moeabench/certifications and adapting the two affected test paths. This changes hashed source and verification inputs; the old numeric certificate is historical for the migrated candidate. Examples are unchanged and their previous execution remains functional evidence; no unrestricted replay requested. The fresh local numeric and performance certifications have now passed as recorded above. Use Makefile targets locally, not the earlier hosted dispatch instructions (superseded by maintainer direction). Export matching results via make certify-export RUN=<attempt-directory>, review and commit. Do not publish or merge the draft during qualification.
 
@@ -69,9 +69,9 @@ The three successful migrated attempts are now exported and versioned, with thei
 
 | Scope | Local attempt | Versioned results | Verdict |
 |---|---|---|---|
-| Numeric | z03W6NeL | [results](../evidence/release/1.0.0/certify-numeric-current/artifacts/results.json) | 814/814; exit 0 |
-| Performance | mxj3GdIU | [results](../evidence/release/1.0.0/certify-performance/artifacts/results.json) | 6/6 CERTIFIED, NONINFERIOR; exit 0 |
-| Distribution | ETGMW6tP | [results](../evidence/release/1.0.0/qualify-release/artifacts/results.json) | 4/4 PASS; exit 0 |
+| Numeric | z03W6NeL | [results](../../evidence/release/1.0.0/certify-numeric-current/artifacts/results.json) | 814/814; exit 0 |
+| Performance | mxj3GdIU | [results](../../evidence/release/1.0.0/certify-performance/artifacts/results.json) | 6/6 CERTIFIED, NONINFERIOR; exit 0 |
+| Distribution | ETGMW6tP | [results](../../evidence/release/1.0.0/qualify-release/artifacts/results.json) | 4/4 PASS; exit 0 |
 
 The exported copies of both formal certificates and the environment manifest match the official files by Git blob identity. The export verified the attempt manifests, scientific identities and distribution input compatibility. Reports are operational evidence, not additional scientific certificates.
 
