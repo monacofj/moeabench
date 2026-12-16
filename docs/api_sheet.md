@@ -63,7 +63,7 @@ MoeaBench is organized around a data hierarchy. This hierarchy is not just an im
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `Experiment` | `exp` | Global manager of all runs | Multi-run container |
 | 2 | `Run` | `exp[i]`, `exp.last_run` | One stochastic trajectory | Run-level history |
-| 3 | `Population` | `exp.pop(n)`, `run.pop(n)` | Snapshot at one generation | Population of solutions |
+| 3 | `Population` / `JoinedPopulation` | `run.pop(gen)`, `exp.pop(gen)` | Snapshot of one run / aggregate across runs at a generation | Population of solutions |
 | 4 | Objective / Variable Space | `pop.objs`, `pop.vars` | Raw numerical space | `SmartArray` / `np.ndarray`-like |
 | 1 -> 3 | Cloud front | `exp.front()` | Non-dominated aggregate across runs | Objective-space front |
 | 1 -> 3 | Cloud set | `exp.set()` | Non-dominated variables across runs | Decision-space set |
@@ -113,7 +113,7 @@ This is the central analytical table of the API. It correlates **analysis namesp
 
 Ordinal Hypervolume uses `scale="raw"` by default and accepts the keyword-only
 `scale="rel"` for division by the best individual final raw OHV in the shared
-reference context. `scale="abs"` is unsupported for ordinal HV. Conventional HV supports `scale="abs"` with a calibrated MOP-owned RF. The exact continuous denominator is used only for certified built-in geometry with analytical RF provenance and matching axis bounds; otherwise the finite RF denominator is used. See the [Hypervolume reference contract](reference.md#hypervolume-reference-diagnostics) and [scientific foundations](rf.md). The `ref` argument defines the normalization context, not a replacement for the calibrated denominator.
+reference context. `scale="abs"` is unsupported for ordinal HV. Conventional HV supports `scale="abs"` with a calibrated MOP-owned RF. The exact continuous denominator is used only for certified built-in geometry with analytical RF provenance and matching axis bounds; otherwise the finite RF denominator is used. See the [API reference](reference.md) and [scientific foundations](rf.md). The `ref` argument defines the normalization context, not a replacement for the calibrated denominator.
 
 This table defines the canonical workflow pattern:
 
