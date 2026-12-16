@@ -1200,7 +1200,7 @@ Two additional utilities in `mb.system` are worth knowing:
 
 ## **13. Architectural Decisions and Engineering Values**
 
-MoeaBench is built on a set of core engineering values designed to balance scientific rigor with user experience. These decisions, documented formally in `docs/design.md` and `docs/adr/`, ensure that the framework serves as an instrument of insight rather than just a calculation engine.
+MoeaBench is built on a set of core engineering values designed to balance scientific rigor with user experience. These decisions, documented in the [Architecture Decision Records](adr/README.md), ensure that the framework serves as an instrument of insight rather than just a calculation engine.
 
 *   **Scientific Narrative (Technical Storytelling)**: The architecture prioritizes narrative clarity in data representation. The library avoids 'black boxes' by implementing a **Universal Reporting Contract**. Every analytical object (`Experiment`, `MetricMatrix`, `StatsResult`) inherits a standard `.report()` interface, augmenting raw numbers with descriptive insights to help researchers bridge the gap between calculation and interpretation.
 
