@@ -320,9 +320,7 @@ class MetricMatrix(Reportable):
         mean = np.mean(valid_final)
         has_run_variability = len(valid_final) >= 2
         std = np.std(valid_final) if has_run_variability else None
-        best = np.max(valid_final) # Assuming higher is better (Hypervolume)
-        if any(m in self.metric_name.lower() for m in ['igd', 'gd', 'spacing']):
-            best = np.min(valid_final)
+        best = self.best()
 
         prec = defaults.precision
         source_info = f" ({self.source_name})" if self.source_name else ""
@@ -705,9 +703,10 @@ class MetricMatrix(Reportable):
         Selects columns (Runs) from the Generations x Runs matrix.
         """
         # _data is (G, R), key slices R (axis 1)
-        if isinstance(key, int):
-            # Preserve 2D shape (G, 1) to remain a MetricMatrix object
-            new_data = self._data[:, key:key+1]
+        if isinstance(key, (int, np.integer)):
+            # Integer indexing selects one run, preserving the (G, 1) shape.
+            # NumPy's integer indexing handles negative indices and bounds.
+            new_data = self._data[:, [int(key)]]
         else:
             new_data = self._data[:, key]
             
@@ -785,7 +784,7 @@ class MetricMatrix(Reportable):
         valid = dist[np.isfinite(dist)]
         if not len(valid): return np.nan
         
-        if any(m in self.metric_name.lower() for m in ['igd', 'gd', 'spacing']):
+        if any(m in self.metric_name.lower() for m in ['igd', 'gd', 'spacing', 'emd']):
             return float(np.min(valid))
         return float(np.max(valid))
 
