@@ -105,7 +105,7 @@ cross-platform reference directions require a separate design decision.
 
 - [ADR 0031](0031-numerical-integrity-verification-tier.md): numerical integrity tests.
 - [ADR 0045](0045-component-seed-allocation.md): deterministic component seed allocation.
-- [Environment verification](../environment-verification.md): user/developer commands.
+- [Environment verification](../reproducibility.md#2-environment-verification): user/developer commands.
 - [Test architecture](../test.md): testing scope and levels.
 - [Reproducibility](../reproducibility.md): research interpretation.
 
@@ -210,7 +210,7 @@ The existing certified numerical manifest, reference fronts, tests and
 historical provenance semantics remain unmodified.
 
 Protocol details and limits are described in
-[Performance stability](../performance-stability.md).
+[Performance stability](../reproducibility.md#6-performance-certification).
 
 
 ## Completed three-stage recovery and numerical reference profile — 2026-11-18 (issue #102)
@@ -332,8 +332,8 @@ by closing issues #92, #97 and #98.
 
 For the up-to-date command and classification details see the
 [complete test architecture manual](../test.md),
-[environment verification](../environment-verification.md) and
-[performance stability protocol](../performance-stability.md).
+[environment verification](../reproducibility.md#2-environment-verification) and
+[performance stability protocol](../reproducibility.md#6-performance-certification).
 
 
 ## Intermediate 0.18.0 formal developer certification — 2026-11-18 (issue #106)
@@ -400,7 +400,7 @@ The previous 0.16.1 manifest is preserved by Git history.
 The operational setup and commands, including required generated
 integration archives, are in
 [docs/test.md](../test.md) and
-[environment verification](../environment-verification.md).
+[environment verification](../reproducibility.md#2-environment-verification).
 
 
 ## Supersession of provisional performance certification architecture — 2026-11-18

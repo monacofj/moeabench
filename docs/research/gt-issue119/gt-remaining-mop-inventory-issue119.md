@@ -159,7 +159,7 @@ constructs a domination witness for the actual CSV objectives.
 ## Existing established evidence (not new measurements)
 
 The project's earlier, much broader
-[`docs/gt-validation-protocol.md`](../../gt-validation-protocol.md)
+[`gt-validation-protocol.md`](gt-validation-protocol.md)
 already studied **DTLZ1–4** in depth using real MOP evaluations and
 independent surface references. It compared native sampling with
 decision-preimage-validated FPS, endpoint controls, projected Voronoi

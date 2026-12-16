@@ -298,7 +298,7 @@ Numerical certification evaluates the complete basic suite against these referen
 using the declared numerical tolerances. Its scope is limited to the computations
 and scientific properties covered by the verification suite.
 
-See [Numerical baselines](baselines.md#1-numerical-baselines) for the reference
+See [Numerical baselines](reproducibility.md#3-numerical-baselines) for the reference
 components and their derivation.
 
 ### 4.2 Statistical performance certification
@@ -332,7 +332,7 @@ experimental objectives.
 Certification requires all six experimental cases to satisfy the predefined
 statistical acceptance criteria.
 
-See [Performance certification](baselines.md#4-performance-certification) for
+See [Performance certification](reproducibility.md#6-performance-certification) for
 the statistical design, acceptance criteria and methodological rationale.
 
 ### 4.3 Baseline lifecycle
@@ -350,9 +350,9 @@ Performance certification and performance baseline creation accept an explicit
 `NUMERIC_RUN` to select an applicable successful numerical certification
 instead of the default local evidence.
 
-See [Numerical baselines](baselines.md#1-numerical-baselines),
-[Performance certification](baselines.md#4-performance-certification) and
-[Baseline lifecycle and evidence](baselines.md#5-baseline-lifecycle-and-evidence)
+See [Numerical baselines](reproducibility.md#3-numerical-baselines),
+[Performance certification](reproducibility.md#6-performance-certification) and
+[Baseline lifecycle and evidence](reproducibility.md#7-baseline-lifecycle-and-evidence)
 for approval, selection and evidence compatibility requirements.
 
 Scientific conformity checks and RF/RS audits have their own domain-specific
@@ -371,7 +371,7 @@ Before running the tests, MoeaBench checks the expected package versions and the
 
 This controlled environment improves the reproducibility of reference checks. It does not establish bitwise equivalence across arbitrary processors, operating systems, or numerical libraries.
 
-When a saved experiment is loaded, MoeaBench compares its recorded execution-time environment fingerprint with the current runtime and reports the comparison status. Older archives without provenance are reported as unknown. This comparison identifies environment differences without replaying the experiment or establishing numerical equivalence. See [Environment verification](environment-verification.md).
+When a saved experiment is loaded, MoeaBench compares its recorded execution-time environment fingerprint with the current runtime and reports the comparison status. Older archives without provenance are reported as unknown. This comparison identifies environment differences without replaying the experiment or establishing numerical equivalence. See [Environment verification](reproducibility.md#2-environment-verification).
 
 ### 5.2 Local execution requirements
 
@@ -410,7 +410,7 @@ These commands do not provide the controlled reference runtime or
 signed reference-run receipts. The last two list tests and manually
 check selected dependency behavior, respectively. Statistical
 operations have their own explicit inputs; see
-[Performance certification](baselines.md#4-performance-certification).
+[Performance certification](reproducibility.md#6-performance-certification).
 
 ## 6. Continuous Integration
 
@@ -467,8 +467,8 @@ CI success establishes that the checks required by that workflow passed for the 
 ## 7. Further Reading
 
 - [Reference runner manual](../tests/runner/README.md) — execution requirements, evidence transport, signing, and operational details.
-- [Numerical and Performance Baselines](baselines.md) — reference components, storage, review, selection, statistical protocol, and certification evidence.
-- [Environment verification](environment-verification.md) — dependency identity, numerical behavior, and experiment provenance.
+- [Numerical and Performance Baselines](reproducibility.md#3-numerical-baselines) — reference components, storage, review, selection, statistical protocol, and certification evidence.
+- [Environment verification](reproducibility.md#2-environment-verification) — dependency identity, numerical behavior, and experiment provenance.
 - [Reference Fronts and Sets](rf.md) — scientific foundations and quality assessment of reference fronts and sets.
 - [Benchmark Problems](mops.md) — built-in and user-defined multiobjective problems.
 

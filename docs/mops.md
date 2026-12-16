@@ -48,7 +48,7 @@ The higher-dimensional generator is provisionally integrated; its
 sufficient condition does not characterize the complete front.
 Membership evidence for specific samples is separate from coverage,
 regularity, floating-point portability and indicator suitability.
-See the [release acceptance matrix](release-100-acceptance-matrix.md)
+See the [release acceptance matrix](audits/release-100-acceptance-matrix.md)
 for configuration/budget limits and evidence identities.
 
 
