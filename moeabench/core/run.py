@@ -348,9 +348,9 @@ class Population:
 
     def __getitem__(self, key: Union[int, slice, np.ndarray]) -> 'Population':
         """Supports slicing, integer indexing, and boolean masks."""
-        if isinstance(key, int):
-            # Return a Population of size 1 for consistency
-            key = slice(key, key+1)
+        if isinstance(key, (int, np.integer)):
+            # Keep the row axis and use NumPy's negative-index/bounds semantics.
+            key = [int(key)]
             
         return Population(self.objectives[key], self.variables[key], 
                           source=self.source, label=self.label, gen=self.gen,

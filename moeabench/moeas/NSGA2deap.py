@@ -31,7 +31,7 @@ class NSGA2deap(BaseMoea):
         super().__init__(problem, population, generations, seed)  
         self.toolbox = None
 
-    def _setup_deap(self):
+    def _setup_deap(self, seed=None):
         """Configures the DEAP toolbox and creator."""
         # DEAP's creator is module-global; using fixed names breaks when tests run multiple
         # problems with different objective counts in the same process.
@@ -52,7 +52,7 @@ class NSGA2deap(BaseMoea):
             )
 
         self.toolbox = base.Toolbox()
-        self.rng = random.Random(self.seed)
+        self.rng = random.Random(self.seed if seed is None else seed)
         self.toolbox.register("attr_float", self.uniform, 0, 1, self.get_N())
         self.toolbox.register("individual", tools.initIterate, IndividualCls, self.toolbox.attr_float)
         self.toolbox.register("population", tools.initRepeat, list, self.toolbox.individual)
@@ -107,7 +107,7 @@ class NSGA2deap(BaseMoea):
 
         return bool(res.get("feasible", False))
 
-    def evaluation(self):
+    def evaluation(self, seed=None):
         """
         Executes the NSGA-II optimization.
 
@@ -115,7 +115,9 @@ class NSGA2deap(BaseMoea):
             tuple: (F_gens, X_gens, F_final, hist_F_nd, hist_X_nd, hist_F_dom, hist_X_dom)
                    where each is a list of arrays (one per generation).
         """
-        self._setup_deap()
+        # Experiment.run passes the scheduled seed without changing self.seed.
+        # Direct calls keep using the configured seed by default.
+        self._setup_deap(seed=seed)
         pop = self.toolbox.population(n=self.population)
         
         # Initial evaluation

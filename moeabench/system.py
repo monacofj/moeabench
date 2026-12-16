@@ -159,7 +159,9 @@ def export_objectives(data, filename=None):
 
 def export_variables(data, filename=None):
     """
-    Exports Pareto Set/variables to a CSV file.
+    Exports decision variables to CSV. For Experiment and Run inputs,
+    export the same per-run final nondominated rows as export_objectives.
+    Population and array inputs export the supplied decision rows.
     """
     from .core.experiment import experiment
     from .core.run import Run, Population
@@ -167,10 +169,10 @@ def export_variables(data, filename=None):
     import os
 
     if isinstance(data, experiment):
-        vars_list = [r.variables() for r in data]
+        vars_list = [r.set() for r in data]
         name = data.name
     elif isinstance(data, Run):
-        vars_list = [data.variables()]
+        vars_list = [data.set()]
         name = data.name
     elif isinstance(data, Population):
         vars_list = [data.variables]
@@ -185,7 +187,13 @@ def export_variables(data, filename=None):
         )
         return
 
-    final_vars = np.vstack([v for v in vars_list if v is not None])
+    vars_list = [v for v in vars_list if v is not None]
+    if not vars_list:
+        _emit_output("Warning: no decision data to export.",
+                     markdown="> Warning: no decision data to export.")
+        return
+
+    final_vars = np.vstack(vars_list)
     
     if filename is None:
         filename = f"{name}_variables.csv".replace(" ", "_").lower()
