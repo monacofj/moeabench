@@ -25,7 +25,6 @@ scientific foundations, and development workflow.
 | Document | Purpose |
 |---|---|
 | [Contributing](CONTRIBUTING.md) | Follow the contribution workflow and conventions. |
-| [Design](design.md) | Understand the architectural principles and constraints. |
 | [Testing](test.md) | Run and interpret verification procedures. |
 | [Architecture Decision Records](adr/README.md) | Consult recorded architectural decisions and their status. |
 

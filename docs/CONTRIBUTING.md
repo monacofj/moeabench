@@ -56,7 +56,6 @@ By submitting a contribution, you agree to license it under the same terms as th
 
 The following resources describe our architectural principles and design decisions. If you can take a look at them, it will help us review your PR more quickly and smoothly. But, once again, please don't let this become an obstacle to contributing. We're happy to help!
 
-- **[Architectural Constitution](design.md)**: This is the normative design document of MoeaBench. It defines our design principles, compliance rules, public API philosophy, polymorphism policy, rich-result architecture, and the separation between analysis and visualization. New contributors should read it before implementing any substantial change.
 - **[API Sheet](api_sheet.md)**: An overview of the canonical public API and its organization.
 - **[Architecture Decision Records (ADRs)](adr/)**: This registry documents the fundamental design decisions that shaped the framework. Review the relevant ADRs to understand their rationale and ensure that your contribution is consistent with existing decisions. If a proposed change conflicts with an ADR, discuss it before proceeding.
 
