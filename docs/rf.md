@@ -5,69 +5,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Reference Fronts and Sets in MoeaBench: Mathematical Foundations, Generation, and Quality Assurance
 
-This document specifies how finite **Reference Fronts (RF)** and **Reference Sets (RS)** are generated, calibrated, persisted, validated, and used alongside mathematical Ground Truth (GT). It distinguishes mathematical Pareto truth, finite computational representations, and certified metric reference volumes. It starts from multiobjective optimization fundamentals; explains the DPF3/DPF5 geometric audits; and states the implemented scalar absolute-Hypervolume reference contract, with research evidence kept separately under `docs/research/`. **The accepted ADRs are normative when a decision conflicts with historical investigation text.**
+This document specifies how finite **Reference Fronts (RF)** and **Reference Sets (RS)** are generated, calibrated, persisted, validated, and used alongside mathematical Ground Truth (GT). It distinguishes mathematical Pareto truth, finite computational representations, and certified metric reference volumes. The first sections explain the scientific purpose and current reference contract; the subsequent sections develop mathematical results, numerical methods and indicator applicability. Historical investigations and their original evidence identifiers are retained for traceability. For current configuration-specific acceptance and limitations, consult the [release acceptance matrix](audits/release-100-acceptance-matrix.md); historical observations do not supersede the current implementation or acceptance scope.
 
 The DPF3/DPF5 findings were established by independent mathematical arguments and reproducible experiments in [issue #119](https://github.com/monacofj/moeabench/issues/119) and [PR #139](https://github.com/monacofj/moeabench/pull/139). **The proofs concern the originally published mathematical models.** A theorem about a model does not imply that every software implementation reproduces its equations correctly. Implementation defects below refer to the audited version and must not be mistaken for permanent mathematical properties of those benchmark problems.
 
-## Current RF/RS contract (ADR 0061)
+## Contents
 
-GT denotes mathematical truth; PF and PS are the mathematical Pareto front
-and set. RF and RS are finite objective and decision references, respectively.
-A finite reference may be incomplete or empirical. Older research passages
-below retain investigation-time terminology and identifiers for traceability.
-
-Only `evaluation(X)` is mandatory for custom MOPs. Implementing `ps(n_points)`
-is optional but strongly recommended. The default `pf(n_points)` evaluates
-that sample. A custom objective-only `pf()` is supported; calling an
-unimplemented `ps()` raises an explanatory NotImplementedError.
-
-```python
-import moeabench as mb
-
-mop = mb.mops.DTLZ2(M=3)
-mop.calibrate(source_baseline="reference.json", n_points=128)
-F = mop.rf.points
-X = mop.rs.points                 # None if no decision witnesses exist
-if mop.rs.available:
-    import numpy as np
-    np.testing.assert_allclose(mop.evaluation(X)["F"], F)
-print(mop.rf.report())
-audit = mop.assess_rf()
-```
-
-Use `source_rf=F` for an external objective reference, optionally
-`source_rs=X` for explicitly aligned decisions, or `source_search=moea`
-for an empirical nondominated reference. Alignment is checked against
-evaluation; it does not establish global Pareto membership. When no
-decision witnesses exist, RS is explicitly unavailable. Ordinary `assess_rf()` uses
-stored aligned RS rows; explicit references and opt-in local-descent protocols
-never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
-completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields
-and optionally includes `rs_reference`. Calibration is explicit.
-
-```python
-result = mop.calibrate_adaptive(
-    targets={"mean_nearest_neighbor": 0.05},
-    checkpoint="ref-progress.json",
-    source_baseline="ref-adaptive.json",
-    initial_points=128,
-    max_rounds=3,
-)
-print(result["status"])
-```
-
-Repeat the call with identical checkpoint configuration to resume completed
-rounds; max_rounds limits each invocation. The target is illustrative, not
-a scientific acceptance threshold. Supported targets are max_probe_gap,
-mean_probe_gap, mean_nearest_neighbor and cv_nearest_neighbor, where the
-independent oracle supplies the requested measure. Cost estimates can
-request authorization (allow_expensive=True or confirm callback).
-Status can be targets_met, round_limit, stagnation, unsupported_target,
-authorization_required or interrupted. Only targets_met installs the
-reference. Checkpoint v2 retains decision rows and their digest;
-earlier implementation-bound checkpoints must be restarted.
-RF diagnostics distinguish membership, feasibility, components, coverage,
-density and regularity; finite-probe coverage is not a continuous guarantee.
+- [Scientific purpose](#1-why-mathematical-truth-and-finite-references-matter) and [mathematical definitions](#2-mathematical-definitions-and-terminology)
+- [Current RF/RS contract](#current-rfrs-contract), [implementation and certification status](#current-implementation-and-certification-status-2026-12-08), and [MOP ownership and API architecture](#3-mop-ownership-and-api-architecture)
+- [Original DTLZ5/DTLZ6: global Pareto geometry and proofs](#36-original-dtlz5dtlz6-mathematical-ground-truth-and-global-dominance-proofs)
+- DPF3: [mathematical definition](#4-dpf3-mathematical-definition-and-chaotic-thresholds) and [numerical accuracy and coverage](#5-dpf3-numerical-cancellation-finite-samples-and-geometric-coverage)
+- DPF5: [mathematical components](#6-dpf5-mathematical-definition-of-its-two-components), [implementation and cardinality](#7-dpf5-implementation-discrepancies-and-effective-cardinality), and [component coverage](#8-covering-both-components-of-dpf5)
+- [Consequences for IGD, IGD+ and Hypervolume](#9-consequences-for-igd-igd-and-hypervolume)
+- [Historical references and certification](#10-historical-references-regression-and-certification), [strength of scientific claims](#11-what-can-be-proven-measured-and-claimed), and [reference-generator requirements](#12-scientific-requirements-for-a-trustworthy-gt-generator)
+- [Mathematical sources and audit traceability](#13-mathematical-sources-and-audit-traceability)
+- [Detailed historical investigations](#provisional-evidence-capture-for-expensive-gt-experiments)
 
 ## 1. Why mathematical truth and finite references matter
 
@@ -125,7 +77,7 @@ invalid.
 | PlatEMO | Problem-specific reference generators; a 2024 peer-reviewed study explicitly identifies the intended degenerate DTLZ5/6 references as inadequate for IGD+ at M>3. |
 | jMetal / Mooses | Distributes objective-space reference files; the inspected Mooses inventory lists DTLZ5 references at M=2,3. Absence of higher-dimensional data in this inventory is not evidence of incorrect higher-dimensional generation elsewhere. Empirical references can also be formed from pooled algorithm outputs. |
 | MOEA Framework 5.1 | Analytical solution generators; DTLZ6 API documentation acknowledges that the original DTLZ5/6 definitions have additional optimal solutions beyond the intended geometry. This warning is not a certificate of completeness of its generated references. |
-| MoeaBench (PR #212 research) | Problem-specific geometric construction, exact-real membership arguments, rational interval certificates on actual decision rows, independent numerical objective alignment, finite held-out coverage and rigorous continuous covering bounds. M>4 production integration and final acceptance remain pending. |
+| MoeaBench (PR #212 research) | Problem-specific geometric construction, exact-real membership arguments, rational interval certificates on actual decision rows, independent numerical objective alignment, finite held-out coverage and rigorous continuous covering bounds. M>4 was subsequently integrated provisionally; complete support and general finite-reference adequacy remain unverified. |
 
 Sources inspected 2026-12-01 (moving upstream source must be pinned
 in quantitative experiments):
@@ -258,6 +210,66 @@ A scientifically defensible GT requires several independent properties:
 
 These requirements are not substitutes for each other. A spherical identity is a necessary mathematical condition for some problems, but by itself does not prove global Pareto membership. Conversely, a proof of the continuous PF does not automatically guarantee an adequate finite sample.
 
+## Current RF/RS contract
+
+GT denotes mathematical truth; PF and PS are the mathematical Pareto front
+and set. RF and RS are finite objective and decision references, respectively.
+A finite reference may be incomplete or empirical. Older research passages
+below retain investigation-time terminology and identifiers for traceability.
+
+Only `evaluation(X)` is mandatory for custom MOPs. Implementing `ps(n_points)`
+is optional but strongly recommended. The default `pf(n_points)` evaluates
+that sample. A custom objective-only `pf()` is supported; calling an
+unimplemented `ps()` raises an explanatory NotImplementedError.
+
+```python
+import moeabench as mb
+
+mop = mb.mops.DTLZ2(M=3)
+mop.calibrate(source_baseline="reference.json", n_points=128)
+F = mop.rf.points
+X = mop.rs.points                 # None if no decision witnesses exist
+if mop.rs.available:
+    import numpy as np
+    np.testing.assert_allclose(mop.evaluation(X)["F"], F)
+print(mop.rf.report())
+audit = mop.assess_rf()
+```
+
+Use `source_rf=F` for an external objective reference, optionally
+`source_rs=X` for explicitly aligned decisions, or `source_search=moea`
+for an empirical nondominated reference. Alignment is checked against
+evaluation; it does not establish global Pareto membership. When no
+decision witnesses exist, RS is explicitly unavailable. Ordinary `assess_rf()` uses
+stored aligned RS rows; explicit references and opt-in local-descent protocols
+never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
+completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields
+and optionally includes `rs_reference`. Calibration is explicit.
+
+```python
+result = mop.calibrate_adaptive(
+    targets={"mean_nearest_neighbor": 0.05},
+    checkpoint="ref-progress.json",
+    source_baseline="ref-adaptive.json",
+    initial_points=128,
+    max_rounds=3,
+)
+print(result["status"])
+```
+
+Repeat the call with identical checkpoint configuration to resume completed
+rounds; max_rounds limits each invocation. The target is illustrative, not
+a scientific acceptance threshold. Supported targets are max_probe_gap,
+mean_probe_gap, mean_nearest_neighbor and cv_nearest_neighbor, where the
+independent oracle supplies the requested measure. Cost estimates can
+request authorization (allow_expensive=True or confirm callback).
+Status can be targets_met, round_limit, stagnation, unsupported_target,
+authorization_required or interrupted. Only targets_met installs the
+reference. Checkpoint v2 retains decision rows and their digest;
+earlier implementation-bound checkpoints must be restarted.
+RF diagnostics distinguish membership, feasibility, components, coverage,
+density and regularity; finite-probe coverage is not a continuous guarantee.
+
 ## Current implementation and certification status (2026-12-08)
 
 The current mainline sampler policies are summarized below. Historical
@@ -280,8 +292,7 @@ the current implementation.
 | DPF4 | Inherited parameter sampling and squared projection | BaseDPF |
 | DPF5 | Separate intrinsic angular components, grids, Sobol and coverage-aware allocation | Dedicated policy |
 
-BaseMop supplies RF/RS generation, calibration and read-only assessment
-under ADR 0061. These policies are not equivalent to uniform objective
+BaseMop supplies RF/RS generation, calibration and read-only assessment. These policies are not equivalent to uniform objective
 space probability measures or certificates of finite-reference adequacy.
 
 PR #212 integrated direct M4 construction and provisional higher-M
@@ -290,18 +301,18 @@ superseding the historical production scalarization. The exact-real
 M4 geometry and bounded higher-M membership studies are distinct from
 complete finite coverage and indicator fitness. The [single release
 acceptance matrix](audits/release-100-acceptance-matrix.md) records source
-identities, configurations, budgets and limitations under ADR 0059.
+identities, configurations, budgets and limitations.
 Earlier observations remain in the [research evidence index](research/dtlz56-certification-status.md).
 
 ## 3. MOP Ownership and API Architecture
 
 ### 3.1. Reference-generation strategy belongs to each MOP
 
-**Each MOP and configuration must own its scientifically justified GT-generation strategy.** The problem knows its objective functions, constraints, intrinsic dimensions, geometry, extremes, and disconnected or mixed-dimensional components. A general-purpose sampler must not be imposed on different MOPs merely to reduce implementation effort.
+**Each MOP and configuration must own its scientifically justified reference-generation strategy.** The problem knows its objective functions, constraints, intrinsic dimensions, geometry, extremes, and disconnected or mixed-dimensional components. A general-purpose sampler must not be imposed on different MOPs merely to reduce implementation effort.
 
 This **does not forbid shared infrastructure**. Vectorized evaluation, numerical kernels, deterministic random generation, validation, serialization, seed allocation, and geometrical operations that are mathematically equivalent may be shared. The criterion for reuse is **demonstrated scientific equivalence**, not code reuse as an end in itself. A shared hyperspherical kernel can serve distinct problems with genuinely matching geometry; it must not replace, without a separate proof, a power-100 angular parameterization or a PF containing components of different dimensions.
 
-This division of responsibility follows [ADR 0006](adr/0006-benchmarks-reimplementation.md) (native analytical PS/PF at MOP level) and the architecture accepted in principle by [ADR 0057](adr/0057-proposed-purpose-specific-gt-budgets.md).
+The corresponding public sampling operations belong to the MOP. A reference budget should reflect the geometry, purpose, target accuracy and bounded computational cost.
 
 ### 3.2. What the public operations mean
 
@@ -321,7 +332,7 @@ The audited **\`moeabench/mops/calibration.py\`** implementation can load an exi
 
 A lightweight PF used in interactive visualization need not have the same density as a scientific reference used by metrics. Display-oriented reduction may preserve important extrema and components without becoming the metric's GT. Ordinary **\`ps()\`** or **\`pf()\`** calls must not implicitly create persistent files or disk caches.
 
-Historical calibration defaults use **2,000 points for DTLZ** and **10,000 for DPF** when no count is supplied. Those are historical operational defaults (ADR 0018), **not mathematical sufficiency theorems**. [ADR 0057](adr/0057-proposed-purpose-specific-gt-budgets.md) accepts in principle that the calibration budget should depend automatically on MOP geometry, target accuracy, and bounded cost, without yet approving a universal numerical rule. The GT's quality and cost must be characterized for the individual MOP.
+The current default budgets and the distinction between an operational budget and mathematical sufficiency are explained in Section 3.4 below.
 
 Preservation of the **exact GT actually used** when exporting an experiment falls under the experiment's persistence contract. Export must not silently generate a new reference.
 
@@ -357,9 +368,9 @@ is independent of deferred FAIR research.
 The principles in Sections 3.1–3.4 apply beyond the detailed DPF3/DPF5
 case studies below. The current original **DTLZ5 and DTLZ6**
 implementations use `moeabench/mops/_dtlz56_front.py` to sample
-the full-front geometry for `M>=4`, including Pareto-optimal regions
+the original front geometry for `M>=4`, including Pareto-optimal regions
 with `g>0`, instead of incorrectly assuming that `g=0` alone
-always describes the complete original front. For `M<=3`, they
+always describes the complete original front. For `M>4`, integration is provisional and the sufficient-condition proposals do not characterize the complete front. For `M<=3`, they
 retain their analytically supported historical degenerate
 sampling strategy. These are **MOP-specific PF/PS facts** and
 do not certify the continuous HV denominator; DTLZ5/6 must not
@@ -2965,6 +2976,8 @@ cross-platform numerical verification, and finite coverage
 remain separate #175/#176 acceptance gates.
 
 ## Provisional evidence capture for expensive GT experiments
+
+The following investigations preserve the original research-time terminology, sample identities, intermediate results and gating statements. Read these findings with the current implementation summary and release acceptance matrix above; provisional or pending statements refer to the investigated revision and are not general claims about the present release.
 
 The lightweight command-line helper
 [`scripts/audit/gt_evidence_manifest.py`](../scripts/audit/gt_evidence_manifest.py)
