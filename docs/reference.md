@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # MoeaBench API Reference Guide
 
-This document provides the exhaustive technical specification for the MoeaBench Library API.
+This document describes the public MoeaBench API: accepted arguments, return values and behavioral contracts. See [api_sheet.md](api_sheet.md) for the organization of the API, [userguide.md](userguide.md) for worked examples, and [rf.md](rf.md) for the mathematical foundations and limitations of reference data.
 
 ## **Summary**
 1.  **[Nomenclature & Abbreviations](#nomenclature)**
@@ -37,8 +37,8 @@ This document provides the exhaustive technical specification for the MoeaBench 
 | **GT** | Ground Truth | Mathematical truth about the problem. |
 | **RF** | Reference Front | Finite objective-space reference. |
 | **RS** | Reference Set | Finite decision-space reference, aligned with RF when available. |
-| **PF** | Pareto Front | The image of non-dominated solutions in **Objective Space**. |
-| **PS** | Pareto Set | The values of decision variables in **Decision Space**. |
+| **PF** | Pareto Front | The image of the globally Pareto-optimal feasible decisions in objective space. |
+| **PS** | Pareto Set | The mathematical set of globally Pareto-optimal feasible decisions. |
 | **H** | Hypervolume | The volume of the objective space dominated by a solution set. |
 | **H_raw** | Raw Hypervolume | Dominated volume in the selected self-derived or external-reference normalization context. |
 | **H_rel** | Relative Hypervolume | Normalized by the best final HV in the selected reference context: the best evaluated run under self-reference, or the best individual final reference front under explicit `ref`. Values are not clipped and may exceed `1.0` with an external reference. (Pre-v0.11.2: `H_ratio`). |
@@ -46,10 +46,8 @@ This document provides the exhaustive technical specification for the MoeaBench 
 | **OHV** | Ordinal Hypervolume | Hypervolume computed in an ordinal objective space whose consecutive distinct reference levels are separated by one unit. |
 | **IGD** | Inverted Generational Distance | Mean distance from the finite RF to the approximation. |
 | **GD** | Generational Distance | Mean distance from the approximation to the finite RF. |
-| **SP** | Spacing | Measure of the spread/uniformity of the solution set. |
 | **ND-Ratio** | Front Ratio | Proportion of non-dominated individuals (0.0 to 1.0). See `front_ratio`. |
-| **EMD** | Earth Mover's Distance | Wasserstein metric measuring topological/distributional similarity. |
-| **ADR** | Architecture Decision Record | Document capturing a significant architectural decision. |
+| **EMD** | Earth Mover's Distance | The metric API averages one-dimensional Wasserstein distances over objective marginals. |
 | **EAF** | Empirical Attainment Function | Statistical description of the outcomes of stochastic solvers. |
 
 
@@ -58,42 +56,10 @@ This document provides the exhaustive technical specification for the MoeaBench 
 
 MoeaBench uses a hierarchical data model: `experiment` $\to$ `Run` $\to$ `Population` $\to$ `SmartArray`. All components are designed to be intuitive and chainable.
 
-<a name="defaults"></a>
-### **1.5. Global Configuration (`mb.defaults`)**
-The `mb.defaults` object allows centralized control over the library's behavior. These values act as fallback "Standard Configuration"—they are used whenever an explicit value is not provided to a method or constructor.
-
-**Execution Parameters:**
-*   `population`: Default population size (default: `100`).
-*   `generations`: Default generation count (default: `300`).
-*   `seed`: Default base random seed (default: `1`).
-
-**Statistics & Rigor:**
-*   `alpha`: Significance level for hypothesis tests (default: `0.05`).
-*   `cv_tolerance`: Coef. of Variation threshold for "High" stability (default: `0.05`).
-*   `cv_moderate`: Coef. of Variation threshold for "Low" stability (default: `0.15`).
-*   `displacement_threshold`: Relative frequency threshold for rank displacement (default: `0.1`, i.e., 10%).
-*   `large_gap_threshold`: Number of rank levels considered a "Large Gap" (default: `2`).
-
-**Narrative & Presentation:**
-*   `precision`: Float precision in reports (default: `4`).
-*   `theme`: Visual identity template (default: `'moeabench'`).
-*   `backend`: Graphical backend (default: `'auto'`). Supports `'plotly'` or `'matplotlib'`.
-*   `save_format`: Automatic export format for plots (default: `None`). Supports `'pdf'`, `'png'`, `'svg'`.
-*   `figsize`: Default dimensions for static plots (default: `(10, 8)`).
-*   `plot_width`: Default width for interactive plots (default: `900`).
-*   `plot_height`: Default height for interactive plots (default: `800`).
-
-**Usage Example:**
-```python
-import moeabench as mb
-
-mb.defaults.population = 500  # Set global default
-exp = mb.experiment()        # Will use population=500
-exp.run()                    # Executes with 500
-```
-
-### **1.1. Experiment (`mb.core.experiment.experiment`)**
+### **1.1. Experiment (`mb.experiment`)**
 The top-level container for multi-objective optimization research.
+
+**Constructor:** `mb.experiment(mop=None, moea=None)`. Configure both components before running; they can be assigned after construction. Metadata is set through properties, not constructor keyword arguments.
 
 **Properties:**
 *   `mop` (*Any*): The problem instance.
@@ -101,13 +67,13 @@ The top-level container for multi-objective optimization research.
 *   `stop` (*callable*, optional): Global custom stop criteria function.
 *   `repeat` (*int*): Default number of repetitions (default: 1).
 *   `runs` (*List[Run]*): Access to all execution results.
-*   `seed` (*List[int]*): Seeds actually used by the stored runs, in execution order. It is empty before execution.
+*   `seed` (*List[int]*): Seeds scheduled and recorded for the stored runs, in execution order. It is empty before execution.
 *   `author` (*str*): Scientific authorship metadata. Defaults to `"Public domain"`.
 *   `license` (*str*): SPDX license identifier. Defaults to `"CC0-1.0"`.
 
 The author and license defaults are real properties of a newly created experiment, not report-time substitutions. Assigning `exp.author` or `exp.license` replaces them, and the stored values are carried through reporting and persistence.
 
-The algorithm's `exp.moea.seed` is the immutable base seed configured by the user. For run index `i`, `exp[i].seed` records the exact seed used by that run, and `exp.seed` provides the complete sequence. Thus, after a fresh execution, `exp[0].seed == exp.moea.seed`.
+The algorithm's `exp.moea.seed` is the configured base seed, which is not incremented by the run scheduler. For run index `i`, `exp[i].seed` records the scheduled seed, and `exp.seed` provides the complete sequence. For wrappers whose `evaluation` explicitly accepts a `seed` parameter, that seed is passed to the solver. The current DEAP NSGA-II wrapper does not accept the scheduled run seed and initializes its random stream from its configured base seed; do not treat its recorded repeated-run seeds as evidence of independent runs. Thus, after a fresh execution, `exp[0].seed == exp.moea.seed`.
 
 The experiment report displays these concepts separately as `Base seed` and `Run seeds`.
 
@@ -126,8 +92,8 @@ seeds allocated to internal stochastic components, when an algorithm has any;
     *   `silent` (*bool*): If `True`, suppresses runtime output (`Running {exp.name}` banner, progress bars, and run-triggered diagnostic prints). Defaults to `False`.
     *   `**kwargs`: Runtime overrides for supported MOEA properties (e.g., `population`, `generations`, `seed`). `stop=callback` is accepted here as a per-call stop override; `exp.stop = callback` sets the experiment-level policy. Algorithm-specific constructor keywords may instead be consumed by a MoeaBench wrapper before pymoo is called.
 *   **Returns**: `None`.
-*   **Runtime Behavior**: By default, the method prints `Running {exp.name}` at the beginning of execution.
-*   **Seed Behavior**: A fresh execution uses `exp.moea.seed + i` for run index `i` without changing `exp.moea.seed`. With `append=True`, the sequence continues after the runs already stored, avoiding duplicate seeds.
+*   **Runtime Behavior**: Runs execute serially; `workers` is not accepted. By default, the method prints `Running {exp.name}` at the beginning of execution. An append from a different recorded runtime environment raises `RuntimeError`. A `seed` override changes the configured MOEA seed; preserve the original base seed when extending a run sequence.
+*   **Seed Behavior**: A fresh execution schedules `exp.moea.seed + i` for run index `i` without changing `exp.moea.seed`. With `append=True` and an unchanged base seed, the sequence continues after the runs already stored. See the DEAP NSGA-II limitation above.
 
 #### NSGA-III family reference-direction seeds
 
@@ -163,29 +129,33 @@ and in `metadata.json` under `context.runs[].component_seeds`. The serialized
 experiment preserves the same mappings. Archives created before component-seed
 metadata was introduced remain compatible and expose an empty mapping.
 
-#### **`.pop(n=-1)`**
-*   **Description**: Accesses the multi-run aggregate (`JoinedPopulation`) at generation `n`.
+#### **`.pop(gen=-1)`**
+*   **Description**: Accesses the multi-run aggregate (`JoinedPopulation`) at generation `gen`.
 *   **Arguments**:
-    *   `n` (*int*): Generation index. Defaults to `-1` (final).
+    *   `gen` (*int*): Generation index. Defaults to `-1` (final).
 *   **Returns**: `JoinedPopulation`.
 
-#### **`.front(n=-1)`**
-*   **Description**: Retrieves non-dominated objectives from the multi-run aggregate (`Superfront`).
+#### **`.front(gen=-1)`** / **`.set(gen=-1)`**
+*   **Description**: Retrieves non-dominated objectives or their aligned variables from the multi-run aggregate.
 *   **Arguments**:
-    *   `n` (*int*): Generation index. Defaults to `-1`.
-*   **Returns**: `SmartArray` (objectives).
+    *   `gen` (*int*): Generation index. Defaults to `-1`.
+*   **Returns**: `SmartArray` (objectives or variables).
 
-#### **`.optimal(n=500)`**
-*   **Description**: Analytical sampling of the true Pareto optimal set and front.
-*   **Arguments**:
-    *   `n` (*int*): Number of points to sample. Defaults to `500`.
+`all_fronts(gen=-1)` and `all_sets(gen=-1)` return the corresponding per-run arrays as lists; `non_dominated(gen=-1)` and `dominated(gen=-1)` return filtered populations. `last_run` and `last_pop` access the last run and its final population; `clear()` discards stored runs.
+
+#### **`.pf(n_points=100)`**
+*   **Description**: Shortcut for `exp.mop.pf(n_points)`, generating a finite objective-space sample without calibration.
+*   **Returns**: Objective matrix.
+
+#### **`.optimal(n_points=500)`**
+*   **Description**: Generates decision samples with `exp.mop.ps(n_points)`, evaluates them and filters the resulting paired population by nondominance within the sample. Requires an implemented `ps()`; the requested count is not a guarantee of the returned cardinality or global optimality.
 *   **Returns**: `Population`.
 
-#### **`.optimal_front(n=500)`** / **`.optimal_set(n=500)`**
-*   **Description**: Shortcuts for extracting the non-dominated objectives (front) or variables (set) from the analytically sampled optimum.
-*   **Arguments**:
-    *   `n` (*int*): Number of points to sample. Defaults to `500`.
+#### **`.optimal_front(n_points=500)`** / **`.optimal_set(n_points=500)`**
+*   **Description**: Objective or decision arrays extracted from `.optimal(n_points)`. These are on-demand samples, not the MOP's calibrated reference.
 *   **Returns**: `SmartArray`.
+
+Access the calibrated reference through `exp.mop.rf.points` and, when available, `exp.mop.rs.points`.
 
 #### **`.report(show=True, **kwargs)`**
 *   **Description**: Narrative report of the experiment configuration and metadata.
@@ -200,6 +170,7 @@ metadata was introduced remain compatible and expose an empty mapping.
 *   **Arguments**:
     *   `path` (*str*): Filename or folder.
     *   `mode` (*str*): `'all'`, `'config'`, or `'data'`.
+*   **Returns**: `save` returns the archive path; `load` restores in place and returns `None`. See [persistence](#persistence).
 
 ### **1.2. Run (`mb.core.run.Run`)**
 Represents a single optimization trajectory.
@@ -212,8 +183,8 @@ Represents a single optimization trajectory.
     *   `type` (*str*): The data type to extract.
         *   `'f'`: All objectives history (Generations x Populations).
         *   `'x'`: All variables history.
-        *   `'nd'`: Non-dominated objectives (Pareto Fronts) evolution.
-        *   `'nd_x'`: Non-dominated variables (Pareto Sets) evolution.
+        *   `'nd'`: Non-dominated objective approximations over time.
+        *   `'nd_x'`: Corresponding non-dominated decision approximations over time.
         *   `'dom'`: Dominated objectives evolution.
         *   `'dom_x'`: Variables corresponding to dominated solutions evolution.
 *   **Returns**: `List[np.ndarray]`.
@@ -276,7 +247,44 @@ A container for a set of solutions.
 ### **1.4. SmartArray**
 An annotated NumPy array subclass (`np.ndarray`) that encapsulates lineage and usage metadata.
 *   **Metadata**: `.name`, `.label`, `.gen`, `.source`.
-*   **Behavior**: Behaves exactly like a standard NumPy array for all math operations.
+*   **Behavior**: Supports NumPy array operations; metadata is supplied by MoeaBench.
+
+---
+
+<a name="defaults"></a>
+### **1.5. Global Configuration (`mb.defaults`)**
+The `mb.defaults` object allows centralized control over the library's behavior. These values act as fallback "Standard Configuration"—they are used whenever an explicit value is not provided to a method or constructor.
+
+**Execution Parameters:**
+*   `population`: Default population size (default: `100`).
+*   `generations`: Default generation count (default: `300`).
+*   `seed`: Default base random seed (default: `1`).
+
+**Statistics & Rigor:**
+*   `alpha`: Significance level for hypothesis tests (default: `0.05`).
+*   `cv_tolerance`: Coef. of Variation threshold for "High" stability (default: `0.05`).
+*   `cv_moderate`: Coef. of Variation threshold for "Low" stability (default: `0.15`).
+*   `displacement_threshold`: Relative frequency threshold for rank displacement (default: `0.1`, i.e., 10%).
+*   `large_gap_threshold`: Number of rank levels considered a "Large Gap" (default: `2`).
+
+**Narrative & Presentation:**
+*   `precision`: Float precision in reports (default: `4`).
+*   `theme`: Visual identity template (default: `'moeabench'`).
+*   `backend`: Graphical backend (default: `'auto'`). Supports `'plotly'` or `'matplotlib'`.
+*   `save_format`: Automatic export format for plots (default: `None`). Supports `'pdf'`, `'png'`, `'svg'`.
+*   `figsize`: Default dimensions for static plots (default: `(10, 8)`).
+*   `plot_width`: Default width for interactive plots (default: `900`).
+*   `plot_height`: Default height for interactive plots (default: `800`).
+
+**Usage Example:**
+```python
+import moeabench as mb
+
+mb.defaults.population = 500
+exp = mb.experiment(mop=mb.mops.DTLZ2(M=3), moea=mb.moeas.NSGA3())
+exp.run()
+```
+
 
 ---
 
@@ -286,9 +294,9 @@ An annotated NumPy array subclass (`np.ndarray`) that encapsulates lineage and u
 MoeaBench is built on two core patterns designed to minimize friction and maximize scientific insight.
 
 ### **2.1. Smart Arguments**
-The "Smart Argument" pattern allows functions to be polymorphic and context-aware. Instead of requiring the user to manually extract raw values (e.g., `exp[0].pop().objs`), all analytical and visual functions accept high-level MoeaBench objects (`experiment`, `Run`, `Population`) directly.
+The "Smart Argument" pattern allows functions to be polymorphic and context-aware. Instead of requiring the user to manually extract raw values (e.g., `exp[0].pop().objs`), many analytical and visual functions accept high-level MoeaBench objects (`experiment`, `Run`, `Population`) directly.
 *   **Automatic Extraction**: If a metric is requested, the function automatically identifies and extracts the required space (Pareto front for experiments, population objectives for snapshots).
-*   **Temporal Slicing (`gens`)**: Numerical arguments passed to `gens` are automatically normalized into slices (e.g., `gens=100` $\to$ `slice(100)`), ensuring intuitive "limit" behavior across the entire API.
+*   **Temporal Slicing (`gens`)**: Metric functions interpret `gens=100` as a prefix and `gens=-1` as the final generation; slices select their specified range.
 
 ### **2.2. Cloud-centric Delegation**
 The experiment object aggregates results across multiple runs automatically, providing a statistical "Cloud" perspective of the search.
@@ -300,23 +308,24 @@ The experiment object aggregates results across multiple runs automatically, pro
 <a name="view"></a>
 ## **3. Visualization Perspectives (`mb.view`)**
 
-MoeaBench organizes visualization into **Perspectives**. Every plotter in `mb.view` is polymorphic: it accepts `Experiment`, `Run`, `Population` objects or pre-calculated `Result` objects.
+MoeaBench organizes visualization into **Perspectives**. Plotters accept experiment, run, population or precomputed result objects, depending on the operation.
 All canonical `mb.view.*` functions support `title=None` with a semantic auto-title fallback; pass `title="..."` only for custom labels.
 
-### **2.1. Topographic Analysis (`mb.view`)**
+### **3.1. Topographic Analysis (`mb.view`)**
 
 #### **`mb.view.topology(*args, mode='auto', markers=False, show_rf=True, rf=None, ...)`**
 *   **Description**: Visualizes solutions in Objective Space (2D or 3D). 
     *   **RF display (`show_rf` and `rf` arguments)**:
         *   `show_rf=True` and `rf=<array>`: uses the explicit objective-space RF.
-        *   `show_rf=True` and no `rf`: tries RF inference from experiment-like inputs or from sourced result objects such as `AttainmentSurface`.
+        *   `show_rf=True` and no `rf`: tries to infer an on-demand finite sample from experiment-like inputs or sourced results such as `AttainmentSurface`; it does not automatically select the calibrated RF.
         *   `show_rf=False`: does not show the RF (and ignores `rf` if provided).
-    *   **RF density**: For dense RF rendering, explicitly pass `rf`: `mb.view.topology(exp, show_rf=True, rf=exp.optimal_front(n=5000))`.
+    *   **RF density**: For dense RF rendering, explicitly pass `rf`: `mb.view.topology(exp, show_rf=True, rf=exp.mop.pf(n_points=5000))`.
     *   **Headless Matplotlib**: On non-interactive backends (for example `Agg`), MoeaBench renders figures off-screen and closes internally-created Matplotlib figures automatically after display to avoid figure accumulation during long walkthroughs.
 *   **Arguments**:
     *   `*args`: One or more `experiment`, `Run`, or `Population` objects.
     *   `mode` (*str*): `'auto'` (detects environment), `'interactive'` (Plotly), or `'static'` (Matplotlib).
-    *   `markers` (*bool*): Experimental quality markers are unavailable in this release.
+    *   `markers` (*bool*): `True` raises `NotImplementedError` (experimental quality markers are unavailable).
+    *   To display a calibrated reference, pass `rf=exp.mop.rf.points` explicitly.
     *   `show_rf` (*bool*): Controls RF visualization/inference. Defaults to `True`.
     *   `rf` (*np.ndarray*): Optional explicit RF array used when `show_rf=True`.
 *   **Returns**: `Figure` (Plotly or Matplotlib).
@@ -335,7 +344,7 @@ All canonical `mb.view.*` functions support `title=None` with a semantic auto-ti
     *   `level` (*float*): The attainment level to visualize. Defaults to `0.5` (median).
 *   **Returns**: `Figure`.
 
-### **2.2. Performance Analysis (`mb.view`)**
+### **3.2. Performance Analysis (`mb.view`)**
 
 #### **`mb.view.history(*args, domain='auto', metric=hv, gens=None, title=None, ...)`**
 *   **Description**: History view for scalar performance trajectories.
@@ -370,7 +379,7 @@ All canonical `mb.view.*` functions support `title=None` with a semantic auto-ti
     *   `space='objs'`
     *   `axes=None` (auto-selects available dimensions, up to 4 for grid display)
 
-### **2.3. Stratification Analysis (`mb.view`)**
+### **3.3. Stratification Analysis (`mb.view`)**
 
 The underlying structural ontology is **layer**. The public chart-oriented views over that internal layer decomposition are `ranks`, `strata`, and `tiers`.
 
@@ -381,7 +390,7 @@ The underlying structural ontology is **layer**. The public chart-oriented views
 *   **`mb.view.tiers(exp1, exp2=None, title=None, show=True, ...)`**:
     *   Competitive Duel: joint dominance proportion per global tier.
 
-### **3.5. Aesthetic & Styling System**
+### **3.4. Aesthetic & Styling System**
 
 MoeaBench maintains a high-precision visual identity designed for academic publications. The system handles colors and sizing consistently across Plotly and Matplotlib backends.
 
@@ -401,26 +410,15 @@ For granular control, plotters accept a `marker_styles` list (one dictionary per
 *   **`symbol`**: Overrides the marker shape (e.g., `'circle'`, `'diamond'`).
 *   **`size`**: Overrides the standard sizing logic.
 
-#### **Standard Sizing Rules (Academic Presets)**
-When using `topology` or standard plotters, the following rules apply to maintain diagnostic weight:
-
-| Marker Type | Purpose | Plotly Size | Matplotlib Size ($s$) |
-| :--- | :--- | :--- | :--- |
-| **Standard / RF / Solid** | Ideal/Healthy Solutions | **6** | **24** |
-| **Hollow Circles** | Near-miss pathologies | **10** | **35-40** |
-| **Diamonds** | Critical failure pathologies | **9** | **31-36** |
-
-> [!NOTE]
-> **Visual Weight Balancing**: In MoeaBench, Diamonds are set to size 9 (instead of 10) to visually compensate for their larger geometric area compared to circles, ensuring they don't appear disproportionately large.
-
 ---
 
+<a name="mops"></a>
 ## **4. MOPs (`mb.mops.*`)**
 
 ### **DTLZ Family**
 `DTLZ1` - `DTLZ9`.
-*   **Args**: `M` (Objectives), `K` (Distance vars), `**kwargs`.
-*   **Derived**: `N = M + K - 1`.
+*   **DTLZ1–7**: `M` (objectives), `K` (distance variables), optional `N`; the default `N` is `M + K - 1`. Use `N >= M`; for DTLZ7 specify `K=N-M+1` when setting `N` explicitly.
+*   **DTLZ8–9**: `M` and `N`; the default `N` is `10*M`. Use `M >= 2`, `N >= M`, preferably an exact multiple of `M` (otherwise tail variables are ignored). See [mops.md](mops.md) for benchmark properties.
 
 **Usage Example:**
 ```python
@@ -431,14 +429,11 @@ prob = mb.mops.DTLZ2(M=3)
 prob_many = mb.mops.DTLZ2(M=10, K=20)
 ```
 
-### **Reference assessment and MOP report**
-
-## Current RF/RS contract (ADR 0061)
+### **Reference generation, calibration and assessment**
 
 GT denotes mathematical truth; PF and PS are the mathematical Pareto front
 and set. RF and RS are finite objective and decision references, respectively.
-A finite reference may be incomplete or empirical. Older research passages
-below retain investigation-time terminology and identifiers for traceability.
+A finite reference may be incomplete or empirical. The mathematical assumptions and limits are explained in [rf.md](rf.md).
 
 Only `evaluation(X)` is mandatory for custom MOPs. Implementing `ps(n_points)`
 is optional but strongly recommended. The default `pf(n_points)` evaluates
@@ -459,7 +454,7 @@ print(mop.rf.report())
 audit = mop.assess_rf()
 ```
 
-Use `source_rf=F` for an external objective reference, optionally
+**`mop.calibrate(source_baseline=None, source_rf=None, source_search=None, force=False, *, n_points=None, source_rs=None)`** returns `True` when a reference is newly created and `False` when an existing sidecar is loaded. Unless `force=True`, an existing sidecar takes precedence over generation arguments. Without an explicit source, the native sampler is used (default budget 2,000; DPF 10,000). `source_rf` and `source_rs` accept arrays or CSV paths. Use `source_rf=F` for an external objective reference, optionally
 `source_rs=X` for explicitly aligned decisions, or `source_search=moea`
 for an empirical nondominated reference. Alignment is checked against
 evaluation; it does not establish global Pareto membership. When no
@@ -503,7 +498,7 @@ candidate = mop.assess_rf(n_points=128, probes=128, seed=42)
 print(candidate.validity.status)   # 'pass' for proved unit sphere
 print(candidate.coverage.value)    # observed finite-probe distance, not a bound
 
-mop.calibrate(source_baseline="dtlz2-gt.json", n_points=2000)
+mop.calibrate(source_baseline="dtlz2-rf.json", n_points=2000)
 audit = mop.assess_rf()            # actual calibrated in-memory RF
 print(audit.to_dict())
 mop.report()                       # includes the same assessment
@@ -588,7 +583,7 @@ A witnessed strict dominating point is evidence against
 global efficiency; absence of a curve dominator does
 **not** rule out dominators with positive `g`.
 Its status remains `unverified` for portable
-scientific certification until the ADR 0059 gates pass.
+scientific certification until independent method, environment and result acceptance requirements are satisfied.
 
 For original DTLZ5/6, the additional **opt-in**
 `local_descent=True` diagnostic requires the
@@ -606,7 +601,7 @@ coordinates, derivative margins and original row
 indices. An absent witness is **not** evidence
 of positive global Pareto membership. The
 property status stays `unverified` until the
-independent numerical/platform gates in ADR 0059
+independent numerical and platform acceptance requirements
 have been satisfied; the mathematical sufficiency
 theorem by itself is exact.
 
@@ -626,13 +621,12 @@ positive-`g` global Pareto membership remains `unverified`,
 rather than receiving a false full-front certificate.
 Custom MOPs without a proved oracle retain structural measurements.
 The `mop.report(show=False, markdown=True)` output follows the
-standard report convention. See [ADR 0059](adr/0059-gt-quality-measurement-and-acceptance.md)
-and [RF specification](rf.md#94-read-only-gt-quality-assessment-adr-0059).
+standard report convention. See [RF specification](rf.md#94-read-only-gt-quality-assessment-adr-0059) for the scientific basis and scope of these diagnostics.
 
 ### **DPF Family**
 `DPF1` - `DPF5` (Degenerate Pareto Fronts).
 *   **Args**: `M` (Objectives), `D` (Base dims), `K` (Distance vars), `**kwargs`.
-*   **Derived**: `N = D + K - 1`.
+*   **Derived**: `N = D + K - 1` by default (DPF5 also requires `N >= M`, so its default is adjusted if needed). Use `2 <= D < M` for the intended degenerate configuration.
 
 **Usage Example:**
 ```python
@@ -642,16 +636,16 @@ prob = mb.mops.DPF1(M=3, D=2)
 
 ---
 
+<a name="moeas"></a>
 ## **5. Algorithms (`mb.moeas.*`)**
 
-Supported: `NSGA3`, `MOEAD`, `SPEA2`, `RVEA`.
+Supported: `NSGA2` (alias for `NSGA2deap`, DEAP), `NSGA3`, `U_NSGA3`, `MOEAD`, `SPEA2`, `RVEA` (pymoo).
 
 **Constructor:**
 ```python
-Algorithm(population=100, generations=300, seed=1, **kwargs)
+Algorithm(population=None, generations=None, seed=None)
 ```
-*   **`**kwargs`**: Any additional parameter is propagated directly to the underlying engine (Pymoo).
-    *   *Example*: `mutation_rate=0.1`, `n_neighbors=15`.
+Omitted values use `mb.defaults`. Supported wrapper-specific options and forwarded engine options depend on the algorithm; `NSGA2deap` does not accept arbitrary keyword arguments. See the NSGA-III reference-direction seed contract above.
 
 **Usage Example:**
 ```python
@@ -659,27 +653,24 @@ Algorithm(population=100, generations=300, seed=1, **kwargs)
 algo = mb.moeas.NSGA3(population=200, generations=500)
 
 # Advanced Tuning (using kwargs)
-algo_tuned = mb.moeas.NSGA3(population=200, 
-                            generations=500,
-                            n_neighbors=15,    # Custom Pymoo arg
-                            eliminate_duplicates=True)
+algo_tuned = mb.moeas.NSGA3(population=200, generations=500,
+                            ref_dirs_seed=7)
 ```
 
 <a name="solver-state"></a>
-### **4.1. Solver Runtime State (Stop Criteria Context)**
+### **5.1. Solver Runtime State (Stop Criteria Context)**
 
-When a custom `stop` function is executed, it receives a reference to the active solver instance. The following properties are available for inspection:
+When a custom `stop` function is executed, it receives a reference to the active solver instance. The callback interface depends on the engine; for pymoo-based wrappers the following properties are available:
 
 *   **`solver.n_gen`** (*int*): The current generation index (starts at 1).
 *   **`solver.pop`** (*Pymoo Population*): The current population of the search. Use `.get("F")` for objectives and `.get("X")` for variables.
-*   **`solver.problem`** (*Experiment*): Reference back to the parent experiment instance.
+*   **`solver.problem`**: Active pymoo problem adapter, not the stored experiment.
 
 **Usage in Stop Criteria:**
 ```python
-# Stop if more than 50% of the population is in the first rank
+# Example for a pymoo-backed solver: stop at generation 50.
 def custom_stop(solver):
-    exp = solver.problem
-    return exp.last_pop.non_dominated_count > 50
+    return solver.n_gen >= 50
 
 exp.stop = custom_stop
 exp.run()
@@ -695,24 +686,19 @@ Standard multi-objective performance metrics. Functions accept `Experiment`, `Ru
 
 ### **6.1. Metric Calculation**
 
-#### **`mb.metrics.front_ratio(data, mode='run', gens=None)`**
+#### **`mb.metrics.front_ratio(exp, mode='run', gens=None)`**
 *   **Description**: Calculates the proportion of non-dominated individuals (Front Size) relative to the total population size (0.0 to 1.0).
 *   **Arguments**:
-    *   `data`: `experiment`, `Run`, or `Population`.
+    *   `exp`: `experiment`, `Run`, or `Population`.
     *   `mode` (*str*):
         - `'run'` (Default): Returns ratio per individual run ($G \times R$).
         - `'consensus'`: Returns the **Consensus Ratio** ($G \times 1$).
     *   `gens`: Temporal limit.
 *   **Returns**: `MetricMatrix`.
 
-#### **Scientific Rationale: Consensus Ratio**
-The Consensus Ratio ($C_g$) measures algorithmic consistency across $R$ independent runs by evaluating the non-dominance of the aggregated population cloud.
+#### Consensus ratio interpretation
 
-| $C_g$ Value | Interpretation | Scientific Insight |
-| :--- | :--- | :--- |
-| **High ($\approx 1.0$)** | **Exploratory** | Runs find completely different regions. Potential lack of convergence or vast front. |
-| **Low ($\to 1/R$)** | **Redundancy** | Runs converge to the same front. Results are highly reliable and saturated. |
-| **Decreasing** | **Competitive Refinement** | Runs are beginning to overlap and dominate each other (Evidence of convergence). |
+For a generation, the consensus ratio is the count of globally nondominated feasible individuals in the aggregate across runs, divided by the total number of individuals, including infeasible ones. In per-run mode the analogous ratio is computed within each run. Duplicate nondominated individuals can count separately. The ratio measures nondominance, not convergence, coverage, reliability or agreement by itself: identical optimal populations and distinct mutually nondominated populations can both have a ratio of one.
 
 ### `mb.metrics.hv(exp, ref=None, mode='auto', scale='raw', n_samples=100000, mc_seed=None, gens=None, progress=True)`
 
@@ -742,7 +728,7 @@ means a theoretical upper bound **only** for a proven continuous
 denominator and an exact numerator from a feasible population; the
 finite-RF ratio may exceed one because of discretization. The
 `fast` Monte Carlo backend still approximates the numerator.
-See [ADR 0058](adr/0058-scalar-absolute-hv-certified-reference.md).
+See [rf.md](rf.md) for the conditions underlying the continuous-front denominator.
 
 #### Hypervolume reference diagnostics
 
@@ -876,43 +862,47 @@ Raw OHV/OBox = OHV_raw / total ordinal box volume
 
 Conventional HV remains the default of `mb.view.history()`.
 
-#### **`mb.metrics.igd(data, ref=None, gens=None)`**
+#### Reference selection for distance metrics
+
+GD, GD+, IGD, IGD+ and EMD compare against a finite reference, not the mathematical PF itself. With `ref=None`, these methods try an on-demand `optimal_front()` from the experiment or its source; if that is unavailable they can use the nondominated union of the evaluated final fronts. Raw arrays passed to GD, GD+, IGD or IGD+ without `ref` return NaN. Explicit reference sources are combined into a nondominated reference for trajectory inputs. Pass `ref=mop.rf.points` explicitly to use a calibrated RF and keep it common across compared experiments. `progress` controls the progress display.
+
+#### **`mb.metrics.igd(exp, ref=None, gens=None, progress=True)`**
 *   **Description**: Calculates Inverted Generational Distance.
 *   **Arguments**:
-    *   `data`: Input data.
-    *   `ref` (*np.ndarray*): True Pareto Front (automatic if problem-linked).
+    *   `exp`: Input data.
+    *   `ref`: Optional finite reference (objective array or supported source). See the reference-selection convention below.
     *   `gens` (*int* or *slice*): Limit calculation to specific generation(s).
 *   **Returns**: `MetricMatrix`.
 
-#### **`mb.metrics.gd(data, ref=None, gens=None)`**
+#### **`mb.metrics.gd(exp, ref=None, gens=None, progress=True)`**
 *   **Description**: Calculates Generational Distance.
 *   **Arguments**:
-    *   `data`: Input data.
-    *   `ref` (*np.ndarray*): True Pareto Front (automatic if problem-linked).
+    *   `exp`: Input data.
+    *   `ref`: Optional finite reference (objective array or supported source). See the reference-selection convention below.
     *   `gens` (*int* or *slice*): Limit calculation to specific generation(s).
 *   **Returns**: `MetricMatrix`.
 
-#### **`mb.metrics.igdplus(data, ref=None, gens=None)`**
+#### **`mb.metrics.igdplus(exp, ref=None, gens=None, progress=True)`**
 *   **Description**: Calculates Inverted Generational Distance Plus.
 *   **Arguments**:
-    *   `data`: Input data.
-    *   `ref` (*np.ndarray*): True Pareto Front (automatic if problem-linked).
+    *   `exp`: Input data.
+    *   `ref`: Optional finite reference (objective array or supported source). See the reference-selection convention below.
     *   `gens` (*int* or *slice*): Limit calculation to specific generation(s).
 *   **Returns**: `MetricMatrix`.
 
-#### **`mb.metrics.gdplus(data, ref=None, gens=None)`**
+#### **`mb.metrics.gdplus(exp, ref=None, gens=None, progress=True)`**
 *   **Description**: Calculates Generational Distance Plus.
 *   **Arguments**:
-    *   `data`: Input data.
-    *   `ref` (*np.ndarray*): True Pareto Front (automatic if problem-linked).
+    *   `exp`: Input data.
+    *   `ref`: Optional finite reference (objective array or supported source). See the reference-selection convention below.
     *   `gens` (*int* or *slice*): Limit calculation to specific generation(s).
 *   **Returns**: `MetricMatrix`.
 
-#### **`mb.metrics.emd(data, ref=None, gens=None)`**
-*   **Description**: Earth Mover's Distance (Wasserstein) trajectory.
+#### **`mb.metrics.emd(exp, ref=None, gens=None, progress=True)`**
+*   **Description**: Average of one-dimensional Wasserstein distances between corresponding objective marginals (a distributional proxy, not joint multivariate transport).
 *   **Arguments**:
-    *   `data`: Input data.
-    *   `ref` (*np.ndarray*): True Pareto Front.
+    *   `exp`: Input data.
+    *   `ref`: Optional finite objective-space reference.
     *   `gens` (*int* or *slice*): Range of generations.
 *   **Returns**: `MetricMatrix`.
 
@@ -928,14 +918,14 @@ The `MetricMatrix` indexing logic is strictly aligned with the `Experiment` hier
 #### **Temporal vs. Cross-Sectional Selectors**
 To distinguish between temporal trajectories and cross-sectional distributions, the following explicit selectors are provided:
 *   **`.gen(n)`**: Returns a NumPy vector representing the distribution of all runs at generation $n$. By default, $n=-1$ selects the final experimental state.
-*   **`.run(i)`** (Semantically identical to `mm[i]`): Returns the complete trajectory (all generations) for run $i$ as a NumPy vector.
+*   **`.run(i=-1)`** (Selects the same nonnegative run index as `mm[i]`, but returns a vector): Returns the complete trajectory (all generations) for run $i$ as a NumPy vector.
 
 #### **Statistical Selectors (Academic Reductions)**
 These methods reduce the multi-run distribution at a specific generation to a single representative scalar ($float$):
 *   **`.mean(n=-1)`**: Computes the arithmetic mean across all runs at generation $n$.
 *   **`.std(n=-1)`**: Computes the standard deviation at generation $n$, serving as a measure of algorithmic stability and reliability.
-*   **`.best(n=-1)`**: Identifies the optimal performance value at generation $n$. This method is context-aware and automatically handles the minimization/maximization logic intrinsic to the specific metric.
-*   **`.last`**: A property shortcut representing the mean performance at the final generation. This is the primary scalar used for peer-reviewed algorithm comparisons.
+*   **`.best(n=-1)`**: Identifies the optimal performance value at generation $n$. This method is context-aware and selects the minimum for GD/GD+/IGD/IGD+ (and names containing `spacing`) and the maximum otherwise. In the current implementation EMD falls into the maximum branch; use the minimum of the finite values from `.gen(n)` for best EMD. Use `.run(-1)` for the last run; integer `mm[-1]` currently returns an empty selection.
+*   **`.last`**: A property shortcut representing the mean performance at the final generation. The appropriate statistic for a scientific comparison depends on the research question.
 
 #### **Advanced Numerical Access**
 *   **`.values`**: Provides direct access to the underlying NumPy matrix of shape $(Generations, Runs)$.
@@ -957,16 +947,84 @@ mb.view.history(hv, mode='auto', show_bounds=True)
 
 ---
 
----
-
 <a name="stats"></a>
 ## **7. Statistics (`mb.stats`)**
 
 Utilities for robust non-parametric statistical analysis. Fully supports **Context-Aware Statistics** (takes `Experiment` objects, functions, or arrays).
 
 ### **The Rich Result Interface (`StatsResult`)**
-All statistical functions in MoeaBench return objects inheriting from `StatsResult`. These objects provide:
+The comparator and rank-analysis functions return rich results inheriting from `StatsResult`. `attainment()` returns an `AttainmentSurface` array, and `stats.emd()` returns a scalar. Reportable statistical results provide:
 *   **`.report()` $\to$ `str`**: Returns a detailed narrative string. By default, it also displays the report appropriately for the environment.
+
+---
+
+### **7.1. Statistical Contrast**
+
+#### **`mb.stats.perf_compare(data1, data2, method='ks', metric=None, gen=-1, alternative='two-sided', **kwargs)`**
+*   **Description**: Unified performance comparator.
+*   **Methods**:
+    *   `method='mannwhitney'`: Mann-Whitney U (location shift).
+    *   `method='ks'`: Kolmogorov-Smirnov (distribution match).
+    *   `method='a12'`: Vargha-Delaney $\hat{A}_{12}$ (win probability/effect).
+*   **Arguments**:
+    *   `data1`, `data2`: Datasets to compare.
+    *   `metric` (*callable*): Target performance metric.
+    *   `gen` (*int*): Specific generation to snapshot.
+*   **Returns**: `PerfCompareResult`.
+*   **Interpretation of KS vs Mann–Whitney (issue #58)**: These are not interchangeable tests. Two-sample KS tests equality of the full distributions and can detect changes in shape/spread; Mann–Whitney U primarily measures probabilistic ordering/rank separation and is often interpreted as a location-shift test only under additional shape assumptions. It is statistically valid for one test to reject while the other does not. For example, with 20 zeros and 20 tens in sample A and 40 fours in sample B, the two-sided KS test rejects strongly while two-sided Mann–Whitney does not reject (equal rank-win probabilities).
+*   **Non-rejection is not equivalence**: The current `method='ks'` decision label `match` means only `p >= alpha` (failure to reject equality), **not** evidence establishing equal or equivalent distributions. Likewise `no-significant-difference` for Mann–Whitney does not certify equality. The numeric p-values/statistics should be reported with this qualification. An equivalence claim needs its own prespecified margin and appropriate procedure.
+*   **Semantic aliases**:
+    *   `mb.stats.perf_shift(...)` == `mb.stats.perf_compare(..., method='mannwhitney')`
+    *   `mb.stats.perf_match(...)` == `mb.stats.perf_compare(..., method='ks')`
+    *   `mb.stats.perf_win(...)` == `mb.stats.perf_compare(..., method='a12')`
+
+### **`mb.stats.topo_compare(*args, space='objs', axes=None, method='ks', alpha=None, threshold=None, **kwargs)`**
+Compares marginal distributions along selected axes; non-rejection does not establish topological equivalence.
+*   **Args**:
+    *   `*args`: Two or more datasets (`Experiment`, `Run`, `Population` or `SmartArray`).
+    *   `space` (*str*): `'objs'` or `'vars'`. Defaults to `'objs'`.
+    *   `axes` (*list*): Specific indices to test.
+    *   `method` (*str*): 
+        *   `'ks'`: **Kolmogorov-Smirnov** test (Default).
+        *   `'anderson'`: **Anderson-Darling k-sample** test.
+        *   `'emd'`: **Earth Mover's Distance** (Wasserstein Metric).
+*   **Returns**: `DistMatchResult`.
+*   **Semantic aliases**:
+    *   `mb.stats.topo_match(...)` == `mb.stats.topo_compare(..., method='ks')`
+    *   `mb.stats.topo_tail(...)` == `mb.stats.topo_compare(..., method='anderson')`
+    *   `mb.stats.topo_shift(...)` == `mb.stats.topo_compare(..., method='emd')`
+*   **`topo_shift` default threshold**:
+    *   If omitted, `threshold=mb.defaults.displacement_threshold` (current default: `0.1`).
+
+### **`mb.stats.attainment(source, level=0.5)`**
+Calculates the attainment surface at the requested probability `level`.
+*   **Methodology**: Grounded in **Empirical Attainment Functions (EAF)**.
+*   **Returns**: `AttainmentSurface` (SmartArray subclass). Can be plotted using `mb.view.topology`.
+
+### **`mb.stats.attainment_gap(exp1, exp2, level=0.5, workers=0)`**
+Calculates the spatial Gap in attainment between two groups.
+*   **Methodology**: Based on **EAF Difference** analysis.
+*   **Returns**: `AttainmentDiff` object.
+
+### **`mb.stats.ranks(*args, gen=-1)`**
+Performs **Rank Structure** analysis based on Pareto dominance.
+*   **Returns**: `RankCompareResult`.
+*   **Canonical view**: `mb.view.ranks(result)`
+
+### **`mb.stats.strata(*args, metric=None, mode='collective', gen=-1, **kwargs)`**
+Performs **Strata Distribution** analysis, summarizing rank-wise quality with the chosen metric.
+*   **Returns**: `StrataCompareResult`.
+*   **Canonical view**: `mb.view.strata(result)`
+*   **Ontology note**: uses the internal layer decomposition as its structural base.
+
+### **`mb.stats.tiers(data, other=None, gen=-1)`**
+Performs **Tier Duel** analysis between two groups in a shared rank system, or returns an existing `TierResult` if supplied alone.
+*   **Returns**: `TierResult`.
+*   **Canonical view**: `mb.view.tiers(result)`
+
+### **`mb.stats.emd(strat1, strat2)`**
+Computes the **Earth Mover's Distance** between two strata profiles.
+
 
 ---
 
@@ -1005,83 +1063,13 @@ NSGA-II on DTLZ2 |     3 |   0.9412
 
 ---
 
-### **7.1. Statistical Contrast**
-
-#### **`mb.stats.perf_compare(data1, data2, method='ks', metric=mb.metrics.hv, gen=-1, ...)`**
-*   **Description**: Unified performance comparator.
-*   **Methods**:
-    *   `method='mannwhitney'`: Mann-Whitney U (location shift).
-    *   `method='ks'`: Kolmogorov-Smirnov (distribution match).
-    *   `method='a12'`: Vargha-Delaney $\hat{A}_{12}$ (win probability/effect).
-*   **Arguments**:
-    *   `data1`, `data2`: Datasets to compare.
-    *   `metric` (*callable*): Target performance metric.
-    *   `gen` (*int*): Specific generation to snapshot.
-*   **Returns**: `PerfCompareResult`.
-*   **Interpretation of KS vs Mann–Whitney (issue #58)**: These are not interchangeable tests. Two-sample KS tests equality of the full distributions and can detect changes in shape/spread; Mann–Whitney U primarily measures probabilistic ordering/rank separation and is often interpreted as a location-shift test only under additional shape assumptions. It is statistically valid for one test to reject while the other does not. For example, with 20 zeros and 20 tens in sample A and 40 fours in sample B, the two-sided KS test rejects strongly while two-sided Mann–Whitney does not reject (equal rank-win probabilities).
-*   **Non-rejection is not equivalence**: The current `method='ks'` decision label `match` means only `p >= alpha` (failure to reject equality), **not** evidence establishing equal or equivalent distributions. Likewise `no-significant-difference` for Mann–Whitney does not certify equality. The numeric p-values/statistics should be reported with this qualification. An equivalence claim needs its own prespecified margin and appropriate procedure.
-*   **Semantic aliases**:
-    *   `mb.stats.perf_shift(...)` == `mb.stats.perf_compare(..., method='mannwhitney')`
-    *   `mb.stats.perf_match(...)` == `mb.stats.perf_compare(..., method='ks')`
-    *   `mb.stats.perf_win(...)` == `mb.stats.perf_compare(..., method='a12')`
-
-### **`mb.stats.topo_compare(*args, space='objs', axes=None, method='ks', alpha=0.05, threshold=0.1, **kwargs)`**
-Performs multi-axial distribution matching (Topologic Equivalence).
-*   **Args**:
-    *   `*args`: Two or more datasets (`Experiment`, `Run`, `Population` or `SmartArray`).
-    *   `space` (*str*): `'objs'` or `'vars'`. Defaults to `'objs'`.
-    *   `axes` (*list*): Specific indices to test.
-    *   `method` (*str*): 
-        *   `'ks'`: **Kolmogorov-Smirnov** test (Default).
-        *   `'anderson'`: **Anderson-Darling k-sample** test.
-        *   `'emd'`: **Earth Mover's Distance** (Wasserstein Metric).
-*   **Returns**: `DistMatchResult`.
-*   **Semantic aliases**:
-    *   `mb.stats.topo_match(...)` == `mb.stats.topo_compare(..., method='ks')`
-    *   `mb.stats.topo_tail(...)` == `mb.stats.topo_compare(..., method='anderson')`
-    *   `mb.stats.topo_shift(...)` == `mb.stats.topo_compare(..., method='emd')`
-*   **`topo_shift` default threshold**:
-    *   If omitted, `threshold=mb.defaults.displacement_threshold` (current default: `0.1`).
-
-### **`mb.stats.attainment(source, level=0.5)`**
-Calculates the attainment surface reached by $k\%$ of the runs.
-*   **Methodology**: Grounded in **Empirical Attainment Functions (EAF)**.
-*   **Methodology**: Grounded in **Empirical Attainment Functions (EAF)**.
-*   **Returns**: `AttainmentSurface` (SmartArray subclass). Can be plotted using `mb.view.topology`.
-
-### **`mb.stats.attainment_gap(exp1, exp2, level=0.5)`**
-Calculates the spatial Gap in attainment between two groups.
-*   **Methodology**: Based on **EAF Difference** analysis.
-*   **Returns**: `AttainmentDiff` object.
-
-### **`mb.stats.ranks(*data, gen=-1)`**
-Performs **Rank Structure** analysis based on Pareto dominance.
-*   **Returns**: `RankCompareResult`.
-*   **Canonical view**: `mb.view.ranks(result)`
-
-### **`mb.stats.strata(*data, metric=mb.metrics.hv, mode='collective', gen=-1)`**
-Performs **Strata Distribution** analysis, summarizing rank-wise quality with the chosen metric.
-*   **Returns**: `StrataCompareResult`.
-*   **Canonical view**: `mb.view.strata(result)`
-*   **Ontology note**: uses the internal layer decomposition as its structural base.
-
-### **`mb.stats.tiers(data1, data2, gen=-1)`**
-Performs **Tier Duel** analysis between two groups in a shared rank system.
-*   **Returns**: `TierResult`.
-*   **Canonical view**: `mb.view.tiers(result)`
-
-### **`mb.stats.emd(strat1, strat2)`**
-Computes the **Earth Mover's Distance** between two strata profiles.
-
-
----
-
+<a name="system"></a>
 ## **9. System Utilities (`mb.system`)**
 
 The `system` module provides utilities for environmental inspection.
 
 ### **`mb.system.check_dependencies()`**
-Prints a report of the presence of all declared runtime dependencies, including the MOEA engines (`pymoo`, `deap`). This is an import-availability check, not numerical certification.
+Prints import availability for the checked dependencies and MOEA engines (`pymoo`, `deap`); returns `None`. This is not numerical certification.
 
 ### **`mb.system.info(show=True)`**
 Returns a dictionary with environment metadata used for scientific reproducibility and optionally displays it immediately.
@@ -1089,18 +1077,33 @@ Returns a dictionary with environment metadata used for scientific reproducibili
 *   **Returns**: `dict` with fields such as MoeaBench version, Python version, NumPy version, platform, and timestamp.
 
 ### **`mb.system.export_objectives(data, filename=None)`**
-Exports objectives to a CSV file.
-*   **data**: `Experiment`, `Population`, or raw array.
-*   **filename**: Optional custom filename.
+Exports final objective data to CSV (`f1`, `f2`, …). For experiments, concatenates individual final fronts rather than computing the global nondominated union; use `exp.front()` to export that union explicitly. For population inputs exports feasible objectives.
+*   **data**: `experiment`, `Run`, `Population`, or objective array.
+*   **filename**: Optional output path.
+*   **Returns**: `None`; displays the path written.
 
 ### **`mb.system.export_variables(data, filename=None)`**
-Exports decision variables to a CSV file.
-*   **data**: `Experiment`, `Population`, or raw array.
-*   **filename**: Optional custom filename.
+Exports decision variables to CSV (`x1`, `x2`, …).
+*   **data**: `Population` or decision array. The implementation also dispatches experiment/Run inputs, but currently calls a nonexistent `Run.variables()` method; pass `exp.set()` or `run.set()` for nondominated decisions, or `run.pop().vars` for the full final population instead.
+*   **filename**: Optional output path.
+*   **Returns**: `None`; displays the path written.
 
 ### **`mb.system.version(show=True)`**
 Returns the current library version string.
 *   **show** (*bool*): If `True` (default), prints the version banner to terminal/notebook and returns the version string. If `False`, returns the version silently.
+
+### Environment verification
+
+| Operation | Behavior and return |
+| --- | --- |
+| `verify_version(show=True, force=False)` | Compares installed versions with the certified manifest; returns status and differences. A mismatch is not a numerical failure. |
+| `verify_stability(show=True, atol=1e-12, rtol=1e-8)` | Explicitly executes installed numerical stability checks and returns results; does not modify certified records. |
+| `verify_experiment(exp, show=True)` | Compares current and recorded experiment environments and returns status/differences. |
+| `verification_status(exp=None)` | Returns the verification summary without running checks. |
+| `certification_history()` | Reads immutable numerical certification records packaged with the release. |
+| `matching_certified_environments()` | Lists exact environment-version matches; does not prove numerical identity. |
+
+See [reproducibility.md](reproducibility.md) for technical background.
 
 ### **`mb.system.output(text, markdown=None)`**
 Environment-aware output helper used by non-report utilities.
@@ -1134,11 +1137,11 @@ The v2 archive always contains:
 
 When the selected save mode includes execution data and runs are available, it additionally contains:
 
-4.  `result.csv`: Global non-dominated final front (Superfront), when it can be generated.
-5.  `pof.csv`: Sampled analytical/known optimal front, when the MOP exposes a usable `pf()`.
+4.  `result.csv`: Global non-dominated final approximation, when it can be generated.
+5.  `pof.csv`: On-demand MOP sample from `pf(500)`, when available; this is not the calibrated RF. Calibrated reference state is retained in the serialized MOP.
 
 ### **`metadata.json` contract**
-The archive records reproducibility information such as MoeaBench version, Python/platform information, dependency versions when available, UTC execution timestamp, and Its experiment context includes the experiment name, `author`, `license`, `created_at`, year/year override, persistence mode, MOP/MOEA identities, stop policy, repeat setting, and per-run `seed` and `component_seeds` metadata.
+The archive records reproducibility information such as MoeaBench version, Python/platform information, dependency versions when available, UTC execution timestamp, and its experiment context includes the experiment name, `author`, `license`, `created_at`, year/year override, persistence mode, MOP/MOEA identities, stop policy, repeat setting, and per-run `seed` and `component_seeds` metadata.
 
 A newly created experiment therefore persists `author="Public domain"` and `license="CC0-1.0"` unless those properties were explicitly replaced. These are the experiment's actual stored values, not persistence-time substitutions.
 
@@ -1152,20 +1155,12 @@ MoeaBench is designed as a **host framework**. By inheriting from our base class
 ### **11.1. BaseMop (`mb.mops.BaseMop`)**
 The abstract skeleton for all problem plugins. To create a new problem, you must inherit from this class and implement its core mathematical definitions.
 
-**Core Mathematical Contract (Methods to Override):**
-*   **`evaluation(self, X)`**: Receives a population matrix $X$ ($PopSize \times N$). Must return a dictionary `{'F': obj_matrix}` where `obj_matrix` is ($PopSize \times M$).
-*   **`ps(self, n)`**: [Optional analytical extension] Samples the true Pareto Set (decision space). 
-    *   **Argument `n`**: An integer dictating the number of points to sample along the continuous mathematical manifold.
-    *   **Returns**: A NumPy matrix of shape `(n, N)` containing the ideal decision variables.
-    *   **Role**: This is the analytical bedrock (Protocol A). It allows the framework to instantly sample the analytical truth instead of relying on exhaustive empirical searches.
+**Core mathematical contract:**
 
-**Analytical front sampling:** `pf(self, n_points)` samples objective vectors by evaluating the points returned by `ps(self, n_points)`. Analytical `ps()` is optional for problems without a known Pareto set.
-
-The contract for problems requires implementing a **vectorized** evaluation function. This allows the framework to process entire populations using NumPy's high-performance broadcasting.
-
-**The Contract:**
-*   **`__init__(self, M, N, ...)`**: Call `super().__init__` to register the number of objectives ($M$) and variables ($N$).
-*   **`evaluation(self, X)`**: Receives a population matrix $X$ ($PopSize \times N$). Must return a dictionary containing the objectives matrix `F` ($PopSize \times M$).
+* `__init__(self, **kwargs)`: call the base initializer with the objective count `M`, decision count `N` and bounds `xl`, `xu`.
+* `evaluation(self, X, n_ieq_constr=0)`: vectorized evaluation of a population matrix of shape `(population, N)`. Return `{'F': objectives}`, with objective shape `(population, M)`. The optional constraint-count argument is passed by the solver interface. For constrained problems, also implement `get_n_ieq_constr()` and return aligned `G` inequalities when requested, using `G <= 0` for feasibility.
+* `ps(self, n_points=100)`: optional, strongly recommended finite decision-reference sampler. An unimplemented method raises `NotImplementedError`; a sample need not be complete or contain exactly the requested number of distinct objectives.
+* `pf(self, n_points=100)`: by default evaluates `ps()` to produce an objective-space sample. An objective-only override is supported. Neither operation calibrates or persists a reference.
 
 **Example: A Simple Convex Problem**
 ```python
@@ -1177,7 +1172,7 @@ class MyConvexProblem(mb.mops.BaseMop):
         # 2 Objectives, 10 Variables, variables in range [0, 1]
         super().__init__(M=2, N=10, xl=0.0, xu=1.0)
 
-    def evaluation(self, X):
+    def evaluation(self, X, n_ieq_constr=0):
         # f1: simply the first variable
         f1 = X[:, 0]
         # f2: convex transformation (ZDT1-style)
@@ -1187,13 +1182,12 @@ class MyConvexProblem(mb.mops.BaseMop):
         return {'F': np.column_stack([f1, f2])}
 ```
 
-### **9.2. Custom MOEAs (`mb.moeas.BaseMoea`)**
+### **11.2. Custom MOEAs (`mb.moeas.BaseMoea`)**
 To wrap your own search algorithm, inherit from `BaseMoea`. This ensures that your solver integrates with the `Experiment.run()` lifecycle, including automatic seed management and result persistence.
 
 **The Contract:**
-*   **`evaluation(self)`**: This is the entry point for the search. When `exp.run()` is called, it triggers this method.
-*   **Data Return**: For full compatibility with MoeaBench's history tools, the method should return the final population and, ideally, the objective/variable trajectories.
-*   **Narrative Reporting**: If your algorithm provides internal diagnostics, consider returning a `StatsResult` object (or subclass) to leverage the `.report()` system.
+*   **`evaluation(self, seed=None)`**: The search entry point. If `seed` is an explicit parameter, `exp.run()` passes the scheduled run seed. Otherwise it calls `evaluation()` without arguments; the plugin must manage randomness accordingly.
+*   **Data Return**: Return the seven-element tuple `(F_gens, X_gens, F_final, F_nd_history, X_nd_history, F_dom_history, X_dom_history)` of aligned histories and final objectives. Each history is a list of generation matrices. For constrained problems the framework reconstructs scientific objective and feasibility histories from aligned decisions.
 
 **Example: A Random Search Skeleton**
 ```python
@@ -1201,37 +1195,42 @@ import moeabench as mb
 import numpy as np
 
 class RandomSearch(mb.moeas.BaseMoea):
-    def evaluation(self):
-        # Access problem via self.get_problem()
+    def evaluation(self, seed=None):
+        from moeabench.core.run import Population
+
         mop = self.get_problem()
-        
-        # 1. Generate random solutions
-        X = np.random.uniform(mop.xl, mop.xu, (self.population, mop.N))
-        
-        # 2. Evaluate using the framework's helper
-        res = self.evaluation_benchmark(X)
-        
-        # 3. Return generational history (List[np.ndarray])
-        # For simple plugins, returning a single-element list suffices.
-        return [res['F']], [X], res['F'], [res['F']], [X], [np.array([])], [np.array([])]
+        rng = np.random.default_rng(seed)
+        X = rng.uniform(mop.xl, mop.xu, (self.population, mop.N))
+        F = self.evaluation_benchmark(X)["F"]
+        pop = Population(F, X)
+        nd, dom = pop.non_dominated(), pop.dominated()
+        return ([F], [X], F, [nd.objs], [nd.vars],
+                [dom.objs], [dom.vars])
+
+# One-generation example for an unconstrained problem.
+mop = mb.mops.DTLZ2(M=3)
+algo = RandomSearch(problem=None, population=100, generations=1)
+exp = mb.experiment(mop=mop, moea=algo)
+exp.run()
 ```
 > [!TIP]
 > For a detailed walkthrough on implementing and using custom plugins, see **`examples/example_05.py`**.
 
 ---
 
+<a name="references"></a>
 ## **12. References**
-For a detailed technical narrative on the implementation history and mathematical nuances of our MOPs, see the **[MOPs Guide](mops.md)**.
+For benchmark geometry and configuration, see [mops.md](mops.md). For mathematical derivations and evidence, see [rf.md](rf.md).
 
 *   **[DTLZ]** K. Deb, L. Thiele, M. Laumanns, and E. Zitzler. "[Scalable multi-objective optimization test problems](https://doi.org/10.1109/CEC.2002.1007032)." Proc. IEEE Congress on Evolutionary Computation (CEC), 2002.
 *   **[DPF]** L. Zhen, M. Li, R. Cheng, D. Peng, and X. Yao. "[Multiobjective test problems with degenerate Pareto fronts](https://doi.org/10.48550/arXiv.1806.02706)." IEEE Transactions on Evolutionary Computation, vol. 22, no. 5, 2018.
 
 ## **13. API Status**
 
-The documentation above reflects the canonical API for the alpha/beta transition:
+The documentation above reflects the public API prepared for version 1.0.0:
 
 - `mb.view` exposes only canonical chart names (`topology`, `bands`, `gap`, `density`, `history`, `spread`, `ranks`, `strata`, `tiers`).
 - `mb.stats` uses canonical comparators (`perf_compare`, `topo_compare`) and method aliases (`perf_shift`, `perf_match`, `perf_win`, `topo_match`, `topo_shift`, `topo_tail`).
-- `summary()` is removed in favor of `report(show=True, **kwargs)`. Type-specific options such as `full=True` are documented only for result classes that implement them.
+- For reportable analysis objects use `report(show=True, **kwargs)` rather than legacy `summary()` reporting wrappers. Structured reference assessments still expose `summary()`. Type-specific options such as `full=True` are documented only for result classes that implement them.
 
 
