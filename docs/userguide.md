@@ -50,7 +50,7 @@ running additional tests. An old archive with no provenance yields `UNKNOWN`.
 
 For practical interpretation, developer certification, and limitations of
 cross-platform NSGA-III reference directions, see
-[Environment verification](reproducibility.md#2-environment-verification) and
+[Environment verification](reproducibility.md#environment-verification) and
 [Scientific reproducibility](reproducibility.md).
 
 ## **Summary**
