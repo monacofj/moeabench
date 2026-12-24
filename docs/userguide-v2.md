@@ -212,13 +212,47 @@ Explicit constructor arguments override the corresponding defaults. The same con
 
 An evolutionary optimization experiment produces much more than a final approximation of the Pareto front. Every execution generates a sequence of populations, each containing the solutions found at a particular stage of the search. When we repeat an experiment, we obtain several such trajectories.
 
-MoeaBench organizes these data into three kinds of objects:
+### Data architecture and access patterns
 
-- **Experiment**: the experimental configuration and the collection of its runs.
-- **Run**: the results of one execution of the algorithm, including its population history and seed.
-- **Population**: a collection of solutions, with their corresponding decision variables, objective values and, where applicable, constraints.
+MoeaBench organizes experimental data into four levels of abstraction, from the experiment as a whole to the numerical representation of individual solutions:
 
-This organization allows us to choose the level of detail appropriate to each analytical task.
+```text
+Level:   Experiment  -->  Run         -->  Population  -->  Data Space
+Access:  exp              exp[0]           .pop()           .objectives / .variables
+Role:    Study            Trajectory       Snapshot         Numerical matrices
+```
+
+| Level | Object | What it represents |
+| --- | --- | --- |
+| Experiment | `exp` | Experimental configuration and collection of runs |
+| Run | `exp[0]` | One execution of the algorithm and its search history |
+| Population | `exp[0].pop()` | Solutions at a recorded generation |
+| Data space | `exp[0].pop().objectives` | Objective values or, through `.variables`, decision variables |
+
+The experiment also provides direct access to aggregated data from its runs. This allows us to work with the whole experiment without navigating through every individual run and population.
+
+### Data access convenience methods
+
+The following shortcuts illustrate how the same data can be accessed at different levels. The structural access column shows the corresponding underlying numerical data or object.
+
+| Shortcut | Perspective | Structural access |
+| --- | --- | --- |
+| `exp.last_run` | Most recent run | `exp.runs[-1]` |
+| `exp.last_pop` | Final population of the last run | `exp.last_run.pop()` |
+| `exp.front()` | Non-dominated objectives across all runs | `exp.non_dominated().objectives` |
+| `exp.set()` | Corresponding non-dominated decision variables | `exp.non_dominated().variables` |
+| `exp.non_front()` | Dominated objectives across all runs | `exp.dominated().objectives` |
+| `exp.non_set()` | Corresponding dominated decision variables | `exp.dominated().variables` |
+| `exp.objectives` | Objectives of all final populations combined | `exp.pop().objectives` |
+| `exp.variables` | Decision variables of all final populations combined | `exp.pop().variables` |
+| `exp.optimal_front()` | Objectives of an on-demand reference sample | `exp.optimal().objectives` |
+| `exp.optimal_set()` | Decision variables of an on-demand reference sample | `exp.optimal().variables` |
+
+The last two methods require a problem that supplies decision-space reference samples through `ps()`. They generate finite samples rather than the mathematical Pareto front or set, and do not necessarily return a calibrated reference. See [Section 4](#4-reference-fronts-and-sets).
+
+The aliases `.objs` and `.vars` can be used in place of `.objectives` and `.variables`, respectively, on population objects.
+
+Let us now examine how these access patterns work in practice.
 
 ### Experiments and runs
 
