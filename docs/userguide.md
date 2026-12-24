@@ -7,6 +7,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # MoeaBench User Guide
 
+## Contents
+
+1. [Getting Started](#1-getting-started)
+2. [Configuring Experiments](#2-configuring-experiments)
+3. [Experimental Data Model](#3-experimental-data-model)
+4. [Reference Fronts and Sets](#4-reference-fronts-and-sets)
+5. [Scientific Analysis](#5-scientific-analysis)
+6. [Experiment Persistence and Data Export](#6-experiment-persistence-and-data-export)
+7. [Reproducible Experimentation](#7-reproducible-experimentation)
+8. [Extensibility](#8-extensibility)
+9. [References](#references)
+
+---
+
 Comparative studies of multi-objective evolutionary algorithms (MOEAs) rely on stochastic experiments whose evaluation reliability depends on methodological and computational choices extending beyond the algorithms themselves. These include random seed management, reference fronts and points, normalization scales, performance indicators, statistical procedures, and computing environments.
 
 When implemented through separate, experiment-specific scripts, these procedures introduce opportunities for programming errors, inconsistent conventions, and undocumented assumptions, hindering reproducibility and independent reanalysis.
@@ -41,19 +55,17 @@ To support **scientific reproducibility**, MoeaBench tracks run seeds and determ
 Finally, MoeaBench supports experiment persistence and portability through ZIP archives that preserve experiment configurations, run results, population histories, calibrated RF and RS references, and scientific metadata. Experiments can be saved and restored using `exp.save()` and `exp.load()`, with selective restoration options. In support of open-science practices, the framework also records authorship, year, and SPDX license metadata in saved artifacts, adopting `Public domain` and `CC0-1.0` as explicit defaults that researchers can override, for example, through `exp.author` and `exp.license`.
 
 
-## Contents
-
-1. [Getting Started](#1-getting-started)
-2. [Configuring Experiments](#2-configuring-experiments)
-3. [Experimental Data Model](#3-experimental-data-model)
-4. [Reference Fronts and Sets](#4-reference-fronts-and-sets)
-5. [Scientific Analysis](#5-scientific-analysis)
-6. [Experiment Persistence and Data Export](#6-experiment-persistence-and-data-export)
-7. [Reproducible Experimentation](#7-reproducible-experimentation)
-8. [Extensibility](#8-extensibility)
-9. [References](#references)
-
 ## 1. Getting Started
+
+### Installation
+
+MoeaBench requires Python 3.12 or later. Until its publication on PyPI, install it directly from the GitHub repository (Git must be available):
+
+```bash
+python -m pip install "git+https://github.com/monacofj/moeabench.git"
+```
+
+For reproducible research, install a specific commit by appending `@<commit>`, with the full commit SHA, to the repository URL.
 
 ### Hello MoeaBench!
 
@@ -438,13 +450,18 @@ A useful distinction is that a diagnostic may measure a property without establi
 
 ### Using references in an experiment
 
-Let us revisit the original three-objective experiment from Getting Started (the initial DTLZ2/NSGA-III example, rather than the modified configurations of Section 2). Recall its objective-space visualization:
+Let us revisit the original three-objective DTLZ2/NSGA-III experiment from Getting Started, recreating it here because Section 2 modified its configuration:
 
 ```python
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ2()
+exp.moea = mb.moeas.NSGA3()
+exp.run()
+
 mb.view.topology(exp)
 ```
 
-For the original three-objective DTLZ2 experiment, MoeaBench can infer an on-demand reference sample from the problem. To explicitly use a calibrated RF instead, we can write:
+For this experiment, MoeaBench can infer an on-demand reference sample from the problem. To explicitly use a calibrated RF instead, we can write:
 
 ```python
 exp.mop.calibrate()
@@ -473,11 +490,13 @@ To illustrate the comparison of experimental results, let us use NSGA-III and SP
 
 ```python
 exp1 = mb.experiment()
+exp1.name = "NSGA-III"
 exp1.mop = mb.mops.DTLZ2()
 exp1.moea = mb.moeas.NSGA3(seed=1)
 exp1.run(repeat=10)
 
 exp2 = mb.experiment()
+exp2.name = "SPEA2"
 exp2.mop = mb.mops.DTLZ2()
 exp2.moea = mb.moeas.SPEA2(seed=101)
 exp2.run(repeat=10)
@@ -952,10 +971,10 @@ So far, we have evaluated algorithms and problems already available in MoeaBench
 
 Suppose we want to study a simple problem with two decision variables, both bounded between zero and one. Its two objectives, to be minimized, are:
 
-$
+$$
 f_1(x_1,x_2)=x_1,\qquad
 f_2(x_1,x_2)=1-x_1+x_2.
-$
+$$
 
 Increasing the first decision variable improves the second objective at the expense of the first, whereas increasing the second decision variable only worsens the second objective.
 

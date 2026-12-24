@@ -51,11 +51,13 @@ def generate(output):
 
     # Scientific Analysis: two independently seeded groups.
     exp1 = mb.experiment()
+    exp1.name = "NSGA-III"
     exp1.mop = mb.mops.DTLZ2()
     exp1.moea = mb.moeas.NSGA3(seed=1)
     exp1.run(repeat=10)
 
     exp2 = mb.experiment()
+    exp2.name = "SPEA2"
     exp2.mop = mb.mops.DTLZ2()
     exp2.moea = mb.moeas.SPEA2(seed=101)
     exp2.run(repeat=10)
