@@ -76,7 +76,7 @@ The experiment is initially empty. We assign a problem and an algorithm and then
 
 Two complementary perspectives help us understand the outcome of the optimization: the distribution of the solutions found and the evolution of their quality during the search.
 
-The first visualization, produced by `mb.view.topology(exp)`, shows the final non-dominated solutions in objective space. For DTLZ2 with three objectives, the solutions can be visualized in three dimensions. MoeaBench can also display a finite reference sample of the mathematical Pareto front, allowing us to visually assess how closely the solutions approach it and how they are distributed. We will discuss reference fronts in [Section 4](#4-reference-fronts-and-sets).
+The first visualization, produced by `mb.view.topology(exp)`, shows the final non-dominated solutions in objective space. With the default three-objective DTLZ2 configuration, the solutions can be visualized in three dimensions. MoeaBench can also display a finite reference sample of the mathematical Pareto front, allowing us to visually assess how closely the solutions approach it and how they are distributed. We will discuss reference fronts in [Section 4](#4-reference-fronts-and-sets).
 
 ![Objective-space visualization](images/hello_space.png)
 
@@ -203,10 +203,10 @@ For example, setting the default population size before constructing an algorith
 
 ```python
 mb.defaults.population = 200
-exp.moea = mb.moeas.NSGA3()
+algorithm = mb.moeas.NSGA3()
 ```
 
-Explicit constructor arguments override the corresponding defaults. The same configuration mechanism also provides defaults for statistical analysis and visualization. See the [API Reference](reference.md#defaults) for the complete list.
+This example illustrates setting defaults at the beginning of an experimental script, independently of the preceding execution examples. Explicit constructor arguments override the corresponding defaults. The same configuration mechanism also provides defaults for statistical analysis and visualization. See the [API Reference](reference.md#defaults) for the complete list.
 
 ## 3. Experimental Data Model
 
@@ -434,7 +434,7 @@ A useful distinction is that a diagnostic may measure a property without establi
 
 ### Using references in an experiment
 
-Recall the objective-space visualization from the first example:
+Return to the three-objective experiment from Getting Started, and recall its objective-space visualization:
 
 ```python
 mb.view.topology(exp)
@@ -475,7 +475,7 @@ exp1.run(repeat=10)
 
 exp2 = mb.experiment()
 exp2.mop = mb.mops.DTLZ2()
-exp2.moea = mb.moeas.NSGA2(seed=101)
+exp2.moea = mb.moeas.SPEA2(seed=101)
 exp2.run(repeat=10)
 ```
 
@@ -534,13 +534,15 @@ Another way to study the spatial behavior of algorithms is to compare the distri
 mb.view.density(exp1, exp2, domain="topo")
 ```
 
-Here, `domain="topo"` explicitly selects spatial density rather than the distribution of scalar performance values. Objective space is selected by default. To examine decision space instead:
+Here, `domain="topo"` explicitly selects spatial density rather than the distribution of scalar performance values. Objective space is selected by default.
+
+![Marginal objective-space densities](images/topo_density.png)
+
+To examine decision space instead:
 
 ```python
 mb.view.density(exp1, exp2, domain="topo", space="vars")
 ```
-
-![Objective- and decision-space density](images/topo_density.png)
 
 Similar marginal distributions in objective space can coexist with different distributions in decision space. This is a useful diagnostic when investigating algorithms that find different families of solutions with similar objective values.
 
@@ -728,10 +730,10 @@ For constrained problems, structural Pareto layers contain feasible solutions on
 
 #### Rank distribution
 
-We can analyze the rank structure of an experiment through:
+We can analyze the rank structure at any recorded generation. For example, examining the first population is useful for observing several dominance layers before selection has concentrated the solutions in the first rank:
 
 ```python
-ranks = mb.stats.ranks(exp1)
+ranks = mb.stats.ranks(exp1, gen=0)
 ranks.report()
 mb.view.ranks(ranks)
 ```
@@ -745,19 +747,19 @@ The distribution shows the proportion of individuals in each dominance layer. A 
 Rank occupancy alone tells us how many individuals belong to each layer, but not how a selected quality measure is distributed among them.
 
 ```python
-strata = mb.stats.strata(exp1)
+strata = mb.stats.strata(exp1, gen=0)
 strata.report()
 mb.view.strata(strata)
 ```
 
-The default collective perspective summarizes rank-wise aggregate quality across runs. This allows us to examine the concentration of quality among the layers and its variability across stochastic executions.
+For the same generation used in the rank distribution, the default collective perspective summarizes rank-wise aggregate quality across runs. This allows us to examine the concentration of quality among the layers and its variability across stochastic executions.
 
 ![Collective strata](images/caste_collective.png)
 
 For an individual-level perspective, we can explicitly select a different analysis mode:
 
 ```python
-strata = mb.stats.strata(exp1, mode="individual")
+strata = mb.stats.strata(exp1, mode="individual", gen=0)
 mb.view.strata(strata)
 ```
 
@@ -892,7 +894,7 @@ run.component_seeds
 
 The first value identifies the evolutionary run seed. The second provides the seeds of separately registered stochastic components, when applicable. NSGA-III, for example, has a stochastic component for generating reference directions whose seed is derived independently of the algorithm's evolutionary random stream.
 
-A controlled study may need to vary the evolutionary seed while keeping such auxiliary components fixed. The [API Reference](reference.md#11-experiment-mbexperiment) describes the corresponding NSGA-III configuration option.
+A controlled study may need to vary the evolutionary seed while keeping such auxiliary components fixed. The [API Reference](reference.md#data-model) describes the corresponding NSGA-III configuration option.
 
 The effective seeds are preserved in experiment archives. Nevertheless, the same seed does not by itself guarantee an identical numerical trajectory in different implementations or runtime environments.
 
