@@ -277,12 +277,7 @@ To obtain the corresponding approximation from the first run only:
 F = exp[0].non_dominated().objectives
 ```
 
-The run index starts at zero. We may also retain a run as a separate object for subsequent analysis:
-
-```python
-run = exp[0]
-F = run.front()
-```
+The run index starts at zero. In the second expression, only the run selection has changed; the filter and data space remain the same.
 
 At the experiment level, non-dominance is determined over the combined populations of the selected generation. A solution that is non-dominated within one run may be dominated by a solution from another. To obtain the separate fronts of all runs, use `exp.all_fronts()`.
 
@@ -291,7 +286,7 @@ Pooling solutions and studying variability between executions answer different s
 To inspect the first recorded generation instead of the final one, specify its index:
 
 ```python
-F = run.non_dominated(0).objectives
+F = exp[0].non_dominated(0).objectives
 ```
 
 The generation argument follows the same convention for the other filters. Omitting it selects the last recorded population, regardless of how the run terminated.
@@ -894,10 +889,8 @@ MoeaBench helps preserve this information and provides tools to examine the comp
 As discussed in [Section 2](#2-configuring-experiments), each run uses a recorded seed. We can inspect the effective seeds of a completed run:
 
 ```python
-run = exp[0]
-
-run.seed
-run.component_seeds
+exp[0].seed
+exp[0].component_seeds
 ```
 
 The first value identifies the evolutionary run seed. The second provides the seeds of separately registered stochastic components, when applicable. NSGA-III, for example, has a stochastic component for generating reference directions whose seed is derived independently of the algorithm's evolutionary random stream.
