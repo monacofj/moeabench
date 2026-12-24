@@ -51,12 +51,13 @@ Finally, MoeaBench supports experiment persistence and portability through ZIP a
 6. [Experiment Persistence and Data Export](#6-experiment-persistence-and-data-export)
 7. [Reproducible Experimentation](#7-reproducible-experimentation)
 8. [Extensibility](#8-extensibility)
+9. [References](#references)
 
 ## 1. Getting Started
 
 ### Hello MoeaBench!
 
-Suppose we want to find out how well an evolutionary algorithm can solve a problem with several conflicting objectives. A first experiment should let us see both the solutions found and how the search progressed. In MoeaBench, an experiment brings together a multi-objective problem (MOP), an optimization algorithm (MOEA), and the results of executing the algorithm. Let us solve the DTLZ2 benchmark with NSGA-III and examine both perspectives:
+Suppose we want to find out how well an evolutionary algorithm can solve a problem with several conflicting objectives. A first experiment should let us see both the solutions found and how the search progressed. In MoeaBench, an experiment brings together a multi-objective problem (MOP), an optimization algorithm (MOEA), and the results of executing the algorithm. Let us solve the DTLZ2 benchmark ([Deb et al., 2002](#ref-deb2002)) with NSGA-III ([Deb and Jain, 2014](#ref-debjain2014)) and examine both perspectives:
 
 ```python
 import moeabench as mb
@@ -80,7 +81,7 @@ The first visualization, produced by `mb.view.topology(exp)`, shows the final no
 
 ![Objective-space visualization](images/hello_space.png)
 
-The second visualization, produced by `mb.view.history(exp)`, shows how the quality of the solutions evolves over the generations. By default, it uses Hypervolume (HV), an indicator that measures the volume dominated by the solutions relative to a reference point. With the same measurement geometry throughout the search, larger HV values indicate better performance according to this indicator. A history plot helps us distinguish rapid initial improvement from later periods in which further improvements become small. In the example below, most of the increase occurs in the early generations, followed by a gradual leveling off. This suggests that extending the search may yield diminishing gains in HV, although the plot alone cannot establish that the entire Pareto front has been found. We will revisit Hypervolume and its interpretation in [Section 5](#5-scientific-analysis).
+The second visualization, produced by `mb.view.history(exp)`, shows how the quality of the solutions evolves over the generations. By default, it uses Hypervolume (HV), an indicator that measures the volume dominated by the solutions relative to a reference point ([Zitzler and Thiele, 1999](#ref-zitzler1999)). With the same measurement geometry throughout the search, larger HV values indicate better performance according to this indicator. A history plot helps us distinguish rapid initial improvement from later periods in which further improvements become small. In the example below, most of the increase occurs in the early generations, followed by a gradual leveling off. This suggests that extending the search may yield diminishing gains in HV, although the plot alone cannot establish that the entire Pareto front has been found. We will revisit Hypervolume and its interpretation in [Section 5](#5-scientific-analysis).
 
 ![Hypervolume history](images/hello_time.png)
 
@@ -468,7 +469,7 @@ MoeaBench organizes its analytical facilities into three domains:
 
 These perspectives complement one another: a scalar indicator can reveal that one algorithm performs better according to a particular criterion, whereas a spatial analysis helps identify where the differences arise and a structural analysis characterizes the populations that produced them. We will use `mb.metrics` to compute indicators, `mb.stats` to perform statistical and structural analyses, and `mb.view` to visualize results. The analysis objects retain their results, so we can inspect them through reports and pass them to visualizations.
 
-To illustrate the comparison of experimental results, let us use two algorithms on the same problem:
+To illustrate the comparison of experimental results, let us use NSGA-III and SPEA2 ([Zitzler et al., 2001](#ref-zitzler2001)) on the same problem:
 
 ```python
 exp1 = mb.experiment()
@@ -500,7 +501,7 @@ Decision-space analysis is complementary: similar objective vectors need not cor
 
 #### Attainment and spatial reliability
 
-A single experiment-level front combines solutions obtained across multiple runs, but does not reveal how consistently a particular region was attained. Empirical Attainment Functions (EAFs) characterize this variability using the proportion of runs whose approximations attain a given objective-space point.
+A single experiment-level front combines solutions obtained across multiple runs, but does not reveal how consistently a particular region was attained. Empirical Attainment Functions (EAFs) characterize this variability using the proportion of runs whose approximations attain a given objective-space point ([Grunert da Fonseca et al., 2001](#ref-fonseca2001)).
 
 Imagine that five of our ten runs find solutions that dominate or equal a particular objective-space point. Its empirical attainment probability is then 0.5. An attainment surface summarizes the boundary of the region attained at a chosen probability; the default level of 0.5 gives a median attainment perspective.
 
@@ -653,13 +654,13 @@ igd1 = mb.metrics.igd(exp1, ref=rf)
 igd2 = mb.metrics.igd(exp2, ref=rf)
 ```
 
-Lower GD and IGD values generally indicate closer approximations under the selected reference and distance convention. GD+ and IGD+ use dominance-aware distance variants. The choice of reference points, their distribution, and the scaling of the objectives all affect interpretation.
+Lower GD and IGD values generally indicate closer approximations under the selected reference and distance convention. GD+ and IGD+ use dominance-aware distance variants ([Ishibuchi et al., 2015](#ref-ishibuchi2015)). The choice of reference points, their distribution, and the scaling of the objectives all affect interpretation.
 
 The library also includes EMD (an average of one-dimensional Wasserstein distances over the objective marginals) and Front Ratio (the proportion of the population that is feasible and non-dominated). EMD can reveal distributional differences not captured by proximity alone, but does not measure full joint multivariate transport. A high Front Ratio does not necessarily indicate proximity to the mathematical Pareto front.
 
 #### Ordinal Hypervolume
 
-Sometimes the numerical distances between objective values are not the aspect we want the indicator to emphasize. Ordinal Hypervolume (OHV) replaces the metric coordinates of each objective with ranks defined by the final reference fronts, and measures dominated volume in the resulting ordinal space.
+Sometimes the numerical distances between objective values are not the aspect we want the indicator to emphasize. Ordinal Hypervolume (OHV), an original indicator introduced by MoeaBench, replaces the metric coordinates of each objective with ranks defined by the final reference fronts, and measures dominated volume in the resulting ordinal space.
 
 ```python
 ohv = mb.metrics.ohv(exp1)
@@ -711,7 +712,7 @@ The performance comparison family offers different perspectives:
 | --- | --- |
 | Mann-Whitney U | Is there evidence of a difference in probabilistic ordering of the two samples? |
 | Kolmogorov-Smirnov (default) | Is there evidence that the underlying distributions differ? |
-| Vargha-Delaney A12 | How often would an outcome from one group outperform an outcome from the other, counting ties as half a win? |
+| Vargha-Delaney A12 ([Vargha and Delaney, 2000](#ref-vargha2000)) | How often would an outcome from one group outperform an outcome from the other, counting ties as half a win? |
 
 A Mann-Whitney result does not in general establish a difference in means or medians without additional assumptions. A12 is an effect size, not a significance test. Non-rejection of either hypothesis test does not establish equivalence. The chosen statistical procedure must be appropriate to the experimental design, including the independence or pairing of runs.
 
@@ -1059,3 +1060,16 @@ The returned tuple captures the numerical data necessary to reconstruct the sear
 A multi-generation algorithm follows the same interface, retaining the population history rather than only the final front. It must implement its own search logic and respect the configured execution conditions it claims to support. Constrained problems and algorithms have additional evaluation and history-reconstruction requirements.
 
 For the complete plugin interfaces and implementation requirements, consult the [API Reference](reference.md#extensibility).
+
+## References
+
+For research using MoeaBench, the preferred citation for the framework is the master's thesis by [da Silva (2026)](#ref-silva2026), as specified in [CITATION.cff](../CITATION.cff).
+
+- <a name="ref-silva2026"></a> F. F. da Silva. *An Extensible Analytical Framework for Benchmarking Multiobjective Evolutionary Algorithms*. Master's thesis, Instituto de Ciências Matemáticas e de Computação, Universidade de São Paulo, São Carlos, Brazil, 2026.
+- <a name="ref-deb2002"></a> K. Deb, L. Thiele, M. Laumanns, and E. Zitzler. “[Scalable Multi-Objective Optimization Test Problems](https://doi.org/10.1109/CEC.2002.1007032).” Proceedings of the IEEE Congress on Evolutionary Computation (CEC), 2002.
+- <a name="ref-debjain2014"></a> K. Deb and H. Jain. “[An Evolutionary Many-Objective Optimization Algorithm Using Reference-Point-Based Nondominated Sorting Approach, Part I: Solving Problems With Box Constraints](https://doi.org/10.1109/TEVC.2013.2281535).” *IEEE Transactions on Evolutionary Computation*, 18(4), 577–601, 2014.
+- <a name="ref-fonseca2001"></a> V. Grunert da Fonseca, C. M. Fonseca, and A. O. Hall. “[Inferential Performance Assessment of Stochastic Optimisers and the Attainment Function](https://eden.dei.uc.pt/~cmfonsec/grunert-emo2001-reprint.pdf).” *Evolutionary Multi-Criterion Optimization (EMO)*, LNCS 1993, 213–225, 2001.
+- <a name="ref-ishibuchi2015"></a> H. Ishibuchi, H. Masuda, Y. Tanigaki, and Y. Nojima. “[Modified Distance Calculation in Generational Distance and Inverted Generational Distance](https://doi.org/10.1007/978-3-319-15892-1_8).” *Evolutionary Multi-Criterion Optimization (EMO)*, 2015.
+- <a name="ref-vargha2000"></a> A. Vargha and H. D. Delaney. “[A Critique and Improvement of the CL Common Language Effect Size Statistics of McGraw and Wong](https://doi.org/10.3102/10769986025002101).” *Journal of Educational and Behavioral Statistics*, 25(2), 101–132, 2000.
+- <a name="ref-zitzler1999"></a> E. Zitzler and L. Thiele. “[Multiobjective Evolutionary Algorithms: A Comparative Case Study and the Strength Pareto Approach](https://doi.org/10.1109/4235.797969).” *IEEE Transactions on Evolutionary Computation*, 3(4), 257–271, 1999.
+- <a name="ref-zitzler2001"></a> E. Zitzler, M. Laumanns, and L. Thiele. “[SPEA2: Improving the Strength Pareto Evolutionary Algorithm](https://doi.org/10.3929/ethz-a-004284029).” TIK Report 103, ETH Zurich, 2001.
