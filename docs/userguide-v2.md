@@ -453,6 +453,332 @@ References also play a role in the quantitative assessment of convergence and ap
 
 ## 5. Scientific Analysis
 
+Different algorithms may achieve similar performance according to an indicator and nevertheless produce solutions in quite different regions of the search space. Conversely, two algorithms may approximate similar fronts while behaving differently throughout the search. A scientific assessment benefits from examining several complementary aspects of the results.
+
+MoeaBench organizes its analytical facilities into three domains:
+
+| Domain | Scientific question |
+| --- | --- |
+| Topography | Where are the solutions distributed in objective or decision space, and how consistently are those regions attained? |
+| Performance | How well does the algorithm perform according to selected indicators, and how does this performance evolve and vary between runs? |
+| Stratification | How is the population organized into Pareto dominance layers, and how does solution quality vary across those layers? |
+
+The analytical API is organized around three complementary namespaces: `mb.metrics` computes indicators, `mb.stats` performs statistical and structural analyses, and `mb.view` provides visual representations. Analytical results can be inspected through their reports and reused in visualizations without recalculating the analysis.
+
+To illustrate the comparison of experimental results, let us use two algorithms on the same problem:
+
+```python
+exp1 = mb.experiment()
+exp1.mop = mb.mops.DTLZ2()
+exp1.moea = mb.moeas.NSGA3(seed=1)
+exp1.run(repeat=10)
+
+exp2 = mb.experiment()
+exp2.mop = mb.mops.DTLZ2()
+exp2.moea = mb.moeas.NSGA2(seed=101)
+exp2.run(repeat=10)
+```
+
+The two distinct base seeds establish non-overlapping run-seed sequences for this illustrative unpaired comparison. Ten repetitions are used to demonstrate the analytical interface, not as a universal recommendation for sample size. A research study must establish its own experimental budget, number of replications and statistical design.
+
+### 5.1. Topography
+
+#### Visualizing solution geometry
+
+The simplest way to compare the spatial distribution of results is to visualize the two experiments in the same objective space:
+
+```python
+mb.view.topology(exp1, exp2)
+```
+
+This perspective helps identify regions explored by each algorithm, differences in coverage, and potential gaps between the approximations. It also provides context for interpreting scalar performance indicators.
+
+Decision-space analysis is complementary: similar objective vectors need not correspond to similar decision vectors. Examining both spaces can reveal differences in the solutions found that would otherwise be obscured.
+
+#### Attainment and spatial reliability
+
+A single experiment-level front combines solutions obtained across multiple runs, but does not reveal how consistently a particular region was attained. Empirical Attainment Functions (EAFs) characterize this variability using the proportion of runs whose approximations attain a given objective-space point.
+
+An attainment surface summarizes this behavior at a particular attainment probability. For example, the default level of 0.5 represents the median attainment perspective.
+
+```python
+att = mb.stats.attainment(exp1)
+mb.view.topology(att)
+```
+
+To visualize several attainment levels together:
+
+```python
+mb.view.bands(exp1)
+```
+
+![Attainment bands](images/topo_bands.png)
+
+Attainment bands illustrate how the attainable region changes with the chosen probability. A point attained by a larger proportion of runs represents a more consistently attained outcome. The separation between surfaces helps us examine spatial variability.
+
+To compare attainment between two experiments, we can use:
+
+```python
+mb.view.gap(exp1, exp2)
+```
+
+![Attainment difference](images/topo_gap.png)
+
+The gap perspective helps localize differences between the two groups' attainment surfaces. This complements a scalar comparison by showing where differences occur. For programmatic access to the computed difference, use `mb.stats.attainment_gap(exp1, exp2)`.
+
+#### Comparing solution distributions
+
+Another way to study the spatial behavior of algorithms is to compare the distributions of their solutions along individual objective or decision axes.
+
+```python
+mb.view.density(exp1, exp2, domain="topo")
+```
+
+Here, `domain="topo"` explicitly selects spatial density rather than the distribution of scalar performance values. Objective space is selected by default. To examine decision space instead:
+
+```python
+mb.view.density(exp1, exp2, domain="topo", space="vars")
+```
+
+![Objective- and decision-space density](images/topo_density.png)
+
+Similar marginal distributions in objective space can coexist with different distributions in decision space. This is a useful diagnostic when investigating algorithms that find different families of solutions with similar objective values.
+
+We can complement the visualization with a quantitative comparison:
+
+```python
+res = mb.stats.topo_compare(exp1, exp2)
+res.report()
+```
+
+By default, the comparison uses a two-sample Kolmogorov-Smirnov test along the selected objective axes. Other methods include Anderson-Darling tests and one-dimensional Wasserstein distances. They can be selected through the `method` argument.
+
+These comparisons concern marginal distributions, not their joint multidimensional distribution. Non-rejection of a statistical test does not establish equivalence. Furthermore, solutions from the same evolving population may be statistically dependent, so pooled point-wise comparisons should be interpreted as spatial diagnostics unless the sampling design supports the intended inferential claims.
+
+### 5.2. Performance
+
+Performance indicators summarize particular properties of a set of solutions as scalar values. Their evolution over generations and variation across runs help us examine different aspects of convergence, approximation quality and stochastic variability.
+
+#### Computing and inspecting indicators
+
+We have already used the history visualization of Hypervolume (HV). To obtain the indicator values themselves, call:
+
+```python
+hv = mb.metrics.hv(exp1)
+hv.report()
+```
+
+The result is a `MetricMatrix`, which retains the indicator trajectories of the experimental runs. As with experiments, analytical results can be inspected at different levels:
+
+| Expression | Result |
+| --- | --- |
+| `hv.values` | Matrix of indicator values (generations by runs) |
+| `hv[0]` | MetricMatrix containing the first run |
+| `hv.run(0)` | Indicator trajectory of the first run |
+| `hv.gen()` | Distribution of indicator values across runs at the final generation |
+| `hv.mean()` | Mean indicator value across runs at the final generation |
+| `hv.std()` | Standard deviation across runs at the final generation |
+
+By passing the result to a visualization function, we can display the same calculated values without recomputing the indicator:
+
+```python
+mb.view.history(hv)
+```
+
+#### Making Hypervolume comparisons consistent
+
+Hypervolume measures the volume dominated by an approximation relative to a reference point. The result depends on the geometry used for this measurement. In MoeaBench, objective values are normalized using bounds obtained from a reference context, and the HV reference point is defined in those normalized coordinates.
+
+When we calculate `mb.metrics.hv(exp1)` without an explicit reference, the bounds are derived from that experiment. This is useful for inspecting its behavior in isolation. However, if we calculate Hypervolume independently for two experiments with different bounds, their values may not be directly comparable.
+
+To compare algorithms, we can establish a common reference context and use it for both calculations:
+
+```python
+ref = [exp1, exp2]
+
+hv1 = mb.metrics.hv(exp1, ref=ref)
+hv2 = mb.metrics.hv(exp2, ref=ref)
+```
+
+Both experiments are now evaluated using the same normalization bounds, established exclusively from the selected reference context. The measured volume differs according to the solutions obtained, rather than because a different scale was used for each experiment.
+
+A common external reference (for example, a calibrated RF) can also be used to maintain the same geometry across separate studies. The reference must have a nonzero range along every objective. Evaluated points do not expand explicit bounds; points beyond the HV reference point cannot contribute dominated volume. The standard report provides diagnostics for interpreting the resulting geometry.
+
+#### Hypervolume scales
+
+After the normalization geometry has been defined, MoeaBench provides three ways of expressing Hypervolume through its `scale` argument:
+
+| Scale | Interpretation |
+| --- | --- |
+| `raw` (default) | Dominated volume under the selected normalization geometry |
+| `rel` | Ratio to the greatest final HV among the individual reference fronts (or evaluated runs in a self-reference) |
+| `abs` | Ratio to the MOP's calibrated reference HV, using a proven continuous denominator only where its scientific conditions are met |
+
+For example, to express the performance of the two experiments relative to their common best-final result:
+
+```python
+rel1 = mb.metrics.hv(exp1, ref=ref, scale="rel")
+rel2 = mb.metrics.hv(exp2, ref=ref, scale="rel")
+```
+
+A relative value of one means that the selected denominator has been matched. Values are not clipped, so an approximation can exceed one when evaluated against an external denominator.
+
+To compute absolute HV, the problem must first have a calibrated RF:
+
+```python
+exp1.mop.calibrate()
+abs_hv = mb.metrics.hv(exp1, scale="abs")
+abs_hv.report()
+```
+
+The report identifies whether the denominator is derived from a proven continuous front or a finite reference. With a finite RF denominator, a value above one is possible and does not mean that a mathematical optimum has been exceeded. A theoretical upper-bound interpretation also requires matching normalization geometry, feasible solutions and exact computation of the numerator.
+
+MoeaBench automatically selects an exact HV backend for up to eight objectives and a reproducible Monte Carlo approximation above that threshold by default. The `mode` argument allows researchers to choose explicitly when needed. Approximation error remains relevant even when the computation is reproducible.
+
+#### Distance and distribution indicators
+
+Hypervolume is only one perspective on approximation quality. Generational Distance (GD) measures proximity from the obtained solutions to the finite RF. Inverted Generational Distance (IGD) measures distances in the opposite direction, from the RF to the obtained solutions, making it sensitive to how well the reference is covered as well as to proximity.
+
+MoeaBench can infer an on-demand reference when none is supplied. For controlled comparisons, however, we can explicitly use a common calibrated RF:
+
+```python
+rf = exp1.mop.rf.points
+
+igd1 = mb.metrics.igd(exp1, ref=rf)
+igd2 = mb.metrics.igd(exp2, ref=rf)
+```
+
+Lower GD and IGD values generally indicate closer approximations under the selected reference and distance convention. GD+ and IGD+ use dominance-aware distance variants. The choice of reference points, their distribution, and the scaling of the objectives all affect interpretation.
+
+The library also includes EMD (an average of one-dimensional Wasserstein distances over the objective marginals) and Front Ratio (the proportion of the population that is feasible and non-dominated). EMD can reveal distributional differences not captured by proximity alone, but does not measure full joint multivariate transport. A high Front Ratio does not necessarily indicate proximity to the mathematical Pareto front.
+
+#### Ordinal Hypervolume
+
+Sometimes the numerical distances between objective values are not the aspect we want the indicator to emphasize. Ordinal Hypervolume (OHV) replaces the metric coordinates of each objective with ranks defined by the final reference fronts, and measures dominated volume in the resulting ordinal space.
+
+```python
+ohv = mb.metrics.ohv(exp1)
+mb.view.history(ohv)
+```
+
+The ordinal coordinates remain fixed throughout the trajectory. For comparisons, establish a common context just as for conventional HV:
+
+```python
+ohv1 = mb.metrics.ohv(exp1, ref=ref)
+ohv2 = mb.metrics.ohv(exp2, ref=ref)
+```
+
+OHV is a separate indicator, rather than another Hypervolume scale. It characterizes attainment in terms of the ordering of objective values rather than numerical distances. Results depend on the selected ordinal reference; raw OHV is not directly comparable across independently constructed ordinal coordinate systems.
+
+#### Visualizing and comparing performance
+
+We can visualize the trajectories and final distributions of the two Hypervolume results already computed under the common reference:
+
+```python
+mb.view.history(hv1, hv2)
+mb.view.spread(hv1, hv2)
+```
+
+The history view summarizes performance across generations. The spread view compares the distributions at the selected generation (the final one by default).
+
+![Performance spread](images/perf_spread.png)
+
+A density view offers a complementary representation of the performance distributions:
+
+```python
+mb.view.density(hv1, hv2)
+```
+
+![Performance density](images/perf_density.png)
+
+We can also examine the statistical evidence for a difference in the run-wise results. For an unpaired comparison using the Mann-Whitney U test:
+
+```python
+comparison = mb.stats.perf_compare(hv1, hv2, method="mannwhitney")
+comparison.report()
+```
+
+The explicit `method` selects the intended statistical procedure. The comparison uses the final-generation indicator values by default. By passing the previously computed results, we retain the common normalization geometry used to evaluate both experiments.
+
+The performance comparison family offers different perspectives:
+
+| Method | Question |
+| --- | --- |
+| Mann-Whitney U | Is there evidence of a difference in probabilistic ordering of the two samples? |
+| Kolmogorov-Smirnov (default) | Is there evidence that the underlying distributions differ? |
+| Vargha-Delaney A12 | How often would an outcome from one group outperform an outcome from the other, counting ties as half a win? |
+
+A Mann-Whitney result does not in general establish a difference in means or medians without additional assumptions. A12 is an effect size, not a significance test. Non-rejection of either hypothesis test does not establish equivalence. The chosen statistical procedure must be appropriate to the experimental design, including the independence or pairing of runs.
+
+MoeaBench exposes numerical statistics such as the p-value (when applicable) and effect size through the result object, in addition to its report. Consult the [API Reference](reference.md#metrics) for other indicators, reduction methods and reference-selection options, and the [statistics reference](reference.md#stats) for the supported comparison methods.
+
+### 5.3. Stratification
+
+A population can contain several layers of solutions. The first layer consists of the non-dominated individuals; removing these and applying non-dominated sorting again produces the second layer, and so on.
+
+Examining this structure helps us understand how the population is organized beyond its final non-dominated approximation. MoeaBench provides three complementary analyses:
+
+| Analysis | Scientific question |
+| --- | --- |
+| Ranks | How are individuals distributed across dominance layers? |
+| Strata | How is a selected measure of solution quality distributed within and across those layers? |
+| Tiers | How do the solutions of two groups occupy the same dominance hierarchy when compared jointly? |
+
+For constrained problems, structural Pareto layers contain feasible solutions only. Infeasible solutions are not an additional Pareto layer.
+
+#### Rank distribution
+
+We can analyze the rank structure of an experiment through:
+
+```python
+ranks = mb.stats.ranks(exp1)
+ranks.report()
+mb.view.ranks(ranks)
+```
+
+![Rank distribution](images/rankplot.png)
+
+The distribution shows the proportion of individuals in each dominance layer. A population concentrated in the first rank exhibits a different internal structure from one spread across many ranks. These distributions describe relative dominance relationships within the population; they do not by themselves establish absolute convergence or diversity.
+
+#### Strata distribution
+
+Rank occupancy alone tells us how many individuals belong to each layer, but not how a selected quality measure is distributed among them.
+
+```python
+strata = mb.stats.strata(exp1)
+strata.report()
+mb.view.strata(strata)
+```
+
+The default collective perspective summarizes rank-wise aggregate quality across runs. This allows us to examine the concentration of quality among the layers and its variability across stochastic executions.
+
+![Collective strata](images/caste_collective.png)
+
+For an individual-level perspective, we can explicitly select a different analysis mode:
+
+```python
+strata = mb.stats.strata(exp1, mode="individual")
+mb.view.strata(strata)
+```
+
+![Individual strata](images/caste_individual.png)
+
+The individual perspective describes the distribution of the selected quality measure among individuals within a rank. The collective perspective describes aggregate rank-wise behavior across runs. They answer different questions, and the meaning of quality in either case depends on the selected measure. In particular, a stable distribution of aggregate quality is not evidence of deterministic search behavior.
+
+#### Joint dominance hierarchy
+
+The previous analyses characterize the internal structure of each experimental population. To compare the relative dominance structure of two groups directly, we can instead organize their solutions into shared dominance layers:
+
+```python
+tiers = mb.stats.tiers(exp1, exp2)
+tiers.report()
+mb.view.tiers(tiers)
+```
+
+The resulting comparison shows how the two groups are represented across the joint hierarchy. Greater representation in the first layer suggests a stronger relative dominance position in that combined population, but does not by itself establish superior coverage, statistically significant performance, or general algorithm superiority.
+
+As in the other analytical domains, the structural result objects expose numerical information for further analysis and support the corresponding visualizations. See the [API Reference](reference.md#stats) for additional options and result fields.
+
 ## 6. Experiment Persistence and Data Export
 
 ## 7. Reproducible Experimentation
