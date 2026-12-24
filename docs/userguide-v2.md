@@ -1,0 +1,116 @@
+<!--
+SPDX-FileCopyrightText: 2025 Monaco F. J. <monaco@usp.br>
+SPDX-FileCopyrightText: 2025 Silva F. F. <fernandoferreira.silva42@usp.br>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# MoeaBench User Guide
+
+Comparative studies of multi-objective evolutionary algorithms (MOEAs) rely on stochastic experiments whose evaluation reliability depends on methodological and computational choices extending beyond the algorithms themselves. These include random seed management, reference fronts and points, normalization scales, performance indicators, statistical procedures, and computing environments.
+
+When implemented through separate, experiment-specific scripts, these procedures introduce opportunities for programming errors, inconsistent conventions, and undocumented assumptions, hindering reproducibility and independent reanalysis.
+
+MoeaBench is an **extensible analytical toolkit** for multi-objective evolutionary optimization research that provides an experiment-centric abstraction layer over established benchmarking engines, orchestrating their use within a unified experimental workflow. Through intuitive high-level operations, it makes sophisticated quantitative analyses and visualizations readily accessible without requiring researchers to manually implement the underlying procedures, allowing them to concentrate on experimental design and the interpretation of results.
+
+MoeaBench complements raw performance metrics with descriptive and interpretative summaries that facilitate the understanding of experimental results. It also supports scientific reproducibility by preserving artifact provenance and addressing numerical variations that may arise across different execution environments.
+
+Alongside classical benchmarks and performance indicators, MoeaBench provides original analytical methods for characterizing population structure, as well as explicit plugin contracts that allow researchers to incorporate their own problems and algorithms without modifying the framework.
+
+This document is a tutorial-style user guide for MoeaBench.
+
+For more in-depth coverage of technical details, implementation internals, and scientific foundations, please refer to the [documentation index](https://github.com/monacofj/moeabench/blob/main/docs/index.md).
+
+
+## Overview and Key Features
+
+MoeaBench is an extensible analytical toolkit for multi-objective evolutionary optimization research, built on established scientific Python libraries and optimization engines, including pymoo, DEAP, moocore, NumPy, SciPy, pandas, Plotly, and Matplotlib. It provides native implementations of the DTLZ and DPF benchmark families, together with ready-to-use implementations of established multi-objective evolutionary algorithms (MOEAs), such as NSGA-III, MOEA/D, and SPEA2. Its **extensible plugin architecture** allows researchers to incorporate their own multi-objective problems (MOPs) and MOEAs into the same experimental and analytical workflow through explicit programming contracts, without modifying the core library. For example, an objective-only MOP can provide its own `evaluation()` and `pf()` implementations without implementing `ps()`.
+
+At the core of MoeaBench is an **experiment-centric architecture**. An experiment object carries its problem, algorithm, configuration, runs, random seeds, and provenance throughout execution and analysis. A consistent analytical API allows functions to operate directly on experiments, individual runs, populations, or analytical result objects. For example, Hypervolume can be computed using `mb.metrics.hv(exp)`, `mb.metrics.hv(exp[0])`, or `mb.metrics.hv(exp[0].pop())`. Experiments and analytical results also provide descriptive textual reports that combine numerical summaries with configuration, provenance, and diagnostic information to guide interpretation, through methods such as `exp.report()`, `metric_matrix.report()`, and `stats_result.report()`.
+
+MoeaBench supports classical performance indicators for assessing convergence and approximation quality, including Hypervolume (HV), GD, GD+, IGD, and IGD+. The framework imposes no hard-coded limits on the number of objectives (M) or decision variables (N), allowing, for example, many-objective DTLZ experiments with ten objectives. Practical feasibility depends on the selected problem, algorithm, and computational resources. To support **scalable indicator computation** in high-dimensional problems, MoeaBench employs vectorized computations and specialized exact or reproducible Monte Carlo backends, including Monte Carlo Hypervolume estimation.
+
+An important aspect of performance assessment is the quality of the reference against which solutions are evaluated. MoeaBench provides facilities for the **generation, calibration, and assessment of Reference Fronts (RFs)**, typically dense objective-space samples of the mathematical Pareto Front (PF), and aligned Reference Sets (RSs) when decision-space witnesses are available. Reference assessment includes diagnostics for membership, feasibility, coverage, density, and regularity. These properties affect indicator values and their comparability across studies: GD and IGD, for instance, are computed against the selected RF, while absolute Hypervolume uses a calibrated reference basis.
+
+For the statistical analysis of stochastic experiments, MoeaBench supports independent replications, summarizing mean performance and dispersion and providing hypothesis tests, effect sizes, and distribution-based comparisons to assess variability and robustness. Researchers can, for example, compare run-wise Hypervolume distributions using the Mann–Whitney U test and the Vargha–Delaney A12 effect size. Classical indicators are complemented by original analytical methods, such as Ordinal Hypervolume (OHV), and distribution-based methods, including Empirical Attainment Functions (EAF) and Earth Mover's Distance (EMD), for comparing stochastic performance and solution distributions.
+
+MoeaBench also provides methods for **population structure and dominance analysis**, examining populations beyond the first Pareto front through non-dominated sorting to reveal rank distributions and selection-pressure patterns. These analytical capabilities are complemented by interactive and multidimensional scientific visualization, combining objective-space, temporal, distributional, and structural views. Researchers can explore solution geometry and search dynamics through interactive three-dimensional Pareto fronts, per-generation Hypervolume histories, and rank and strata visualizations, among other resources.
+
+To support **scientific reproducibility**, MoeaBench tracks run seeds and deterministically derives independent seeds for registered stochastic components, avoiding unintended coupling between random streams. For instance, NSGA-III reference-direction generation receives a separately derived component seed recorded in the run metadata. The framework also addresses numerical and performance consistency across execution environments by checking runtime identity and selected numerical behavior against qualified references, recording experiment-specific environment provenance, and supporting versioned performance comparisons against frozen baselines. These assessments include numerical signatures and seed-wise solver performance, with conclusions limited to the tested execution profiles and cases.
+
+Finally, MoeaBench supports experiment persistence and portability through ZIP archives that preserve experiment configurations, run results, population histories, calibrated RF and RS references, and scientific metadata. Experiments can be saved and restored using `exp.save()` and `exp.load()`, with selective restoration options. In support of open-science practices, the framework also records authorship, year, and SPDX license metadata in saved artifacts, adopting `Public domain` and `CC0-1.0` as explicit defaults that researchers can override, for example, through `exp.author` and `exp.license`.
+
+
+## Contents
+
+1. [Getting Started](#1-getting-started)
+2. [Configuring Experiments](#2-configuring-experiments)
+3. [Experimental Data Model](#3-experimental-data-model)
+4. [Reference Fronts and Sets](#4-reference-fronts-and-sets)
+5. [Scientific Analysis](#5-scientific-analysis)
+6. [Experiment Persistence and Data Export](#6-experiment-persistence-and-data-export)
+7. [Reproducible Experimentation](#7-reproducible-experimentation)
+8. [Extensibility](#8-extensibility)
+
+## 1. Getting Started
+
+### Hello MoeaBench!
+
+An experiment in MoeaBench brings together a multi-objective problem (MOP), an optimization algorithm (MOEA), and the data generated by executing the algorithm. Let us start by solving the DTLZ2 benchmark with NSGA-III:
+
+```python
+import moeabench as mb
+
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ2()
+exp.moea = mb.moeas.NSGA3()
+exp.run()
+```
+
+The experiment is initially empty. We assign a problem and an algorithm and then call `run()` to execute the optimization. Since no parameters are specified, the problem and algorithm use their default configurations. The results are stored in the experiment object, which we can now use for analysis.
+
+### Visualizing the results
+
+Two complementary perspectives help us understand the outcome of the optimization: the distribution of the solutions found and the evolution of their quality during the search.
+
+```python
+mb.view.topology(exp)
+```
+
+This plot shows the final non-dominated solutions in objective space. For DTLZ2 with three objectives, the solutions can be visualized in three dimensions. MoeaBench can also display a finite reference sample of the mathematical Pareto front, allowing us to visually assess how closely the solutions approach it and how they are distributed. We will discuss reference fronts in [Section 4](#4-reference-fronts-and-sets).
+
+![Objective-space visualization](images/hello_space.png)
+
+```python
+mb.view.history(exp)
+```
+
+This second plot shows how the quality of the solutions evolves over the generations. By default, it uses Hypervolume (HV), an indicator that measures the volume dominated by the solutions relative to a reference point. An increasing HV indicates an improvement according to this indicator under a fixed reference geometry. The interpretation of Hypervolume and other indicators is discussed in [Section 5](#5-scientific-analysis).
+
+![Hypervolume history](images/hello_time.png)
+
+### Inspecting the experiment
+
+Besides visualizing results, we can inspect the experiment through its textual report:
+
+```python
+exp.report()
+```
+
+The report describes the experiment's configuration, execution status, and metadata. It provides a convenient way to check the conditions under which the results were obtained.
+
+Throughout this guide, we will use the experiment object to access results, perform quantitative analyses, and visualize the outcomes of more elaborate experimental protocols.
+
+## 2. Configuring Experiments
+
+## 3. Experimental Data Model
+
+## 4. Reference Fronts and Sets
+
+## 5. Scientific Analysis
+
+## 6. Experiment Persistence and Data Export
+
+## 7. Reproducible Experimentation
+
+## 8. Extensibility
