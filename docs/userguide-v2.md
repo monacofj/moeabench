@@ -65,6 +65,9 @@ exp = mb.experiment()
 exp.mop = mb.mops.DTLZ2()
 exp.moea = mb.moeas.NSGA3()
 exp.run()
+
+mb.view.topology(exp)
+mb.view.history(exp)
 ```
 
 The experiment is initially empty. We assign a problem and an algorithm and then call `run()` to execute the optimization. Since no parameters are specified, the problem and algorithm use their default configurations. The results are stored in the experiment object, which we can now use for analysis.
@@ -73,19 +76,11 @@ The experiment is initially empty. We assign a problem and an algorithm and then
 
 Two complementary perspectives help us understand the outcome of the optimization: the distribution of the solutions found and the evolution of their quality during the search.
 
-```python
-mb.view.topology(exp)
-```
-
-This plot shows the final non-dominated solutions in objective space. For DTLZ2 with three objectives, the solutions can be visualized in three dimensions. MoeaBench can also display a finite reference sample of the mathematical Pareto front, allowing us to visually assess how closely the solutions approach it and how they are distributed. We will discuss reference fronts in [Section 4](#4-reference-fronts-and-sets).
+The first visualization, produced by `mb.view.topology(exp)`, shows the final non-dominated solutions in objective space. For DTLZ2 with three objectives, the solutions can be visualized in three dimensions. MoeaBench can also display a finite reference sample of the mathematical Pareto front, allowing us to visually assess how closely the solutions approach it and how they are distributed. We will discuss reference fronts in [Section 4](#4-reference-fronts-and-sets).
 
 ![Objective-space visualization](images/hello_space.png)
 
-```python
-mb.view.history(exp)
-```
-
-This second plot shows how the quality of the solutions evolves over the generations. By default, it uses Hypervolume (HV), an indicator that measures the volume dominated by the solutions relative to a reference point. An increasing HV indicates an improvement according to this indicator under a fixed reference geometry. The interpretation of Hypervolume and other indicators is discussed in [Section 5](#5-scientific-analysis).
+The second visualization, produced by `mb.view.history(exp)`, shows how the quality of the solutions evolves over the generations. By default, it uses Hypervolume (HV), an indicator that measures the volume dominated by the solutions relative to a reference point. An increasing HV indicates an improvement according to this indicator under a fixed reference geometry. The interpretation of Hypervolume and other indicators is discussed in [Section 5](#5-scientific-analysis).
 
 ![Hypervolume history](images/hello_time.png)
 
