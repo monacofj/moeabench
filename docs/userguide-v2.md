@@ -875,4 +875,69 @@ CSV files are useful for transferring numerical results, but they do not preserv
 
 ## 7. Reproducible Experimentation
 
+A computational experiment is reproducible when another researcher has sufficient information to repeat its procedure and assess the consistency of the results. For stochastic optimization, the information required extends beyond the problem, algorithm and random seed. The implementations, numerical libraries, execution environment, reference data and analytical procedures also matter.
+
+MoeaBench helps preserve this information and provides tools to examine the compatibility of execution environments.
+
+### Inspecting stochastic provenance
+
+As discussed in [Section 2](#2-configuring-experiments), each run uses a recorded seed. We can inspect the effective seeds of a completed run:
+
+```python
+run = exp[0]
+
+run.seed
+run.component_seeds
+```
+
+The first value identifies the evolutionary run seed. The second provides the seeds of separately registered stochastic components, when applicable. NSGA-III, for example, has a stochastic component for generating reference directions whose seed is derived independently of the algorithm's evolutionary random stream.
+
+A controlled study may need to vary the evolutionary seed while keeping such auxiliary components fixed. The [API Reference](reference.md#11-experiment-mbexperiment) describes the corresponding NSGA-III configuration option.
+
+The effective seeds are preserved in experiment archives. Nevertheless, the same seed does not by itself guarantee an identical numerical trajectory in different implementations or runtime environments.
+
+### Verifying the execution environment
+
+Before conducting or repeating an experimental study, we can check the current software environment:
+
+```python
+mb.system.verify_version()
+```
+
+This compares the installed dependency versions with the developer-certified manifest. The first invocation of `exp.run()` also performs and caches this inexpensive verification, issuing an advisory when the environment is not verified.
+
+Matching versions are useful evidence about the environment, but do not demonstrate identical numerical behavior. A separate operation explicitly exercises selected numerical stability checks:
+
+```python
+mb.system.verify_stability()
+```
+
+These checks compare pseudorandom number generator signatures and representative solver results against qualified numerical references. Numerical agreement is assessed according to the declared checks and tolerances. A successful outcome provides evidence for the tested cases, rather than a guarantee covering every possible experiment.
+
+When restoring an experiment created in another session or environment, we can inspect whether the current environment matches the one recorded in its provenance:
+
+```python
+mb.system.verify_experiment(exp)
+```
+
+These operations answer distinct questions:
+
+| Operation | Possible status | Meaning |
+| --- | --- | --- |
+| `verify_version()` | MATCH, MISMATCH, UNCONFIGURED | Whether the current dependency versions agree with the certified manifest, or whether such a manifest is unavailable |
+| `verify_stability()` | PASSED, FAILED | Whether the selected numerical stability checks succeed |
+| `verify_experiment(exp)` | MATCH, MISMATCH, UNKNOWN | Whether the current environment matches that recorded for the experiment, or whether sufficient provenance is unavailable |
+
+A version mismatch does not necessarily indicate a numerical discrepancy, and matching the original experiment's recorded environment does not establish that the environment is certified. Likewise, passing a numerical stability check does not change the recorded provenance of an experiment.
+
+Review reported differences and failed checks before deciding whether results from different environments can legitimately be compared. The experiment report displays the available environment verification states without automatically running the more expensive numerical stability checks.
+
+### Preparing a reproducible study
+
+For an independently reproducible evaluation, preserve the experimental configuration, effective run and component seeds, and execution provenance together with the relevant reference data. Also document the indicators, normalization contexts, statistical procedures and other settings used to produce the reported analyses.
+
+The experiment archives introduced in [Section 6](#6-experiment-persistence-and-data-export) preserve the experimental state and much of this provenance, including calibrated RF and RS data when available. The analysis scripts and any external implementations or inputs required to restore or repeat the experiment should accompany the archive.
+
+For the scientific methodology underlying environment verification, numerical stability and performance consistency, including the scope and limitations of formal certification, consult the [Scientific Reproducibility Guide](reproducibility.md).
+
 ## 8. Extensibility
