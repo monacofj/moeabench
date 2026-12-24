@@ -518,7 +518,7 @@ mb.view.bands(exp1)
 
 ![Attainment bands](images/topo_bands.png)
 
-The plot shows attainment surfaces at 10%, 50% and 90%. Regions reached at the higher attainment level represent more consistently attained outcomes; regions reached only at the lower level reflect outcomes achieved by fewer runs. Examining how far apart these surfaces are helps us locate spatial variability that might be hidden in the pooled approximation.
+The plot shows attainment surfaces at 10%, 50% and 90%. With two objectives, each surface is drawn as a staircase line; with more objectives, it is shown by the points that define it, drawn as markers. Regions reached at the higher attainment level represent more consistently attained outcomes; regions reached only at the lower level reflect outcomes achieved by fewer runs. Examining how far apart these surfaces are helps us locate spatial variability that might be hidden in the pooled approximation.
 
 To compare attainment between two experiments, we can use:
 

@@ -160,7 +160,8 @@ def topology(
         if isinstance(arg, AttainmentSurface):
              val = arg
              if not name: name = arg.name
-             t_mode = 'lines'
+             # Only the 2D staircase is ordered; beyond 2D the points are unconnected.
+             t_mode = 'lines' if arg.shape[1] == 2 else 'markers'
         elif hasattr(arg, 'pf') and callable(getattr(arg, 'pf')) and not isinstance(arg, np.ndarray):
              # It's an experiment or problem, we want its front
              val = arg.front() if hasattr(arg, 'front') else arg.pf()
