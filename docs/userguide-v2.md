@@ -103,6 +103,115 @@ Throughout this guide, we will use the experiment object to access results, perf
 
 ## 2. Configuring Experiments
 
+The configuration of an experiment defines the problem to be solved, the algorithm to be evaluated, and the conditions under which it will be executed. MoeaBench provides defaults for common configurations, so we need only specify the parameters relevant to our experimental protocol.
+
+### Configuring the problem and algorithm
+
+In the previous example, we used DTLZ2 with its default configuration. To investigate the same problem with five objectives and twenty decision variables, we can write:
+
+```python
+exp.mop = mb.mops.DTLZ2(M=5, N=20)
+```
+
+Here, `M` is the number of objectives and `N` is the number of decision variables. The available parameters and their meaning depend on the selected problem.
+
+Similarly, we can configure the algorithm to use a population of 200 individuals and execute 500 generations:
+
+```python
+exp.moea = mb.moeas.NSGA3(population=200, generations=500)
+exp.run()
+```
+
+Population size and the number of generations are common algorithm parameters. When comparing algorithms, remember that the same number of generations does not necessarily correspond to the same number of objective function evaluations.
+
+The [API Reference](reference.md) lists the available problems and algorithms and their supported parameters.
+
+### Repeated executions
+
+Evolutionary algorithms are stochastic: different executions of the same experimental configuration may produce different results. Repeating an experiment allows us to investigate the variability of the outcomes instead of drawing conclusions from a single trajectory.
+
+```python
+exp.run(repeat=10)
+```
+
+This executes the configured algorithm ten times, using a distinct run seed for each execution. Each execution (a *run*) retains its own results and search history.
+
+We can use the same visualization functions introduced in the previous section:
+
+```python
+mb.view.history(exp)
+```
+
+When the experiment contains multiple runs, the history plot summarizes their performance trajectories, allowing us to inspect both the typical behavior of the algorithm and the variability across runs. To examine just the first run, we can write:
+
+```python
+mb.view.history(exp[0])
+```
+
+The notation `exp[0]` selects the first stored run. We will explore this access pattern in [Section 3](#3-experimental-data-model).
+
+If we want subsequent calls to `run()` to perform ten repetitions by default, we can set:
+
+```python
+exp.repeat = 10
+```
+
+Ordinarily, a new call to `run()` replaces the previously stored runs. To extend an existing experiment with five additional runs while preserving its results and continuing the seed sequence, use:
+
+```python
+exp.run(repeat=5, append=True)
+```
+
+Keep the experimental configuration and base seed unchanged when extending the same set of replications.
+
+### Controlling random seeds
+
+A base seed allows us to identify and repeat a sequence of stochastic executions. The algorithm's seed can be configured explicitly:
+
+```python
+exp.moea = mb.moeas.NSGA3(seed=42)
+exp.run(repeat=3)
+```
+
+MoeaBench assigns seeds 42, 43, and 44 to these runs. The configured base seed remains 42. The list of actual run seeds can be retrieved from the experiment:
+
+```python
+exp.seed
+```
+
+Some algorithms also have separately seeded stochastic components. By default, MoeaBench derives their seeds deterministically from the run seed and records them as part of the execution metadata. Seed control is one aspect of reproducibility; the execution environment is discussed in [Section 7](#7-reproducible-experimentation).
+
+### Custom stopping criteria
+
+The number of generations establishes the usual stopping condition. We can also define a function that the algorithm evaluates during execution to decide whether the search should terminate.
+
+For example, with a pymoo-backed algorithm such as NSGA-III:
+
+```python
+def stop(solver):
+    return solver.n_gen >= 50
+
+exp.stop = stop
+exp.run()
+```
+
+The function receives the active solver and returns a boolean indicating whether the stopping condition has been reached. This elementary example illustrates the callback mechanism; in practice, the condition can depend on the current search state rather than only on the generation count.
+
+To restore the standard stopping condition, assign `exp.stop = None`. For engine-specific solver properties and per-execution overrides, see the [API Reference](reference.md#solver-state).
+
+### Default configuration
+
+When several experiments should use the same standard settings, we can establish common defaults through `mb.defaults` rather than repeating parameters in each constructor.
+
+For example, setting the default population size before constructing an algorithm:
+
+```python
+mb.defaults.population = 200
+exp.moea = mb.moeas.NSGA3()
+```
+
+Explicit constructor arguments override the corresponding defaults. The same configuration mechanism also provides defaults for statistical analysis and visualization. See the [API Reference](reference.md#defaults) for the complete list.
+
 ## 3. Experimental Data Model
 
 ## 4. Reference Fronts and Sets
