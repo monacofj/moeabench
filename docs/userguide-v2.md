@@ -941,3 +941,118 @@ The experiment archives introduced in [Section 6](#6-experiment-persistence-and-
 For the scientific methodology underlying environment verification, numerical stability and performance consistency, including the scope and limitations of formal certification, consult the [Scientific Reproducibility Guide](reproducibility.md).
 
 ## 8. Extensibility
+
+MoeaBench allows researchers to use their own optimization problems and algorithms while retaining the experimental and analytical facilities introduced in this guide. Custom problems and algorithms are implemented as Python classes that follow the corresponding plugin interfaces.
+
+### Implementing a custom problem
+
+Suppose we want to study a simple problem with two decision variables, both bounded between zero and one. Its two objectives, to be minimized, are:
+
+$
+f_1(x_1,x_2)=x_1,\qquad
+f_2(x_1,x_2)=1-x_1+x_2.
+$
+
+Increasing the first decision variable improves the second objective at the expense of the first, whereas increasing the second decision variable only worsens the second objective.
+
+A custom problem inherits from `mb.mops.BaseMop` and defines its dimensions, bounds and objective evaluation:
+
+```python
+import numpy as np
+import moeabench as mb
+
+class MyProblem(mb.mops.BaseMop):
+    def __init__(self):
+        super().__init__(M=2, N=2, xl=0.0, xu=1.0)
+
+    def evaluation(self, X, n_ieq_constr=0):
+        f1 = X[:, 0]
+        f2 = 1 - X[:, 0] + X[:, 1]
+        return {"F": np.column_stack([f1, f2])}
+
+exp = mb.experiment()
+exp.mop = MyProblem()
+exp.moea = mb.moeas.NSGA3()
+exp.run()
+
+mb.view.topology(exp, show_rf=False)
+```
+
+The evaluation method receives a matrix X containing the decision vectors of the candidate solutions. It returns a dictionary containing the corresponding objective matrix F. Evaluating all rows at once, using NumPy operations, avoids a separate Python call for each individual. The optional argument `n_ieq_constr` belongs to the evaluation interface for inequality constraints; this example has no constraints.
+
+The custom problem is configured in an experiment in exactly the same way as a built-in problem. We explicitly disable the reference overlay because this minimal implementation does not provide a reference sampler.
+
+### Providing a reference for a custom problem
+
+Implementing the evaluation function is sufficient to define an unconstrained problem. If its Pareto set is known, we may also provide a finite sampler through `ps()`.
+
+For the problem above, the Pareto set consists of the decision vectors with the second variable equal to zero and the first variable varying between zero and one. We can extend the problem accordingly:
+
+```python
+class MyProblemWithReference(MyProblem):
+    def ps(self, n_points=100):
+        x1 = np.linspace(0, 1, n_points)
+        x2 = np.zeros(n_points)
+        return np.column_stack([x1, x2])
+```
+
+The inherited implementation of `pf()` evaluates the decision sample returned by `ps()`. The resulting problem supports the reference-generation and calibration operations described in [Section 4](#4-reference-fronts-and-sets).
+
+If only an objective-space reference sampler is available, a plugin can implement `pf()` directly without implementing `ps()`. Reference diagnostics are limited by the available scientific evidence and problem-specific assessment methods.
+
+### Implementing a custom algorithm
+
+To integrate a new optimization algorithm, inherit from `mb.moeas.BaseMoea` and implement its search entry point, `evaluation()`. Whereas a problem plugin evaluates candidate solutions, an algorithm plugin generates them, evaluates them through the problem interface, and returns the resulting population histories.
+
+Consider a deliberately simple random sampling algorithm that generates and evaluates a single population:
+
+```python
+import numpy as np
+import moeabench as mb
+from moeabench.core.run import Population
+
+class RandomSearch(mb.moeas.BaseMoea):
+    def evaluation(self, seed=None):
+        mop = self.get_problem()
+        rng = np.random.default_rng(seed)
+
+        X = rng.uniform(mop.xl, mop.xu, (self.population, mop.N))
+        F = self.evaluation_benchmark(X)["F"]
+
+        pop = Population(F, X)
+        nd = pop.non_dominated()
+        dom = pop.dominated()
+
+        return (
+            [F], [X], F,
+            [nd.objectives], [nd.variables],
+            [dom.objectives], [dom.variables],
+        )
+
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ2()
+exp.moea = RandomSearch(problem=None, generations=1)
+exp.run()
+
+mb.view.topology(exp)
+```
+
+This is a one-generation random sampler, not an evolutionary optimizer. Its implementation illustrates the integration contract without requiring an evolutionary search loop. The generation count is specified explicitly because the plugin produces exactly one population. The experiment associates the algorithm with its selected problem, so the required constructor argument `problem` is initially set to `None`.
+
+The `seed` argument receives the scheduled seed for the run. The algorithm uses the problem bounds to generate a population of candidate decision vectors, evaluates them through the benchmark interface and separates its non-dominated and dominated solutions.
+
+The returned tuple captures the numerical data necessary to reconstruct the search trajectory:
+
+| Element | Meaning |
+| --- | --- |
+| `F_gens` | Objective matrices for each recorded generation |
+| `X_gens` | Corresponding decision matrices |
+| `F_final` | Final population's objective matrix |
+| `F_nd_history` | Non-dominated objective matrices for each generation |
+| `X_nd_history` | Corresponding non-dominated decision matrices |
+| `F_dom_history` | Dominated objective matrices for each generation |
+| `X_dom_history` | Corresponding dominated decision matrices |
+
+A multi-generation algorithm follows the same interface, retaining the population history rather than only the final front. It must implement its own search logic and respect the configured execution conditions it claims to support. Constrained problems and algorithms have additional evaluation and history-reconstruction requirements.
+
+For the complete plugin interfaces and implementation requirements, consult the [API Reference](reference.md#extensibility).
