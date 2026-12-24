@@ -363,6 +363,94 @@ For further access patterns, population filters and object interfaces, see the [
 
 ## 4. Reference Fronts and Sets
 
+When evaluating a multi-objective optimization algorithm, we often want to know how closely its solutions approximate the Pareto front and how well they cover it. To answer such questions numerically, we need a reference against which the results can be assessed.
+
+The mathematical Pareto front and Pareto set describe optimality in objective and decision space, respectively. For computational analysis, MoeaBench distinguishes these mathematical entities from their finite representations:
+
+| Entity | Space | Meaning |
+| --- | --- | --- |
+| Pareto Front (PF) | Objective | Objective vectors of Pareto-optimal solutions |
+| Pareto Set (PS) | Decision | Pareto-optimal decision vectors |
+| Reference Front (RF) | Objective | Finite set of objective vectors used as a reference |
+| Reference Set (RS) | Decision | Finite set of decision vectors corresponding to the RF, when available |
+
+A reference may be generated using known properties of the problem or obtained empirically through optimization. Its scientific usefulness depends on the quality of its points and how they represent the region of interest. Being non-dominated within a finite sample does not establish mathematical Pareto optimality.
+
+### Generating reference samples
+
+For problems with a known Pareto front, MoeaBench provides methods for generating finite samples of the front and, where supported, the Pareto set.
+
+```python
+mop = mb.mops.DTLZ2()
+
+F = mop.pf()
+X = mop.ps()
+```
+
+The first method generates a sample in objective space; the second generates a sample in decision space. Both return numerical arrays. To request a different sampling budget, specify the `n_points` argument. The actual number of generated points can depend on the problem and sampling method.
+
+These calls generate samples on demand. They do not establish a calibrated RF or RS, and separate calls do not guarantee row-by-row correspondence between the returned arrays. Some problems, including custom MOPs, can provide an objective-space sample without providing decision-space witnesses.
+
+### Calibrating a reference
+
+For a comparative study, we generally want to use an explicitly selected reference rather than generate independent samples for each analysis. MoeaBench allows us to establish and retain that reference in the problem object through calibration:
+
+```python
+mop.calibrate()
+```
+
+This uses the problem's native reference generator and its default sampling budget. We can then access the calibrated reference data:
+
+```python
+F = mop.rf.points
+X = mop.rs.points
+```
+
+When the RS is available, each decision vector corresponds to the objective vector in the same row of the RF. Evaluating X therefore reproduces the corresponding F values within the numerical alignment tolerance. If decision-space witnesses are unavailable, X is `None`.
+
+The calibrated reference belongs to the MOP instance. To use it in an experiment, configure the experiment with that instance, or calibrate the problem already assigned to the experiment.
+
+Calibration also supports externally supplied reference points (`source_rf`), optionally accompanied by aligned decisions (`source_rs`), and empirical references obtained from an optimization algorithm (`source_search`). A reference can be saved and subsequently loaded using a JSON sidecar specified by `source_baseline`. See the [API Reference](reference.md) for these options.
+
+### Assessing reference quality
+
+An RF influences the conclusions we can draw from an experiment. For example, a sparsely sampled region may affect a distance-based indicator, while a missing region may make the coverage of an approximation appear better than it actually is.
+
+MoeaBench provides diagnostic tools to inspect reference quality:
+
+```python
+audit = mop.assess_rf()
+```
+
+The assessment examines the calibrated RF without replacing it. Diagnostic results characterize properties such as membership, feasibility, coverage, density and regularity, subject to the methods available for the problem.
+
+We can also obtain a human-readable summary:
+
+```python
+mop.report()
+```
+
+A useful distinction is that a diagnostic may measure a property without establishing whether the measured value satisfies a scientifically justified acceptance criterion. Likewise, finite-probe coverage measurements do not establish coverage of the entire continuous Pareto front. The [reference-quality guide](rf.md) discusses the scientific basis and limitations of these assessments.
+
+### Using references in an experiment
+
+Recall the objective-space visualization from the first example:
+
+```python
+mb.view.topology(exp)
+```
+
+For the original three-objective DTLZ2 experiment, MoeaBench can infer an on-demand reference sample from the problem. To explicitly use a calibrated RF instead, we can write:
+
+```python
+exp.mop.calibrate()
+mb.view.topology(exp, rf=exp.mop.rf.points)
+```
+
+Here, specifying the reference ensures that the visualization uses precisely the objective-space points selected during calibration.
+
+References also play a role in the quantitative assessment of convergence and approximation quality. The following section explains how references are used by performance indicators and how to maintain consistent comparisons between experiments.
+
 ## 5. Scientific Analysis
 
 ## 6. Experiment Persistence and Data Export
