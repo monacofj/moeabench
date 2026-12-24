@@ -1159,7 +1159,7 @@ The abstract skeleton for all problem plugins. To create a new problem, you must
 
 **Core mathematical contract:**
 
-* `__init__(self, **kwargs)`: call the base initializer with the objective count `M`, decision count `N` and bounds `xl`, `xu`.
+* `__init__(self, **kwargs)`: call the base initializer with the objective count `M`, decision count `N` and bounds `xl`, `xu`. Bounds may be scalars or have `N` entries, default to `[0, 1]`, and must be finite with `xl < xu`; built-in MOEAs search within them. Custom MOEAs can read them with `self.get_bounds()`.
 * `evaluation(self, X, n_ieq_constr=0)`: vectorized evaluation of a population matrix of shape `(population, N)`. Return `{'F': objectives}`, with objective shape `(population, M)`. The optional constraint-count argument is passed by the solver interface. For constrained problems, also implement `get_n_ieq_constr()` and return aligned `G` inequalities when requested, using `G <= 0` for feasibility.
 * `ps(self, n_points=100)`: optional, strongly recommended finite decision-reference sampler. An unimplemented method raises `NotImplementedError`; a sample need not be complete or contain exactly the requested number of distinct objectives.
 * `pf(self, n_points=100)`: by default evaluates `ps()` to produce an objective-space sample. An objective-only override is supported. Neither operation calibrates or persists a reference.

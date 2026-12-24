@@ -53,14 +53,15 @@ class NSGA2deap(BaseMoea):
 
         self.toolbox = base.Toolbox()
         self.rng = random.Random(self.seed if seed is None else seed)
-        self.toolbox.register("attr_float", self.uniform, 0, 1, self.get_N())
+        xl, xu = (bound.tolist() for bound in self.get_bounds())
+        self.toolbox.register("attr_float", self.uniform, xl, xu)
         self.toolbox.register("individual", tools.initIterate, IndividualCls, self.toolbox.attr_float)
         self.toolbox.register("population", tools.initRepeat, list, self.toolbox.individual)
         self.toolbox.register("evaluate", self._evaluate_ind)
         
         self.toolbox.decorate("evaluate", tools.DeltaPenality(self._feasible_ind, 1000))
-        self.toolbox.register("mate", tools.cxSimulatedBinaryBounded, low=0, up=1, eta=20)
-        self.toolbox.register("mutate", tools.mutPolynomialBounded, low=0, up=1, eta=20, indpb=1/self.get_N())
+        self.toolbox.register("mate", tools.cxSimulatedBinaryBounded, low=xl, up=xu, eta=20)
+        self.toolbox.register("mutate", tools.mutPolynomialBounded, low=xl, up=xu, eta=20, indpb=1/self.get_N())
         self.toolbox.register("select", tools.selNSGA2)
 
     def uniform(self, low, up, size=None):
