@@ -86,8 +86,9 @@ class BasePymoo(BaseMoea, Problem):
         self.kwargs = kwargs # Store flexible parameters
         
         # Pymoo Problem init
+        xl, xu = self.get_bounds()
         Problem.__init__(self, n_var=self.Nvar, n_obj=self.M, n_ieq_constr=self.n_ieq, 
-                         xl=np.zeros(self.Nvar), xu=np.ones(self.Nvar))
+                         xl=xl, xu=xu)
 
     def _evaluate(self, x, out, *args, **kwargs):
         """Pymoo evaluation interface."""

@@ -103,6 +103,25 @@ class BaseMoea(ABC):
             return problem.M + problem.K - 1
         raise AttributeError(f"Problem {problem} has no attribute 'N' or 'get_Nvar()'")
      
+    def get_bounds(self) -> tuple:
+        """Returns the decision-variable bounds (xl, xu), each with N entries.
+
+        Problems that declare no bounds are searched in [0, 1].
+        """
+        problem = self.get_problem()
+        N = self.get_N()
+        bounds = []
+        for name, default in (("xl", 0.0), ("xu", 1.0)):
+            value = getattr(problem, name, None)
+            value = np.asarray(default if value is None else value, dtype=np.float64)
+            if value.shape not in ((), (1,), (N,)):
+                raise ValueError(f"MOP bound '{name}' must be a scalar or have N={N} entries")
+            bounds.append(np.broadcast_to(value, (N,)).copy())
+        xl, xu = bounds
+        if not (np.all(np.isfinite(xl)) and np.all(np.isfinite(xu)) and np.all(xl < xu)):
+            raise ValueError("MOP bounds must be finite and satisfy xl < xu")
+        return xl, xu
+
     def get_n_ieq_constr(self) -> int:
         """Returns the number of inequality constraints of the problem."""
         problem = self.get_problem()
