@@ -41,982 +41,735 @@ To support **scientific reproducibility**, MoeaBench tracks run seeds and determ
 Finally, MoeaBench supports experiment persistence and portability through ZIP archives that preserve experiment configurations, run results, population histories, calibrated RF and RS references, and scientific metadata. Experiments can be saved and restored using `exp.save()` and `exp.load()`, with selective restoration options. In support of open-science practices, the framework also records authorship, year, and SPDX license metadata in saved artifacts, adopting `Public domain` and `CC0-1.0` as explicit defaults that researchers can override, for example, through `exp.author` and `exp.license`.
 
 
-## Verifying the execution environment
+## Contents
 
-For reproducible scientific comparisons, distinguish a matching software
-version set from demonstrated numerical behavior and from the environment
-where a saved experiment was originally run:
+1. [Getting Started](#1-getting-started)
+2. [Configuring Experiments](#2-configuring-experiments)
+3. [Experimental Data Model](#3-experimental-data-model)
+4. [Reference Fronts and Sets](#4-reference-fronts-and-sets)
+5. [Scientific Analysis](#5-scientific-analysis)
+6. [Experiment Persistence and Data Export](#6-experiment-persistence-and-data-export)
+7. [Reproducible Experimentation](#7-reproducible-experimentation)
+8. [Extensibility](#8-extensibility)
 
-```python
-import moeabench as mb
+## 1. Getting Started
 
-versions = mb.system.verify_version()        # compare certified package versions
-stability = mb.system.verify_stability()     # run explicit numerical smoke checks
-```
+### Hello MoeaBench!
 
-The `versions["status"]` value is `MATCH`, `MISMATCH`, or
-`UNCONFIGURED`. The `stability["status"]` value is `PASSED` or
-`FAILED`; `stability["checks"]` identifies individual PRNG and solver
-tests. Neither outcome proves that *every* possible experiment is
-bit-for-bit reproducible.
-
-After executing or loading an experiment, inspect its execution provenance:
-
-```python
-comparison = mb.system.verify_experiment(exp)
-# comparison["status"]: MATCH, MISMATCH or UNKNOWN
-```
-
-The first `exp.run()` automatically checks certified versions and issues a
-nonrepeating advisory for an unverified environment; it does not perform
-the expensive numerical check. Archive loading compares recorded provenance
-when present, and `exp.report()` displays the cached state without silently
-running additional tests. An old archive with no provenance yields `UNKNOWN`.
-
-For practical interpretation, developer certification, and limitations of
-cross-platform NSGA-III reference directions, see
-[Environment verification](reproducibility.md#environment-verification) and
-[Scientific reproducibility](reproducibility.md).
-
-## **Summary**
-1.  **[Introduction: Design Philosophy](#1-introduction-design-philosophy)**
-2.  **[Getting Started: Minimal Working Example](#2-getting-started-minimal-working-example)**
-3.  **[Statistical Rigor: Stochastic Experimentation](#3-statistical-rigor-stochastic-experimentation)**
-    - [Repeated Executions](#repeated-executions)
-    - [Multi-Run Aggregation](#multi-run-aggregation)
-    - [Joint Universe (`ref`)](#the-ref-argument-defining-the-universe)
-4.  **[Data Architecture and Access Patterns](#4-data-architecture-and-access-patterns)**
-    - [Selection Patterns](#example)
-    - [Ergonomic Aliases](#ergonomic-aliases-layer-4)
-5.  **[Data Filtering and Extraction](#5-data-filtering-and-extraction)**
-6.  **[Data Access Convenience Methods](#6-data-access-convenience-methods)**
-7.  **[Analytical Domains](#7-analytical-domains)**
-    - [7.1. Topography (Metric Space Analysis)](#71-topography-metric-space-analysis)
-    - [7.2. Performance (Scalar Metrics)](#72-performance-scalar-metrics)
-    - [7.3. Stratification (Population Structure)](#73-stratification-population-structure)
-8.  **[Extensibility: Custom Plugins](#9-extensibility-plugging-your-algorithm)**
-    - [Custom MOP & MOEA Plugins](#custom-mop-plugin)
-    10. **[Persistence](#10-persistence-save-and-load)**
-11. **[Data Export (CSV)](#11-data-export-csv)**
-12. **[References](#12-references)**
-13. **[Architectural Decisions](#13-architectural-decisions-and-engineering-values)**
----
-
-## **1. Introduction: Design Philosophy**
-
-MoeaBench operates on a **Plugin Architecture**. Its purpose is to provide the infrastructure—metrics, statistics, and plots—so you can focus on the core logic of your algorithm.
-
-### **Key Features**
-*   **Built-in Benchmark Suite**: Includes state-of-the-art implementations of foundational benchmarks (**DTLZ** and **DPF**), with independent mathematical and numerical audits against the original literature; finite reference quality and remaining uncertainty are documented.
-*   **Built-in Algorithms**: Provides built-in implementations of well-known, literature-referenced MOEAs (e.g., **NSGA-III**, **MOEA/D**, **SPEA2**).
-*   **Plugin Architecture**: Seamlessly plug in your own algorithms (MOEAs) and problems (MOPs) without modifying the core library. The framework employs a host-guest plugin architecture where custom extensions integrate seamlessly with the core logic.
-*   **Many-Objective Readiness**: Full support for Many-Objective Optimization (MaOO) with no artificial limits on the number of objectives ($M$) or variables ($N$).
-*   **Performance & Scalability**: Built-in specialized evaluators that automatically switch between exact metrics and efficient approximations (e.g., Monte Carlo) to ensure computability of costly calculations as complexity increases.
-*   **Rigor & Reproducibility**: Transparent handling of execution provenance and statistical validation to ensure robust and reproducible results.
-*   **Interpretative Summaries**: Automatically generates interpretative summaries that complement numerical metrics with narrative insights.
-*   **Rich Visualizations**: Produces rich spatial (3D fronts), temporal (convergence performance), and stratification (ranking) visualizations.
-*   **Smart Arguments**: All functions are polymorphic and "Smart"—they understand experiments, runs, and populations directly, handling data extraction and temporal slicing (`gens`) transparently.
-*   **Cloud-centric Delegation**: The experiment object aggregates results across multiple runs automatically, providing a statistical "Cloud" perspective of the search.
-*   **Scientific Common Goods (CC0)**: A new experiment is public-domain by default, with `author="Public domain"` and SPDX license **CC0-1.0**. Assigning `exp.author` or `exp.license` replaces those defaults explicitly.
-*   **Zero-Config Reporting**: Reporting functions (`.report()`) employ introspection to discover variable names and display comprehensive metadata automatically.
-
----
-
-## **2. Getting Started: Minimal Working Example**
-
-The smallest meaningful unit in MoeaBench is the **Experiment**. An experiment establishes the link between a problem (MOP) and an algorithm (MOEA).
-
-### **Hello MoeaBench!**
-Let's solve the DTLZ2 benchmark (3 objectives) using the NSGA-III algorithm:
+An experiment in MoeaBench brings together a multi-objective problem (MOP), an optimization algorithm (MOEA), and the data generated by executing the algorithm. Let us start by solving the DTLZ2 benchmark with NSGA-III:
 
 ```python
 import moeabench as mb
 
-# Optional: print current library version
-mb.system.version()                # same as mb.system.version(show=True)
-
-# 1. Configure an experiment
-exp = mb.experiment()              # Instantiate an experiment
-exp.mop = mb.mops.DTLZ2()          # Choose a benchmark problem
-exp.moea = mb.moeas.NSGA3()        # Choose an optimization algorithm
-
-# 2. Run the experiment
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ2()
+exp.moea = mb.moeas.NSGA3()
 exp.run()
 
-# 3. Visualization of Results
-mb.view.topology(exp)              # View the resulting Pareto front
-mb.view.history(exp)               # View the hypervolume convergence
+mb.view.topology(exp)
+mb.view.history(exp)
 ```
-In the code snipped  above
 
-- the `mb.view.topology` function produces a plot showing the topography of the resulting Pareto front;
-- the `view.history` function will produce a plot showing the hypervolume convergence along generations.
+The experiment is initially empty. We assign a problem and an algorithm and then call `run()` to execute the optimization. Since no parameters are specified, the problem and algorithm use their default configurations. The results are stored in the experiment object, which we can now use for analysis.
 
-#### Topology: Objective and Decision Space Visualization
+### Visualizing the results
 
-For example, the topology plot will show:
+Two complementary perspectives help us understand the outcome of the optimization: the distribution of the solutions found and the evolution of their quality during the search.
 
-![Pareto Front](images/hello_space.png)
-*Figure 1: Spatial Perspective: Final Population snapshot projected in 3D.*
+The first visualization, produced by `mb.view.topology(exp)`, shows the final non-dominated solutions in objective space. With the default three-objective DTLZ2 configuration, the solutions can be visualized in three dimensions. MoeaBench can also display a finite reference sample of the mathematical Pareto front, allowing us to visually assess how closely the solutions approach it and how they are distributed. We will discuss reference fronts in [Section 4](#4-reference-fronts-and-sets).
 
-**Legend Naming**: By default, the visualization layer tries to identify each experiment in the legend using the variable name or the experiment name inferred from context. This helps distinguish multiple experiments when they are shown together in the same figure. If you want full control, set the experiment metadata explicitly:
+![Objective-space visualization](images/hello_space.png)
 
-*   `exp.name = "My Experiment"` $\to$ names the experiment; 
-*   `exp.author = "Dr. Doe J."` $\to$ Assigns authorship (default: `"Public domain"`).
-*   `exp.license = "GPL-3.0-or-later"` $\to$ Assigns SPDX license (default: **CC0-1.0**).
-*   `exp.year = 2026` $\to$ Sets the publication year for copyright claim.
+The second visualization, produced by `mb.view.history(exp)`, shows how the quality of the solutions evolves over the generations. By default, it uses Hypervolume (HV), an indicator that measures the volume dominated by the solutions relative to a reference point. An increasing HV indicates an improvement according to this indicator under a fixed reference geometry. The interpretation of Hypervolume and other indicators is discussed in [Section 5](#5-scientific-analysis).
 
-**Open-Science Metadata**: MoeaBench persists authorship and licensing metadata together with the experimental payload when you export results. A newly created experiment stores `author="Public domain"` and `license="CC0-1.0"` as its actual metadata, not merely as report-time labels. If you assign either field explicitly, that value is persisted instead. This keeps the archive scientifically traceable and ready for redistribution. See **[Persistence (`save` and `load`)](#11-persistence-save-and-load)** for the full persistence contract.
+![Hypervolume history](images/hello_time.png)
 
-**Rich Objects**: MoeaBench is organized around rich analytical objects rather than raw arrays alone. Their metadata can be inspected and assigned programmatically, as with `exp.name` above, and the main canonical objects also expose a human-readable `.report()` narrative. This includes `Experiment` as well as the rich result objects returned by metrics and statistics.
+### Inspecting the experiment
+
+Besides visualizing results, we can inspect the experiment through its textual report:
 
 ```python
 exp.report()
 ```
 
-Typical output:
+The report describes the experiment's configuration, execution status, and metadata. It provides a convenient way to check the conditions under which the results were obtained.
 
-```text
---- Experiment Report: exp ---
-  Status:    Executed
-  Problem:   DTLZ2 (M=3, N=12)
-  Algorithm: NSGA3 (Pop=100, Gens=300)
-  Stop:      Default
-  Metadata:
-    - Authors: Public domain
-    - License: CC0-1.0
-    - Year:    2026
-    - Runs:    1 of 1
-```
+Throughout this guide, we will use the experiment object to access results, perform quantitative analyses, and visualize the outcomes of more elaborate experimental protocols.
 
-**Objective and Decision Space**: The same visualization grammar can be used for either objective space or decision space, depending on what you pass to the view and which space you choose to inspect. In other words, MoeaBench is not limited to plotting only the final Pareto front in objective coordinates; the same analytical workflow can also expose the corresponding decision-space geometry when that is the scientifically relevant perspective, as in `mb.view.topology(exp.set())` (more about `topology()` arguments below).
+## 2. Configuring Experiments
 
-![Pareto Set](images/hello_decision.png)
-*Figure 2: Decision-space perspective: the same experiment projected in variable coordinates through `mb.view.topology(exp.set())`.*
+The configuration of an experiment defines the problem to be solved, the algorithm to be evaluated, and the conditions under which it will be executed. MoeaBench provides defaults for common configurations, so we need only specify the parameters relevant to our experimental protocol.
 
-**Reference Front (RF)**: In the figure above, MoeaBench overlays a finite reference sampling of the Pareto front, obtained analytically for supported built-in problems. The resulting reference is treated as a scientific artifact: it is generated with high numerical precision, checked against the problem definition and literature expectations, and then reused consistently across visualization and performance metrics that compare the solver output against the true Pareto front.
+### Configuring the problem and algorithm
 
-#### **Performance: Convergence trajectories**
-
-The second plot in the code snippet above shows the experiment's convergence.
-
-![Convergence](images/hello_time.png)
-*Figure 3: Temporal Perspective: Hypervolume evolution showcasing convergence.*
-
-MoeaBench offers several viz perspectives for performance:
-- `mb.view.history`: Evolution of Hypervolume (default), IGD, GD, etc.
-- `mb.view.spread`: Comparative performance distributions at specific generations.
-- `mb.view.density`: Statistical density of attainment.
-
-
-
-*Note: In this example, `mb.view.topology(exp)` automatically identifies and projects the resulting Pareto front, i.e. the final population snapshot in the objective space. To project the Pareto set (decision space), or to inspect the intermediate solution at some point of the optimization process, please refer to **[Section 4: Data Architecture and Access Patterns](#4-data-architecture-and-access-patterns)**. Likewise, `mb.view.history(exp)` will plot the hypervolume convergence along all generations. To plot another performance metric (e.g. IGD) or to limit the number of generations to plot, please refer to **[Section 4: Data Architecture and Access Patterns](#4-data-architecture-and-access-patterns)**.*
-
----
-
-## **3. Statistical Rigor: Stochastic Experimentation**
-
-In evolutionary optimization, a single run is rarely representative. Stochastic algorithms require multiple independent trials to provide statistically significant conclusions.
-
-### **Repeated Executions**
-To execute multiple trials (repeating the experiment with different seeds), you can specify the `repeat` argument directly in `run()`, or set the default `repeat` property:
+In the previous example, we used DTLZ2 with its default configuration. To investigate the same problem with five objectives and twenty decision variables, we can write:
 
 ```python
-# Option A: Explicit argument
-exp.run(repeat=10)
+exp.mop = mb.mops.DTLZ2(M=5, N=20)
+```
 
-# Option B: Set default property
-exp.repeat = 10
+Here, `M` is the number of objectives and `N` is the number of decision variables. The available parameters and their meaning depend on the selected problem.
+
+Similarly, we can configure the algorithm to use a population of 200 individuals and execute 500 generations:
+
+```python
+exp.moea = mb.moeas.NSGA3(population=200, generations=500)
 exp.run()
-
-# Option C: Silent execution (batch scripts / CI)
-exp.run(repeat=10, silent=True)
 ```
 
-### **Reproducibility & Seeds**
-Rigorous benchmarking necessitates distinct control over stochastic processes. MoeaBench treats random seeds as fundamental metadata to ensure experiments are perfectly replicable.
+Population size and the number of generations are common algorithm parameters. When comparing algorithms, remember that the same number of generations does not necessarily correspond to the same number of objective function evaluations.
 
-*   **Determinism**: You can set a base seed in the algorithm: `mb.moeas.NSGA3(seed=42)`.
-*   **Multi-Run Sequence**: When running `repeat=N`, MoeaBench uses a deterministic increment sequence: `Run i` uses `base_seed + i`.
-*   **Stable Base Seed**: `exp.moea.seed` always remains the base seed configured by the user; execution never replaces it with the current or final run seed.
-*   **Seed Inspection**: `exp[i].seed` is the exact seed of one run, while `exp.seed` lists the seeds of every stored run. After a fresh execution, `exp[0].seed == exp.moea.seed`.
-*   **Appending Runs**: With `append=True`, seed allocation continues after the stored runs, so appended runs do not repeat earlier seeds.
-*   **Component Seeds**: `run.component_seeds` records independently allocated seeds used by internal stochastic components.
+The [API Reference](reference.md) lists the available problems and algorithms and their supported parameters.
+
+### Repeated executions
+
+Evolutionary algorithms are stochastic: different executions of the same experimental configuration may produce different results. Repeating an experiment allows us to investigate the variability of the outcomes instead of drawing conclusions from a single trajectory.
 
 ```python
-exp.moea = mb.moeas.NSGA3(seed=42)
-exp.run(repeat=3)
-
-exp.moea.seed  # 42
-exp.seed       # [42, 43, 44]
-exp[0].seed    # 42
-exp[0].component_seeds  # {'nsga3.reference_directions': 286848756}
+exp.run(repeat=10)
 ```
 
-NSGA-III and U-NSGA-III automatically derive a distinct, reproducible
-reference-direction seed for every run. To vary only the evolutionary run seed
-while reusing the same reference directions, configure the algorithm with a
-fixed wrapper-specific seed:
+This executes the configured algorithm ten times, using a distinct run seed for each execution. Each execution (a *run*) retains its own results and search history.
 
-```python
-exp.moea = mb.moeas.NSGA3(seed=42, ref_dirs_seed=7)
-# The same contract is available through mb.moeas.U_NSGA3(...).
-exp.run(repeat=3)
+We can use the same visualization functions introduced in the previous section:
 
-exp.seed  # [42, 43, 44]
-[run.component_seeds for run in exp]
-# [{'nsga3.reference_directions': 7}, ...]
-```
-
-`ref_dirs_seed=None` is equivalent to omitting it. This option belongs only to
-the NSGA-III-family constructors; it is not a universal `Experiment.run()` parameter.
-Changing it does not change the seed passed to the evolutionary process, but the
-different reference directions can change the resulting trajectory.
-
-> [!TIP]
-> **Global Defaults**: You can define default values for population, generations, seeds, and statistical thresholds globally using `mb.defaults`. This allows you to set a baseline for your entire project in a single place. See the **[API Reference](reference.md#defaults)** for the complete list of parameters.
-*   **Traceability**: Every `Run` object stores the exact seed used for its execution.
-*   **Automatic Seed Generation**: If you do not provide a seed, MoeaBench automatically generates a random one for you. This seed is then fixed and stored in the experiment metadata, ensuring that even "random" executions can be traced and reproduced later.
-
----
-
-### **Multi-Run Aggregation**
-When handling multiple runs, MoeaBench performs **Multi-Run Aggregation**. This means that high-level analysis tools automatically process the statistical distribution of all runs collectively.
-
-For instance, visualizing a multi-run experiment showing the mean performance and variance:
 ```python
 mb.view.history(exp)
 ```
 
-![Convergence History](images/timeplot.png)
-*Figure 3: Temporal Perspective: Mean Hypervolume trajectory with shaded Variance Cloud across multiple runs.*
+When the experiment contains multiple runs, the history plot summarizes their performance trajectories, allowing us to inspect both the typical behavior of the algorithm and the variability across runs. To examine just the first run, we can write:
 
-To plot a specific stochastic trajectory (e.g., the 5th run) instead of the multi-run aggregate, simply index the experiment:
 ```python
-mb.view.history(exp[4])   # Run number is 0-indexed
+mb.view.history(exp[0])
 ```
 
-For finer control over specific runs or access to individual trajectories, see **[Section 4: Data Architecture and Access Patterns](#4-data-architecture-and-access-patterns)**.
+The notation `exp[0]` selects the first stored run. We will explore this access pattern in [Section 3](#3-experimental-data-model).
 
-### **Normalization and Fairness**
-
-When comparing algorithms, a critical (and often overlooked) detail is **Normalization**. Objectives usually vary wildly in scale (e.g., $f_1 \in [0, 1]$ vs $f_2 \in [0, 1000]$). Without normalization, metrics like Hypervolume would be completely dominated by the objective with the largest magnitude.
-
-MoeaBench makes the normalization source explicit through the metric's `ref` argument.
-
-#### **The `ref` Argument: Defining the Universe**
-
-For Hypervolume, `ref` defines the external Ideal and Nadir points (the bounding box) used to scale objective values. The evaluated experiment never expands or redefines an explicit reference. Your choice depends on the analytical goal:
-
-**1. Self-Reference (Default)**
-If you are analyzing a single experiment in isolation, you might not strictly need `ref`.
-*   `mb.metrics.hv(exp1)`: Calculates HV based on `exp1`'s own min/max values. Valid for checking convergence *of that specific run*, but the value is dimensionless and isolated.
-
-**2. Comparative Reference (Explicit Pool)**
-When comparing two algorithms ($A$ and $B$), they must be judged against the same ruler.
-*   Construct the pooled reference once: `R = [expA, expB]`.
-*   Pass that same `R` to both calls. Each call then derives bounds from the identical external source.
-
-**3. External Reference (Fixed Benchmark)**
-Sometimes, you want to compare $A$ and $B$, but scale them against a third, absolute baseline $C$ (e.g., a "State of the Art" result that isn't being plotted, or the True Pareto Front).
-*   Pass that same external context to each metric call. This forces $A$ and $B$ to be normalized against the ranges of $C$, ensuring consistency across different studies.
+If we want subsequent calls to `run()` to perform ten repetitions by default, we can set:
 
 ```python
-# Scenario A: Isolation (Internal consistency only)
-hv = mb.metrics.hv(exp1)
-
-# Scenario B: Direct Comparison (Fairness between A and B)
-R = [expA, expB]
-hv_a = mb.metrics.hv(expA, ref=R, scale='rel')
-hv_b = mb.metrics.hv(expB, ref=R, scale='rel')
-
-# Scenario C: Absolute Validation (Proximity to RF)
-# Calibrated MOP RF is required. An exact continuous denominator is used
-# only for analytically certified built-in MOPs in proven reference geometry.
-hv_abs = mb.metrics.hv(expA, ref=exp_truth, scale='abs')
-
-# Scenario D: Absolute consistency (Global Standard)
-# Compare A and B, but keep the scale fixed to the "Reference Front" (exp_truth)
-# Useful so that HV values don't change if you add/remove algorithms later.
-hv_a = mb.metrics.hv(expA, ref=exp_truth)
-hv_b = mb.metrics.hv(expB, ref=exp_truth)
+exp.repeat = 10
 ```
 
-> [!TIP]
-> **Best Practice**: For academic studies, use one fixed external reference such as `exp.optimal_front()` or an explicitly frozen pool of all algorithms. Reuse that same object for every comparison so values do not fluctuate with the evaluated experiment.
-
-#### Absolute Hypervolume reference: exact when proven, sampled otherwise
-
-`scale="abs"` always returns one scalar Hypervolume ratio and requires a
-previously calibrated MOP (`mop.calibrate()`). Its interpretation depends
-on the **mathematical basis of the denominator** under the *selected*
-normalization context:
-
-- **`continuous_exact`**: for the original built-in DTLZ1–DTLZ4 problems
-  with any supported objective count, and DPF1 with `M=3,D=2`, when
-  analytical RF provenance and the exact continuous-front ideal/nadir
-  bounds are verified, the denominator is the proven continuous-front
-  Hypervolume. For exact numerators from feasible fronts, its mathematical
-  maximum is 1.
-- **`sampled_gt`**: for any external/empirical RF, user-defined or
-  unsupported MOP, missing calibration provenance, or a normalization
-  geometry that does not match the analytical proof, the denominator
-  remains the Hypervolume of the *finite calibrated RF*. That ratio may
-  exceed 1 without implying better-than-optimal solutions. It is
-  **not** clipped, and 1 means matching that sampled reference.
-
-Inspect the reference basis and actual denominator in the result:
+Ordinarily, a new call to `run()` replaces the previously stored runs. To extend an existing experiment with five additional runs while preserving its results and continuing the seed sequence, use:
 
 ```python
-result = mb.metrics.hv(exp, ref=reference, scale="abs")
-print(result.diagnostics["hv_abs_reference_basis"])
-print(result.diagnostics["hv_abs_denominator"])
+exp.run(repeat=5, append=True)
 ```
 
-An explicit `ref` fixes the normalization ideal/nadir; it does **not**
-replace the MOP's calibrated RF or implicitly guarantee exact reference
-geometry. `scale="raw"` and `scale="rel"` are unchanged; competitive
-`rel` may exceed 1 legitimately (ADR 0047). In `mode="fast"`, Monte
-Carlo still approximates the numerator, so a proved exact denominator
-does not eliminate numerical approximation errors. All results retain
-the standard scalar `MetricMatrix` interface; no special
-`HV ± uncertainty` output is introduced. See
-[ADR 0058](adr/0058-scalar-absolute-hv-certified-reference.md).
+Keep the experimental configuration and base seed unchanged when extending the same set of replications.
 
-#### Diagnosing the fixed Hypervolume geometry
+### Controlling random seeds
 
-The **nbox** is the normalization box between `ideal` and `nadir`. The Hypervolume **bbox** extends from `ideal` to the normalized reference point 1.1; in original coordinates its endpoint is `ideal + 1.1 * (nadir - ideal)`.
-
-For an external reference, `hv_result.diagnostics` exposes the nbox and bbox geometry, reference domination, range inflation, final-front fractions outside each box, and raw `HV / V_bbox`. A global non-dominated reference front is computed only as a counterfactual diagnostic for detecting whether dominated reference points stretch the supplied bounds. It never replaces the supplied reference or changes the metric.
-
-MoeaBench deliberately does not remove outliers, clip fronts, adjust the bbox automatically, or apply a threshold for deciding that two HV values are “too close.” Warnings are limited to structurally identifiable cases: dominated reference points that actually expand a bound, and complete floor saturation where all final-front points of a run lie beyond the bbox. Partial fractions remain objective diagnostic quantities for the researcher to interpret. If HV is compressed or saturated, inspect complementary convergence metrics such as GD+ and IGD+ instead of modifying the bbox to manufacture discrimination.
-
-### 3.1 Reproducibility & Seeds
-
-In scientific research, bit-for-bit reproducibility is non-negotiable. MoeaBench enforces **RNG Localization** and **Environment DNA Tracking**:
-- **Localized State**: Algorithms do not use the global Python `random` seed. Each instance has its own `self.rng` to prevent interference.
-- **Environment provenance**: The library records dependency versions associated with experiments and reports compatibility status.
-
-For a detailed protocol, see the [Reproducibility Guide](reproducibility.md).
-
-MoeaBench allows you to inject custom logic to halt the search process based on dynamic conditions (e.g., convergence, time limits, or specific targets). This can be set globally for the experiment or per execution.
-
-The stop function receives a reference to the **Active Solver** as its context, allowing access to the current state of the optimization, including the generation count (`solver.n_gen`), the current population (`solver.pop`), and the problem definition (`solver.problem`). For an exhaustive list of accessible properties, consult the **[API Reference](reference.md#solver-state)**.
+A base seed allows us to identify and repeat a sequence of stochastic executions. The algorithm's seed can be configured explicitly:
 
 ```python
-# 1. Define a global criteria (applies to all future runs)
-# Stop if we reach generation 50 (ignoring the default max)
-exp.stop = lambda solver: solver.n_gen >= 50
-exp.run()
-
-# 2. Override for a specific run (e.g., debug mode)
-# Check if the first objective of the best solution is negative
-exp.run(stop=lambda solver: solver.pop.best_obj[0] < 0.0)
-
-# 3. Disable custom criteria (revert to standard generations)
-exp.stop = None
+exp.moea = mb.moeas.NSGA3(seed=42)
+exp.run(repeat=3)
 ```
 
-The `stop` callback is invoked by the solver at the end of every generation. If the function returns `True`, the search process is immediately terminated.
-
-> [!TIP]
-> **Efficiency and Periodicity**: Computing complex stop conditions (such as convergence metrics or hypervolume stability) at every iteration can be computationally expensive. It is often advisable to perform the actual evaluation within a periodic conditional block to minimize overhead.
+MoeaBench assigns seeds 42, 43, and 44 to these runs. The configured base seed remains 42. The list of actual run seeds can be retrieved from the experiment:
 
 ```python
-# Evaluate the stop condition only every 10 generations
-def periodic_stop(solver):
-    if solver.n_gen % 10 == 0:
-        # Perform expensive analysis here
-        return check_convergence(solver)
-    return False
+exp.seed
+```
 
-exp.stop = periodic_stop
+Some algorithms also have separately seeded stochastic components. By default, MoeaBench derives their seeds deterministically from the run seed and records them as part of the execution metadata. Seed control is one aspect of reproducibility; the execution environment is discussed in [Section 7](#7-reproducible-experimentation).
+
+### Custom stopping criteria
+
+The number of generations establishes the usual stopping condition. We can also define a function that the algorithm evaluates during execution to decide whether the search should terminate.
+
+For example, suppose we want to stop as soon as a solution achieves a value below 0.01 for the first objective of DTLZ2. With a pymoo-backed algorithm such as NSGA-III, we can write:
+
+```python
+def stop(solver):
+    F = solver.pop.get("F")
+    return F[:, 0].min() < 0.01
+
+exp.stop = stop
 exp.run()
 ```
 
+The function receives the active solver and returns a boolean indicating whether the stopping condition has been reached. Here, `F` is the current matrix of objective values, and `F[:, 0]` selects its first column. The search can therefore terminate when the specified target is reached. This is an example of a user-defined target, not a criterion for convergence of the entire Pareto front.
 
-## **4. Data Architecture and Access Patterns**
+To restore the standard stopping condition, assign `exp.stop = None`. For engine-specific solver properties and per-execution overrides, see the [API Reference](reference.md#solver-state).
 
-moeabench implements a structured data hierarchy designed to facilitate granular access to simulation results. This architecture defines four abstraction layers, ranging from the high-level experiment container down to the raw numerical arrays.
+### Default configuration
 
-### **The Data Abstraction Layers**
-Data access follows a strictly defined path from the management context to the low-level data structures:
+When several experiments should use the same standard settings, we can establish common defaults through `mb.defaults` rather than repeating parameters in each constructor.
+
+For example, setting the default population size before constructing an algorithm:
+
+```python
+mb.defaults.population = 200
+algorithm = mb.moeas.NSGA3()
+```
+
+This example illustrates setting defaults at the beginning of an experimental script, independently of the preceding execution examples. Explicit constructor arguments override the corresponding defaults. The same configuration mechanism also provides defaults for statistical analysis and visualization. See the [API Reference](reference.md#defaults) for the complete list.
+
+## 3. Experimental Data Model
+
+An evolutionary optimization experiment produces much more than a final approximation of the Pareto front. Every execution generates a sequence of populations, each containing the solutions found at a particular stage of the search. When we repeat an experiment, we obtain several such trajectories.
+
+### Data architecture and access patterns
+
+MoeaBench organizes experimental data into four levels of abstraction, from the experiment as a whole to the numerical representation of individual solutions:
 
 ```text
-  LAYER:     Experiment  -->     Run     -->     Filter     -->    Space
-  OBJECT:    [exp]       -->     [run]    -->    [.pop()]   -->    [.objectives]
-  ROLE:      Manager             Trajectory      Snapshot          Numbers
+Level:   Experiment  -->  Run         -->  Population  -->  Data Space
+Access:  exp              exp[0]           .pop()           .objectives / .variables
+Role:    Study            Trajectory       Snapshot         Numerical matrices
 ```
 
-Using standard indexing and methods, you can navigate these layers:
+| Level | Object | What it represents |
+| --- | --- | --- |
+| Experiment | `exp` | Experimental configuration and collection of runs |
+| Run | `exp[0]` | One execution of the algorithm and its search history |
+| Population | `exp[0].pop()` | Solutions at a recorded generation |
+| Data space | `exp[0].pop().objectives` | Objective values or, through `.variables`, decision variables |
 
-*   **Layer 1: Experiment (`exp`)**: The root container holding all executions.
-*   **Layer 2: Run (`exp[i]`)**: A specific stochastic trajectory (a run) identified by its seed.
-*   **Layer 3: Population (`exp.pop(n)`)**: A snapshot of the search at a generation `n`.
-*   **Layer 4: Data Space (`exp.pop(n).objs` or `.vars`)**: The raw numerical performance matrix (NumPy arrays).
+The experiment also provides direct access to aggregated data from its runs. This allows us to work with the whole experiment without navigating through every individual run and population.
 
-#### **Canonical Polymorphism: What "Smart" Really Means**
-The "Smart Argument" contract is not accidental convenience; it is part of the architecture. In practical terms, most analytical functions accept the highest-level object that still preserves the scientific context needed for the calculation.
+### Data access convenience methods
 
-The most common canonical inputs are:
+The following shortcuts illustrate how the same data can be accessed at different levels. The structural access column shows the corresponding underlying numerical data or object.
 
-*   **`Experiment`**: Cloud perspective over multiple stochastic runs. This is the default choice when the question is statistical or comparative.
-*   **`Run`**: A single trajectory with full temporal context. This is ideal when you want per-seed inspection or history-aware diagnostics.
-*   **`Population`**: A single snapshot of solutions. This is the right level for static, generation-specific structure or geometry.
-*   **Raw arrays**: Accepted in selected low-level contexts, especially in diagnostics and export workflows, when the user already manages external numerical pipelines.
+| Shortcut | Perspective | Structural access |
+| --- | --- | --- |
+| `exp.last_run` | Most recent run | `exp.runs[-1]` |
+| `exp.last_pop` | Final population of the last run | `exp.last_run.pop()` |
+| `exp.front()` | Non-dominated objectives across all runs | `exp.non_dominated().objectives` |
+| `exp.set()` | Corresponding non-dominated decision variables | `exp.non_dominated().variables` |
+| `exp.non_front()` | Dominated objectives across all runs | `exp.dominated().objectives` |
+| `exp.non_set()` | Corresponding dominated decision variables | `exp.dominated().variables` |
+| `exp.objectives` | Objectives of all final populations combined | `exp.pop().objectives` |
+| `exp.variables` | Decision variables of all final populations combined | `exp.pop().variables` |
+| `exp.optimal_front()` | Objectives of an on-demand reference sample | `exp.optimal().objectives` |
+| `exp.optimal_set()` | Decision variables of an on-demand reference sample | `exp.optimal().variables` |
 
-This leads to a stable usage pattern across the library:
+The last two methods require a problem that supplies decision-space reference samples through `ps()`. They generate finite samples rather than the mathematical Pareto front or set, and do not necessarily return a calibrated reference. See [Section 4](#4-reference-fronts-and-sets).
+
+The aliases `.objs` and `.vars` can be used in place of `.objectives` and `.variables`, respectively, on population objects.
+
+Let us now examine how these access patterns work in practice.
+
+### Experiments and runs
+
+Suppose that we have executed an experiment several times. We can access each execution individually using ordinary Python indexing:
 
 ```python
-# 1. Pass a canonical scientific object
-res = mb.stats.strata(exp)
-
-# 2. Inspect the rich result
-res.report()
-
-# 3. Plot that exact result
-mb.view.strata(res)
+run = exp[0]
 ```
 
-The same logic appears in other domains:
+This selects the first run. We can also iterate over the runs in an experiment or access the most recently stored run through `exp.last_run`. Each run retains the history of its own search process.
+
+### Accessing populations
+
+To inspect the final population of a run, we use:
 
 ```python
-# Metrics -> result object
-mm = mb.metrics.hv(exp)
-mm.report()
-mb.view.history(mm)
-
-# Topology -> result object
-att = mb.stats.attainment(exp)
-mb.view.bands(att)
-
+pop = run.pop()
 ```
 
-In short: pass `Experiment`, `Run`, or `Population` when you want MoeaBench to infer context for you; pass a precomputed result object when you want to preserve and reuse an already-defined analytical state.
-
-#### **Example:**
-
+To inspect its first recorded population instead:
 
 ```python
-# 1. Layer 1: The experiment itself
-# (assuming 'exp' is already configured and executed)
-
-# 2. Layer 2: Select specific runs (Trajectory)
-run_0 = exp[0]          # First run, with all generations.
-run_1 = exp[1]          # Second run
-
-# 3. Layer 3: Extract Population
-pop   = exp.pop()       # The last generation across all runs (Cloud)
-pop_a = exp[0].pop()    # Last generation of 1st run (Local)
-pop_b = exp[1].pop(9)   # 10th generation of 2nd run
-
-# 4. Layer 4: Access raw numerical matrices (Space)
-obj = exp[2].pop().objs # The objectives in the final generation of the 3rd run 
-var = exp[2].pop().vars # The variables in the final generation of the 3rd run
+pop = run.pop(0)
 ```
 
-#### **Single-run access Example**
-moeabench uses **standard 0-based** indexing for generations in `.pop()`, where `0` refers to the first recorded generation (or initial population) and `-1` refers to the final generation.
+The argument selects a generation by its zero-based index in the recorded history. Omitting it selects the final population.
+
+A population can also be retrieved directly from an experiment:
 
 ```python
-# A. Get objectives at generation 100 of the first trial
-objs_100 = exp[0].pop(100).objs
-
-# B. Get final decision variables (explicit index -1)
-vars_final = exp[0].pop(-1).vars
-
-# C. Deep extraction: ND variables from final gen of the third run
-# [Run 2] -> [Last Pop] -> [ND Filter] -> [Space]
-nd_vars = exp[2].pop().non_dominated().vars
+pop = exp.pop()
 ```
 
----
+For a repeated experiment, this operation combines the final populations of all stored runs into one population. This is useful when we want to examine the solutions obtained throughout the experiment collectively. However, pooling solutions and analyzing the statistical variability between runs are different operations. We retain the experiment or its individual runs when we need to preserve the distinction between executions.
 
-## **5. Data Filtering and Extraction**
+### Objective and decision spaces
 
-To simplify data extraction, moeabench implements **Solution Filters**. These methods automatically adjust their scope based on the calling context: when invoked from an **`Experiment`**, they aggregate results from all runs (Cloud context); when invoked from a **`Run`**, they target that specific trajectory (Local context).
+Each solution consists of a vector of decision variables and its corresponding vector of objective values. A population provides access to both:
 
 ```python
-# --- Manager Context (Aggregation Cloud) ---
-nd   = exp.non_dominated()    # Elite among ALL runs (Superfront)
-dom  = exp.dominated()        # Solutions surpassed by at least one in the cloud
-ref  = exp.optimal()          # Analytical reference (Truth)
-
-# --- Single-run access (Specific Trajectory) ---
-nd_1 = exp[0].non_dominated()      # Elite of the first run only
-nd_n = exp.non_dominated(50) # Elite of generation 50 across all runs
-first_obj = nd_n.objectives[0] # Objective vector of the first elite individual
-# --- Visualization (Extracting Space) ---
-mb.view.topology(nd.objs, ref.objs)
+F = pop.objectives
+X = pop.variables
 ```
 
-*Note: In the methods above, you can pass an optional generation index `n` (e.g., `exp.non_dominated(50)`); leave it empty to retrieve the **final** state by default.*
+If the population contains P solutions for a problem with M objectives and N decision variables, F is a P-by-M matrix and X is a P-by-N matrix. Their rows are aligned: row i of X represents the solution whose objective values appear in row i of F.
 
----
+These matrices can be manipulated like NumPy arrays. MoeaBench also preserves contextual metadata in the arrays returned by these properties.
 
-## **6. Data Access Convenience Methods**
- 
-moeabench employs a delegation mechanism to streamline access to nested data. Attributes accessed at the `Experiment` level are automatically resolved to their logical aggregates (e.g., the superfront of all runs) or to the most recent instance.
-
-| Command | Perspective | Technical Equivalent (Structural Access) |
-| :--- | :--- | :--- |
-| **`exp.last_run`** | The most recent trajectory. | `exp.runs[-1]` |
-| **`exp.last_pop`** | Final population of the last run. | `exp.last_run.pop(-1)` |
-| **`exp.front()`**  | **Superfront**: ND objectives across *all* runs. | `exp.non_dominated().objs` |
-| **`exp.set()`**    | **Superset**: ND variables across *all* runs. | `exp.non_dominated().vars` |
-| **`exp.non_front()`**| **Dominance Cloud**: Concatenated dominated objectives. | `exp.dominated().objs` |
-| **`exp.non_set()`**  | **Inverse Cloud**: Concatenated dominated variables. | `exp.dominated().vars` |
-| **`exp.objectives`**| Raw cloud objectives (all final runs combined). | `exp.pop().objs` |
-| **`exp.variables`** | Raw cloud variables (all final runs combined).| `exp.pop().vars` |
-| **`exp.optimal_front()`**| The True (Analytical) Pareto Front. | `exp.optimal().objs` |
-| **`exp.optimal_set()`**  | The True (Analytical) Pareto Set. | `exp.optimal().vars` |
-
-### **Single-run access**
-To access the same metrics for a specific trial, simply navigate to the run level:
-*   `exp.last_run.front()` $\to$ Front of the last run only.
-*   `exp[i].non_dominated()` $\to$ Elite of the $i$-th run only.
-
-### **Ergonomic Aliases (Layer 4)**
-Regardless of the delegation level, you can always use short aliases to access the raw NumPy data:
-*   **`.objs`** $\to$ `.objectives`
-*   **`.vars`** $\to$ `.variables`
-
----
-
-## **7. Analytical Domains**
-
-MoeaBench organizes analysis into three scientific domains—topography, performance, and stratification—according to the kind of question being asked.
-
-The corresponding public API is organized across:
-
-- `mb.metrics`, for scalar metric trajectories and reductions;
-- `mb.stats`, for comparison, attainment, and structural analysis;
-- `mb.view`, for chart-oriented visualization that dispatches according to the analytical object it receives.
-
-### **7.1. Topography (Metric Space Analysis)**
-Topography is the spatial lens of MoeaBench. It asks how solutions occupy the search manifold in objective or decision space: where they lie, how reliably they cover the front, whether two methods reach the same regions, and where structural gaps remain.
-
-In the canonical API, topography is no longer a standalone namespace. Instead, it is expressed through a combination of:
-
-- `mb.view.topology`, `mb.view.bands`, `mb.view.gap`, and topological uses of `mb.view.density`;
-- `mb.stats.attainment(...)` and `mb.stats.attainment_gap(...)`;
-- `mb.stats.topo_match`, `mb.stats.topo_shift`, `mb.stats.topo_tail`, and `mb.stats.topo_compare(...)`.
-
-*   **`bands`**: Visualizes **Search Corridors**. It uses Empirical Attainment Functions (EAF) to show the reliability bands (e.g., the region reached by 50% or 90% of the runs).
-*   **`attainment_gap`**: Highlights the **Topologic Gap**. Identifies exactly which regions of the objective space one algorithm covers that the other does not.
-*   **`density`**: Employs Kernel Density Estimation (KDE) to show the spatial probability of solutions along each axis.
+For example, to obtain the decision vector of the first solution:
 
 ```python
-# The "Research Standard" View
-mb.view.topology(exp.front(), show_rf=True, rf=exp.optimal_front())
+X[0]
+```
 
-# Analyzing Search Reliability (50% and 90% bands)
-mb.view.bands(exp, levels=[0.5, 0.9])
+Alternatively, `pop[0]` retrieves that solution as a one-row Population, preserving its objective values, variables and any constraints together.
 
-# Analyzing Spatial Density and Gaps
-# 1. Verification of Convergence (Match)
-# Do they cover the same Objective Space?
-mb.view.density(exp1, exp2, space='objs', domain='topo', title="Pareto Front Topology (Match)")
+### Filtering solutions
 
-# 2. Verification of Strategy (Mismatch)
-# Do they use the same variables to get there?
-mb.view.density(exp1, exp2, space='vars', domain='topo', title="Search Strategy (Mismatch)")
+A final population may contain both non-dominated and dominated solutions. To obtain only the non-dominated solutions, we use:
+
+```python
+nd = pop.non_dominated()
+```
+
+The result is another Population. We can access its objectives and variables through the same interface:
+
+```python
+F = nd.objectives
+X = nd.variables
+```
+
+MoeaBench also provides shortcuts when we need only the objectives or decision variables of the non-dominated solutions:
+
+```python
+F = run.front()
+X = run.set()
+```
+
+Here, `front()` and `set()` return the objective-space and decision-space approximations obtained by the run, respectively. Neither is necessarily the mathematical Pareto front or Pareto set.
+
+The same methods can be applied at the experiment level:
+
+```python
+F = exp.front()
+X = exp.set()
+```
+
+In this case, non-dominance is determined over the combined population of the runs. A solution that is non-dominated within one run may be dominated by a solution from another. To obtain the individual fronts instead, use `exp.all_fronts()`.
+
+For constrained problems, feasibility must also be considered. The population interface provides `feasible()` and `infeasible()` filters, while `non_dominated()` and `dominated()` classify feasible solutions according to Pareto dominance. These filters can be used independently.
+
+### Working with the data model
+
+The data model makes the same experiment accessible from complementary perspectives. For instance, we can inspect the final non-dominated approximation of the whole experiment, the approximation of a single run, or a population from an intermediate generation.
+
+Many analytical functions accept these objects directly. Rather than extracting the objective matrix manually, we can pass the object that represents the data we want to analyze:
+
+```python
+mb.view.topology(exp)
+mb.view.topology(run)
+```
+
+The first call provides the experiment-level perspective, whereas the second considers only the selected run.
+
+This convention extends beyond visualization. Metrics and statistical analyses also accept appropriate experimental objects, allowing MoeaBench to extract the required data while retaining the relevant context. We will use these operations throughout [Section 5](#5-scientific-analysis).
+
+For further access patterns, population filters and object interfaces, see the [API Reference](reference.md#smartarray-and-population).
+
+## 4. Reference Fronts and Sets
+
+When evaluating a multi-objective optimization algorithm, we often want to know how closely its solutions approximate the Pareto front and how well they cover it. To answer such questions numerically, we need a reference against which the results can be assessed.
+
+The mathematical Pareto front and Pareto set describe optimality in objective and decision space, respectively. For computational analysis, MoeaBench distinguishes these mathematical entities from their finite representations:
+
+| Entity | Space | Meaning |
+| --- | --- | --- |
+| Pareto Front (PF) | Objective | Objective vectors of Pareto-optimal solutions |
+| Pareto Set (PS) | Decision | Pareto-optimal decision vectors |
+| Reference Front (RF) | Objective | Finite set of objective vectors used as a reference |
+| Reference Set (RS) | Decision | Finite set of decision vectors corresponding to the RF, when available |
+
+A reference may be generated using known properties of the problem or obtained empirically through optimization. Its scientific usefulness depends on the quality of its points and how they represent the region of interest. Being non-dominated within a finite sample does not establish mathematical Pareto optimality.
+
+### Generating reference samples
+
+For problems with a known Pareto front, MoeaBench provides methods for generating finite samples of the front and, where supported, the Pareto set.
+
+```python
+mop = mb.mops.DTLZ2()
+
+F = mop.pf()
+X = mop.ps()
+```
+
+The first method generates a sample in objective space; the second generates a sample in decision space. Both return numerical arrays. To request a different sampling budget, specify the `n_points` argument. The actual number of generated points can depend on the problem and sampling method.
+
+These calls generate samples on demand. They do not establish a calibrated RF or RS, and separate calls do not guarantee row-by-row correspondence between the returned arrays. Some problems, including custom MOPs, can provide an objective-space sample without providing decision-space witnesses.
+
+### Calibrating a reference
+
+For a comparative study, we generally want to use an explicitly selected reference rather than generate independent samples for each analysis. MoeaBench allows us to establish and retain that reference in the problem object through calibration:
+
+```python
+mop.calibrate()
+```
+
+This uses the problem's native reference generator and its default sampling budget. We can then access the calibrated reference data:
+
+```python
+F = mop.rf.points
+X = mop.rs.points
+```
+
+When the RS is available, each decision vector corresponds to the objective vector in the same row of the RF. Evaluating X therefore reproduces the corresponding F values within the numerical alignment tolerance. If decision-space witnesses are unavailable, X is `None`.
+
+The calibrated reference belongs to the MOP instance. To use it in an experiment, configure the experiment with that instance, or calibrate the problem already assigned to the experiment.
+
+Calibration also supports externally supplied reference points (`source_rf`), optionally accompanied by aligned decisions (`source_rs`), and empirical references obtained from an optimization algorithm (`source_search`). A reference can be saved and subsequently loaded using a JSON sidecar specified by `source_baseline`. See the [API Reference](reference.md) for these options.
+
+### Assessing reference quality
+
+An RF influences the conclusions we can draw from an experiment. For example, a sparsely sampled region may affect a distance-based indicator, while a missing region may make the coverage of an approximation appear better than it actually is.
+
+MoeaBench provides diagnostic tools to inspect reference quality:
+
+```python
+audit = mop.assess_rf()
+```
+
+The assessment examines the calibrated RF without replacing it. Diagnostic results characterize properties such as membership, feasibility, coverage, density and regularity, subject to the methods available for the problem.
+
+We can also obtain a human-readable summary:
+
+```python
+mop.report()
+```
+
+A useful distinction is that a diagnostic may measure a property without establishing whether the measured value satisfies a scientifically justified acceptance criterion. Likewise, finite-probe coverage measurements do not establish coverage of the entire continuous Pareto front. The [reference-quality guide](rf.md) discusses the scientific basis and limitations of these assessments.
+
+### Using references in an experiment
+
+Return to the three-objective experiment from Getting Started, and recall its objective-space visualization:
+
+```python
+mb.view.topology(exp)
+```
+
+For the original three-objective DTLZ2 experiment, MoeaBench can infer an on-demand reference sample from the problem. To explicitly use a calibrated RF instead, we can write:
+
+```python
+exp.mop.calibrate()
+mb.view.topology(exp, rf=exp.mop.rf.points)
+```
+
+Here, specifying the reference ensures that the visualization uses precisely the objective-space points selected during calibration.
+
+References also play a role in the quantitative assessment of convergence and approximation quality. The following section explains how references are used by performance indicators and how to maintain consistent comparisons between experiments.
+
+## 5. Scientific Analysis
+
+Different algorithms may achieve similar performance according to an indicator and nevertheless produce solutions in quite different regions of the search space. Conversely, two algorithms may approximate similar fronts while behaving differently throughout the search. A scientific assessment benefits from examining several complementary aspects of the results.
+
+MoeaBench organizes its analytical facilities into three domains:
+
+| Domain | Scientific question |
+| --- | --- |
+| Topography | Where are the solutions distributed in objective or decision space, and how consistently are those regions attained? |
+| Performance | How well does the algorithm perform according to selected indicators, and how does this performance evolve and vary between runs? |
+| Stratification | How is the population organized into Pareto dominance layers, and how does solution quality vary across those layers? |
+
+The analytical API is organized around three complementary namespaces: `mb.metrics` computes indicators, `mb.stats` performs statistical and structural analyses, and `mb.view` provides visual representations. Analytical results can be inspected through their reports and reused in visualizations without recalculating the analysis.
+
+To illustrate the comparison of experimental results, let us use two algorithms on the same problem:
+
+```python
+exp1 = mb.experiment()
+exp1.mop = mb.mops.DTLZ2()
+exp1.moea = mb.moeas.NSGA3(seed=1)
+exp1.run(repeat=10)
+
+exp2 = mb.experiment()
+exp2.mop = mb.mops.DTLZ2()
+exp2.moea = mb.moeas.SPEA2(seed=101)
+exp2.run(repeat=10)
+```
+
+The two distinct base seeds establish non-overlapping run-seed sequences for this illustrative unpaired comparison. Ten repetitions are used to demonstrate the analytical interface, not as a universal recommendation for sample size. A research study must establish its own experimental budget, number of replications and statistical design.
+
+### 5.1. Topography
+
+#### Visualizing solution geometry
+
+The simplest way to compare the spatial distribution of results is to visualize the two experiments in the same objective space:
+
+```python
+mb.view.topology(exp1, exp2)
+```
+
+This perspective helps identify regions explored by each algorithm, differences in coverage, and potential gaps between the approximations. It also provides context for interpreting scalar performance indicators.
+
+Decision-space analysis is complementary: similar objective vectors need not correspond to similar decision vectors. Examining both spaces can reveal differences in the solutions found that would otherwise be obscured.
+
+#### Attainment and spatial reliability
+
+A single experiment-level front combines solutions obtained across multiple runs, but does not reveal how consistently a particular region was attained. Empirical Attainment Functions (EAFs) characterize this variability using the proportion of runs whose approximations attain a given objective-space point.
+
+An attainment surface summarizes this behavior at a particular attainment probability. For example, the default level of 0.5 represents the median attainment perspective.
+
+```python
+att = mb.stats.attainment(exp1)
+mb.view.topology(att)
+```
+
+To visualize several attainment levels together:
+
+```python
+mb.view.bands(exp1)
+```
+
+![Attainment bands](images/topo_bands.png)
+
+Attainment bands illustrate how the attainable region changes with the chosen probability. A point attained by a larger proportion of runs represents a more consistently attained outcome. The separation between surfaces helps us examine spatial variability.
+
+To compare attainment between two experiments, we can use:
+
+```python
 mb.view.gap(exp1, exp2)
 ```
-For topological density, defaults are `space='objs'` and `axes=None` (auto axis selection).
 
-When the topological object itself is needed programmatically, the canonical statistical surface is:
+![Attainment difference](images/topo_gap.png)
+
+The gap perspective helps localize differences between the two groups' attainment surfaces. This complements a scalar comparison by showing where differences occur. For programmatic access to the computed difference, use `mb.stats.attainment_gap(exp1, exp2)`.
+
+#### Comparing solution distributions
+
+Another way to study the spatial behavior of algorithms is to compare the distributions of their solutions along individual objective or decision axes.
 
 ```python
-# Reliability surface (EAF-style object)
-att = mb.stats.attainment(exp)
-mb.view.bands(att, levels=[0.5, 0.9])
-
-# Pairwise spatial difference
-gap = mb.stats.attainment_gap(exp1, exp2)
-mb.view.gap(gap)
+mb.view.density(exp1, exp2, domain="topo")
 ```
 
-This keeps the same architectural pattern used throughout the library: compute a result object first when you want to inspect, store, or reuse the analytical state; call the view directly when you only need the figure.
+Here, `domain="topo"` explicitly selects spatial density rather than the distribution of scalar performance values. Objective space is selected by default.
 
-> [!TIP]
-> For many-objective cases (`M > 3`), explicitly project the axes when plotting fronts and RF together:
-> `mb.view.topology(exp1, exp2, show_rf=True, rf=mop.pf(n_points=3000))`.
+![Marginal objective-space densities](images/topo_density.png)
 
-
-![Reliability Bands](images/topo_bands.png)
-*Figure 4: Search Reliability Corridor showing 50% and 90% attainment bands.*
-*Interpretation: In this plot, the narrow dark band represents the median attainment behavior (50%), while the lighter band shows the 90% empirical attainment corridor. These attainment levels describe how frequently regions are reached across stochastic runs; they are not, by themselves, statistical confidence intervals for an estimated parameter. A narrow high-attainment corridor indicates strong run-to-run spatial consistency.*
-
-
-![Spatial Density](images/topo_density.png)
-*Figure 5: Topological Equivalence Analysis (Generated by `examples/example_10.py`). LEFT: A "Match" in objective space indicates similar convergence. RIGHT: A "Mismatch" in decision space reveals distinct search strategies.*
-*Interpretation: Left: The blue and orange points overlap perfectly in objective space, meaning both algorithms achieved the same performance. Right: In decision space, however, they form distinct clusters, revealing that they arrived at similar solutions using completely different variable configurations. This is a classic example of "functional redundancy" or multimodal convergence.*
-
-
-![Topologic Gap](images/topo_gap.png)
-*Figure 6: Topologic Gap visualizing the spatial coverage difference between two solvers.*
-*Interpretation: The highlighted red regions indicate areas of the Pareto front that Algo A found but Algo B missed completely. This reveals a "blind spot" in Algo B's search strategy despite exhibiting similar overall hypervolume values.*
-
-
-
-#### Statistical comparison of spatial distributions
-
-To assess whether two experiments exhibit similar distributions in the objective or decision space, use the topological comparators. These compare per-axis distributions, not a proof of identical multidimensional fronts:
+To examine decision space instead:
 
 ```python
-# Check if spatial distributions match (Kolmogorov-Smirnov test per axis)
-topo_res = mb.stats.topo_compare(exp_baseline, exp_optimized, method='ks')
-
-# Hybrid Output: renders Markdown in notebooks, prints in terminal
-topo_res.report()
+mb.view.density(exp1, exp2, domain="topo", space="vars")
 ```
 
-Topological semantic aliases:
-- `mb.stats.topo_match(...)` == `topo_compare(..., method='ks')`
-- `mb.stats.topo_tail(...)` == `topo_compare(..., method='anderson')`
-- `mb.stats.topo_shift(...)` == `topo_compare(..., method='emd')`
+Similar marginal distributions in objective space can coexist with different distributions in decision space. This is a useful diagnostic when investigating algorithms that find different families of solutions with similar objective values.
 
-`mb.stats.topo_shift(...)` uses `threshold=mb.defaults.displacement_threshold` when not provided (current default: `0.1`).
-
-> [!NOTE]
-> **Further Reading**: moeabench supports a wide array of statistical tests, including Anderson-Darling, Earth Mover's Distance (EMD), and Kolmogorov-Smirnov for distribution shapes. For a complete list of available tests and their mathematical definitions, consult the **[API Reference](reference.md#stats)**.
-
----
-
-### **7.2. Performance (Scalar Metrics)**
-Performance is the reduction lens of MoeaBench. It compresses high-dimensional search outcomes into scalar trajectories or distributions such as Hypervolume, IGD, GD, EMD, or front ratio, making statistical comparison and longitudinal convergence analysis possible.
-
-In the canonical API, this domain is mainly expressed through:
-
-- `mb.metrics.*`, which produces `MetricMatrix` result objects;
-- `mb.stats.perf_compare(...)` and its semantic aliases (`perf_shift`, `perf_match`, `perf_win`);
-- `mb.view.history`, `mb.view.spread`, and performance uses of `mb.view.density`.
-
-*   **`mb.view.history`**: Plots the evolution of a metric over generations, showing the mean trajectory and standard deviation cloud.
-*   **`mb.view.spread`**: Visualizes **Performance Contrast**. It uses Boxplots to compare distributions and automatically annotates them with the **A12 Win Probability** and P-values (respecting `defaults.alpha`).
-*   **`mb.view.density`**: Shows the "Stochastic Distribution Analysis"—the probability distribution of metric values, identifying if an algorithm is stable or outlier-prone.
-
-#### **Metric Rigor and Interpretation**
-MoeaBench prioritizes mathematical honesty. When evaluating performance against a finite **Reference Front (RF)**, the following protocols apply:
-
-*   **Triple-Mode Hypervolume Reporting**: Starting with v0.11, Hypervolume is reported using three standardized measures:
-    1.  **H_raw**: The physical dominated volume ($Physical$).
-    2.  **H_rel**: Competitive efficiency under the selected reference context. Without an explicit `ref`, the denominator is the best final HV among the evaluated runs/data. With an explicit `ref`, the denominator is the greatest final HV among the individual reference fronts evaluated under the same common geometry. Relative HV is not clipped: `1.0` matches the chosen denominator, and values above `1.0` are possible when evaluated data outperform an external reference.
-    3.  **H_abs**: Theoretical optimality (Normalized to $Ground\_Truth$).
-*   **Performance Saturation (H_abs > 100%)**: `H_abs > 1` means that the evaluated front has a larger measured HV than the discrete or calibrated RF denominator under the common geometry. This can arise from RF discretization, sampling density, or reference geometry and must not be interpreted automatically as the solver having exceeded the mathematical optimum. Inspect the Hypervolume diagnostics before drawing a causal interpretation.
-*   **The EMD Diagnostic**: Proximity metrics like IGD can be deceptive on degenerate fronts (e.g., DPF family). We use **Earth Mover's Distance (EMD)** as our primary indicator of **Topological Integrity**. A high EMD signal takes precedence over IGD, as it identifies clumping and loss of manifold extents that distance-based metrics might overlook.
+We can complement the visualization with a quantitative comparison:
 
 ```python
-# Statistical contrast between two methods
-mb.view.spread(exp1, exp2)
-
-# Metric evolution over time
-mb.view.history(exp, metric=mb.metrics.hv)
-
-# Probability Distribution (Luck Stability)
-mb.view.density(exp1, exp2)
-```
-
-> [!NOTE]
-> **Canonical Surface**: Performance plotters are exposed through the `mb.view` namespace (e.g., `mb.view.history`, `mb.view.spread`, `mb.view.density`). The plotting functions remain polymorphic, but the public canonical location is `mb.view.*`.
-
-![Performance Contrast](images/perf_spread.png)
-*Figure 7: Performance Contrast using Boxplots with automated A12 and Significance annotations.*
-*Interpretation: The boxplot shows strong evidence that NSGA-III (Blue) outperforms MOEA/D (Orange) in the observed runs. `A12=1.00` means complete empirical pairwise dominance in the sampled outcomes, while a very small p-value provides strong evidence against the tested null hypothesis. Neither statistic is a mathematical proof of universal algorithmic superiority beyond the sampled experiment.*
-
-
-![Performance Density](images/perf_density.png)
-*Figure 8: Performance Distribution (KDE) identifying algorithm stability and outlier sensitivity.*
-*Interpretation: The sharp peak of Algorithm B (Orange) indicates highly stable, predictable performance centered around 0.65. Algorithm A (Blue), despite having a similar mean, shows a "fat tail" distribution extending to 0.45, indicating a higher risk of occasional poor quality runs.*
-
-
-#### **Programmatic Access**
-You can access the raw metric data displayed in these plots using the `mb.metrics` module. Every metric calculation returns a **Rich Result** (`MetricMatrix`) that supports narrative reporting.
-
-```python
-# 1. Quick Performance Diagnosis
-res = mb.metrics.hypervolume(exp)
+res = mb.stats.topo_compare(exp1, exp2)
 res.report()
 ```
 
-> [!NOTE]
-> **Metric Aliases**: `mb.metrics.hv` is the permanent alias of `mb.metrics.hypervolume`; `mb.metrics.ohv` is the permanent alias of the separate `mb.metrics.ordinal_hypervolume` metric.
+By default, the comparison uses a two-sample Kolmogorov-Smirnov test along the selected objective axes. Other methods include Anderson-Darling tests and one-dimensional Wasserstein distances. They can be selected through the `method` argument.
 
-The public metric family is broader than Hypervolume alone. The canonical performance metrics exposed by MoeaBench are:
+These comparisons concern marginal distributions, not their joint multidimensional distribution. Non-rejection of a statistical test does not establish equivalence. Furthermore, solutions from the same evolving population may be statistically dependent, so pooled point-wise comparisons should be interpreted as spatial diagnostics unless the sampling design supports the intended inferential claims.
 
-*   **`mb.metrics.hypervolume` / `mb.metrics.hv`**: Dominated-volume performance.
-*   **`mb.metrics.ordinal_hypervolume` / `mb.metrics.ohv`**: Dominated volume after replacing objective distances with ordinal unit steps.
-*   **`mb.metrics.gd`**: Generational Distance.
-*   **`mb.metrics.gdplus`**: GD+ (dominance-aware GD variant).
-*   **`mb.metrics.igd`**: Inverted Generational Distance.
-*   **`mb.metrics.igdplus`**: IGD+.
-*   **`mb.metrics.emd`**: Earth Mover's Distance over front distributions.
-*   **`mb.metrics.front_ratio`**: Proportion of non-dominated individuals in the active population.
+### 5.2. Performance
 
-For every metric that accepts it, `ref` denotes the external reference used by that metric. GD-family and IGD-family metrics use it as a reference front, EMD uses it as a reference distribution/front, and Hypervolume uses it exclusively for normalization bounds. Specifically, `hypervolume(exp)` derives one shared bounding box from all runs in `exp`, while `hypervolume(exp, ref=R)` derives bounds only from `R`. Use the same explicit `R` whenever results must be comparable across separate calls. The `raw`, `rel`, and `abs` scales are post-processing perspectives over that already selected context.
+Performance indicators summarize particular properties of a set of solutions as scalar values. Their evolution over generations and variation across runs help us examine different aspects of convergence, approximation quality and stochastic variability.
 
-Every item in an explicit Hypervolume reference must already contain an evaluated front. For example, `ref=[exp3, exp4]` requires both experiments to have completed `run()`; otherwise MoeaBench raises a clear `ValueError` instead of silently calculating with only the non-empty item.
+#### Computing and inspecting indicators
 
-The default `mode='auto'` uses the exact pymoo backend for up to 8 objectives. Above 8 objectives it switches to the Monte Carlo backend; `mode='fast'` forces that approximation at any dimensionality. Monte Carlo accepts `n_samples` and `mc_seed`, defaults the seed to `mb.defaults.seed`, reuses common random samples across generations, and reports progress after each generation. The selected backend and sampling parameters are recorded in `res.diagnostics` and shown by `res.report()`.
-
-#### Ordinal Hypervolume: convergence without metric distances
-
-Conventional Hypervolume answers a geometric question and is sensitive to the
-size of gaps in objective space. Ordinal Hypervolume (OHV) answers a different
-question: how much dominated volume is obtained when only the ordering of the
-reference levels matters? For every objective, it replaces the sorted distinct
-reference values by `0, 1, 2, ...`, giving every consecutive pair exactly one
-unit of separation. Thus:
-
-```text
-HV  -> sensitive to objective-space distances
-OHV -> sensitive to objective ordering, not the magnitude of those distances
-```
-
-For example, the levels `10, 10.1, 37, 1000` become `0, 1, 2, 3`.
-Historical values between levels are placed by insertion rank. Duplicate
-reference values do not add distance, and a constant objective remains valid
-with one ordinal level. OHV v1 assumes minimization in every objective.
+We have already used the history visualization of Hypervolume (HV). To obtain the indicator values themselves, call:
 
 ```python
-ohv = mb.metrics.ohv(exp)
-ohv.report()
-
-raw = mb.metrics.ohv(exp, scale="raw")  # default
-relative = mb.metrics.ohv(exp, scale="rel")
-
-# Conventional HV remains the default; OHV is selected explicitly.
-mb.view.history(exp, metric=mb.metrics.ohv)
+hv = mb.metrics.hv(exp1)
+hv.report()
 ```
 
-The ordinal ruler is built **once**, from final fronts, and reused for every
-generation and run. It is never recomputed generation by generation. This is
-why limiting the displayed history does not rescale earlier results:
+The result is a `MetricMatrix`, which retains the indicator trajectories of the experimental runs. As with experiments, analytical results can be inspected at different levels:
+
+| Expression | Result |
+| --- | --- |
+| `hv.values` | Matrix of indicator values (generations by runs) |
+| `hv[0]` | MetricMatrix containing the first run |
+| `hv.run(0)` | Indicator trajectory of the first run |
+| `hv.gen()` | Distribution of indicator values across runs at the final generation |
+| `hv.mean()` | Mean indicator value across runs at the final generation |
+| `hv.std()` | Standard deviation across runs at the final generation |
+
+By passing the result to a visualization function, we can display the same calculated values without recomputing the indicator:
 
 ```python
-full = mb.metrics.ohv(exp)
-prefix = mb.metrics.ohv(exp, gens=100)
-# prefix.values equals full.values[:100] in exact mode
+mb.view.history(hv)
 ```
 
-Comparison requires the same ruler for all algorithms. Passing multiple raw
-experiments to the performance view automatically supplies all of them as the
-common `ref`, pooling their final fronts before the ordinal levels are built:
+#### Making Hypervolume comparisons consistent
+
+Hypervolume measures the volume dominated by an approximation relative to a reference point. The result depends on the geometry used for this measurement. In MoeaBench, objective values are normalized using bounds obtained from a reference context, and the HV reference point is defined in those normalized coordinates.
+
+When we calculate `mb.metrics.hv(exp1)` without an explicit reference, the bounds are derived from that experiment. This is useful for inspecting its behavior in isolation. However, if we calculate Hypervolume independently for two experiments with different bounds, their values may not be directly comparable.
+
+To compare algorithms, we can establish a common reference context and use it for both calculations:
 
 ```python
-mb.view.history(exp1, exp2, metric=mb.metrics.ohv)
-mb.view.history(exp1, exp2, metric=mb.metrics.ohv, scale="rel")
+ref = [exp1, exp2]
+
+hv1 = mb.metrics.hv(exp1, ref=ref)
+hv2 = mb.metrics.hv(exp2, ref=ref)
 ```
 
-For separate programmatic calls, provide the same context yourself:
+Both experiments are now evaluated using the same normalization bounds, established exclusively from the selected reference context. The measured volume differs according to the solutions obtained, rather than because a different scale was used for each experiment.
+
+A common external reference (for example, a calibrated RF) can also be used to maintain the same geometry across separate studies. The reference must have a nonzero range along every objective. Evaluated points do not expand explicit bounds; points beyond the HV reference point cannot contribute dominated volume. The standard report provides diagnostics for interpreting the resulting geometry.
+
+#### Hypervolume scales
+
+After the normalization geometry has been defined, MoeaBench provides three ways of expressing Hypervolume through its `scale` argument:
+
+| Scale | Interpretation |
+| --- | --- |
+| `raw` (default) | Dominated volume under the selected normalization geometry |
+| `rel` | Ratio to the greatest final HV among the individual reference fronts (or evaluated runs in a self-reference) |
+| `abs` | Ratio to the MOP's calibrated reference HV, using a proven continuous denominator only where its scientific conditions are met |
+
+For example, to express the performance of the two experiments relative to their common best-final result:
 
 ```python
-context = [exp1, exp2]
-ohv1 = mb.metrics.ohv(exp1, ref=context)
-ohv2 = mb.metrics.ohv(exp2, ref=context)
-
-rel1 = mb.metrics.ohv(exp1, ref=context, scale="rel")
-rel2 = mb.metrics.ohv(exp2, ref=context, scale="rel")
+rel1 = mb.metrics.hv(exp1, ref=ref, scale="rel")
+rel2 = mb.metrics.hv(exp2, ref=ref, scale="rel")
 ```
 
-Raw OHV is measured in ordinal unit cells. Relative OHV divides that raw value
-by the greatest raw OHV among the individual final reference fronts. It uses one
-denominator for the complete trajectory; `1.0` matches the best final reference
-performance but is not a ceiling, so historical values may exceed it. The
-compared experiments above share both their ordinal ruler and denominator.
+A relative value of one means that the selected denominator has been matched. Values are not clipped, so an approximation can exceed one when evaluated against an external denominator.
 
-The report separately shows `Raw OHV/OBox`, the final raw value divided by the
-complete ordinal box volume. This is an ordinal-box coverage diagnostic, not
-relative performance:
-
-```text
-OHV_rel      = OHV_raw / best individual final reference OHV
-Raw OHV/OBox = OHV_raw / total ordinal box volume
-```
-
-The diagnostics retain both the level counts and actual sorted levels, so the
-exact ruler can be audited. `scale="abs"` is unsupported because defining an
-absolute OHV relative to an RF requires a separate decision about how sampling
-constructs the ordinal lattice. OHV does not use the conventional HV nbox,
-
-You do not need a separate tutorial example for each one because the usage contract is the same:
+To compute absolute HV, the problem must first have a calibrated RF:
 
 ```python
-mm = mb.metrics.igd(exp)
-mm.report()
-mb.view.history(mm)
+exp1.mop.calibrate()
+abs_hv = mb.metrics.hv(exp1, scale="abs")
+abs_hv.report()
 ```
 
-Likewise, anywhere you see `metric=mb.metrics.hv`, the same slot may often be filled by other compatible metric callables such as `mb.metrics.igd`, `mb.metrics.gd`, or `mb.metrics.emd`, depending on the scientific question being asked. For the full list of accepted metrics and their arguments, consult the **[API Reference](reference.md#metrics)**.
+The report identifies whether the denominator is derived from a proven continuous front or a finite reference. With a finite RF denominator, a value above one is possible and does not mean that a mathematical optimum has been exceeded. A theoretical upper-bound interpretation also requires matching normalization geometry, feasible solutions and exact computation of the numerator.
+
+MoeaBench automatically selects an exact HV backend for up to eight objectives and a reproducible Monte Carlo approximation above that threshold by default. The `mode` argument allows researchers to choose explicitly when needed. Approximation error remains relevant even when the computation is reproducible.
+
+#### Distance and distribution indicators
+
+Hypervolume is only one perspective on approximation quality. Generational Distance (GD) measures proximity from the obtained solutions to the finite RF. Inverted Generational Distance (IGD) measures distances in the opposite direction, from the RF to the obtained solutions, making it sensitive to how well the reference is covered as well as to proximity.
+
+MoeaBench can infer an on-demand reference when none is supplied. For controlled comparisons, however, we can explicitly use a common calibrated RF:
 
 ```python
-# 2. Raw Access
-matrix = res.values      # Generations x runs matrix
-mean = res.mean()        # Mean value of the final generation
-mean_100 = res.mean(100) # Mean value at generation 100
-last = res.last          # Same final-generation mean shortcut
-dist = res.gen()         # Distribution across runs at the final generation
-traj = res.run(0)        # Full trajectory of run 0
+rf = exp1.mop.rf.points
+
+igd1 = mb.metrics.igd(exp1, ref=rf)
+igd2 = mb.metrics.igd(exp2, ref=rf)
 ```
 
-`MetricMatrix.mean(n)` is a scalar reduction for one generation, not the complete trajectory. Use `.values` for the full generation-by-run matrix, `.run(i)` for one run's trajectory, and `.gen(n)` for the cross-run distribution at one generation.
+Lower GD and IGD values generally indicate closer approximations under the selected reference and distance convention. GD+ and IGD+ use dominance-aware distance variants. The choice of reference points, their distribution, and the scaling of the objectives all affect interpretation.
 
-**The output is something like:**
+The library also includes EMD (an average of one-dimensional Wasserstein distances over the objective marginals) and Front Ratio (the proportion of the population that is feasible and non-dominated). EMD can reveal distributional differences not captured by proximity alone, but does not measure full joint multivariate transport. A high Front Ratio does not necessarily indicate proximity to the mathematical Pareto front.
 
-```text
-### Metric Report: Hypervolume (Raw) (My Experiment)
+#### Ordinal Hypervolume
 
-#### Final Performance (Last Gen)
-
-- Mean    : 0.8204
-- StdDev  : 0.0125
-- Best    : 0.8410
-- HV/BBox : 0.6780
-
-#### Search Dynamics
-
-- Runs        : 30
-- Generations : 500
-- HV backend  : exact
-- Stability   : High
-
-#### Reference
-
-- References                   : My Experiment
-- Reference points             : 3000
-- Global-ND reference points   : 2840
-- Dominated reference fraction : 0.0533
-- Global/local ND coverage     : 1.0000 in all objectives
-- Reference expansion          : None
-
-#### Reference Boundary
-
-All evaluated final-front points lie within both the nbox and bbox.
-```
-
-The `Reference` section is present for both implicit self-reference and explicit `ref`. Global/local ND coverage compares the objective-wise extent retained after the locally non-dominated reference sources are merged and filtered globally. Reference expansion compares the selected reference extent with the fronts represented by the final reported row. Both are descriptive diagnostics: they neither repair the reference nor change Hypervolume. Full vectors remain available through `res.diagnostics`.
-
-
-#### Statistical comparison of performance
-
-The `mb.stats` performance comparators complement trajectories and summary statistics with non-parametric hypothesis tests and effect-size estimates. Each returns a rich result with `.report()`, allowing the researcher to inspect and reuse the same analysis. Statistical significance provides evidence against a null hypothesis; it does not prove universal algorithmic superiority.
-
-To compare two experimental performance distributions using a metric (e.g., Hypervolume):
+Sometimes the numerical distances between objective values are not the aspect we want the indicator to emphasize. Ordinal Hypervolume (OHV) replaces the metric coordinates of each objective with ranks defined by the final reference fronts, and measures dominated volume in the resulting ordinal space.
 
 ```python
-# Compare final run-wise Hypervolume samples (Mann-Whitney U)
-res = mb.stats.perf_compare(exp1, exp2, method='mannwhitney', metric=mb.metrics.hv)
-
-# Inspect the result and its statistical interpretation
-res.report() 
+ohv = mb.metrics.ohv(exp1)
+mb.view.history(ohv)
 ```
 
-An illustrative report may look like:
-
-```text
---- Mann-Whitney U (Win Evidence) Test Report ---
-  Comparison: exp1 vs exp2
-  Alternative: two-sided
-  Statistic: 1450.0000
-  P-Value:   0.001204 (Significant at alpha=0.05)
-  A12 Effect Size: 0.8200 (Large)
-
-Conclusion: Sampled outcomes show evidence of a difference favoring exp1.
-```
-
-#### Inspecting statistical results
-
-Most result objects also allow programmatic access to the underlying metrics. `perf_compare()` returns a `PerfCompareResult` whose canonical fields include `method`, `statistic`, `p_value`, `effect_size`, and `decision`:
+The ordinal coordinates remain fixed throughout the trajectory. For comparisons, establish a common context just as for conventional HV:
 
 ```python
-if res.p_value is not None and res.p_value < mb.defaults.alpha:
-    # Measure Effect Size (Vargha-Delaney A12)
-    # Answers: "How often does it win?"
-    prob = mb.stats.perf_compare(exp1, exp2, method='a12', metric=mb.metrics.hv)
-
-print(res.decision)
-print(res.effect_size)
+ohv1 = mb.metrics.ohv(exp1, ref=ref)
+ohv2 = mb.metrics.ohv(exp2, ref=ref)
 ```
 
-`decision` is the comparator's interpreted outcome. A `p_value` is available only for methods that perform a significance test; the A12 comparator instead reports its empirical win probability through `effect_size`/`statistic`.
+OHV is a separate indicator, rather than another Hypervolume scale. It characterizes attainment in terms of the ordering of objective values rather than numerical distances. Results depend on the selected ordinal reference; raw OHV is not directly comparable across independently constructed ordinal coordinate systems.
 
-The semantic aliases below are exact shortcuts:
-- `mb.stats.perf_shift(...)` == `perf_compare(..., method='mannwhitney')`
-- `mb.stats.perf_match(...)` == `perf_compare(..., method='ks')`
-- `mb.stats.perf_win(...)` == `perf_compare(..., method='a12')`
+#### Visualizing and comparing performance
 
-### **7.3. Stratification (Population Structure)**
-
-For constrained problems, use the same population interface:
+We can visualize the trajectories and final distributions of the two Hypervolume results already computed under the common reference:
 
 ```python
-p = exp.last_run.pop()
-p.feasible()       # all feasible individuals
-p.infeasible()     # all infeasible individuals
-p.non_dominated()  # feasible Pareto-non-dominated individuals
-p.dominated()      # feasible Pareto-dominated individuals
+mb.view.history(hv1, hv2)
+mb.view.spread(hv1, hv2)
 ```
 
-These are independent filters; no preliminary feasibility call is needed.
-The full snapshot contains true objectives, not engine penalty values.
-The framework reconstructs scientific histories from recorded decisions
-using deterministic MOP evaluation. A constrained plugin must implement
-`get_n_ieq_constr()` and `evaluation(X, n_ieq_constr)`, returning row-aligned
-finite matrices F and G (feasible if every G component is nonpositive).
-For DEAP NSGA-II, also return a row-aligned boolean `feasible` array.
-Stochastic or stateful constrained evaluators are not supported by this
-reconstruction contract.
+The history view summarizes performance across generations. The spread view compares the distributions at the selected generation (the final one by default).
 
-Native DTLZ8 and DTLZ9 expose inequality constraints. NSGA2deap uses a fixed
-internal penalty; MOEAD uses a violation-proportional penalty rather than
-native constrained decomposition. NSGA3, U_NSGA3, SPEA2 and RVEA forward G
-to pymoo; forwarding alone does not establish support by every engine.
-No algorithm is guaranteed to find feasible solutions. The following combinations passed the bounded native adapter qualification
-(M=3, population=40, generations=4, seed=7):
+![Performance spread](images/perf_spread.png)
 
-| MOEA | DTLZ8 | DTLZ9 | Constraint handling |
-| --- | --- | --- | --- |
-| NSGA2deap | Passed | Passed | Fixed penalty |
-| NSGA3 | Passed | Passed | Pymoo constraints |
-| U_NSGA3 | Passed | Passed | Pymoo constraints |
-| SPEA2 | Passed | Passed | Pymoo constraints |
-| RVEA | Passed | Passed | Pymoo constraints |
-| MOEAD | Passed | Passed | Violation-proportional penalty |
+A density view offers a complementary representation of the performance distributions:
 
-Evidence: [CI run 48144816901](https://github.com/monacofj/moeabench/actions/runs/48144816901),
-candidate `ddef92f`, 814/814 BASIC checks. All twelve cases verify aligned
-true objectives, feasibility partitions and paired feasible fronts/sets.
-This is adapter qualification, not convergence certification or coverage
-of arbitrary configurations. Other constrained plugins are unqualified;
-stochastic or stateful constrained evaluators are unsupported. Existing
-scientific certificates are not renewed by these checks.
+```python
+mb.view.density(hv1, hv2)
+```
 
-An empty feasible approximation gives undefined (NaN) distance indicators;
-it must not be interpreted as perfect convergence. Hypervolume requires a
-valid normalization reference. Front Ratio counts feasible non-dominated
-individuals relative to the complete population. Structural Pareto layers
-exclude infeasible individuals.
+![Performance density](images/perf_density.png)
 
-Stratification is the structural lens of MoeaBench. It examines how the population is internally organized across non-domination layers, how quality is distributed across those layers, and how two methods compete when their populations are merged into a shared rank structure.
+We can also examine the statistical evidence for a difference in the run-wise results. For an unpaired comparison using the Mann-Whitney U test:
 
-This domain became more precise over time and is now canonically framed through the ontology:
+```python
+comparison = mb.stats.perf_compare(hv1, hv2, method="mannwhitney")
+comparison.report()
+```
 
-- `mb.stats.ranks(...)`
-- `mb.stats.strata(...)`
-- `mb.stats.tiers(...)`
+The explicit `method` selects the intended statistical procedure. The comparison uses the final-generation indicator values by default. By passing the previously computed results, we retain the common normalization geometry used to evaluate both experiments.
 
-with the corresponding visual grammar:
+The performance comparison family offers different perspectives:
 
-- `mb.view.ranks(...)`
-- `mb.view.strata(...)`
-- `mb.view.tiers(...)`
+| Method | Question |
+| --- | --- |
+| Mann-Whitney U | Is there evidence of a difference in probabilistic ordering of the two samples? |
+| Kolmogorov-Smirnov (default) | Is there evidence that the underlying distributions differ? |
+| Vargha-Delaney A12 | How often would an outcome from one group outperform an outcome from the other, counting ties as half a win? |
 
-The underlying ontology is **layer**: the population is decomposed into dominance layers, and the public analytical views over that structure are `ranks`, `strata`, and `tiers`.
+A Mann-Whitney result does not in general establish a difference in means or medians without additional assumptions. A12 is an effect size, not a significance test. Non-rejection of either hypothesis test does not establish equivalence. The chosen statistical procedure must be appropriate to the experimental design, including the independence or pairing of runs.
 
-*   **`ranks`**: Shows the distribution of individuals across non-domination layers (Ranks).
-*   **`strata`**: Maps the relationship between quality and layer membership, revealing how the elite differs from the rest of the population.
-*   **`tiers`**: A "Duel of Proportions" that merges two algorithms into global tiers to see who dominates whom in direct competition.
+MoeaBench exposes numerical statistics such as the p-value (when applicable) and effect size through the result object, in addition to its report. Consult the [API Reference](reference.md#metrics) for other indicators, reduction methods and reference-selection options, and the [statistics reference](reference.md#stats) for the supported comparison methods.
+
+### 5.3. Stratification
+
+A population can contain several layers of solutions. The first layer consists of the non-dominated individuals; removing these and applying non-dominated sorting again produces the second layer, and so on.
+
+Examining this structure helps us understand how the population is organized beyond its final non-dominated approximation. MoeaBench provides three complementary analyses:
+
+| Analysis | Scientific question |
+| --- | --- |
+| Ranks | How are individuals distributed across dominance layers? |
+| Strata | How is a selected measure of solution quality distributed within and across those layers? |
+| Tiers | How do the solutions of two groups occupy the same dominance hierarchy when compared jointly? |
+
+For constrained problems, structural Pareto layers contain feasible solutions only. Infeasible solutions are not an additional Pareto layer.
+
+#### Rank distribution
+
+We can analyze the rank structure at any recorded generation. For example, examining the first population is useful for observing several dominance layers before selection has concentrated the solutions in the first rank:
+
+```python
+ranks = mb.stats.ranks(exp1, gen=0)
+ranks.report()
+mb.view.ranks(ranks)
+```
+
+![Rank distribution](images/rankplot.png)
+
+The distribution shows the proportion of individuals in each dominance layer (0.37 represents 37% of the population). A population concentrated in the first rank exhibits a different internal structure from one spread across many ranks. These distributions describe relative dominance relationships within the population; they do not by themselves establish absolute convergence or diversity.
+
+#### Strata distribution
+
+Rank occupancy alone tells us how many individuals belong to each layer, but not how a selected quality measure is distributed among them.
+
+```python
+strata = mb.stats.strata(exp1, gen=0)
+strata.report()
+mb.view.strata(strata)
+```
+
+For the same generation used in the rank distribution, the default collective perspective summarizes rank-wise aggregate quality across runs. This allows us to examine the concentration of quality among the layers and its variability across stochastic executions.
+
+![Collective strata](images/caste_collective.png)
+
+For an individual-level perspective, we can explicitly select a different analysis mode:
+
+```python
+strata = mb.stats.strata(exp1, mode="individual", gen=0)
+mb.view.strata(strata)
+```
+
+![Individual strata](images/caste_individual.png)
+
+The individual perspective describes the distribution of the selected quality measure among individuals within a rank. The collective perspective describes aggregate rank-wise behavior across runs. They answer different questions, and the meaning of quality in either case depends on the selected measure. In particular, a stable distribution of aggregate quality is not evidence of deterministic search behavior.
+
+#### Joint dominance hierarchy
+
+The previous analyses characterize the internal structure of each experimental population. To compare the relative dominance structure of two groups directly, we can instead organize their solutions into shared dominance layers:
 
 ```python
 tiers = mb.stats.tiers(exp1, exp2)
@@ -1024,277 +777,284 @@ tiers.report()
 mb.view.tiers(tiers)
 ```
 
+The resulting comparison shows how the two groups are represented across the joint hierarchy. Greater representation in the first layer suggests a stronger relative dominance position in that combined population, but does not by itself establish superior coverage, statistically significant performance, or general algorithm superiority.
 
-![Rank Distribution](images/rankplot.png)
-*Figure 9: Global Rank Distribution showing population density across non-domination layers.*
-*Interpretation: This plot reveals a scenario where the population is stratified into multiple layers (5 ranks). While the majority (~50%) are in Rank 1, a significant portion lags in deeper ranks, indicating that the algorithm (MOEA/D on DTLZ1) is struggling to push the entire population to the Pareto front at this stage (Gen 14).*
+As in the other analytical domains, the structural result objects expose numerical information for further analysis and support the corresponding visualizations. See the [API Reference](reference.md#stats) for additional options and result fields.
 
-#### **Visualizing the Hierarchy (`strata`)**
-The `strata` plot visualizes the trade-off between **Quantity** (Density) and **Quality** (Performance) across dominance layers.
+## 6. Experiment Persistence and Data Export
 
-```python
-# 1. Individual Merit (Micro View): Diversity distribution within ranks
-strata_ind = mb.stats.strata(exp, mode='individual')
-strata_ind.report()
-mb.view.strata(strata_ind, title="Population Merit")
+Scientific experiments often involve expensive computations whose results must remain available for later analysis, verification or reuse by other researchers. MoeaBench supports both preserving the experiment as an object and exporting its numerical data in a format suitable for external tools.
 
-# 2. Stochastic Stability (Macro View): Robustness across multiple runs
-strata_coll = mb.stats.strata(exp, mode='collective')
-strata_coll.report()
-mb.view.strata(strata_coll, title="Stochastic Robustness")
-```
+### Saving and restoring experiments
 
-![Strata Individual](images/caste_individual.png)
-*Figure 10: Micro-view "Per Capita" (Individual Merit). This plot uses **Boxplots** to visualize the internal diversity within each dominance layer (Rank).*
-*Interpretation: The Y-axis measures the quality (Crowding Distance) of individual citizens. The numbers on the box represent the **Quartiles** (Q1, Median, Q3). Rank 1 (The Elite) is the most populous (`n=94`, or 94%) and features a tall box. This indicates a "Healthy Elite": a highly diverse population ranging from specialized outliers (top whisker) to crowded averages (median), ensuring genetic richness.*
-
-![Strata Collective](images/caste_collective.png)
-*Figure 11: Macro-view "GDP" (Gross Domain Product). Unlike the previous plot, this visualizes the **Aggregate Power** of the population across 10 independent runs.*
-*Interpretation: Here, the Y-axis represents the total quality sum per run. The extreme vertical stability of the Rank 1 box (very short whiskers) visually proves that the algorithm is deterministically reliable. It consistently delivers ~94% of its "GDP" into the elite rank across all repeats, with negligible variance due to random seeds.*
-
-
----
-
-#### **Programmatic Access**
-To inspect the population structure without plotting, use the canonical stratification results.
+To save a completed experiment:
 
 ```python
-# Analyze the rank structure
-res = mb.stats.ranks(exp)
-
-# 0. Quick Diagnosis
-# Generates a narrative summary (Markdown in notebooks, print in console)
-res.report()
-
-# 1. Basic Properties
-dist = res.results[0].frequencies()        # [0.5, 0.3, ...]: Proportion per rank
-depth = res.results[0].max_rank            # Total number of layers found (e.g. 5)
-press = res.results[0].selection_pressure  # Estimated selection pressure (slope)
+exp.save("study.zip")
 ```
 
-The output is something like:
-
-```text
-Rank Structure Report
-
-Data             | Depth | Pressure
---------------------------------------
-Population       |     5 |   0.9612
-```
-
-#### **2. Strata Inspection**
-
-To inspect the boxplot-equivalent summaries directly:
-
-```python
-strata = mb.stats.strata(exp)
-strata.report()
-n_elite = strata.summaries[0].n(rank=1)   # Headcount for Rank 1
-q_median = strata.summaries[0].q(rank=1)  # Median quality for Rank 1
-
-# 4. Competitive rank occupancy uses the dedicated tier-duel result.
-tier_duel = mb.stats.tiers(exp1, exp2)
-tier_duel.report()
-```
-
-This is the canonical contract for the layer-analysis family:
-- `mb.stats.ranks(...)` -> `mb.view.ranks(...)`
-- `mb.stats.strata(...)` -> `mb.view.strata(...)`
-- `mb.stats.tiers(...)` -> `mb.view.tiers(...)`
-
-The underlying layer computation is internal; the public analytical surface is `ranks`, `strata`, and `tiers`.
-
----
-
-## **9. Extensibility: Plugging your Algorithm**
-
-Extensibility is the core reason for MoeaBench's existence. You use the framework to evaluate **your** code.
-
-### **Custom MOP Plugin**
-To add a new problem, inherit from `mb.mops.BaseMop` and implement the `evaluation` method. 
-
-> [!TIP]
-> **See it in action**: A complete demonstration of a custom MOP is available in **`examples/example_05.py`**. For detailed technical requirements of the `evaluation` contract, see [Reference Guide: Section 9.1](reference.md#extensibility).
-
-```python
-class MyProblem(mb.mops.BaseMop):
-    def __init__(self):
-        super().__init__(M=2, N=10) # 2 objectives, 10 variables
-        self.xl = np.zeros(10)      # Decision variable lower bounds
-        self.xu = np.ones(10)       # Decision variable upper bounds
-
-    def evaluation(self, X):
-        # Must return a dictionary with the objectives matrix 'F'
-        # Optional: include constraints matrix 'G'
-        f1 = ...
-        f2 = ...
-        return {'F': np.column_stack([f1, f2])}
-```
-
-### **Custom MOEA Plugin**
-To wrap your own algorithm, inherit from `mb.moeas.BaseMoea`. By implementing the `evaluation()` interface, your algorithm gains access to all of MoeaBench's infrastructure (automated runs, seeds, and persistence).
-
-## **10. Persistence (`save` and `load`)**
-
-MoeaBench allows you to persist experiments to disk as compressed ZIP files. 
-
-```python
-# 1. Save the complete state (Config + All Runs)
-exp.save("full_study", mode="all")
-
-# 2. Save only the 'Recipe' (No data)
-exp.save("protocol", mode="config")
-
-# 3. Load results into an existing setup
-exp.load("results", mode="data")
-```
-
-The persistence contract follows the same object model used elsewhere in the library:
-
-*   **`mode="all"`**: Archive and restore both the experimental recipe and the execution payload.
-*   **`mode="config"`**: Preserve the protocol without carrying the heavy run histories.
-*   **`mode="data"`**: Restore or merge execution traces into an existing configured object.
-
-In practice, this means `save/load` can support two distinct scientific workflows:
-
-*   **Protocol Preservation**: Store the exact benchmark recipe for later reproduction.
-*   **Result Preservation**: Store the costly stochastic outcomes for later analysis without rerunning the solver.
-
-#### **Persistence Modes**
-
-*   **`all` (Default)**: Persists the entire state (Problem + Algorithm + Runs).
-*   **`config`**: Records only the "experimental protocol" (MOP/MOEA settings).
-*   **`data`**: Focuses on the results of the execution (Runs).
-
-#### **Enhanced Scientific Metadata (v2)**
-Starting with v0.10.1, the `save()` command generates a **Schema v2** archive. This ZIP file is self-documenting and contains:
-- **`metadata.json`**: Machine-readable provenance (MoeaBench version, Python environment, execution context, and component seeds).
-- **`README.md`**: Human-readable summary including **SPDX headers** (if authors and license are set in `exp`), configuration details, and execution timestamps.
-
-A newly created experiment already has real public-domain metadata:
-
-```python
-exp = mb.experiment()
-exp.author   # "Public domain"
-exp.license  # "CC0-1.0"
-```
-
-These values are serialized as such in the experiment object and in `metadata.json`, and an ordinary `load(..., mode="all")` restores them. If the researcher assigns a different author or SPDX license before saving, persistence records those explicit values instead; no report-time or persistence-time license substitution is involved.
-
-This is complementary to `mb.system.info(show=False)`: the archive records the environment inside the saved artifact, while `info()` lets you inspect that environment explicitly during interactive work.
-
----
-
-## **11. Data Export (CSV)**
-
-MoeaBench provides a dedicated **Export API** in the `mb.system` module for raw numerical results.
-
-```python
-# 1. Export results from a named experiment
-exp.name = "my_study"
-mb.system.export_objectives(exp) # Saves to "my_study_objectives.csv"
-
-# 2. Export data from a specific population snapshot
-pop = exp.last_pop
-mb.system.export_objectives(pop, "final_pop_objs.csv")
-
-# 3. Export decision variables (Pareto set / search coordinates)
-mb.system.export_variables(pop, "final_pop_vars.csv")
-```
-
-If you need to capture reproducibility metadata together with these exports, use:
-
-```python
-env = mb.system.info(show=False)
-```
-
-Two additional utilities in `mb.system` are worth knowing:
-
-*   **`mb.system.check_dependencies()`**: Prints an import-availability report of declared runtime dependencies, including the MOEA engines. This is not numerical certification.
-*   **`mb.system.output(text, markdown=None)`**: Low-level helper for environment-aware text emission. Most users will rarely call it directly, but it is part of the public system namespace and is useful in custom reporting utilities or notebook-aware scripts.
-
----
-
-## **12. References**
-
-*   **[API Reference](reference.md)**: Total technical mapping of the library.
-*   **[Pymoo](https://pymoo.org)**: The optimization engine powering built-in algorithms.
-*   **[MOPs Manual](mops.md)**: Detailed history and mathematics of built-in benchmarks.
-
----
-
-## **13. Architectural Decisions and Engineering Values**
-
-MoeaBench is built on a set of core engineering values designed to balance scientific rigor with user experience. These decisions, documented in the [Architecture Decision Records](adr/README.md), ensure that the framework serves as an instrument of insight rather than just a calculation engine.
-
-*   **Scientific Narrative (Technical Storytelling)**: The architecture prioritizes narrative clarity in data representation. The library avoids 'black boxes' by implementing a **Universal Reporting Contract**. Every analytical object (`Experiment`, `MetricMatrix`, `StatsResult`) inherits a standard `.report()` interface, augmenting raw numbers with descriptive insights to help researchers bridge the gap between calculation and interpretation.
-
-*   **Performance & Scalability**: To support massive many-objective experiments, the framework enforces a **"Loop-Free" Vectorized Engine**. By leveraging NumPy broadcasting for all critical paths (benchmarks, metrics, and dominance checks), MoeaBench scales efficiently without the performance penalty of native Python iterations.
-
-*   **Rigor & Reproducibility**: Reliability is supported through regression tests and numerical stability verification. Robustness is baked into the algorithms; for instance, the **MOEA/D** solver employs a **Hybrid Decomposition Strategy (ADR 003)** that automatically switches between PBI and Tchebycheff methods to prevent population collapse on degenerate manifolds.
-
-*   **Reproducibility**: We enforce **Determinism by Design** through strict seed management, ensuring every run can be reconstructed exactly. Additionally, our **Mirror Parity** policy ensures that every production script in `examples/` has a corresponding interactive Notebook (`.ipynb`), making research both deployable and explorable.
-
-*   **Usability & Aesthetics**: Visualization is a first-class citizen. Features like **Visual Micro-Jitter (ADR 004)** illustrate our commitment to clarity—by applying minute gaussian noise to plots, we ensure that overlapping algorithms remain visually distinguishable ("Comparative Isomorphism") without compromising the numerical exactness of the underlying statistical tests.
-
-
-## Current RF/RS contract (ADR 0061)
-
-GT denotes mathematical truth; PF and PS are the mathematical Pareto front
-and set. RF and RS are finite objective and decision references, respectively.
-A finite reference may be incomplete or empirical. Older research passages
-below retain investigation-time terminology and identifiers for traceability.
-
-Only `evaluation(X)` is mandatory for custom MOPs. Implementing `ps(n_points)`
-is optional but strongly recommended. The default `pf(n_points)` evaluates
-that sample. A custom objective-only `pf()` is supported; calling an
-unimplemented `ps()` raises an explanatory NotImplementedError.
+The archive preserves the experimental configuration and its execution results, including population histories, run seeds, and calibrated references held by the problem. We can subsequently restore the experiment in a new session without having to execute the optimization again:
 
 ```python
 import moeabench as mb
 
-mop = mb.mops.DTLZ2(M=3)
-mop.calibrate(source_baseline="reference.json", n_points=128)
-F = mop.rf.points
-X = mop.rs.points                 # None if no decision witnesses exist
-if mop.rs.available:
-    import numpy as np
-    np.testing.assert_allclose(mop.evaluation(X)["F"], F)
-print(mop.rf.report())
-audit = mop.assess_rf()
+exp = mb.experiment()
+exp.load("study.zip")
+
+mb.view.history(exp)
 ```
 
-Use `source_rf=F` for an external objective reference, optionally
-`source_rs=X` for explicitly aligned decisions, or `source_search=moea`
-for an empirical nondominated reference. Alignment is checked against
-evaluation; it does not establish global Pareto membership. When no
-decision witnesses exist, RS is explicitly unavailable. Ordinary `assess_rf()` uses
-stored aligned RS rows; explicit references and opt-in local-descent protocols
-never inherit unrelated witnesses. `mop.rf.history` returns a defensive copy of
-completed adaptive rounds, or `None` for a non-adaptive reference. The JSON sidecar retains its original fields
-and optionally includes `rs_reference`. Calibration is explicit.
+The restored experiment can be inspected and analyzed through the same interface used for an experiment executed in the current session. Load serialized experiment archives only from sources you trust.
+
+### Preserving protocols and results separately
+
+Sometimes we want to distribute the configuration of an experiment without distributing its complete execution history. For example:
 
 ```python
-result = mop.calibrate_adaptive(
-    targets={"mean_nearest_neighbor": 0.05},
-    checkpoint="ref-progress.json",
-    source_baseline="ref-adaptive.json",
-    initial_points=128,
-    max_rounds=3,
-)
-print(result["status"])
+exp.save("protocol.zip", mode="config")
 ```
 
-Repeat the call with identical checkpoint configuration to resume completed
-rounds; max_rounds limits each invocation. The target is illustrative, not
-a scientific acceptance threshold. Supported targets are max_probe_gap,
-mean_probe_gap, mean_nearest_neighbor and cv_nearest_neighbor, where the
-independent oracle supplies the requested measure. Cost estimates can
-request authorization (allow_expensive=True or confirm callback).
-Status can be targets_met, round_limit, stagnation, unsupported_target,
-authorization_required or interrupted. Only targets_met installs the
-reference. Checkpoint v2 retains decision rows and their digest;
-earlier implementation-bound checkpoints must be restarted.
-RF diagnostics distinguish membership, feasibility, components, coverage,
-density and regularity; finite-probe coverage is not a continuous guarantee.
+A researcher can restore this protocol and execute it independently:
 
+```python
+study = mb.experiment()
+study.load("protocol.zip")
+study.run()
+```
+
+Alternatively, we may already have a configured experiment and need to restore execution results from an archive without replacing its configuration. The `mode` argument controls these operations:
+
+| Mode | Saving | Loading |
+| --- | --- | --- |
+| `all` (default) | Configuration and execution results | Restores the serialized experiment state |
+| `config` | Configuration without stored runs | Restores the configuration, preserving any runs already present |
+| `data` | Archive containing execution results and serialized experiment state | Restores execution results without replacing the receiving configuration |
+
+When using selective restoration, ensure that the restored configuration and results are compatible. For a complete restoration, use the default mode.
+
+### Scientific metadata
+
+Experiment archives also preserve information about the experimental protocol and the origin of the results. By default, new experiments use the authorship value `Public domain` and the SPDX license identifier `CC0-1.0`.
+
+Researchers can assign their own metadata before sharing the archive:
+
+```python
+exp.name = "My study"
+exp.author = "Research Group"
+exp.license = "CC-BY-4.0"
+exp.year = 2026
+```
+
+These values are illustrative; use the authorship and license appropriate to the actual research artifact.
+
+This information is stored together with the experiment and is also available in human-readable and machine-readable forms within the archive. Environment provenance and run seeds provide additional context for scientific reanalysis. See [Section 7](#7-reproducible-experimentation) for environment verification and the [API Reference](reference.md#persistence) for the archive format.
+
+### Exporting numerical data
+
+For analysis with other software, we can export the numerical results directly to CSV files:
+
+```python
+mb.system.export_objectives(exp)
+mb.system.export_variables(exp)
+```
+
+The first operation exports the objective vectors; the second exports the corresponding decision vectors. For an experiment with multiple runs, these operations concatenate the final non-dominated solutions of each run, preserving their row correspondence. A solution non-dominated in one run may still be dominated by a solution from another.
+
+To export only the non-dominated solutions of the combined final population, we can select that population explicitly:
+
+```python
+nd = exp.non_dominated()
+
+mb.system.export_objectives(nd, "front.csv")
+mb.system.export_variables(nd, "set.csv")
+```
+
+Here, both files are obtained from the same filtered population, so their rows correspond to the same solutions. The filename arguments are used to distinguish these exports from the earlier experiment-level exports.
+
+CSV export functions also accept individual runs, population snapshots and numerical arrays. When working with constrained populations, select the feasible population explicitly before exporting paired objective and decision data, since the objective exporter filters infeasible rows whereas the decision exporter does not.
+
+CSV files are useful for transferring numerical results, but they do not preserve the complete experimental configuration, trajectories, reference state and provenance. Use the experiment archive when these are needed for further analysis or independent reanalysis.
+
+## 7. Reproducible Experimentation
+
+A computational experiment is reproducible when another researcher has sufficient information to repeat its procedure and assess the consistency of the results. For stochastic optimization, the information required extends beyond the problem, algorithm and random seed. The implementations, numerical libraries, execution environment, reference data and analytical procedures also matter.
+
+MoeaBench helps preserve this information and provides tools to examine the compatibility of execution environments.
+
+### Inspecting stochastic provenance
+
+As discussed in [Section 2](#2-configuring-experiments), each run uses a recorded seed. We can inspect the effective seeds of a completed run:
+
+```python
+run = exp[0]
+
+run.seed
+run.component_seeds
+```
+
+The first value identifies the evolutionary run seed. The second provides the seeds of separately registered stochastic components, when applicable. NSGA-III, for example, has a stochastic component for generating reference directions whose seed is derived independently of the algorithm's evolutionary random stream.
+
+A controlled study may need to vary the evolutionary seed while keeping such auxiliary components fixed. The [API Reference](reference.md#data-model) describes the corresponding NSGA-III configuration option.
+
+The effective seeds are preserved in experiment archives. Nevertheless, the same seed does not by itself guarantee an identical numerical trajectory in different implementations or runtime environments.
+
+### Verifying the execution environment
+
+Before conducting or repeating an experimental study, we can check the current software environment:
+
+```python
+mb.system.verify_version()
+```
+
+This compares the installed dependency versions with the developer-certified manifest. The first invocation of `exp.run()` also performs and caches this inexpensive verification, issuing an advisory when the environment is not verified.
+
+Matching versions are useful evidence about the environment, but do not demonstrate identical numerical behavior. A separate operation explicitly exercises selected numerical stability checks:
+
+```python
+mb.system.verify_stability()
+```
+
+These checks compare pseudorandom number generator signatures and representative solver results against qualified numerical references. Numerical agreement is assessed according to the declared checks and tolerances. A successful outcome provides evidence for the tested cases, rather than a guarantee covering every possible experiment.
+
+When restoring an experiment created in another session or environment, we can inspect whether the current environment matches the one recorded in its provenance:
+
+```python
+mb.system.verify_experiment(exp)
+```
+
+These operations answer distinct questions:
+
+| Operation | Possible status | Meaning |
+| --- | --- | --- |
+| `verify_version()` | MATCH, MISMATCH, UNCONFIGURED | Whether the current dependency versions agree with the certified manifest, or whether such a manifest is unavailable |
+| `verify_stability()` | PASSED, FAILED | Whether the selected numerical stability checks succeed |
+| `verify_experiment(exp)` | MATCH, MISMATCH, UNKNOWN | Whether the current environment matches that recorded for the experiment, or whether sufficient provenance is unavailable |
+
+A version mismatch does not necessarily indicate a numerical discrepancy, and matching the original experiment's recorded environment does not establish that the environment is certified. Likewise, passing a numerical stability check does not change the recorded provenance of an experiment.
+
+Review reported differences and failed checks before deciding whether results from different environments can legitimately be compared. The experiment report displays the available environment verification states without automatically running the more expensive numerical stability checks.
+
+### Preparing a reproducible study
+
+For an independently reproducible evaluation, preserve the experimental configuration, effective run and component seeds, and execution provenance together with the relevant reference data. Also document the indicators, normalization contexts, statistical procedures and other settings used to produce the reported analyses.
+
+The experiment archives introduced in [Section 6](#6-experiment-persistence-and-data-export) preserve the experimental state and much of this provenance, including calibrated RF and RS data when available. The analysis scripts and any external implementations or inputs required to restore or repeat the experiment should accompany the archive.
+
+For the scientific methodology underlying environment verification, numerical stability and performance consistency, including the scope and limitations of formal certification, consult the [Scientific Reproducibility Guide](reproducibility.md).
+
+## 8. Extensibility
+
+MoeaBench allows researchers to use their own optimization problems and algorithms while retaining the experimental and analytical facilities introduced in this guide. Custom problems and algorithms are implemented as Python classes that follow the corresponding plugin interfaces.
+
+### Implementing a custom problem
+
+Suppose we want to study a simple problem with two decision variables, both bounded between zero and one. Its two objectives, to be minimized, are:
+
+$
+f_1(x_1,x_2)=x_1,\qquad
+f_2(x_1,x_2)=1-x_1+x_2.
+$
+
+Increasing the first decision variable improves the second objective at the expense of the first, whereas increasing the second decision variable only worsens the second objective.
+
+A custom problem inherits from `mb.mops.BaseMop` and defines its dimensions, bounds and objective evaluation:
+
+```python
+import numpy as np
+import moeabench as mb
+
+class MyProblem(mb.mops.BaseMop):
+    def __init__(self):
+        super().__init__(M=2, N=2, xl=0.0, xu=1.0)
+
+    def evaluation(self, X, n_ieq_constr=0):
+        f1 = X[:, 0]
+        f2 = 1 - X[:, 0] + X[:, 1]
+        return {"F": np.column_stack([f1, f2])}
+
+exp = mb.experiment()
+exp.mop = MyProblem()
+exp.moea = mb.moeas.NSGA3()
+exp.run()
+
+mb.view.topology(exp, show_rf=False)
+```
+
+The evaluation method receives a matrix X containing the decision vectors of the candidate solutions. It returns a dictionary containing the corresponding objective matrix F. Evaluating all rows at once, using NumPy operations, avoids a separate Python call for each individual. The optional argument `n_ieq_constr` belongs to the evaluation interface for inequality constraints; this example has no constraints.
+
+The custom problem is configured in an experiment in exactly the same way as a built-in problem. We explicitly disable the reference overlay because this minimal implementation does not provide a reference sampler.
+
+### Providing a reference for a custom problem
+
+Implementing the evaluation function is sufficient to define an unconstrained problem. If its Pareto set is known, we may also provide a finite sampler through `ps()`.
+
+For the problem above, the Pareto set consists of the decision vectors with the second variable equal to zero and the first variable varying between zero and one. We can extend the problem accordingly:
+
+```python
+class MyProblemWithReference(MyProblem):
+    def ps(self, n_points=100):
+        x1 = np.linspace(0, 1, n_points)
+        x2 = np.zeros(n_points)
+        return np.column_stack([x1, x2])
+```
+
+The inherited implementation of `pf()` evaluates the decision sample returned by `ps()`. The resulting problem supports the reference-generation and calibration operations described in [Section 4](#4-reference-fronts-and-sets).
+
+If only an objective-space reference sampler is available, a plugin can implement `pf()` directly without implementing `ps()`. Reference diagnostics are limited by the available scientific evidence and problem-specific assessment methods.
+
+### Implementing a custom algorithm
+
+To integrate a new optimization algorithm, inherit from `mb.moeas.BaseMoea` and implement its search entry point, `evaluation()`. Whereas a problem plugin evaluates candidate solutions, an algorithm plugin generates them, evaluates them through the problem interface, and returns the resulting population histories.
+
+Consider a deliberately simple random sampling algorithm that generates and evaluates a single population:
+
+```python
+import numpy as np
+import moeabench as mb
+from moeabench.core.run import Population
+
+class RandomSearch(mb.moeas.BaseMoea):
+    def evaluation(self, seed=None):
+        mop = self.get_problem()
+        rng = np.random.default_rng(seed)
+
+        X = rng.uniform(mop.xl, mop.xu, (self.population, mop.N))
+        F = self.evaluation_benchmark(X)["F"]
+
+        pop = Population(F, X)
+        nd = pop.non_dominated()
+        dom = pop.dominated()
+
+        return (
+            [F], [X], F,
+            [nd.objectives], [nd.variables],
+            [dom.objectives], [dom.variables],
+        )
+
+exp = mb.experiment()
+exp.mop = mb.mops.DTLZ2()
+exp.moea = RandomSearch(problem=None, generations=1)
+exp.run()
+
+mb.view.topology(exp)
+```
+
+This is a one-generation random sampler, not an evolutionary optimizer. Its implementation illustrates the integration contract without requiring an evolutionary search loop. The generation count is specified explicitly because the plugin produces exactly one population. The experiment associates the algorithm with its selected problem, so the required constructor argument `problem` is initially set to `None`.
+
+The `seed` argument receives the scheduled seed for the run. The algorithm uses the problem bounds to generate a population of candidate decision vectors, evaluates them through the benchmark interface and separates its non-dominated and dominated solutions.
+
+The returned tuple captures the numerical data necessary to reconstruct the search trajectory:
+
+| Element | Meaning |
+| --- | --- |
+| `F_gens` | Objective matrices for each recorded generation |
+| `X_gens` | Corresponding decision matrices |
+| `F_final` | Final population's objective matrix |
+| `F_nd_history` | Non-dominated objective matrices for each generation |
+| `X_nd_history` | Corresponding non-dominated decision matrices |
+| `F_dom_history` | Dominated objective matrices for each generation |
+| `X_dom_history` | Corresponding dominated decision matrices |
+
+A multi-generation algorithm follows the same interface, retaining the population history rather than only the final front. It must implement its own search logic and respect the configured execution conditions it claims to support. Constrained problems and algorithms have additional evaluation and history-reconstruction requirements.
+
+For the complete plugin interfaces and implementation requirements, consult the [API Reference](reference.md#extensibility).
