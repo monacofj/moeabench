@@ -180,17 +180,18 @@ Some algorithms also have separately seeded stochastic components. By default, M
 
 The number of generations establishes the usual stopping condition. We can also define a function that the algorithm evaluates during execution to decide whether the search should terminate.
 
-For example, with a pymoo-backed algorithm such as NSGA-III:
+For example, suppose we want to stop as soon as a solution achieves a value below 0.01 for the first objective of DTLZ2. With a pymoo-backed algorithm such as NSGA-III, we can write:
 
 ```python
 def stop(solver):
-    return solver.n_gen >= 50
+    F = solver.pop.get("F")
+    return F[:, 0].min() < 0.01
 
 exp.stop = stop
 exp.run()
 ```
 
-The function receives the active solver and returns a boolean indicating whether the stopping condition has been reached. This elementary example illustrates the callback mechanism; in practice, the condition can depend on the current search state rather than only on the generation count.
+The function receives the active solver and returns a boolean indicating whether the stopping condition has been reached. Here, `F` is the current matrix of objective values, and `F[:, 0]` selects its first column. The search can therefore terminate when the specified target is reached. This is an example of a user-defined target, not a criterion for convergence of the entire Pareto front.
 
 To restore the standard stopping condition, assign `exp.stop = None`. For engine-specific solver properties and per-execution overrides, see the [API Reference](reference.md#solver-state).
 
