@@ -210,30 +210,41 @@ This example illustrates setting defaults at the beginning of an experimental sc
 
 ## 3. Experimental Data Model
 
-An evolutionary optimization experiment produces much more than a final approximation of the Pareto front. Every execution generates a sequence of populations, each containing the solutions found at a particular stage of the search. When we repeat an experiment, we obtain several such trajectories.
+An evolutionary optimization experiment produces a sequence of populations over the course of the search. When an experiment is repeated, each execution produces its own sequence. MoeaBench provides a consistent interface for accessing these data, from the results of the entire experiment to the numerical representation of individual solutions.
 
 ### Data architecture and access patterns
 
-MoeaBench organizes experimental data into four levels of abstraction, from the experiment as a whole to the numerical representation of individual solutions:
+The access model combines the following elements:
 
-```text
-Level:   Experiment  -->  Run         -->  Population  -->  Data Space
-Access:  exp              exp[0]           .pop()           .objectives / .variables
-Role:    Study            Trajectory       Snapshot         Numerical matrices
+| Experiment | Run selection | Filter | Generation | Data space |
+| --- | --- | --- | --- | --- |
+| `exp` | `[i]` | `.pop` | `(g)` | `.objectives` |
+| | | `.non_dominated` | | `.variables` |
+| | | `.dominated` | | |
+
+The experiment identifies the study. The run index selects an individual execution; the filter selects which solutions to retrieve; the generation identifies a snapshot in the search history; and the data space determines whether we access objective values or decision variables. The generation is an argument to the filter method, while the data space is a property of the resulting population.
+
+For example, the following expression retrieves the objective values of the non-dominated solutions in generation 0 of the first run:
+
+```python
+exp[0].non_dominated(0).objectives
 ```
 
-| Level | Object | What it represents |
-| --- | --- | --- |
-| Experiment | `exp` | Experimental configuration and collection of runs |
-| Run | `exp[0]` | One execution of the algorithm and its search history |
-| Population | `exp[0].pop()` | Solutions at a recorded generation |
-| Data space | `exp[0].pop().objectives` | Objective values or, through `.variables`, decision variables |
-
-The experiment also provides direct access to aggregated data from its runs. This allows us to work with the whole experiment without navigating through every individual run and population.
+Changing any one element of the expression changes the corresponding perspective on the data without changing the overall access pattern.
 
 ### Data access convenience methods
 
-The following shortcuts illustrate how the same data can be accessed at different levels. The structural access column shows the corresponding underlying numerical data or object.
+The access model supports implicit selections and shortcuts that make common operations more concise.
+
+| Omitted element | Default behavior |
+| --- | --- |
+| Run index | Aggregate the solutions across all stored runs |
+| Generation argument | Select the last recorded generation |
+| Data space | Return the population object itself; applicable analytical functions use objective space by default |
+
+The population object retains the correspondence between objective values, decision variables and constraints. Selecting a data space explicitly returns the corresponding numerical matrix.
+
+The following convenience methods and properties express common selections directly:
 
 | Shortcut | Perspective | Structural access |
 | --- | --- | --- |
@@ -248,118 +259,107 @@ The following shortcuts illustrate how the same data can be accessed at differen
 | `exp.optimal_front()` | Objectives of an on-demand reference sample | `exp.optimal().objectives` |
 | `exp.optimal_set()` | Decision variables of an on-demand reference sample | `exp.optimal().variables` |
 
-The last two methods require a problem that supplies decision-space reference samples through `ps()`. They generate finite samples rather than the mathematical Pareto front or set, and do not necessarily return a calibrated reference. See [Section 4](#4-reference-fronts-and-sets).
+The last two shortcuts require a problem that implements `ps()`. They produce finite reference samples rather than the mathematical Pareto front or set, and do not necessarily return a calibrated reference. See [Section 4](#4-reference-fronts-and-sets).
 
-The aliases `.objs` and `.vars` can be used in place of `.objectives` and `.variables`, respectively, on population objects.
+The aliases `.objs` and `.vars` can also be used in place of `.objectives` and `.variables` on population objects.
 
-Let us now examine how these access patterns work in practice.
+### Selecting runs and generations
 
-### Experiments and runs
+Suppose that we have executed an experiment several times. To obtain the objective values of the final non-dominated solutions across the entire experiment:
 
-Suppose that we have executed an experiment several times. We can access each execution individually using ordinary Python indexing:
+```python
+F = exp.non_dominated().objectives
+```
+
+To obtain the corresponding approximation from the first run only:
+
+```python
+F = exp[0].non_dominated().objectives
+```
+
+The run index starts at zero. We may also retain a run as a separate object for subsequent analysis:
 
 ```python
 run = exp[0]
+F = run.front()
 ```
 
-This selects the first run. We can also iterate over the runs in an experiment or access the most recently stored run through `exp.last_run`. Each run retains the history of its own search process.
+At the experiment level, non-dominance is determined over the combined populations of the selected generation. A solution that is non-dominated within one run may be dominated by a solution from another. To obtain the separate fronts of all runs, use `exp.all_fronts()`.
 
-### Accessing populations
+Pooling solutions and studying variability between executions answer different scientific questions. Retain the individual runs when their separate identities matter.
 
-To inspect the final population of a run, we use:
+To inspect the first recorded generation instead of the final one, specify its index:
 
 ```python
-pop = run.pop()
+F = run.non_dominated(0).objectives
 ```
 
-To inspect its first recorded population instead:
-
-```python
-pop = run.pop(0)
-```
-
-The argument selects a generation by its zero-based index in the recorded history. Omitting it selects the final population.
-
-A population can also be retrieved directly from an experiment:
-
-```python
-pop = exp.pop()
-```
-
-For a repeated experiment, this operation combines the final populations of all stored runs into one population. This is useful when we want to examine the solutions obtained throughout the experiment collectively. However, pooling solutions and analyzing the statistical variability between runs are different operations. We retain the experiment or its individual runs when we need to preserve the distinction between executions.
-
-### Objective and decision spaces
-
-Each solution consists of a vector of decision variables and its corresponding vector of objective values. A population provides access to both:
-
-```python
-F = pop.objectives
-X = pop.variables
-```
-
-If the population contains P solutions for a problem with M objectives and N decision variables, F is a P-by-M matrix and X is a P-by-N matrix. Their rows are aligned: row i of X represents the solution whose objective values appear in row i of F.
-
-These matrices can be manipulated like NumPy arrays. MoeaBench also preserves contextual metadata in the arrays returned by these properties.
-
-For example, to obtain the decision vector of the first solution:
-
-```python
-X[0]
-```
-
-Alternatively, `pop[0]` retrieves that solution as a one-row Population, preserving its objective values, variables and any constraints together.
+The generation argument follows the same convention for the other filters. Omitting it selects the last recorded population, regardless of how the run terminated.
 
 ### Filtering solutions
 
-A final population may contain both non-dominated and dominated solutions. To obtain only the non-dominated solutions, we use:
+The filter determines which solutions are retained at the selected generation. The three principal filters answer different questions:
+
+| Filter | Returned solutions |
+| --- | --- |
+| `pop()` | Entire population |
+| `non_dominated()` | Feasible non-dominated solutions |
+| `dominated()` | Feasible dominated solutions |
+
+For example, we can obtain each subset of the aggregated final population:
 
 ```python
-nd = pop.non_dominated()
+all_solutions = exp.pop()
+nd = exp.non_dominated()
+dom = exp.dominated()
 ```
 
-The result is another Population. We can access its objectives and variables through the same interface:
+The same filters are available on individual runs. In both cases, the result retains the paired objective and decision values of the selected solutions.
+
+For constrained problems, the complete population may also contain infeasible solutions. The dominance filters classify feasible solutions only; infeasible solutions are not an additional dominance layer. The population interface provides separate `feasible()` and `infeasible()` filters, documented in the [API Reference](reference.md#smartarray-and-population).
+
+### Accessing objective and decision spaces
+
+Each solution consists of a vector of decision variables and its corresponding vector of objective values. From the same selection of solutions, we can access either space independently:
 
 ```python
-F = nd.objectives
-X = nd.variables
+F = exp.non_dominated().objectives
+X = exp.non_dominated().variables
 ```
 
-MoeaBench also provides shortcuts when we need only the objectives or decision variables of the non-dominated solutions:
-
-```python
-F = run.front()
-X = run.set()
-```
-
-Here, `front()` and `set()` return the objective-space and decision-space approximations obtained by the run, respectively. Neither is necessarily the mathematical Pareto front or Pareto set.
-
-The same methods can be applied at the experiment level:
+Equivalently, using the convenience methods:
 
 ```python
 F = exp.front()
 X = exp.set()
 ```
 
-In this case, non-dominance is determined over the combined population of the runs. A solution that is non-dominated within one run may be dominated by a solution from another. To obtain the individual fronts instead, use `exp.all_fronts()`.
+These are the empirical approximations of the Pareto front and Pareto set obtained by the experiment, respectively.
 
-For constrained problems, feasibility must also be considered. The population interface provides `feasible()` and `infeasible()` filters, while `non_dominated()` and `dominated()` classify feasible solutions according to Pareto dominance. These filters can be used independently.
+If the selection contains P solutions for a problem with M objectives and N decision variables, F is a P-by-M matrix and X is a P-by-N matrix. Their rows are aligned: row i of X represents the solution whose objective values appear in row i of F.
 
-### Working with the data model
+The matrices behave like NumPy arrays and retain contextual metadata. For example, `X[0]` retrieves the decision vector of the first solution. When we need to preserve its objective values, variables and constraints together, we can index the population object instead:
 
-The data model makes the same experiment accessible from complementary perspectives. For instance, we can inspect the final non-dominated approximation of the whole experiment, the approximation of a single run, or a population from an intermediate generation.
+```python
+solution = exp.non_dominated()[0]
+```
 
-Many analytical functions accept these objects directly. Rather than extracting the objective matrix manually, we can pass the object that represents the data we want to analyze:
+The result is a one-row Population.
+
+### Using experimental objects in scientific analysis
+
+Many analytical functions accept experimental objects directly. Rather than extracting an objective matrix manually, we can pass the experiment, run or population that represents the data we want to analyze:
 
 ```python
 mb.view.topology(exp)
-mb.view.topology(run)
+mb.view.topology(exp[0])
 ```
 
-The first call provides the experiment-level perspective, whereas the second considers only the selected run.
+The first call provides the experiment-level perspective, whereas the second considers only the first run. MoeaBench uses the context of these objects to select the appropriate data for the requested analysis. When a function supports alternative data spaces or selections, its own arguments determine how to access them.
 
-This convention extends beyond visualization. Metrics and statistical analyses also accept appropriate experimental objects, allowing MoeaBench to extract the required data while retaining the relevant context. We will use these operations throughout [Section 5](#5-scientific-analysis).
+This convention extends beyond visualization to metrics and statistical analyses, which we will examine in [Section 5](#5-scientific-analysis).
 
-For further access patterns, population filters and object interfaces, see the [API Reference](reference.md#smartarray-and-population).
+For additional access patterns and object interfaces, see the [API Reference](reference.md#smartarray-and-population).
 
 ## 4. Reference Fronts and Sets
 
