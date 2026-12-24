@@ -781,6 +781,98 @@ As in the other analytical domains, the structural result objects expose numeric
 
 ## 6. Experiment Persistence and Data Export
 
+Scientific experiments often involve expensive computations whose results must remain available for later analysis, verification or reuse by other researchers. MoeaBench supports both preserving the experiment as an object and exporting its numerical data in a format suitable for external tools.
+
+### Saving and restoring experiments
+
+To save a completed experiment:
+
+```python
+exp.save("study.zip")
+```
+
+The archive preserves the experimental configuration and its execution results, including population histories, run seeds, and calibrated references held by the problem. We can subsequently restore the experiment in a new session without having to execute the optimization again:
+
+```python
+import moeabench as mb
+
+exp = mb.experiment()
+exp.load("study.zip")
+
+mb.view.history(exp)
+```
+
+The restored experiment can be inspected and analyzed through the same interface used for an experiment executed in the current session. Load serialized experiment archives only from sources you trust.
+
+### Preserving protocols and results separately
+
+Sometimes we want to distribute the configuration of an experiment without distributing its complete execution history. For example:
+
+```python
+exp.save("protocol.zip", mode="config")
+```
+
+A researcher can restore this protocol and execute it independently:
+
+```python
+study = mb.experiment()
+study.load("protocol.zip")
+study.run()
+```
+
+Alternatively, we may already have a configured experiment and need to restore execution results from an archive without replacing its configuration. The `mode` argument controls these operations:
+
+| Mode | Saving | Loading |
+| --- | --- | --- |
+| `all` (default) | Configuration and execution results | Restores the serialized experiment state |
+| `config` | Configuration without stored runs | Restores the configuration, preserving any runs already present |
+| `data` | Archive containing execution results and serialized experiment state | Restores execution results without replacing the receiving configuration |
+
+When using selective restoration, ensure that the restored configuration and results are compatible. For a complete restoration, use the default mode.
+
+### Scientific metadata
+
+Experiment archives also preserve information about the experimental protocol and the origin of the results. By default, new experiments use the authorship value `Public domain` and the SPDX license identifier `CC0-1.0`.
+
+Researchers can assign their own metadata before sharing the archive:
+
+```python
+exp.name = "My study"
+exp.author = "Research Group"
+exp.license = "CC-BY-4.0"
+exp.year = 2026
+```
+
+These values are illustrative; use the authorship and license appropriate to the actual research artifact.
+
+This information is stored together with the experiment and is also available in human-readable and machine-readable forms within the archive. Environment provenance and run seeds provide additional context for scientific reanalysis. See [Section 7](#7-reproducible-experimentation) for environment verification and the [API Reference](reference.md#persistence) for the archive format.
+
+### Exporting numerical data
+
+For analysis with other software, we can export the numerical results directly to CSV files:
+
+```python
+mb.system.export_objectives(exp)
+mb.system.export_variables(exp)
+```
+
+The first operation exports the objective vectors; the second exports the corresponding decision vectors. For an experiment with multiple runs, these operations concatenate the final non-dominated solutions of each run, preserving their row correspondence. A solution non-dominated in one run may still be dominated by a solution from another.
+
+To export only the non-dominated solutions of the combined final population, we can select that population explicitly:
+
+```python
+nd = exp.non_dominated()
+
+mb.system.export_objectives(nd, "front.csv")
+mb.system.export_variables(nd, "set.csv")
+```
+
+Here, both files are obtained from the same filtered population, so their rows correspond to the same solutions. The filename arguments are used to distinguish these exports from the earlier experiment-level exports.
+
+CSV export functions also accept individual runs, population snapshots and numerical arrays. When working with constrained populations, select the feasible population explicitly before exporting paired objective and decision data, since the objective exporter filters infeasible rows whereas the decision exporter does not.
+
+CSV files are useful for transferring numerical results, but they do not preserve the complete experimental configuration, trajectories, reference state and provenance. Use the experiment archive when these are needed for further analysis or independent reanalysis.
+
 ## 7. Reproducible Experimentation
 
 ## 8. Extensibility
