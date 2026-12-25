@@ -73,11 +73,12 @@ This directory contains records of the key architectural decisions made during t
 | [0058](0058-scalar-absolute-hv-certified-reference.md) | Scalar Absolute HV: Certified or Sampled Reference | Accepted and implemented (#89, PR #170) | 2026-11-23 |
 | [0059](0059-gt-quality-measurement-and-acceptance.md) | Measurable GT Quality and Independent Acceptance | Accepted; initial API/report implemented, further MOP oracles pending | 2026-11-23 |
 
-| [0060](0060-evidence-driven-distributed-verification.md) | Evidence-driven distributed verification | Accepted; implementation and deployment qualification pending | 2026-12-04 |
+| [0060](0060-evidence-driven-distributed-verification.md) | Evidence-driven distributed verification | Accepted; partially superseded by 0063 and 0064 | 2026-12-04 |
 
 | [0061](0061-finite-reference-fronts-and-sets.md) | Finite reference fronts and sets | Accepted direction (#214) | 2026-12-06 |
 | [0062](0062-remove-obsolete-pre-release-interfaces.md) | Remove obsolete pre-release persistence and execution interfaces | Accepted (#245) | 2026-12-08 |
-| [0063](0063-proportional-ci-validation.md) | Proportional CI validation | Accepted; partially supersedes 0060 | 2026-12-08 |
+| [0063](0063-proportional-ci-validation.md) | Proportional CI validation | Accepted; partially supersedes 0060; partially superseded by 0064 | 2026-12-08 |
+| [0064](0064-reuse-evidence-in-ready-pull-requests.md) | Reuse qualified evidence in ready pull requests | Accepted (#310); partially supersedes 0060 and 0063 | 2026-12-24 |
 
 ### Quick component lookup (check lineage and final dated addenda)
 

@@ -49,12 +49,11 @@ reused. Successful hosted reference runs publish a compact receipt artifact.
 The routine pilot checks exact scientific content, environment, runner
 contract and complete receipts; missing/malformed evidence means execution.
 During qualification the existing ordinary checks remain authoritative.
-For ordinary use, keep the PR in draft while developing: routine CI reuses
-valid receipts and runs missing basic scopes. Mark ready for review only
-when ready to integrate: CI runs a fresh full Podman basic suite plus the
-existing native regression workflows, regardless of prior receipts. Further
-updates to a ready PR repeat those final checks; convert to draft to resume
-development. Explicit -ci commands always execute their requested scope.
+Draft and ready pull requests share one policy: routine CI reuses valid
+receipts and runs missing basic scopes (ADR 0064). Marking a PR ready does not
+invalidate evidence; it additionally starts the native portability job for
+executable changes. Fork PRs execute the basic scopes. Explicit -ci commands
+always execute their requested scope.
 The historical release numeric workflow and 20 historical GT research or
 calibration workflows are now explicit-only; their experiments and
 assertions remain available unchanged via workflow_dispatch. Focused
