@@ -456,9 +456,11 @@ For the exact receipt formats, trust checks, export procedures, and runner requi
 
 ### 6.3 Adaptive verification and evidence reuse
 
-Routine pull-request CI covers the three ordinary basic scopes: unit, integration, and numerical stability. For eligible draft pull requests from the main repository, the adaptive workflow checks whether applicable, complete, successful evidence already exists. It reuses valid evidence and executes scopes for which evidence is missing, invalid, incomplete, or inapplicable.
+Routine pull-request CI covers the three ordinary basic scopes: unit, integration, and numerical stability. For draft and ready pull requests from the main repository alike, the adaptive workflow checks whether applicable, complete, successful evidence already exists. It reuses valid evidence and executes scopes for which evidence is missing, invalid, incomplete, or inapplicable. Marking a pull request ready for review does not, by itself, invalidate evidence ([ADR 0064](adr/0064-reuse-evidence-in-ready-pull-requests.md)). Fork pull requests do not use the adaptive reuse path.
 
-When a pull request is marked ready for review, CI normally performs a fresh complete basic verification rather than relying on previously reused evidence. Strictly documentation-only changes in the same repository are an exception and may reuse applicable evidence. Fork pull requests do not use the adaptive reuse path.
+To have CI reuse a local execution, run `make test` on a clean committed checkout with a trusted signing key configured, export the receipt with `make test-publish RUN=<attempt-directory>`, and commit it to the pull request. Tests run directly with `pytest` produce no receipt.
+
+Ready pull requests with executable changes also run the native portability job, which covers a different environment and does not reuse receipts.
 
 Additional focused workflows may run their own software and numerical contracts. Scientific conformity tests, example validation, and expensive scientific certifications are not automatically launched by the ordinary adaptive workflow.
 
