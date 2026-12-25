@@ -41,9 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     and separately requested scientific certification.
   - Added per-attempt artifacts, signed local evidence, independent receipt
     verification, publication retry and checkpoint/resume of scheduled
-    scientific audit tasks. Draft CI reuses applicable trusted ordinary
-    receipts and executes missing scopes; ready-for-review CI runs fresh
-    complete basic checks and conventional regressions.
+    scientific audit tasks. For same-repository draft and ready PRs to
+    `main`, adaptive CI reuses independently validated, applicable BASIC
+    evidence per scope and executes missing scopes (ADR 0064). Fork PRs do
+    not reuse evidence, and native portability checks remain in place.
   - Scientific certification remains explicit and source-bound. Ordinary
     CI success is not a release certificate.
 - **Resource-aware reference execution (#226; PR #227)**:

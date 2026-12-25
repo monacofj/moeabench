@@ -17,10 +17,10 @@ To ensure a smooth collaboration, we follow a structured workflow for all contri
 
 1.  **Open an Issue**: Before implementing any code or documentation contribution, please open an issue in the [official repository](https://github.com/monacofj/moeabench) to discuss your proposal.
 2.  **Fork**: Fork the repository if you haven't already.
-3.  **Branching**: Create a new branch using `<purpose>/<issue-number>/<short-description>`. Use a purpose that describes the work, such as `feat` for a feature, `fix` for a bug fix, `docs` for documentation, `infra` for infrastructure, `research` for research work, `hot` for a hotfix to an existing release, or `rel` for release preparation.
+3.  **Branching**: Reuse the existing task branch when appropriate. For a distinct task, create a branch using `<purpose>/<issue-number>-<short-description>` when an issue number is available. Use `feature`, `fix`, `docs`, `infra`, `research`, or `qualification` according to the purpose.
     *   Example: `docs/275-readme-review`
 4. **Implement**: Before writing non-trivial code, take a look at the rest of this guide.
-5.  **Verify (Mandatory)**: Ensure your changes satisfy the automated test suite. See [Verification and Testing](#3-verification-and-testing) for details.
+5.  **Verify (Mandatory)**: Verify your changes with the checks appropriate to their scope. See [Verification and Testing](#3-verification-and-testing) for details.
 6.  **Pull Request**: Submit a Pull Request targeting the appropriate branch (usually `main`). Briefly describe your changes and link the relevant issue.
 
 ---
@@ -63,13 +63,13 @@ The following resources describe our architectural principles and design decisio
 
 ## 3. Verification and Testing
 
-Before submitting your pull request, we recommend running the test suite from the repository root:
+For changes that affect executable behavior, we recommend running the BASIC suite from the repository root:
 
 ```bash
 make test
 ```
 
-If you do not run the tests locally, our continuous integration (CI) system will run the required checks. Running them locally, however, may provide faster feedback.
+For Markdown-only pull requests, automated PR workflows do not start. Check the changed documentation against the current API and verify affected links and anchors. Before merging, the maintainer confirms that applicable BASIC evidence remains valid for the unchanged executable inputs and explicitly requests any missing scope. For other pull requests, see the [CI and evidence reuse policy](test.md#63-adaptive-verification-and-evidence-reuse).
 
 MoeaBench's verification procedures cover functional correctness, numerical stability, performance stability, and scientific conformity. For further details, please refer to our [Testing Guide](test.md).
 
