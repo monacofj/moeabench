@@ -1,1 +1,1 @@
-{"complete":true,"exit_code":0,"inventory_sha256":"81f4cebc7bde3ad3935bb1745ba1318dfeab3f1ce93c4b134d833e7831f1e11b","marker":"scope_unit","passed":734,"schema":"moeabench-pytest-receipt-v1","scope":"unit","selected":734}
+{"complete":true,"exit_code":0,"inventory_sha256":"e78e067a6d312d9b6d140a977b5baf65a0c1c0666318d7ff21d884b57c6ddd2d","marker":"scope_unit","passed":792,"schema":"moeabench-pytest-receipt-v1","scope":"unit","selected":792}

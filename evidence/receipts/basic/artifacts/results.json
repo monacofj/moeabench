@@ -1,20 +1,20 @@
 {
   "schema": 1,
   "kind": "operational-test-result",
-  "source": "7dbcdfc298329fb577af774165cea63dc2318f02",
-  "image": "sha256:7b95c165d527926d512a91dc65e5c3c6f66aec1a6dc71ad9cde05867628ba445",
+  "source": "666ee6243f6addf5220b6229a3159d3ca8e25121",
+  "image": "sha256:9e5ee82ea6b7893e35d4fee0a6f3824c9b00fc3c054acb9551ba49e02980d32f",
   "exit_code": 0,
   "batches": [
     {
       "suite": "UNIT",
       "status": "PASS",
-      "passed": 734,
-      "total": 734,
+      "passed": 792,
+      "total": 792,
       "failed": 0,
       "errors": 0,
       "skipped": 0,
-      "warnings": 1,
-      "duration": "23.19s"
+      "warnings": 0,
+      "duration": "35.36s"
     },
     {
       "suite": "INTEGRATION (BASIC)",
@@ -24,8 +24,8 @@
       "failed": 0,
       "errors": 0,
       "skipped": 0,
-      "warnings": 1,
-      "duration": "12.11s"
+      "warnings": 0,
+      "duration": "13.76s"
     },
     {
       "suite": "STABILITY (BASIC)",
@@ -35,19 +35,19 @@
       "failed": 0,
       "errors": 0,
       "skipped": 0,
-      "warnings": 1,
-      "duration": "8.66s"
+      "warnings": 0,
+      "duration": "9.86s"
     },
     {
       "suite": "TOTAL",
       "status": "PASS",
-      "passed": 791,
-      "total": 791,
+      "passed": 849,
+      "total": 849,
       "failed": 0,
       "errors": 0,
       "skipped": 0,
-      "warnings": 3,
-      "duration": "43.97s"
+      "warnings": 0,
+      "duration": "58.97s"
     }
   ],
   "cases": [
@@ -148,6 +148,14 @@
       "status": "PASSED"
     },
     {
+      "test": "tests/unit/test_attainment_rendering.py::test_surface_trace_mode_follows_dimensionality",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_attainment_rendering.py::test_surface_trace_mode_follows_dimensionality",
+      "status": "PASSED"
+    },
+    {
       "test": "tests/unit/test_certification_lifecycle.py::test_fixed_study_contains_six_cases_sixty_four_seeds",
       "status": "PASSED"
     },
@@ -217,6 +225,74 @@
     },
     {
       "test": "tests/unit/test_consistency_regression.py::test_dtlz6_numerical_range",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_population_issue50.py::test_partition_and_rank",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_population_issue50.py::test_empty_and_unconstrained",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_population_issue50.py::test_reconstruct_true_objectives_and_empty_front",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_population_issue50.py::test_reconstruct_true_objectives_and_empty_front",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_constrained_population_issue50.py::test_real_constrained_history_and_persistence",
       "status": "PASSED"
     },
     {
@@ -773,6 +849,30 @@
     },
     {
       "test": "tests/unit/test_environment_verification.py::test_report_reads_state_without_rechecking",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_matching_pairs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_matching_pairs",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_missing_counterpart",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_missing_counterpart",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_missing_counterpart",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_example_mirror_parity.py::test_missing_counterpart",
       "status": "PASSED"
     },
     {
@@ -2244,6 +2344,38 @@
       "status": "PASSED"
     },
     {
+      "test": "tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moea_bounds.py::test_invalid_bounds_are_rejected",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_moea_bounds.py::test_invalid_bounds_are_rejected",
+      "status": "PASSED"
+    },
+    {
       "test": "tests/unit/test_moead_config.py::test_config_registry_integrity",
       "status": "PASSED"
     },
@@ -2633,6 +2765,106 @@
     },
     {
       "test": "tests/unit/test_performance_numeric_provenance_issue65.py::test_explicit_numeric_command_still_requires_exact_revision",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_emd_report_uses_same_minimum_as_best",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_metric_integer_index_out_of_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_metric_integer_index_out_of_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_population_integer_index_keeps_aligned_constraints",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_population_integer_index_keeps_aligned_constraints",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_population_integer_index_keeps_aligned_constraints",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_population_integer_index_keeps_aligned_constraints",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_population_integer_index_out_of_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_population_integer_index_out_of_bounds",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_deap_repeated_and_appended_runs_use_recorded_seed",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_csv_decision_exports_align_with_objective_exports",
+      "status": "PASSED"
+    },
+    {
+      "test": "tests/unit/test_public_api_issue294.py::test_export_variables_empty_experiment_warns_without_file",
       "status": "PASSED"
     },
     {

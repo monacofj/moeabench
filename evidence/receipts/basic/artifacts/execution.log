@@ -22,6 +22,8 @@ tests/unit/test_api_surface.py::test_public_namespaces PASSED
 tests/unit/test_api_surface.py::test_stats_compare_surface PASSED
 tests/unit/test_api_surface.py::test_view_surface PASSED
 tests/unit/test_api_surface.py::test_system_surface PASSED
+tests/unit/test_attainment_rendering.py::test_surface_trace_mode_follows_dimensionality PASSED
+tests/unit/test_attainment_rendering.py::test_surface_trace_mode_follows_dimensionality PASSED
 tests/unit/test_certification_lifecycle.py::test_fixed_study_contains_six_cases_sixty_four_seeds PASSED
 tests/unit/test_certification_lifecycle.py::test_comparison_requires_evidence_and_excludes_pilot_from_interval PASSED
 tests/unit/test_certification_lifecycle.py::test_insufficient_power_does_not_fabricate_acceptance PASSED
@@ -40,6 +42,23 @@ tests/unit/test_consistency_regression.py::test_dpf_initialization_success PASSE
 tests/unit/test_consistency_regression.py::test_custom_mop_signature PASSED
 tests/unit/test_consistency_regression.py::test_deap_population_guard PASSED
 tests/unit/test_consistency_regression.py::test_dtlz6_numerical_range PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_adapter_matrix.py::test_native_constrained_adapter PASSED
+tests/unit/test_constrained_population_issue50.py::test_partition_and_rank PASSED
+tests/unit/test_constrained_population_issue50.py::test_empty_and_unconstrained PASSED
+tests/unit/test_constrained_population_issue50.py::test_reconstruct_true_objectives_and_empty_front PASSED
+tests/unit/test_constrained_population_issue50.py::test_reconstruct_true_objectives_and_empty_front PASSED
+tests/unit/test_constrained_population_issue50.py::test_real_constrained_history_and_persistence PASSED
 tests/unit/test_core_population.py::test_shared_domination_mask_known_cases PASSED
 tests/unit/test_core_population.py::test_shared_domination_mask_known_cases PASSED
 tests/unit/test_core_population.py::test_shared_domination_mask_known_cases PASSED
@@ -179,6 +198,12 @@ tests/unit/test_environment_verification.py::test_experiment_provenance PASSED
 tests/unit/test_environment_verification.py::test_stability_cache_invalidation PASSED
 tests/unit/test_environment_verification.py::test_export_load_preserves_execution_provenance PASSED
 tests/unit/test_environment_verification.py::test_report_reads_state_without_rechecking PASSED
+tests/unit/test_example_mirror_parity.py::test_matching_pairs PASSED
+tests/unit/test_example_mirror_parity.py::test_matching_pairs PASSED
+tests/unit/test_example_mirror_parity.py::test_missing_counterpart PASSED
+tests/unit/test_example_mirror_parity.py::test_missing_counterpart PASSED
+tests/unit/test_example_mirror_parity.py::test_missing_counterpart PASSED
+tests/unit/test_example_mirror_parity.py::test_missing_counterpart PASSED
 tests/unit/test_experiment.py::test_default_name_uses_variable_name PASSED
 tests/unit/test_experiment.py::test_explicit_name_has_precedence PASSED
 tests/unit/test_experiment.py::test_experiment_created_at_defaults_to_iso_and_drives_year PASSED
@@ -546,6 +571,14 @@ tests/unit/test_metric_matrix_report.py::test_generic_report_uses_canonical_mark
 tests/unit/test_metric_matrix_report.py::test_empty_and_all_nan_reports_use_the_canonical_format PASSED
 tests/unit/test_metrics.py::test_hv_normalization PASSED
 tests/unit/test_metrics.py::test_convergence_metrics PASSED
+tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds PASSED
+tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds PASSED
+tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds PASSED
+tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds PASSED
+tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds PASSED
+tests/unit/test_moea_bounds.py::test_every_generation_respects_per_variable_bounds PASSED
+tests/unit/test_moea_bounds.py::test_invalid_bounds_are_rejected PASSED
+tests/unit/test_moea_bounds.py::test_invalid_bounds_are_rejected PASSED
 tests/unit/test_moead_config.py::test_config_registry_integrity PASSED
 tests/unit/test_moead_config.py::test_config_fallback PASSED
 tests/unit/test_moead_config.py::test_moead_instantiation_safety PASSED
@@ -644,6 +677,31 @@ tests/unit/test_performance_numeric_prerequisite.py::test_performance_rejects_mi
 tests/unit/test_performance_numeric_prerequisite.py::test_performance_blocks_before_measurement_when_numeric_gate_missing PASSED
 tests/unit/test_performance_numeric_provenance_issue65.py::test_performance_workflow_accepts_both_authorized_numeric_event_types PASSED
 tests/unit/test_performance_numeric_provenance_issue65.py::test_explicit_numeric_command_still_requires_exact_revision PASSED
+tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values PASSED
+tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values PASSED
+tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values PASSED
+tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values PASSED
+tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values PASSED
+tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values PASSED
+tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values PASSED
+tests/unit/test_public_api_issue294.py::test_best_direction_ignores_nonfinite_values PASSED
+tests/unit/test_public_api_issue294.py::test_emd_report_uses_same_minimum_as_best PASSED
+tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis PASSED
+tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis PASSED
+tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis PASSED
+tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis PASSED
+tests/unit/test_public_api_issue294.py::test_metric_integer_index_preserves_run_axis PASSED
+tests/unit/test_public_api_issue294.py::test_metric_integer_index_out_of_bounds PASSED
+tests/unit/test_public_api_issue294.py::test_metric_integer_index_out_of_bounds PASSED
+tests/unit/test_public_api_issue294.py::test_population_integer_index_keeps_aligned_constraints PASSED
+tests/unit/test_public_api_issue294.py::test_population_integer_index_keeps_aligned_constraints PASSED
+tests/unit/test_public_api_issue294.py::test_population_integer_index_keeps_aligned_constraints PASSED
+tests/unit/test_public_api_issue294.py::test_population_integer_index_keeps_aligned_constraints PASSED
+tests/unit/test_public_api_issue294.py::test_population_integer_index_out_of_bounds PASSED
+tests/unit/test_public_api_issue294.py::test_population_integer_index_out_of_bounds PASSED
+tests/unit/test_public_api_issue294.py::test_deap_repeated_and_appended_runs_use_recorded_seed PASSED
+tests/unit/test_public_api_issue294.py::test_csv_decision_exports_align_with_objective_exports PASSED
+tests/unit/test_public_api_issue294.py::test_export_variables_empty_experiment_warns_without_file PASSED
 tests/unit/test_pymoo_behavioral_oracle_issue63.py::test_polynomial_mutation_observed_per_variable_gate PASSED
 tests/unit/test_pymoo_mismatch_advisory_issue63.py::test_pymoo_version_drift_prompts_manual_behavior_verification PASSED
 tests/unit/test_pymoo_mismatch_advisory_issue63.py::test_non_pymoo_drift_does_not_offer_unrelated_dependency_battery PASSED
@@ -789,7 +847,7 @@ tests/test_stability_smoke.py::test_smoke_gt_reproducibility PASSED
 tests/test_stability_smoke.py::test_smoke_front_reproducibility PASSED
 tests/test_stability_smoke.py::test_smoke_front_reproducibility PASSED
 tests/test_stability_smoke.py::test_smoke_front_reproducibility PASSED
-UNIT                     PASS    734/734           0      0      0      1     23.19s
-INTEGRATION (BASIC)      PASS    16/16             0      0      0      1     12.11s
-STABILITY (BASIC)        PASS    41/41             0      0      0      1      8.66s
-TOTAL                    PASS    791/791           0      0      0      3     43.97s
+UNIT                     PASS    792/792           0      0      0      0     35.36s
+INTEGRATION (BASIC)      PASS    16/16             0      0      0      0     13.76s
+STABILITY (BASIC)        PASS    41/41             0      0      0      0      9.86s
+TOTAL                    PASS    849/849           0      0      0      0     58.97s
