@@ -30,12 +30,28 @@ The authors are grateful to the following people for their specific contribution
 
 ### AI Usage Disclosure
 
-Auxiliary AI assistance tools have been used in this project under the authors'
-oversight for technical tasks such as repository maintenance chores, defect
-detection, code prototyping and auditing, test suite automation, and refinement of
-documentation. The human authors remain fully responsible for the intellectual
-work and in effective control of the design and implementation of the software
-functionality, architectural decisions, and overall codebase development.
+Auxiliary AI assistance tools have been used in this project under the
+authors' oversight for technical tasks such as repository maintenance,
+software defect detection, code prototyping, auditing and refactoring,
+test suite automation, and documentation revision. 
+
+The human authors remain fully responsible for the intellectual work
+and retain effective control over the design and implementation of
+software functionality, architectural decisions, and the overall
+development of the codebase.
+
+
+## Scientific Integrity and Attribution
+
+Derivative works should clearly identify changes that alter the
+scientific or technical content or behavior of the original work.
+For documentation, faithful translations should be clearly distinguished
+from adaptations that modify the scientific or technical meaning of
+the original text.
+
+Changes to scientific claims, assumptions, methods, interpretations,
+or conclusions should be explicitly identified and attributed to
+the authors of the derivative work.
 
 ---
 For inquiry and contact: <monaco@usp.br>
