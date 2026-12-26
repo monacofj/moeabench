@@ -7,19 +7,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # MoeaBench User Guide
 
+**MoeaBench is an extensible analytical framework for research on multiobjective evolutionary algorithms (MOEAs).**
+
 ## Contents
 
-1. [Getting Started](#1-getting-started)
-2. [Configuring Experiments](#2-configuring-experiments)
-3. [Experimental Data Model](#3-experimental-data-model)
-4. [Reference Fronts and Sets](#4-reference-fronts-and-sets)
-5. [Scientific Analysis](#5-scientific-analysis)
-6. [Experiment Persistence and Data Export](#6-experiment-persistence-and-data-export)
-7. [Reproducible Experimentation](#7-reproducible-experimentation)
-8. [Extensibility](#8-extensibility)
-9. [References](#references)
+1. [Introduction](#1-introduction)
+2. [Overview and Key Features](#2-overview-and-key-features)
+3. [Getting Started](#3-getting-started)
+4. [Configuring Experiments](#4-configuring-experiments)
+5. [Experimental Data Model](#5-experimental-data-model)
+6. [Reference Fronts and Sets](#6-reference-fronts-and-sets)
+7. [Scientific Analysis](#7-scientific-analysis)
+8. [Experiment Persistence and Data Export](#8-experiment-persistence-and-data-export)
+9. [Reproducible Experimentation](#9-reproducible-experimentation)
+10. [Extensibility](#10-extensibility)
+11. [References](#references)
 
 ---
+
+## 1. Introduction
 
 Comparative studies of multi-objective evolutionary algorithms (MOEAs) rely on stochastic experiments whose evaluation reliability depends on methodological and computational choices extending beyond the algorithms themselves. These include random seed management, reference fronts and points, normalization scales, performance indicators, statistical procedures, and computing environments.
 
@@ -36,7 +42,7 @@ This document is a tutorial-style user guide for MoeaBench.
 For more in-depth coverage of technical details, implementation internals, and scientific foundations, please refer to the [documentation index](https://github.com/monacofj/moeabench/blob/main/docs/index.md).
 
 
-## Overview and Key Features
+## 2. Overview and Key Features
 
 MoeaBench is an extensible analytical toolkit for multi-objective evolutionary optimization research, built on established scientific Python libraries and optimization engines, including pymoo, DEAP, moocore, NumPy, SciPy, pandas, Plotly, and Matplotlib. It provides native implementations of the DTLZ and DPF benchmark families, together with ready-to-use implementations of established multi-objective evolutionary algorithms (MOEAs), such as NSGA-III, MOEA/D, and SPEA2. Its **extensible plugin architecture** allows researchers to incorporate their own multi-objective problems (MOPs) and MOEAs into the same experimental and analytical workflow through explicit programming contracts, without modifying the core library. For example, an objective-only MOP can provide its own `evaluation()` and `pf()` implementations without implementing `ps()`.
 
@@ -55,7 +61,7 @@ To support **scientific reproducibility**, MoeaBench tracks run seeds and determ
 Finally, MoeaBench supports experiment persistence and portability through ZIP archives that preserve experiment configurations, run results, population histories, calibrated RF and RS references, and scientific metadata. Experiments can be saved and restored using `exp.save()` and `exp.load()`, with selective restoration options. In support of open-science practices, the framework also records authorship, year, and SPDX license metadata in saved artifacts, adopting `Public domain` and `CC0-1.0` as explicit defaults that researchers can override, for example, through `exp.author` and `exp.license`.
 
 
-## 1. Getting Started
+## 3. Getting Started
 
 ### Installation
 
@@ -89,11 +95,11 @@ The experiment is initially empty. We assign a problem and an algorithm and then
 
 Two complementary perspectives help us understand the outcome of the optimization: the distribution of the solutions found and the evolution of their quality during the search.
 
-The first visualization, produced by `mb.view.topology(exp)`, shows the final non-dominated solutions in objective space. These are solutions for which no other solution in the final population improves one objective without worsening another. With the default three-objective DTLZ2 configuration, we can visualize them in three dimensions. The grey points represent a finite sample of the mathematical Pareto front, while the blue points represent the algorithm's approximation. Their proximity gives us a first indication of the quality of the approximation; their distribution helps us see which trade-offs the search has found. We will examine reference fronts more closely in [Section 4](#4-reference-fronts-and-sets).
+The first visualization, produced by `mb.view.topology(exp)`, shows the final non-dominated solutions in objective space. These are solutions for which no other solution in the final population improves one objective without worsening another. With the default three-objective DTLZ2 configuration, we can visualize them in three dimensions. The grey points represent a finite sample of the mathematical Pareto front, while the blue points represent the algorithm's approximation. Their proximity gives us a first indication of the quality of the approximation; their distribution helps us see which trade-offs the search has found. We will examine reference fronts more closely in [Section 6](#6-reference-fronts-and-sets).
 
 ![Objective-space visualization](images/hello_space.png)
 
-The second visualization, produced by `mb.view.history(exp)`, shows how the quality of the solutions evolves over the generations. By default, it uses Hypervolume (HV), an indicator that measures the volume dominated by the solutions relative to a reference point ([Zitzler and Thiele, 1999](#ref-zitzler1999)). With the same measurement geometry throughout the search, larger HV values indicate better performance according to this indicator. A history plot helps us distinguish rapid initial improvement from later periods in which further improvements become small. In the example below, most of the increase occurs in the early generations, followed by a gradual leveling off. This suggests that extending the search may yield diminishing gains in HV, although the plot alone cannot establish that the entire Pareto front has been found. We will revisit Hypervolume and its interpretation in [Section 5](#5-scientific-analysis).
+The second visualization, produced by `mb.view.history(exp)`, shows how the quality of the solutions evolves over the generations. By default, it uses Hypervolume (HV), an indicator that measures the volume dominated by the solutions relative to a reference point ([Zitzler and Thiele, 1999](#ref-zitzler1999)). With the same measurement geometry throughout the search, larger HV values indicate better performance according to this indicator. A history plot helps us distinguish rapid initial improvement from later periods in which further improvements become small. In the example below, most of the increase occurs in the early generations, followed by a gradual leveling off. This suggests that extending the search may yield diminishing gains in HV, although the plot alone cannot establish that the entire Pareto front has been found. We will revisit Hypervolume and its interpretation in [Section 7](#7-scientific-analysis).
 
 ![Hypervolume history](images/hello_time.png)
 
@@ -109,7 +115,7 @@ The report describes the experiment's configuration, execution status, and metad
 
 Throughout this guide, we will use the experiment object to access results, perform quantitative analyses, and visualize the outcomes of more elaborate experimental protocols.
 
-## 2. Configuring Experiments
+## 4. Configuring Experiments
 
 Our first experiment gives us a starting point. We may now want to investigate a harder problem, examine what happens with a larger population, or determine whether the result is typical of repeated executions. These questions require us to change different parts of the experimental configuration. MoeaBench provides defaults for common configurations, so we need only specify the parameters relevant to the question being investigated.
 
@@ -156,7 +162,7 @@ When the experiment contains multiple runs, the history plot summarizes their pe
 mb.view.history(exp[0])
 ```
 
-The notation `exp[0]` selects the first stored run. We will explore this access pattern in [Section 3](#3-experimental-data-model).
+The notation `exp[0]` selects the first stored run. We will explore this access pattern in [Section 5](#5-experimental-data-model).
 
 If we want subsequent calls to `run()` to perform ten repetitions by default, we can set:
 
@@ -187,7 +193,7 @@ MoeaBench assigns seeds 42, 43, and 44 to these runs. The configured base seed r
 exp.seed
 ```
 
-Some algorithms also have separately seeded stochastic components. By default, MoeaBench derives their seeds deterministically from the run seed and records them as part of the execution metadata. Seed control is one aspect of reproducibility; the execution environment is discussed in [Section 7](#7-reproducible-experimentation).
+Some algorithms also have separately seeded stochastic components. By default, MoeaBench derives their seeds deterministically from the run seed and records them as part of the execution metadata. Seed control is one aspect of reproducibility; the execution environment is discussed in [Section 9](#9-reproducible-experimentation).
 
 ### Custom stopping criteria
 
@@ -221,7 +227,7 @@ algorithm = mb.moeas.NSGA3()
 
 This example illustrates setting defaults at the beginning of an experimental script, independently of the preceding execution examples. Explicit constructor arguments override the corresponding defaults. The same configuration mechanism also provides defaults for statistical analysis and visualization. See the [API Reference](reference.md#defaults) for the complete list.
 
-## 3. Experimental Data Model
+## 5. Experimental Data Model
 
 An evolutionary optimization experiment produces a sequence of populations over the course of the search. When an experiment is repeated, each execution produces its own sequence. MoeaBench provides a consistent interface for accessing these data, from the results of the entire experiment to the numerical representation of individual solutions.
 
@@ -272,7 +278,7 @@ The following convenience methods and properties express common selections direc
 | `exp.optimal_front()` | Objectives of an on-demand reference sample | `exp.optimal().objectives` |
 | `exp.optimal_set()` | Decision variables of an on-demand reference sample | `exp.optimal().variables` |
 
-While `front()` and `set()` describe the solutions found by the algorithm, `optimal_front()` and `optimal_set()` obtain finite samples of the problem's optimal solutions where the problem provides such a reference. These samples can help us examine how the experimental results relate to the expected optimum in objective and decision space. We will explore how such references are generated in [Section 4](#4-reference-fronts-and-sets).
+While `front()` and `set()` describe the solutions found by the algorithm, `optimal_front()` and `optimal_set()` obtain finite samples of the problem's optimal solutions where the problem provides such a reference. These samples can help us examine how the experimental results relate to the expected optimum in objective and decision space. We will explore how such references are generated in [Section 6](#6-reference-fronts-and-sets).
 
 The aliases `.objs` and `.vars` can also be used in place of `.objectives` and `.variables` on population objects.
 
@@ -365,11 +371,11 @@ mb.view.topology(exp[0])
 
 The first call provides the experiment-level perspective, whereas the second considers only the first run. MoeaBench uses the context of these objects to select the appropriate data for the requested analysis. When a function supports alternative data spaces or selections, its own arguments determine how to access them.
 
-This convention extends beyond visualization to metrics and statistical analyses, which we will examine in [Section 5](#5-scientific-analysis).
+This convention extends beyond visualization to metrics and statistical analyses, which we will examine in [Section 7](#7-scientific-analysis).
 
 For additional access patterns and object interfaces, see the [API Reference](reference.md#smartarray-and-population).
 
-## 4. Reference Fronts and Sets
+## 6. Reference Fronts and Sets
 
 In our first experiment, the grey points in the topology plot gave us a visual indication of where optimal solutions should lie. The non-dominated front obtained from an experiment alone cannot tell us how close those solutions are to the true optimum: a set of solutions can be mutually non-dominated and still be far from the Pareto front. To evaluate proximity and coverage numerically, we need a reference against which to assess the results.
 
@@ -397,7 +403,7 @@ X = mop.ps()
 
 The first method generates a sample in objective space; the second generates a sample in decision space. Both return numerical arrays. To request a different sampling budget, specify the `n_points` argument. The actual number of generated points can depend on the problem and sampling method.
 
-These calls generate samples on demand. Recall the `optimal_front()` and `optimal_set()` shortcuts from [Section 3](#3-experimental-data-model): they use the problem's `ps()` sampler to generate decision vectors, evaluate their objective values, and retain the non-dominated solutions of that sample. For an experiment on a problem such as DTLZ2, if we need both representations of the same sample, we can generate it once:
+These calls generate samples on demand. Recall the `optimal_front()` and `optimal_set()` shortcuts from [Section 5](#5-experimental-data-model): they use the problem's `ps()` sampler to generate decision vectors, evaluate their objective values, and retain the non-dominated solutions of that sample. For an experiment on a problem such as DTLZ2, if we need both representations of the same sample, we can generate it once:
 
 ```python
 sample = exp.optimal()
@@ -450,7 +456,7 @@ A useful distinction is that a diagnostic may measure a property without establi
 
 ### Using references in an experiment
 
-Let us revisit the original three-objective DTLZ2/NSGA-III experiment from Getting Started, recreating it here because Section 2 modified its configuration:
+Let us revisit the original three-objective DTLZ2/NSGA-III experiment from Getting Started, recreating it here because Section 4 modified its configuration:
 
 ```python
 exp = mb.experiment()
@@ -472,7 +478,7 @@ Here, specifying the reference ensures that the visualization uses precisely the
 
 References also play a role in the quantitative assessment of convergence and approximation quality. The following section explains how references are used by performance indicators and how to maintain consistent comparisons between experiments.
 
-## 5. Scientific Analysis
+## 7. Scientific Analysis
 
 Different algorithms may achieve similar performance according to an indicator and nevertheless produce solutions in quite different regions of the search space. Conversely, two algorithms may approximate similar fronts while behaving differently throughout the search. A scientific assessment benefits from examining several complementary aspects of the results.
 
@@ -504,7 +510,7 @@ exp2.run(repeat=10)
 
 The two distinct base seeds establish non-overlapping run-seed sequences for this illustrative unpaired comparison. Ten repetitions are used to demonstrate the analytical interface, not as a universal recommendation for sample size. A research study must establish its own experimental budget, number of replications and statistical design.
 
-### 5.1. Topography
+### 7.1. Topography
 
 #### Visualizing solution geometry
 
@@ -580,7 +586,7 @@ By default, the comparison uses a two-sample Kolmogorov-Smirnov test along the s
 
 These comparisons concern marginal distributions, not their joint multidimensional distribution. Non-rejection of a statistical test does not establish equivalence. Furthermore, solutions from the same evolving population may be statistically dependent, so pooled point-wise comparisons should be interpreted as spatial diagnostics unless the sampling design supports the intended inferential claims.
 
-### 5.2. Performance
+### 7.2. Performance
 
 Performance indicators summarize particular properties of a set of solutions as scalar values. Their evolution over generations and variation across runs help us examine different aspects of convergence, approximation quality and stochastic variability.
 
@@ -737,7 +743,7 @@ A Mann-Whitney result does not in general establish a difference in means or med
 
 MoeaBench exposes numerical statistics such as the p-value (when applicable) and effect size through the result object, in addition to its report. Consult the [API Reference](reference.md#metrics) for other indicators, reduction methods and reference-selection options, and the [statistics reference](reference.md#stats) for the supported comparison methods.
 
-### 5.3. Stratification
+### 7.3. Stratification
 
 A population can contain several layers of solutions. The first layer consists of the non-dominated individuals; removing these and applying non-dominated sorting again produces the second layer, and so on.
 
@@ -804,7 +810,7 @@ The resulting comparison shows how the two groups are represented across the joi
 
 As in the other analytical domains, the structural result objects expose numerical information for further analysis and support the corresponding visualizations. See the [API Reference](reference.md#stats) for additional options and result fields.
 
-## 6. Experiment Persistence and Data Export
+## 8. Experiment Persistence and Data Export
 
 Suppose we have completed the two-algorithm study of the preceding section. We may want to try a new indicator tomorrow, send the experiment to a colleague, or examine the final solutions in another scientific tool. Repeating the optimization every time would be expensive and could complicate the comparison. MoeaBench offers two complementary ways to preserve results: an experiment archive retains the data and context for further analyses, while numerical export makes selected data available to external tools.
 
@@ -870,11 +876,11 @@ exp.year = 2026
 
 These values are illustrative; use the authorship and license appropriate to the actual research artifact.
 
-This information is stored together with the experiment and is also available in human-readable and machine-readable forms within the archive. Environment provenance and run seeds provide additional context for scientific reanalysis. See [Section 7](#7-reproducible-experimentation) for environment verification and the [API Reference](reference.md#persistence) for the archive format.
+This information is stored together with the experiment and is also available in human-readable and machine-readable forms within the archive. Environment provenance and run seeds provide additional context for scientific reanalysis. See [Section 9](#9-reproducible-experimentation) for environment verification and the [API Reference](reference.md#persistence) for the archive format.
 
 ### Exporting numerical data
 
-Recall the objective and decision matrices from Section 3. If we want to analyze these data in NumPy, another statistical environment, or a spreadsheet without transferring the entire experiment, we can export them directly to CSV files:
+Recall the objective and decision matrices from Section 5. If we want to analyze these data in NumPy, another statistical environment, or a spreadsheet without transferring the entire experiment, we can export them directly to CSV files:
 
 ```python
 mb.system.export_objectives(exp)
@@ -883,7 +889,7 @@ mb.system.export_variables(exp)
 
 The first operation exports the objective vectors; the second exports the corresponding decision vectors. For an experiment with multiple runs, these operations concatenate the final non-dominated solutions of each run, preserving their row correspondence. A solution non-dominated in one run may still be dominated by a solution from another.
 
-This distinction matters when, for example, we want to study the diversity of all individual run fronts rather than just the best trade-offs discovered across the study. To export the latter, we can use the access pattern introduced in Section 3 and select the non-dominated solutions of the combined final population explicitly:
+This distinction matters when, for example, we want to study the diversity of all individual run fronts rather than just the best trade-offs discovered across the study. To export the latter, we can use the access pattern introduced in Section 5 and select the non-dominated solutions of the combined final population explicitly:
 
 ```python
 nd = exp.non_dominated()
@@ -898,15 +904,15 @@ CSV export functions also accept individual runs, population snapshots and numer
 
 CSV files are useful for transferring numerical results, but they do not preserve the complete experimental configuration, trajectories, reference state and provenance. Use the experiment archive when these are needed for further analysis or independent reanalysis.
 
-## 7. Reproducible Experimentation
+## 9. Reproducible Experimentation
 
-Imagine that a colleague restores the experimental protocol we saved in Section 6 and repeats the study, but obtains a different Hypervolume trajectory. Is the difference caused by stochastic variation, by a different implementation of the algorithm, or by a change in the numerical environment? Reproducibility requires enough information to repeat the procedure and investigate such differences. For stochastic optimization, the relevant context extends beyond the problem, algorithm and random seed to include the implementations, numerical libraries, execution environment, reference data and analytical procedures.
+Imagine that a colleague restores the experimental protocol we saved in Section 8 and repeats the study, but obtains a different Hypervolume trajectory. Is the difference caused by stochastic variation, by a different implementation of the algorithm, or by a change in the numerical environment? Reproducibility requires enough information to repeat the procedure and investigate such differences. For stochastic optimization, the relevant context extends beyond the problem, algorithm and random seed to include the implementations, numerical libraries, execution environment, reference data and analytical procedures.
 
 MoeaBench helps preserve this information and provides tools to examine the compatibility of execution environments.
 
 ### Inspecting stochastic provenance
 
-As discussed in [Section 2](#2-configuring-experiments), each run uses a recorded seed. We can inspect the effective seeds of a completed run:
+As discussed in [Section 4](#4-configuring-experiments), each run uses a recorded seed. We can inspect the effective seeds of a completed run:
 
 ```python
 exp[0].seed
@@ -959,11 +965,11 @@ Review reported differences and failed checks before deciding whether results fr
 
 A useful way to plan a reproducible evaluation is to consider what a colleague would need to reconstruct the experiment and its published conclusions. The configuration, effective seeds and execution provenance allow the optimization study to be repeated; the reference data, indicators, normalization contexts and statistical procedures allow the analysis to be reproduced. Preserving only one of these two parts would leave important questions unanswered.
 
-The experiment archives introduced in [Section 6](#6-experiment-persistence-and-data-export) preserve the experimental state and much of this provenance, including calibrated RF and RS data when available. The analysis scripts and any external implementations or inputs required to restore or repeat the experiment should accompany the archive.
+The experiment archives introduced in [Section 8](#8-experiment-persistence-and-data-export) preserve the experimental state and much of this provenance, including calibrated RF and RS data when available. The analysis scripts and any external implementations or inputs required to restore or repeat the experiment should accompany the archive.
 
 For the scientific methodology underlying environment verification, numerical stability and performance consistency, including the scope and limitations of formal certification, consult the [Scientific Reproducibility Guide](reproducibility.md).
 
-## 8. Extensibility
+## 10. Extensibility
 
 So far, we have evaluated algorithms and problems already available in MoeaBench. In a research study, we may instead wish to benchmark a new problem or compare a new search strategy against established algorithms. Implementing the problem or algorithm through a plugin interface allows us to reuse the same experimental data model, visualizations, indicators and persistence facilities. Custom plugins are Python classes that follow the corresponding interfaces.
 
@@ -1007,7 +1013,7 @@ The custom problem is configured in an experiment in exactly the same way as a b
 
 ### Providing a reference for a custom problem
 
-The evaluation function is sufficient to define an unconstrained problem, but it does not tell MoeaBench which solutions are optimal. Recall the distinction between evaluating an arbitrary solution and generating a reference sample (Section 4). If we know the Pareto set of our custom problem, we can supply that knowledge through `ps()`.
+The evaluation function is sufficient to define an unconstrained problem, but it does not tell MoeaBench which solutions are optimal. Recall the distinction between evaluating an arbitrary solution and generating a reference sample (Section 6). If we know the Pareto set of our custom problem, we can supply that knowledge through `ps()`.
 
 For the problem above, the Pareto set consists of the decision vectors with the second variable equal to zero and the first variable varying between zero and one. We can extend the problem accordingly:
 
@@ -1019,7 +1025,7 @@ class MyProblemWithReference(MyProblem):
         return np.column_stack([x1, x2])
 ```
 
-The inherited implementation of `pf()` evaluates the decision sample returned by `ps()`. The resulting problem supports the reference-generation and calibration operations described in [Section 4](#4-reference-fronts-and-sets).
+The inherited implementation of `pf()` evaluates the decision sample returned by `ps()`. The resulting problem supports the reference-generation and calibration operations described in [Section 6](#6-reference-fronts-and-sets).
 
 If only an objective-space reference sampler is available, a plugin can implement `pf()` directly without implementing `ps()`. Reference diagnostics are limited by the available scientific evidence and problem-specific assessment methods.
 
@@ -1062,7 +1068,7 @@ mb.view.topology(exp)
 
 This is a one-generation random sampler, not an evolutionary optimizer. Its implementation illustrates the integration contract without requiring an evolutionary search loop. The generation count is specified explicitly because the plugin produces exactly one population. The experiment associates the algorithm with its selected problem, so the required constructor argument `problem` is initially set to `None`.
 
-The `seed` argument receives the scheduled seed for the run. The algorithm uses the problem bounds to generate a population of candidate decision vectors and evaluates them through the benchmark interface. Inside the plugin, we construct a Population directly to separate its non-dominated and dominated solutions before returning the trajectory to the experiment. Once the run is stored, the experiment-level filters introduced in Section 3 provide the usual access to those results.
+The `seed` argument receives the scheduled seed for the run. The algorithm uses the problem bounds to generate a population of candidate decision vectors and evaluates them through the benchmark interface. Inside the plugin, we construct a Population directly to separate its non-dominated and dominated solutions before returning the trajectory to the experiment. Once the run is stored, the experiment-level filters introduced in Section 5 provide the usual access to those results.
 
 The returned tuple captures the numerical data necessary to reconstruct the search trajectory:
 
