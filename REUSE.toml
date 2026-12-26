@@ -88,3 +88,37 @@ path = [
 ]
 SPDX-FileCopyrightText = "2026 Monaco F. J. <monaco@usp.br>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Fill gaps in project-owned material without overriding explicit notices.
+# Keep generated evidence and certification artifacts byte-for-byte intact.
+[[annotations]]
+path = [
+    ".github/workflows/*.yml",
+    "Makefile",
+    "docs/audits/**",
+    "docs/research/**",
+    "evidence/hosted/**",
+    "evidence/receipts/**",
+    "evidence/release/**",
+    "examples/example_20.py",
+    "moeabench/certification.py",
+    "moeabench/certifications/**",
+    "moeabench/mops/_dtlz56_higher.py",
+    "moeabench/mops/_dtlz56_proof/**",
+    "moeabench/mops/adaptive_calibration.py",
+    "moeabench/mops/reference_front.py",
+    "moeabench/mops/reference_set.py",
+    "moeabench/resources/certified_environment.json",
+    "moeabench/resources/stability_smoke.json",
+    "paper/paper.bib",
+    "paper/paper.md",
+    "scripts/audit/*.py",
+    "scripts/generate_userguide.py",
+    "scripts/source_identity.py"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = [
+    "2026 Monaco F. J. <monaco@usp.br>",
+    "2026 Silva F. F. <fernandoferreira.silva42@usp.br>"
+]
+SPDX-License-Identifier = "GPL-3.0-or-later"
