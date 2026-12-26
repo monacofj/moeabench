@@ -233,6 +233,90 @@ The adaptive BASIC and native portability workflows are not changed. In
 particular, skipping runner qualification here does not make a BASIC receipt
 reusable or cancel an otherwise applicable BASIC run.
 
+## BASIC follow-up: collection itself is a shared input
+
+Read-only observation on `main` at `05fb54e1` (2026-12-26; local Python
+3.14.4, pytest 9.1.1). The current `test.py` passes the entire `tests/`
+tree to pytest for each BASIC batch. Python imports the collected modules
+before pytest applies the batch's marker filter. Both
+`test_stability_basic.py` and `test_stability_metrics.py` read reference
+data during import. A Python `open` audit hook observed all four of these
+files being opened during collection for **each** BASIC batch:
+
+- `tests/conventional_metric_reference_v1.json`
+- `tests/stability_gt_geometry_reference.json`
+- `tests/stability_reference_fronts.json`
+- `tests/stability_reference_gt.json`
+
+An isolated test assertion is therefore not enough to show that its inputs
+are isolated. For example, a missing or unreadable numerical reference can
+prevent unit collection even though the unit batch selects no numerical
+stability tests. This was established by tracing reads; no fixture was
+modified, removed, or regenerated.
+
+### Local comparison, not a change of execution contract
+
+Run `python -m pytest --collect-only -q -m '<marker>' tests` once per row,
+then repeat with the paths below in the order shown. Compare the complete
+ordered node ID lists, not just counts. An optional Python
+`sys.addaudithook` for `open` can repeat the four-file observation.
+
+| Scope | Current marker expression | Directed paths in order | Same ordered node IDs | References opened with directed paths |
+| --- | --- | --- | --- | --- |
+| Unit | `scope_unit` | `tests/test_light_tier.py tests/unit` | Yes, 792 | None of the four |
+| Integration | `scope_integration and (level_smoke or level_basic)` | `tests/integration` | Yes, 16 | None of the four |
+| Numeric | `scope_stability and (level_smoke or level_basic)` | `tests/test_stability_basic.py tests/test_stability_metrics.py tests/test_stability_smoke.py` | Yes, 41 | All four |
+
+Reversing the two unit paths kept the set of 792 IDs but changed their
+order. The current receipt inventory digest sorts IDs, so digest equality
+alone would not catch that difference.
+
+### Full execution and coverage check in the reference image
+
+Repeated on a disposable `git archive 05fb54e1` snapshot, using the default
+Podman reference image built from the same pinned Containerfile and lock
+(`sha256:9e5ee82ea6b7893e35d4fee0a6f3824c9b00fc3c054acb9551ba49e02980d32f`,
+Python 3.14.4, pytest 9.2.0). The editable install, package version checks,
+and numerical runtime preflight passed. For each row above, ran pytest
+without `--collect-only`, once on `tests` and once on the directed paths.
+An observer compared ordered IDs and each setup/call/teardown result;
+the existing `reference_receipt` plugin emitted unsigned pytest records
+in separate temporary directories. All **849 tests passed in each mode**,
+with identical ordered selections, phase outcomes, and complete pytest
+records per scope. No receipt was signed, exported, or used for re-scheduling.
+
+| Scope | Full executions | Four watched numerical references in the directed execution |
+| --- | --- | --- |
+| Unit | 792/792 in each mode | All four, during test execution rather than collection |
+| Integration | 16/16 in each mode | None observed |
+| Numeric | 41/41 in each mode | All four |
+
+A second directed unit run attributed the reads to tests in
+`test_certification_lifecycle.py`, `test_performance_numeric_prerequisite.py`,
+and `test_stability_separation_contract.py`. They exercise certification
+contracts that hash the fixtures. Thus **directed collection alone would
+not make these references exclusive to the numeric scope**. No observed
+read in one integration run is not a proof of general independence.
+
+The coverage probe then added one inert test at a time, only in the
+disposable snapshot. A new file under `tests/unit/` was included in both
+collections (793 unit tests, same order). The same test at the root of
+`tests/` caused the existing broad collection to fail with
+`Unclassified test scope` (exit 3), while directed unit collection silently
+succeeded with 792 tests. The comparison rejected that case by requiring
+both successful collection and ordered inventory equality. **The guard was
+the comparison, not the directed command.** Both synthetic files were
+removed; no existing fixture or test was changed.
+
+**Recommendation for #279:** keep BASIC receipt validation unchanged.
+The experiment establishes equivalence for this snapshot, but a static
+path list alone would lose the existing unclassified-test check. A broad
+collection guard restores it but imports the shared inputs again. The
+candidate numerical fixtures are not exclusive even when unit collection
+is directed. Pursue a production change only with a guard that preserves
+coverage, a separately demonstrated dependency boundary, and evidence of
+worthwhile savings. No such exception is justified by this experiment.
+
 ## Authorization boundary
 
 ADR 0060 (*Evidence and trust*) binds routine receipts to both scientific
