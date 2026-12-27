@@ -9,6 +9,7 @@ import numpy as np
 import inspect
 import os
 import io
+from numbers import Integral
 from contextlib import nullcontext, redirect_stderr, redirect_stdout
 import numpy as np
 import inspect
@@ -578,6 +579,14 @@ class experiment(Reportable):
             raise TypeError("run() does not accept workers; execution is serial")
         if diagnose:
             raise NotImplementedError("Experimental diagnostics are unavailable in this release.")
+        repeat = self.repeat if repeat is None else repeat
+        if isinstance(repeat, bool) or not isinstance(repeat, Integral) or repeat < 1:
+            raise ValueError("Repeat must be a positive integer.")
+        repeat = int(repeat)
+        for key in kwargs:
+            if key.startswith('_') or not hasattr(self.moea, key):
+                raise TypeError(f"Unknown MOEA override: {key!r}")
+
         # Compare once per runtime environment; no costly tests are implicit.
         from ..environment_verification import warn_on_unverified, snapshot
         warn_on_unverified()
@@ -587,13 +596,9 @@ class experiment(Reportable):
             raise RuntimeError("Cannot append runs from a different runtime environment")
         if not append:
             self.clear()
-        repeat = self.repeat if repeat is None else int(repeat)
-        if repeat < 1:
-            repeat = 1
-        
         # Propagate overrides to the MOEA
         for key, val in kwargs.items():
-            if hasattr(self.moea, key):
+            if key != 'stop':
                 setattr(self.moea, key, val)
         
         # Determine base seed
@@ -602,11 +607,6 @@ class experiment(Reportable):
             base_seed = np.random.randint(0, 1000000)
             if hasattr(self.moea, 'seed'):
                 self.moea.seed = base_seed
-
-        # Stop criteria handling
-        stop_criteria = kwargs.get('stop', self.stop)
-        if hasattr(self.moea, 'stop') and (stop_criteria is not None or 'stop' in kwargs):
-            self.moea.stop = stop_criteria
 
         sink = io.StringIO()
         out_ctx = redirect_stdout(sink) if silent else nullcontext()
@@ -617,7 +617,17 @@ class experiment(Reportable):
             # Execute serially
             self._execution_environment = current_environment
             self._environment_comparison = {"status": "MATCH", "differences": {}}
-            self._run_serial(repeat, base_seed, start_index=len(self._runs), silent=silent)
+            moea = self.moea
+            stop_criteria = kwargs.get('stop', self.stop)
+            override_stop = hasattr(moea, 'stop') and ('stop' in kwargs or stop_criteria is not None)
+            if override_stop:
+                original_stop = moea.stop
+                moea.stop = stop_criteria
+            try:
+                self._run_serial(repeat, base_seed, start_index=len(self._runs), silent=silent)
+            finally:
+                if override_stop:
+                    moea.stop = original_stop
 
 
     def _run_serial(self, repeat: int, base_seed: int, start_index: int = 0,

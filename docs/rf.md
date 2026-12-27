@@ -4108,7 +4108,7 @@ For the original exact-real *decision image* in the middle
 `1e-9` case, the existing independent strict Taylor-sine
 support theorem proves **global Pareto membership**, replayed
 from the lossless binary decision declarations in new additive
-[unit tests](../tests/unit/test_gt_dtlz5_candidate157_exact_tolerance_proofs_issue175.py)
+[scientific tests](../tests/scientific/test_gt_dtlz5_candidate157_exact_tolerance_proofs_issue175.py)
 and passed in
 [focused source-bound CI #45872718128](https://github.com/monacofj/moeabench/actions/runs/45872718128).
 The `1e-11` decision's off-face support pattern is ineligible

@@ -86,11 +86,11 @@ seeds allocated to internal stochastic components, when an algorithm has any;
 #### **`.run(repeat=None, append=False, diagnose=False, silent=False, **kwargs)`**
 *   **Description**: Executes the optimization process.
 *   **Arguments**:
-    *   `repeat` (*int*): Number of independent runs performed by this call. Defaults to `exp.repeat`.
+    *   `repeat` (*int*): Positive number of independent runs performed by this call. Defaults to `exp.repeat`. Invalid values raise `ValueError` without discarding existing runs.
     *   `append` (*bool*): If `False` (default), clears previously stored runs before execution. If `True`, appends new runs and continues the seed schedule after the stored runs.
     *   `diagnose` (*bool*): Reserved for research; requesting `True` raises `NotImplementedError` before execution.
     *   `silent` (*bool*): If `True`, suppresses runtime output (`Running {exp.name}` banner, progress bars, and run-triggered diagnostic prints). Defaults to `False`.
-    *   `**kwargs`: Runtime overrides for supported MOEA properties (e.g., `population`, `generations`, `seed`). `stop=callback` is accepted here as a per-call stop override; `exp.stop = callback` sets the experiment-level policy. Algorithm-specific constructor keywords may instead be consumed by a MoeaBench wrapper before pymoo is called.
+    *   `**kwargs`: Runtime overrides for supported MOEA properties (e.g., `population`, `generations`, `seed`). Unknown overrides raise `TypeError`. `stop=callback` overrides the stop policy for this call only; `stop=None` disables the callback for this call. `exp.stop = callback` sets the experiment-level policy, and `exp.stop = None` removes it, leaving any algorithm-level policy in effect. Algorithm-specific constructor keywords may instead be consumed by a MoeaBench wrapper before pymoo is called.
 *   **Returns**: `None`.
 *   **Runtime Behavior**: Runs execute serially; `workers` is not accepted. By default, the method prints `Running {exp.name}` at the beginning of execution. An append from a different recorded runtime environment raises `RuntimeError`. A `seed` override changes the configured MOEA seed; preserve the original base seed when extending a run sequence.
 *   **Seed Behavior**: A fresh execution schedules `exp.moea.seed + i` for run index `i` without changing `exp.moea.seed`. With `append=True` and an unchanged base seed, the sequence continues after the runs already stored.
@@ -669,6 +669,8 @@ When a custom `stop` function is executed, it receives a reference to the active
 *   **`solver.problem`**: Active pymoo problem adapter, not the stored experiment.
 
 **Usage in Stop Criteria:**
+For pymoo-backed algorithms, a Python or NumPy boolean determines whether to stop. A numeric callback result is treated as progress and requests termination at `1.0` or above. Hiding the progress bar with `silent=True` does not change this behavior.
+
 ```python
 # Example for a pymoo-backed solver: stop at generation 50.
 def custom_stop(solver):
@@ -1044,7 +1046,7 @@ MoeaBench enforces a **Standardized Reporting Interface**. Every analytical obje
 ### **Participating Objects**
 1.  **`mb.experiment`**: Summarizes the experimental protocol (MOP, MOEA, Status).
 2.  **`mb.metrics.MetricMatrix`**: Summarizes mathematical performance, search dynamics, and stochastic stability.
-3.  **`mb.stats.StatsResult`**: Summarizes hypothesis tests, rank structure, strata distribution, tier duels, and topological matching.
+3.  **Statistical result objects**: Summarize hypothesis tests, rank structure, strata distribution, tier duels, and topological matching. Obtain them from the corresponding `mb.stats` functions.
 
 > [!NOTE]
 > **Transparency Policy (Explainable Verdicts)**
@@ -1119,6 +1121,8 @@ Environment-aware output helper used by non-report utilities.
 ## **10. Persistence & Data Format**
 
 MoeaBench uses a standardized ZIP-based persistence format. Archives preserve both the serialized experiment state and human/machine-readable provenance.
+
+An existing archive is replaced only after its replacement has been written successfully. The experiment configuration must be serializable: for example, a stop callback defined as a lambda or local function can cause `save()` to fail.
 
 ### **Experiment Interface**
 *   **`.save(path, mode='all')`**:

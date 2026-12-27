@@ -206,7 +206,7 @@ exp.run()
 
 The function receives the active solver and returns a boolean indicating whether the stopping condition has been reached. Here, `F` is the current matrix of objective values, and `F[:, 0]` selects its first column. The search can therefore terminate when the specified target is reached. This is an example of a user-defined target, not a criterion for convergence of the entire Pareto front.
 
-To restore the standard stopping condition, assign `exp.stop = None`. For engine-specific solver properties and per-execution overrides, see the [API Reference](reference.md#solver-state).
+To remove this experiment-level stopping condition, assign `exp.stop = None`. The algorithm then uses its own stopping policy, which is the configured generation limit in this example. For engine-specific solver properties and per-execution overrides, see the [API Reference](reference.md#solver-state).
 
 ### Default configuration
 

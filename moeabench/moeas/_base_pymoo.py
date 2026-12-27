@@ -52,23 +52,22 @@ class PymooHistoryCallback(Callback):
         """Captures population data and checks for termination."""
         self._record_generation(algorithm)
 
-        # Progress bar and stop condition
+        progress = algorithm.n_gen
+        if callable(self.stop_func):
+            stop_val = self.stop_func(algorithm)
+            if isinstance(stop_val, (bool, np.bool_)):
+                should_stop = bool(stop_val)
+            elif isinstance(stop_val, (int, float, np.integer, np.floating)):
+                progress = stop_val
+                should_stop = stop_val >= 1.0
+            else:
+                should_stop = bool(stop_val)
+            if should_stop:
+                algorithm.termination.force_termination = True
+
         pbar = get_active_pbar()
         if pbar:
-            progress = algorithm.n_gen
-            if callable(self.stop_func):
-                # Pass the algorithm instance as context
-                stop_val = self.stop_func(algorithm)
-                if isinstance(stop_val, bool) and stop_val:
-                    progress = 1.0
-                    algorithm.termination.force_termination = True
-                elif isinstance(stop_val, (int, float)):
-                    progress = stop_val
-                    if stop_val >= 1.0:
-                        algorithm.termination.force_termination = True
             pbar.update_to(progress)
-        elif callable(self.stop_func) and self.stop_func(algorithm):
-            algorithm.termination.force_termination = True
 
 class BasePymoo(BaseMoea, Problem):
     """
