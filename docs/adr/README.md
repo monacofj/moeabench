@@ -130,7 +130,7 @@ The status column records whether a historical ADR remains wholly normative or h
 
 ### Environment, numerical stability and regression validation
 
-- [0063](0063-proportional-ci-validation.md) supersedes ADR 0060's duplicate native scheduling requirements; fresh final BASIC and scientific gates remain mandatory.
+- [0063](0063-proportional-ci-validation.md) replaces duplicate native scheduling with one portability job. [0064](0064-reuse-evidence-in-ready-pull-requests.md) allows same-repository draft and ready PRs to `main` to reuse independently validated, applicable BASIC evidence per scope. Before merging, each BASIC scope must be covered by execution or validated evidence. Native portability and applicable scientific gates are unchanged.
 
 - [0050](0050-certified-environment-verification-and-provenance.md) records the
   numerical/runtime certification contract and the 2026-11-17
