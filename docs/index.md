@@ -32,4 +32,4 @@ scientific foundations, and development workflow.
 
 - [Research](research/) — detailed investigations, proofs, experimental methods and results, including the [reference validation studies](research/gt-issue119/README.md). Preliminary results retain their original scope and status.
 - [Audits](audits/) — review and qualification records, including the 1.0.0 [acceptance matrix](audits/release-100-acceptance-matrix.md), [architecture and dependency review](audits/release-100-architecture-audit.md), and [release qualification](audits/release-100-qualification.md).
-- [Execution evidence](../evidence/) — recorded results and associated artifacts.
+- [Execution evidence](../evidence/readme.md) — find test and release records and understand what their results establish.
