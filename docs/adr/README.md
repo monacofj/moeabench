@@ -130,7 +130,7 @@ The status column records whether a historical ADR remains wholly normative or h
 
 ### Environment, numerical stability and regression validation
 
-- [0063](0063-proportional-ci-validation.md) supersedes ADR 0060's duplicate native scheduling requirements; fresh final BASIC and scientific gates remain mandatory.
+- [0063](0063-proportional-ci-validation.md) removes duplicate native scheduling. [0064](0064-reuse-evidence-in-ready-pull-requests.md) allows eligible same-repository pull requests to reuse complete, applicable, independently validated BASIC evidence per scope. Missing or invalid evidence requires execution; native portability and scientific certification requirements are unchanged.
 
 - [0050](0050-certified-environment-verification-and-provenance.md) records the
   numerical/runtime certification contract and the 2026-11-17
@@ -145,9 +145,10 @@ The status column records whether a historical ADR remains wholly normative or h
   preserved in their original ADR sections.
 - **Implemented versioned certification architecture:**
   [ADR 0056](0056-versioned-certification-and-performance-reference-lifecycle.md)
-  governs three independent commands (`--certify-numeric`,
-  `--record-performance-baseline`, `--certify-performance`), a compact
-  immutable numerical certificate, and the approved 0.18.0 performance
+  governs formal numerical and performance certification (`--certify-numeric`,
+  `--certify-performance`) and separately authorized candidate baseline generation
+  (`--new-performance-baseline`). The scheme retains a compact
+  immutable numerical certificate and the approved 0.18.0 performance
   reference with six prespecified MOP–MOEA cases and 64 seeds per case.
   A future candidate must pass its own numerical certification before
   statistical performance certification; the reference is never

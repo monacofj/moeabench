@@ -4,40 +4,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 
-"""     
-        - Benchmarks:       
-            moeabench uses several evolutionary algorithms from the pymoo library.
-               ...
-               - NSGA-III:
-                      - sinxtase:
-                      experiment.moea = moeabench.moeas.NSGA_III(args) 
-                      - [NSGA-III](https://moeabench-rgb.github.io/moeabench/algorithms/NSGA3/) information about the genetic algorithm
-               ... 
-               - U-NSGA-III:
-                      - sinxtase:
-                      experiment.moea = moeabench.moeas.U_NSGA_III(args)
-                      - [U-NSGA-3](https://moeabench-rgb.github.io/moeabench/algorithms/UNSGA3/) information about the genetic algorithm
-                ...
-               - SPEA-II:
-                      - sinxtase:
-                      experiment.moea = moeabench.moeas.SPEA_II(args) 
-                      - [SPEA-II](https://moeabench-rgb.github.io/moeabench/algorithms/SPEA2/) information about the genetic algorithm
-               ... 
-               - MOEA/D:
-                      - sinxtase:
-                      experiment.moea = moeabench.moeas.MOEAD(args) 
-                      - [MOEA/D](https://moeabench-rgb.github.io/moeabench/algorithms/MOEAD/) information about the genetic algorithm
-                 ... 
-               - RVEA:
-                      - sinxtase:
-                      experiment.moea = moeabench.moeas.RVEA(args) 
-                      - [RVEA](https://moeabench-rgb.github.io/moeabench/algorithms/RVEA/) information about the genetic algorithm
-                 ...       
-               - my_new_moea:      
-                      - sinxtase:
-                      experiment.benchmark = moeabench.moeas.my_new_moea(args)       
-                      - [my_new_moea](https://moeabench-rgb.github.io/moeabench/implement_moea/memory/memory/) information about the method, 
-                 ...          
+"""Multiobjective evolutionary algorithms for MoeaBench experiments.
+
+The pymoo-backed algorithms are ``NSGA3``, ``U_NSGA3``, ``SPEA2``,
+``MOEAD``, and ``RVEA``. ``NSGA2`` is an alias for the DEAP-backed
+``NSGA2deap``. Implement custom algorithms by subclassing ``BaseMoea``.
+
+Example::
+
+    import moeabench as mb
+
+    exp = mb.experiment()
+    exp.mop = mb.mops.DTLZ2()
+    exp.moea = mb.moeas.NSGA3(population=48, generations=10, seed=42)
+    exp.run()
 """
 
 from .NSGA2deap import NSGA2deap

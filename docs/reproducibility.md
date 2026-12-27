@@ -393,24 +393,25 @@ history; the public interface now has a single certification protocol.
 
 The inaugural historical reference used the previously numerically certified
 0.18.0 source revision. Reference creation and approval were separately
-auditable events. For completeness, the lower-level Python interface used
-for explicit reference and output paths is illustrated below. The first
-recording example refers to the inaugural operation; it must not be used
-to overwrite the approved historical reference.
+auditable events. The recording command used at the time is retired. The
+current lower-level interface is illustrated below. Generate a new candidate
+baseline only for a separately authorized study; never overwrite the approved
+historical reference. See [Testing](test.md) for the reference-environment
+commands and evidence prerequisites.
 
 ```bash
 # Certify the current developer numerical environment; never changes a
 # historical solver front, mathematical oracle or performance baseline.
 python test.py --certify-numeric
 
-# One-time, explicitly authorized recording of the inaugural 0.18.0
-# historical reference. The output is CANDIDATE until independently reviewed.
-python test.py --record-performance-baseline \
-  --output moeabench/certifications/0.18.0/performance-reference.json
+# Optional: record a separately authorized candidate for independent review.
+# Requires a matching successful numerical certificate and a new output path.
+python test.py --new-performance-baseline \
+  --output candidate-performance-reference.json
 
 # On a later candidate version, compare with the approved historical
 # reference. The output is CERTIFIED or NOT_CERTIFIED, and is immutable.
 python test.py --certify-performance \
   --reference moeabench/certifications/0.18.0/performance-reference.json \
-  --output moeabench/certifications/1.0.0/performance-vs-0.18.0.json
+  --output candidate-performance-certificate.json
 ```

@@ -1003,11 +1003,13 @@ Compares marginal distributions along selected axes; non-rejection does not esta
 ### **`mb.stats.attainment(source, level=0.5)`**
 Calculates the attainment surface at the requested probability `level`.
 *   **Methodology**: Grounded in **Empirical Attainment Functions (EAF)**.
+*   **Three or more objectives**: The boundary is approximated by considering only points in the observed fronts. An empty result does not imply that the region attained at the requested level is empty. `mb.view.bands` and `mb.view.gap` inherit this limitation.
 *   **Returns**: `AttainmentSurface` (SmartArray subclass). Can be plotted using `mb.view.topology`.
 
 ### **`mb.stats.attainment_gap(exp1, exp2, level=0.5, workers=0)`**
 Calculates the spatial Gap in attainment between two groups.
-*   **Methodology**: Based on **EAF Difference** analysis.
+*   **Methodology**: Based on **EAF Difference** analysis. In three or more objectives, comparisons use the same observed-point approximation as `attainment`.
+*   **`workers`**: Accepted for compatibility but ignored. The calculation is serial.
 *   **Returns**: `AttainmentDiff` object.
 
 ### **`mb.stats.ranks(*args, gen=-1)`**
@@ -1124,7 +1126,11 @@ MoeaBench uses a standardized ZIP-based persistence format. Archives preserve bo
 
 An existing archive is replaced only after its replacement has been written successfully. The experiment configuration must be serializable: for example, a stop callback defined as a lambda or local function can cause `save()` to fail.
 
+**Load experiment archives only from sources you trust.** Every `load()` mode deserializes `Moeabench.joblib`, even when restoring only configuration or data. If you only need numeric results, use the CSV exports instead of deserializing the experiment.
+
 ### **Experiment Interface**
+Any mode other than `all`, `config` or `data` raises `ValueError` before the archive is opened or written.
+
 *   **`.save(path, mode='all')`**:
     *   `all`: Persists the experimental recipe and execution payload.
     *   `config`: Persists the configured experiment without stored runs.
@@ -1147,7 +1153,7 @@ When the selected save mode includes execution data and runs are available, it a
 5.  `pof.csv`: On-demand MOP sample from `pf(500)`, when available; this is not the calibrated RF. Calibrated reference state is retained in the serialized MOP.
 
 ### **`metadata.json` contract**
-The archive records reproducibility information such as MoeaBench version, Python/platform information, dependency versions when available, UTC execution timestamp, and its experiment context includes the experiment name, `author`, `license`, `created_at`, year/year override, persistence mode, MOP/MOEA identities, stop policy, repeat setting, and per-run `seed` and `component_seeds` metadata.
+The archive records the MoeaBench version, Python/platform information, dependency versions when available, and the UTC export timestamp (`provenance.timestamp_utc`). The environment that produced the results is recorded separately in `context.execution_environment` when available. The experiment context also includes the experiment name, `author`, `license`, `created_at`, year/year override, persistence mode, MOP/MOEA identities, stop policy, repeat setting, and per-run `seed` and `component_seeds` metadata.
 
 A newly created experiment therefore persists `author="Public domain"` and `license="CC0-1.0"` unless those properties were explicitly replaced. These are the experiment's actual stored values, not persistence-time substitutions.
 

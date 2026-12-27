@@ -107,7 +107,7 @@ class save:
             f"- **License**: {obj.license} (c) {obj.year}",
             f"- **Created At**: {obj.created_at}",
             f"- **moeabench Version**: {m_provenance['moeabench']}",
-            f"- **Execution Date**: {m_provenance['timestamp_utc']}",
+            f"- **Export Date**: {m_provenance['timestamp_utc']}",
             "",
             "## Configuration",
             f"- **Problem (MOP)**: {obj.mop.__class__.__name__ if obj.mop else 'None'}",

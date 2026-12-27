@@ -537,7 +537,7 @@ mb.view.bands(exp1)
 
 ![Attainment bands](images/topo_bands.png)
 
-The plot shows attainment surfaces at 10%, 50% and 90%. With two objectives, each surface is drawn as a staircase line; with more objectives, it is shown by the points that define it, drawn as markers. Regions reached at the higher attainment level represent more consistently attained outcomes; regions reached only at the lower level reflect outcomes achieved by fewer runs. Examining how far apart these surfaces are helps us locate spatial variability that might be hidden in the pooled approximation.
+The plot shows attainment levels at 10%, 50% and 90%. With two objectives, each surface is drawn as a staircase line. With three or more objectives, MoeaBench approximates the boundary using only points from the observed fronts and plots them as markers. It can miss boundary points not present in any run. An empty set of markers at a given level does **not** mean no region was attained at that level. For example, two runs with points `(0, 1, 1)` and `(1, 0, 1)` both attain `(1, 1, 1)` in minimization, but neither observed point is attained by both runs, so the 100% result is empty.
 
 To compare attainment between two experiments, we can use:
 
@@ -547,7 +547,7 @@ mb.view.gap(exp1, exp2)
 
 ![Attainment difference](images/topo_gap.png)
 
-The gap perspective helps localize differences between the two groups' attainment surfaces. This complements a scalar comparison by showing where differences occur. For programmatic access to the computed difference, use `mb.stats.attainment_gap(exp1, exp2)`.
+The gap perspective helps localize differences between the two groups' attainment surfaces. With three or more objectives it compares the same approximations used by `bands`, so a missing marker is not evidence that a region was never attained. For programmatic access to the computed difference, use `mb.stats.attainment_gap(exp1, exp2)`.
 
 #### Comparing solution distributions
 
@@ -853,7 +853,7 @@ Alternatively, we may already have a configured experiment and need to restore e
 | `config` | Configuration without stored runs | Restores the configuration, preserving any runs already present |
 | `data` | Archive containing execution results and serialized experiment state | Restores execution results without replacing the receiving configuration |
 
-When using selective restoration, ensure that the restored configuration and results are compatible. For a complete restoration, use the default mode.
+When using selective restoration, ensure that the restored configuration and results are compatible. For a complete restoration, use the default mode. An unrecognized mode raises `ValueError` before any archive is opened or written.
 
 ### Scientific metadata
 

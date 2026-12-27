@@ -719,10 +719,17 @@ class experiment(Reportable):
         return data_payload, seed, component_seeds
 
     # Persistence
+    @staticmethod
+    def _validate_persistence_mode(mode: str) -> None:
+        if not isinstance(mode, str) or mode not in ('all', 'config', 'data'):
+            raise ValueError(f"Invalid persistence mode {mode!r}; expected 'all', 'config', or 'data'.")
+
     def save(self, path: str, mode: str = 'all') -> str:
+        self._validate_persistence_mode(mode)
         from .save import save
         return save.IPL_save(self, path, mode=mode)
 
     def load(self, path: str, mode: str = 'all') -> None:
+        self._validate_persistence_mode(mode)
         from .loader import loader
         loader.IPL_loader(self, path, mode=mode)

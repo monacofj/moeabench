@@ -48,6 +48,10 @@ def attainment(source, level: float = 0.5):
     [mb.stats.attainment] Calculates the k-th attainment surface.
     Based on the theory of Empirical Attainment Functions (EAF).
     
+    For three or more objectives, only observed front points are
+    considered as boundary candidates. An empty result does not imply
+    that the region attained at the requested level is empty.
+
     The level is a probability in [0, 1].
     Example: level=0.5 returns the Median Attainment Surface.
     """
@@ -201,6 +205,8 @@ def attainment_gap(exp1, exp2, level=0.5, workers=0):
     """
     [mb.stats.attainment_gap] Calculates the spatial gap in attainment (Topologic Gap).
     Identifies regions where one algorithm outperforms the other based on EAF differences.
+    Inherits the multidimensional approximation of ``attainment``.
+    ``workers`` is accepted for compatibility and ignored; execution is serial.
     """
     # Extract fronts here to avoid detached object graph overhead
     fronts1 = [np.array(run.front()) for run in exp1.runs]
