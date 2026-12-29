@@ -5,7 +5,7 @@ name: JOSS source manuscript compilation
 on:
   pull_request:
     paths:
-      - "paper/**"
+      - "joss/**"
       - ".github/workflows/joss-manuscript.yml"
       - "!**.md"
   workflow_dispatch:
@@ -23,11 +23,11 @@ jobs:
         uses: openjournals/openjournals-draft-action@master
         with:
           journal: joss
-          paper-path: paper/paper.md
+          paper-path: joss/paper.md
       - name: Preserve draft PDF for editorial review
         uses: actions/upload-artifact@v7
         with:
           name: joss-paper-preview
-          path: paper/paper.pdf
+          path: joss/paper.pdf
           if-no-files-found: error
           archive: false
