@@ -12,7 +12,7 @@ Não são necessárias figuras para iniciar o artigo. Se forem acrescentadas, us
 
 ## Fluxo de submissão
 
-Este repositório (`paper-moeabench`) é um local de **redação**, não o repositório de submissão. O JOSS exige que `paper.md`, `paper.bib` e eventuais figuras estejam versionados **junto com o código-fonte do software**. Antes de submeter, copiar o conteúdo deste diretório para `monacofj/moeabench` (por exemplo, `paper/`), preferencialmente em um branch criado a partir de `main`, e testar a compilação a partir da localização definitiva.
+O artigo é mantido em `joss/` na branch principal (`main`) do repositório `monacofj/moeabench`, junto com o código-fonte do software. Compile e revise o manuscrito nessa localização antes da submissão.
 
 O JOSS recomenda 750–1750 palavras (texto do artigo), seções obrigatórias `Summary`, `Statement of need`, `State of the field`, `Software design`, `Research impact statement`, `AI usage disclosure`, além de referências, metadados e acknowledgements. O manuscrito criado aqui é uma **primeira versão**, não uma submissão pronta.
 
