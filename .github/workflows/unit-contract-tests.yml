@@ -1,44 +1,13 @@
-name: Unit contract regression checks
+name: Native compatibility diagnostics
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches:
-      - main
-      - hotfix/0.17.0-contract-recovery
-    paths-ignore:
-      - '**.md'
   workflow_dispatch:
 
-concurrency:
-  group: unit-contract-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
 
 jobs:
-  classify:
-    runs-on: ubuntu-latest
-    outputs:
-      documentation_only: ${{ steps.policy.outputs.documentation_only }}
-    steps:
-      - uses: actions/checkout@v4
-        if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - id: policy
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          SAME_REPO: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository }}
-        run: |
-          result=false
-          if [[ "$SAME_REPO" == true ]] && git show "$BASE:tests/runner/documentation_only.py" > "$RUNNER_TEMP/documentation_only.py"; then
-            result=$(python3 "$RUNNER_TEMP/documentation_only.py" --root . --base "$BASE" --candidate "$GITHUB_SHA") || result=false
-          fi
-          echo "documentation_only=$result" >> "$GITHUB_OUTPUT"
   unit:
-    # Draft PRs to main use the routine adaptive workflow.
-    needs: classify
-    if: always() && !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.base.ref != 'main' || (!github.event.pull_request.draft && needs.classify.outputs.documentation_only != 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -48,6 +17,12 @@ jobs:
           python-version: '3.12'
       - name: Install package and test dependencies
         run: python -m pip install -e . pytest
+      - name: Report native environment (not project-reference evidence)
+        run: |
+          python -VV
+          uname -smr
+          python -m pip freeze --all
+          python -c 'import numpy; numpy.show_runtime()'
       - name: Compile all source and test modules
         run: python -m compileall -q moeabench tests scripts test.py
       - name: Verify frozen values independently with Python standard-library geometry
@@ -60,10 +35,11 @@ jobs:
         run: python -m pytest tests/integration/test_gt_empirical_search_contract.py -q
       - name: Check performance measurement adapter with a real small run
         run: python -m pytest tests/integration/test_performance_measurement_adapter.py -q
-      - name: Check portable numerical smoke baselines
-        run: python test.py --numeric-stability --smoke
       - name: Execute full integration suite
         run: python test.py --integration --basic
+      - name: Check portable numerical smoke baselines
+        if: ${{ !cancelled() }}
+        run: python test.py --numeric-stability --smoke
 
   reference-numeric-stability:
     # Independent native pinned-runtime diagnostic, on explicit request.

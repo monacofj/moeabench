@@ -79,6 +79,7 @@ This directory contains records of the key architectural decisions made during t
 | [0062](0062-remove-obsolete-pre-release-interfaces.md) | Remove obsolete pre-release persistence and execution interfaces | Accepted (#245) | 2026-12-08 |
 | [0063](0063-proportional-ci-validation.md) | Proportional CI validation | Accepted; partially supersedes 0060; partially superseded by 0064 | 2026-12-08 |
 | [0064](0064-reuse-evidence-in-ready-pull-requests.md) | Reuse qualified evidence in ready pull requests | Accepted (#310); partially supersedes 0060 and 0063 | 2026-12-24 |
+| [0065](0065-ordinary-verification-in-the-reference-environment.md) | Ordinary verification in the reference environment | Accepted (#339); partially supersedes 0060, 0063 and 0064 | 2026-12-29 |
 
 ### Quick component lookup (check lineage and final dated addenda)
 
@@ -130,7 +131,7 @@ The status column records whether a historical ADR remains wholly normative or h
 
 ### Environment, numerical stability and regression validation
 
-- [0063](0063-proportional-ci-validation.md) removes duplicate native scheduling. [0064](0064-reuse-evidence-in-ready-pull-requests.md) allows eligible same-repository pull requests to reuse complete, applicable, independently validated BASIC evidence per scope. Missing or invalid evidence requires execution; native portability and scientific certification requirements are unchanged.
+- [0063](0063-proportional-ci-validation.md) removes duplicate native scheduling. [0064](0064-reuse-evidence-in-ready-pull-requests.md) allows eligible same-repository pull requests to reuse complete, applicable, independently validated BASIC evidence per scope. [0065](0065-ordinary-verification-in-the-reference-environment.md) makes Podman the sole mandatory ordinary environment, keeps native diagnostics on demand and defines a narrow editorial exception. Scientific certification requirements are unchanged.
 
 - [0050](0050-certified-environment-verification-and-provenance.md) records the
   numerical/runtime certification contract and the 2026-11-17

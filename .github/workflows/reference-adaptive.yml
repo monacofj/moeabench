@@ -28,13 +28,31 @@ jobs:
           path: candidate
           persist-credentials: false
           fetch-depth: 0
+      - name: Classify editorial inputs using the base policy
+        id: editorial
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          result=false
+          if [[ "$SAME_REPO" == true ]] && grep -q '^def editorial_only(' verifier/tests/runner/documentation_only.py; then
+            result=$(python3 verifier/tests/runner/documentation_only.py --editorial \
+              --root candidate --base "$BASE" --candidate "$GITHUB_SHA") || result=false
+          fi
+          if [[ "$result" == true ]]; then
+            echo 'Editorial inputs only. No ordinary reference scopes scheduled; applicable evidence must still be confirmed before integration.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "only=$result" >> "$GITHUB_OUTPUT"
       - name: Validate routine planner and evidence handling
+        if: steps.editorial.outputs.only != 'true'
         working-directory: candidate
         run: |
           python3 tests/runner/check_routine_ci.py
           python3 tests/runner/check_in_tree_receipts.py
           if [[ -f tests/runner/check_documentation_only.py ]]; then python3 tests/runner/check_documentation_only.py; fi
+          if [[ -f tests/runner/check_editorial_only.py ]]; then python3 tests/runner/check_editorial_only.py; fi
       - name: Plan routine execution and report certification review
+        if: steps.editorial.outputs.only != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           # Draft and ready PRs share one reuse policy; forks execute (ADR 0064).
@@ -69,6 +87,7 @@ jobs:
               out.write("\n## Scientific certification review\n\n"+plan["scientific_review"]+"\n")
           PY
       - name: Execute missing ordinary scopes
+        if: steps.editorial.outputs.only != 'true'
         working-directory: candidate
         env:
           PUBLISH: '0'
@@ -102,7 +121,7 @@ jobs:
               raise SystemExit(1)
           PY
       - name: Preserve actual execution receipts
-        if: always()
+        if: always() && steps.editorial.outputs.only != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: routine-executed
