@@ -51,9 +51,11 @@ contract and complete receipts; missing/malformed evidence means execution.
 During qualification the existing ordinary checks remain authoritative.
 Draft and ready pull requests share one policy: routine CI reuses valid
 receipts and runs missing basic scopes (ADR 0064). Marking a PR ready does not
-invalidate evidence; it additionally starts the native portability job for
-executable changes. Fork PRs execute the basic scopes. Explicit -ci commands
-always execute their requested scope.
+invalidate evidence. Native portability is available on demand, not as an
+ordinary PR job (ADR 0065). Fork PRs execute the basic scopes. For eligible
+same-repository editorial-only changes, CI reports that no ordinary execution
+was scheduled; the maintainer still confirms applicable evidence. Explicit
+-ci commands always execute their requested scope.
 The historical release numeric workflow and 20 historical GT research or
 calibration workflows are now explicit-only; their experiments and
 assertions remain available unchanged via workflow_dispatch. Focused

@@ -460,7 +460,9 @@ Routine pull-request CI covers the three ordinary basic scopes: unit, integratio
 
 To have CI reuse a local execution, run `make test` on a clean committed checkout with a trusted signing key configured, export the receipt with `make test-publish RUN=<attempt-directory>`, and commit it to the pull request. Tests run directly with `pytest` produce no receipt.
 
-Ready pull requests with executable changes also run the native portability job, which covers a different environment and does not reuse receipts.
+The pinned Podman executor is the mandatory ordinary verification environment ([ADR 0065](adr/0065-ordinary-verification-in-the-reference-environment.md)). Native portability and focused dependency diagnostics are available by manual workflow dispatch; they test a separate runtime and do not issue reusable reference receipts. The unit scope also compiles source, tests and scripts and independently checks the frozen conventional metric references.
+
+Same-repository changes limited to recognized manuscript or documentation inputs may omit ordinary reference runs under the base-owned editorial policy. Changes to build recipes, workflows, or packaging/licensing configuration do not qualify. Editorial compilation remains independent. Before integration, confirm applicable evidence and explicitly run any missing scope.
 
 Additional focused workflows may run their own software and numerical contracts. Scientific conformity tests, example validation, and expensive scientific certifications are not automatically launched by the ordinary adaptive workflow.
 

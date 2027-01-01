@@ -21,6 +21,10 @@ for name in ("numpy", "scipy", "pymoo", "deap", "moocore", "pandas"):
 print(json.dumps({"python": sys.version, "platform": platform.platform(), "packages": sorted((d.metadata["Name"], d.version) for d in im.distributions())}, sort_keys=True))
 PY
 python scripts/check_numerical_reference_runtime.py
+if [[ "$TEST_SCOPE" == basic || "$TEST_SCOPE" == unit ]]; then
+  python -m compileall -q moeabench tests scripts test.py
+  python scripts/audit/verify_conventional_metric_references.py
+fi
 case "$TEST_SCOPE" in
   basic|unit|integration|numeric)
     export PYTHONPATH="/workspace/tests/runner${PYTHONPATH:+:$PYTHONPATH}"
