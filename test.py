@@ -466,3 +466,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Local #339 mixed-candidate qualification fixture.
